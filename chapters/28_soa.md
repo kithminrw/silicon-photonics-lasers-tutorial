@@ -149,11 +149,12 @@ No SOA: the budget of [Chapter 1]({% link chapters/01_why.md %}) closes with abo
 
 ## In 3D
 
-The output end of an angled-waveguide SOA, with its AR coating and the window where the wells stop (Section 28.5); its cross-section is drawn to scale in Figure 24.13. Drag to turn it, scroll to zoom, click a layer in the legend to hide it (shift-click to show it alone), and switch to the exploded view or to 3× height to see the thin layers. It is a generic concept drawn with this chapter's dimensions, not a device from a PDK; real PDK devices are in the [PDK devices in 3D]({% link devices-3d.md %}) gallery.
+The output end of an angled-waveguide SOA, with its AR coating and the window where the wells stop (Section 28.5); its cross-section is drawn to scale in Figure 24.13. Beside it, a whole reflective SOA, the gain chip of the external-cavity laser of [Chapter 26]({% link chapters/26_tunable.md %}): the light goes in and out through the AR-coated front facet, which the ridge meets at 7°, and is turned back by the HR coating on the rear facet, so it crosses the gain twice. Drag to turn them, scroll to zoom, right-drag (or drag with two fingers) to move them, click a layer in the legend to hide it (shift-click to show it alone), and switch to the exploded view or to 3× height to see the thin layers. They are generic concepts drawn with this chapter's dimensions, not devices from a PDK; real PDK devices are in the [PDK devices in 3D]({% link devices-3d.md %}) gallery.
 
 {% include stack3d-assets.html %}
 <div class="d3-grid">
 {% include stack3d.html slug="soa" %}
+{% include stack3d.html slug="rsoa" %}
 </div>
 
 ## Reading

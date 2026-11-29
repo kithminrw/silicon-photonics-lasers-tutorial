@@ -147,24 +147,27 @@ def fig_arrays():
     # glass block above the fibre, fibre below it; the polished face is a plane at phi_pol to the axis
     def face_x(y):                              # x of the face at height y (it descends towards the chip side, +x)
         return XT - (y - Y) / math.tan(p)
-    yb0, yb1 = Y - 62.5, 240
+    yb0, yb1 = Y - 62.5, 226
     poly(a2, [(face_x(Y + 62.5), Y + 62.5), (face_x(yb1), yb1), (-215, yb1), (-215, Y + 62.5)], "glass", ec=MUTED, lw=0.5, z=2)
     poly(a2, [(face_x(yb0), yb0), (face_x(Y + 62.5), Y + 62.5), (-215, Y + 62.5), (-215, yb0)], "glass", ec=MUTED, lw=0.5, z=2)
     poly(a2, [(face_x(Y - 4.1 * 2), Y - 8.2), (face_x(Y + 8.2), Y + 8.2), (-215, Y + 8.2), (-215, Y - 8.2)], "core", z=3)
-    _chip(a2, -215, 140, XT + (Y) * math.tan(math.radians(TH)) * 0 + Y * math.tan(math.radians(TH)))
     # light: along the axis to the face, reflected down at TH from vertical (forward-leaning)
-    d = np.array([math.sin(math.radians(TH)), -1.0 * math.cos(math.radians(TH))])
-    x_gc = XT + Y * math.tan(math.radians(TH)) * 1.0
     arrow(a2, (-170, Y), (-60, Y), col=AMBER, lw=1.6, ms=9)
-    def on_face(xb):                            # where the beam edge through (xb + XT - x_gc, Y) and (xb, 0) meets the face
-        k = (XT - x_gc) / Y                     # dx/dy of the beam edges
-        y = Y + (XT - (xb + (XT - x_gc)) ) / (k + 1 / math.tan(p))
-        return (xb + k * y, y)
-    poly(a2, [on_face(x_gc - 8), on_face(x_gc + 8), (x_gc + 8, 0), (x_gc - 8, 0)], AMBER, alpha=0.5, z=3)   # starts on the mirror
-    a2.plot([XT, XT], [Y, Y - 70], color=MUTED, lw=0.6, ls=(0, (2, 2)), zorder=5)
+    # the reflected beam starts on the stretch of face that the guided beam (the core band) lights, and keeps its
+    # width; it leans TH from vertical in the glass and refracts to th_air in the air gap under the fibre
+    ta = math.radians(th_air)
+    def down(P):                                # follow a reflected ray from P on the face to the chip (y = 0)
+        x1 = P[0] + (P[1] - yb0) * math.tan(math.radians(TH))
+        return [(x1, yb0), (x1 + yb0 * math.tan(ta), 0.0)]
+    F_hi, F_lo = (face_x(Y + 8.2), Y + 8.2), (face_x(Y - 8.2), Y - 8.2)
+    (g_hi, c_hi), (g_lo, c_lo) = down(F_hi), down(F_lo)
+    poly(a2, [F_hi, F_lo, g_lo, c_lo, c_hi, g_hi], AMBER, alpha=0.5, z=3)
+    x_gc = (c_hi[0] + c_lo[0]) / 2
+    _chip(a2, -215, 140, x_gc)
+    a2.plot([XT, XT], [Y, Y - 52], color=MUTED, lw=0.6, ls=(0, (2, 2)), zorder=5)
     callout(a2, (face_x(Y + 20), Y + 20), (70, 175), f"end polished at {phi_pol:.0f}°:\ntotal internal reflection\n(incidence {inc:.0f}° > {crit:.1f}°)", ha="center")
     label(a2, XT - 10, 30, f"{TH:.0f}° from\nvertical", fs=FS_SMALL, ha="right")
-    label(a2, -205, 222, "glass block", fs=FS_SMALL, ha="left")
+    label(a2, -205, 205, "glass block", fs=FS_SMALL, ha="left")
     label(a2, -205, Y + 22, "fibre", fs=FS_SMALL, ha="left")
     callout(a2, (x_gc + 14, -4), (60, -35), "grating coupler", ha="left")
     panel(a2, "b", 0.0, 1.0)

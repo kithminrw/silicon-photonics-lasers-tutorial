@@ -462,13 +462,13 @@
    {
     "key": "pdop",
     "label": "p-doped silicon",
-    "role": "the p side of the modulator's junction",
+    "role": "the p side of the junction",
     "colour": "#f2a89e"
    },
    {
     "key": "ndop",
     "label": "n-doped silicon",
-    "role": "the n side of the modulator's junction",
+    "role": "the n side of the junction",
     "colour": "#9ebcea"
    },
    {
@@ -620,7 +620,7 @@
    {
     "key": "pdop",
     "label": "p-doped silicon",
-    "role": "the p side of the modulator's junction",
+    "role": "the p side of the junction",
     "colour": "#f2a89e"
    },
    {
@@ -632,7 +632,7 @@
    {
     "key": "ndop",
     "label": "n-doped silicon",
-    "role": "the n side of the modulator's junction",
+    "role": "the n side of the junction",
     "colour": "#9ebcea"
    },
    {
@@ -699,7 +699,7 @@
    {
     "key": "pdop",
     "label": "p-doped silicon",
-    "role": "the p side of the modulator's junction",
+    "role": "the p side of the junction",
     "colour": "#f2a89e"
    },
    {
@@ -1329,13 +1329,13 @@
    {
     "key": "pdop",
     "label": "p-doped silicon",
-    "role": "the p side of the modulator's junction",
+    "role": "the p side of the junction",
     "colour": "#f2a89e"
    },
    {
     "key": "ndop",
     "label": "n-doped silicon",
-    "role": "the n side of the modulator's junction",
+    "role": "the n side of the junction",
     "colour": "#9ebcea"
    },
    {
@@ -1414,13 +1414,13 @@
    {
     "key": "pdop",
     "label": "p-doped silicon",
-    "role": "the p side of the modulator's junction",
+    "role": "the p side of the junction",
     "colour": "#f2a89e"
    },
    {
     "key": "ndop",
     "label": "n-doped silicon",
-    "role": "the n side of the modulator's junction",
+    "role": "the n side of the junction",
     "colour": "#9ebcea"
    },
    {
@@ -1642,5 +1642,436 @@
    20.3
   ],
   "credit": "Generic, illustrative device drawn for this tutorial, not from any PDK; thicknesses to scale, lengths cut short."
+ },
+ {
+  "title": "Quantum-dot DFB laser on GaAs (1.3 µm)",
+  "short": "quantum-dot DFB laser",
+  "blurb": "A laterally coupled DFB laser after the open design of Li et al. (2018). Eight layers of InAs quantum dots, each under a 6 nm InGaAs cap and 33 nm of GaAs, sit between Al₀.₃Ga₀.₇As claddings on a GaAs wafer. The ridge is etched to 280 nm above the dots, and a first-order grating, period 194 nm and 135 nm deep, is cut into the floor on both sides of it, where it catches the edges of the mode. The grating needs no regrowth over the aluminium-bearing cladding. Zoom in on the front facet (right-drag or drag with two fingers to move the view there) to see the dots, drawn about 60 nm apart as a cross-section would cut them.",
+  "orbit": "-62deg 66deg 80%",
+  "credit": "Generic, illustrative device drawn for this tutorial after an open-access paper (Li et al., 2018), not any company's product; thicknesses to scale, length and width cut short, ridge width and metals illustrative.",
+  "slug": "qddfb",
+  "file": "stack-qddfb.glb",
+  "kb": 299,
+  "file_x": "stack-qddfb-x.glb",
+  "kb_x": 299,
+  "layers": [
+   {
+    "key": "gaas",
+    "label": "n-GaAs substrate (cut short)",
+    "role": "the GaAs wafer",
+    "colour": "#e0e5ed"
+   },
+   {
+    "key": "nalgaas",
+    "label": "n-Al₀.₃Ga₀.₇As cladding",
+    "role": "confines the light from below and carries the electrons",
+    "colour": "#a8badb"
+   },
+   {
+    "key": "gaasb",
+    "label": "GaAs barriers, 33 nm",
+    "role": "separate the dot layers; p-doped near each layer to help the holes",
+    "colour": "#d1c6ad"
+   },
+   {
+    "key": "ingaas",
+    "label": "InGaAs caps, 6 nm",
+    "role": "a thin well over each dot layer: lowers the strain, red-shifts the dots to 1.3 µm",
+    "colour": "#f99e60"
+   },
+   {
+    "key": "qd",
+    "label": "InAs quantum dots",
+    "role": "the gain: islands about 20 nm wide and 6 nm tall, drawn only at the front facet",
+    "colour": "#d81e19"
+   },
+   {
+    "key": "palgaas",
+    "label": "p-Al₀.₃Ga₀.₇As cladding",
+    "role": "confines the light from above and carries the holes",
+    "colour": "#edbca3"
+   },
+   {
+    "key": "lcg",
+    "label": "first-order grating beside the ridge",
+    "role": "period 194 nm, 135 nm deep: feedback from the edges of the mode",
+    "colour": "#9e667f"
+   },
+   {
+    "key": "bcb",
+    "label": "BCB planarisation",
+    "role": "low-permittivity polymer: flat surface, low pad capacitance",
+    "colour": "#ccdbcc"
+   },
+   {
+    "key": "pgaas",
+    "label": "p++ GaAs contact layer",
+    "role": "heavily doped: a low-resistance contact",
+    "colour": "#51332d"
+   },
+   {
+    "key": "nmetal",
+    "label": "n contact, AuGe/Ni/Au",
+    "role": "injects electrons",
+    "colour": "#dbb25b"
+   },
+   {
+    "key": "pmetal",
+    "label": "p contact, Ti/Pt/Au",
+    "role": "injects holes; ohmic on the p++ InGaAs",
+    "colour": "#f2c154"
+   }
+  ],
+  "size_um": [
+   30.0,
+   16.0,
+   8.74
+  ]
+ },
+ {
+  "title": "Reflective SOA (InP): HR rear facet, angled front",
+  "short": "reflective SOA",
+  "blurb": "The gain chip of the external-cavity laser of Figure 26.4, with the ridge stack of the SOA of Figure 28.1. Light enters and leaves through the front facet, which the ridge meets at 7° under an AR coating, so the coating's residual reflection is thrown out of the waveguide. It is amplified on the way in, reflected by the HR coating on the rear facet, which the ridge meets square, and amplified again on the way out. A bend of 200 µm radius joins the two ends. The coatings are quarter-wave layers for 1550 nm; a real chip is about 1 mm long.",
+  "orbit": "-24deg 58deg 100%",
+  "slug": "rsoa",
+  "file": "stack-rsoa.glb",
+  "kb": 41,
+  "file_x": "stack-rsoa-x.glb",
+  "kb_x": 42,
+  "layers": [
+   {
+    "key": "sub",
+    "label": "n-InP substrate (cut short)",
+    "role": "mechanical support, thinned to about 100 µm",
+    "colour": "#7f8ead"
+   },
+   {
+    "key": "hrlo",
+    "label": "HR coating, Al₂O₃ layers",
+    "role": "quarter-wave low-index layers of the rear mirror",
+    "colour": "#eaedf4"
+   },
+   {
+    "key": "hrhi",
+    "label": "HR coating, amorphous Si layers",
+    "role": "quarter-wave high-index layers: two pairs reflect about 90 %",
+    "colour": "#4c546b"
+   },
+   {
+    "key": "ar",
+    "label": "AR coating",
+    "role": "anti-reflection layers on the facet",
+    "colour": "#72d8ea"
+   },
+   {
+    "key": "ninp",
+    "label": "n-InP buffer and cladding",
+    "role": "confines the light from below and carries the electrons",
+    "colour": "#a8badb"
+   },
+   {
+    "key": "sch",
+    "label": "InGaAsP SCH and barriers",
+    "role": "guides the light onto the wells and feeds them carriers",
+    "colour": "#756038"
+   },
+   {
+    "key": "qw",
+    "label": "quantum wells",
+    "role": "the gain: carriers recombine here and amplify the light",
+    "colour": "#d81e19"
+   },
+   {
+    "key": "pinp",
+    "label": "p-InP cladding",
+    "role": "confines the light from above and carries the holes",
+    "colour": "#edbca3"
+   },
+   {
+    "key": "estop",
+    "label": "InGaAsP etch stop",
+    "role": "stops the ridge etch at a fixed height",
+    "colour": "#7f6642"
+   },
+   {
+    "key": "sin",
+    "label": "SiN passivation",
+    "role": "seals the etched surfaces and insulates them",
+    "colour": "#db9e3f"
+   },
+   {
+    "key": "bcb",
+    "label": "BCB planarisation",
+    "role": "low-permittivity polymer: flat surface, low pad capacitance",
+    "colour": "#ccdbcc"
+   },
+   {
+    "key": "cap",
+    "label": "p++ InGaAs contact layer",
+    "role": "narrow gap and heavy doping: a low-resistance contact",
+    "colour": "#51332d"
+   },
+   {
+    "key": "nmetal",
+    "label": "n contact, AuGe/Ni/Au",
+    "role": "injects electrons",
+    "colour": "#dbb25b"
+   },
+   {
+    "key": "pmetal",
+    "label": "p contact, Ti/Pt/Au",
+    "role": "injects holes; ohmic on the p++ InGaAs",
+    "colour": "#f2c154"
+   }
+  ],
+  "size_um": [
+   81.0,
+   20.0,
+   6.82
+  ],
+  "credit": "Generic, illustrative stack drawn for this tutorial (not any company's process); thicknesses to scale, length and width cut short."
+ },
+ {
+  "title": "Lateral germanium photodiode, butt-coupled",
+  "short": "lateral Ge photodiode",
+  "blurb": "The lateral PIN of Figure 21.1b, of the kind Vivien et al. (2012) built. The strip waveguide ends against a block of germanium 10 µm long, grown selectively in a recess, so the light enters its end face (butt coupling) and is absorbed within a few micrometres. Strips along the two sides of the germanium are implanted p⁺⁺ and n⁺⁺, leaving 1 µm of undoped germanium between them: the field is horizontal and its width is set by lithography, not by the layer thickness. Tungsten plugs land on the doped germanium.",
+  "orbit": "-50deg 62deg 80%",
+  "credit": "Generic, illustrative device drawn for this tutorial after open-access papers; not a device from any foundry's PDK. Thicknesses to scale, lengths cut short, doping and spacings illustrative.",
+  "slug": "gelat",
+  "file": "stack-gelat.glb",
+  "kb": 13,
+  "file_x": "stack-gelat-x.glb",
+  "kb_x": 13,
+  "layers": [
+   {
+    "key": "sisub",
+    "label": "Si substrate (cut short)",
+    "role": "the silicon wafer",
+    "colour": "#9eb2cc"
+   },
+   {
+    "key": "box",
+    "label": "buried oxide, 2 µm",
+    "role": "insulates the waveguide from the substrate, thermally too",
+    "colour": "#8cbff2"
+   },
+   {
+    "key": "si",
+    "label": "silicon waveguide",
+    "role": "carries the light outside the gain section",
+    "colour": "#7793c1"
+   },
+   {
+    "key": "cladx",
+    "label": "oxide cladding, 2.3 µm",
+    "role": "deposited oxide; the trenches cut through it and the BOX",
+    "colour": "#8cbff2"
+   },
+   {
+    "key": "pge",
+    "label": "p++ germanium",
+    "role": "implanted into the germanium: one side of the lateral PIN",
+    "colour": "#d85b51"
+   },
+   {
+    "key": "gei",
+    "label": "germanium, undoped",
+    "role": "absorbs 1550 nm light; the field across it collects the carriers",
+    "colour": "#72757f"
+   },
+   {
+    "key": "nge2",
+    "label": "n++ germanium",
+    "role": "implanted into the germanium: the other side",
+    "colour": "#4c7acc"
+   },
+   {
+    "key": "wplug",
+    "label": "tungsten contacts and vias",
+    "role": "vertical plugs from silicon and germanium to the metal levels",
+    "colour": "#b7bcc6"
+   },
+   {
+    "key": "metal1",
+    "label": "metal 1",
+    "role": "first interconnect level",
+    "colour": "#edbc5b"
+   }
+  ],
+  "size_um": [
+   8.0,
+   17.5,
+   6.4
+  ]
+ },
+ {
+  "title": "Silicon-contacted germanium fin photodiode",
+  "short": "Si-contacted Ge photodiode",
+  "blurb": "A lateral PIN with no metal on the germanium, the silicon-contacted type of Chen et al. (2016). A taper widens the strip waveguide onto a silicon pad, and an undoped germanium fin 0.8 µm wide is grown in a trench along its centre, so the light runs into the fin's end. The silicon walls of the trench are doped p on one side and n on the other, with p⁺⁺ and n⁺⁺ strips further out under the plugs. The field crosses the narrow fin sideways, so the carriers have little distance to go, and keeping the contacts off the germanium lowers the optical loss and the capacitance.",
+  "orbit": "-50deg 62deg 80%",
+  "credit": "Generic, illustrative device drawn for this tutorial after open-access papers; not a device from any foundry's PDK. Thicknesses to scale, lengths cut short, doping and spacings illustrative.",
+  "slug": "gesic",
+  "file": "stack-gesic.glb",
+  "kb": 16,
+  "file_x": "stack-gesic-x.glb",
+  "kb_x": 16,
+  "layers": [
+   {
+    "key": "sisub",
+    "label": "Si substrate (cut short)",
+    "role": "the silicon wafer",
+    "colour": "#9eb2cc"
+   },
+   {
+    "key": "box",
+    "label": "buried oxide, 2 µm",
+    "role": "insulates the waveguide from the substrate, thermally too",
+    "colour": "#8cbff2"
+   },
+   {
+    "key": "si",
+    "label": "silicon waveguide",
+    "role": "carries the light outside the gain section",
+    "colour": "#7793c1"
+   },
+   {
+    "key": "pdop",
+    "label": "p-doped silicon",
+    "role": "the p side of the junction",
+    "colour": "#f2a89e"
+   },
+   {
+    "key": "ndop",
+    "label": "n-doped silicon",
+    "role": "the n side of the junction",
+    "colour": "#9ebcea"
+   },
+   {
+    "key": "pp",
+    "label": "p++ silicon",
+    "role": "heavily doped: a low-resistance path to the contacts",
+    "colour": "#d85b51"
+   },
+   {
+    "key": "nn",
+    "label": "n++ silicon",
+    "role": "heavily doped: a low-resistance path to the contacts",
+    "colour": "#4c7acc"
+   },
+   {
+    "key": "cladx",
+    "label": "oxide cladding, 2.3 µm",
+    "role": "deposited oxide; the trenches cut through it and the BOX",
+    "colour": "#8cbff2"
+   },
+   {
+    "key": "gei",
+    "label": "germanium, undoped",
+    "role": "absorbs 1550 nm light; the field across it collects the carriers",
+    "colour": "#72757f"
+   },
+   {
+    "key": "wplug",
+    "label": "tungsten contacts and vias",
+    "role": "vertical plugs from silicon and germanium to the metal levels",
+    "colour": "#b7bcc6"
+   },
+   {
+    "key": "metal1",
+    "label": "metal 1",
+    "role": "first interconnect level",
+    "colour": "#edbc5b"
+   }
+  ],
+  "size_um": [
+   9.2,
+   24.0,
+   6.4
+  ]
+ },
+ {
+  "title": "Germanium-on-silicon avalanche photodiode",
+  "short": "Ge/Si APD",
+  "blurb": "A waveguide SACM APD with lateral multiplication regions, the type Martinez et al. (2016) built, and Section 21.5's way of combining the two materials. The light is absorbed in undoped germanium on a silicon charge layer, which keeps the field in the germanium low. The holes leave through the p⁺⁺ germanium cap; the electrons drop into the silicon and cross a 0.4 µm undoped gap to the n⁺⁺ strips on either side, where the high field multiplies them. Silicon's small ionisation ratio, k ≈ 0.1, keeps the excess noise low.",
+  "orbit": "-50deg 62deg 80%",
+  "credit": "Generic, illustrative device drawn for this tutorial after open-access papers; not a device from any foundry's PDK. Thicknesses to scale, lengths cut short, doping and spacings illustrative.",
+  "slug": "geapd",
+  "file": "stack-geapd.glb",
+  "kb": 18,
+  "file_x": "stack-geapd-x.glb",
+  "kb_x": 18,
+  "layers": [
+   {
+    "key": "sisub",
+    "label": "Si substrate (cut short)",
+    "role": "the silicon wafer",
+    "colour": "#9eb2cc"
+   },
+   {
+    "key": "box",
+    "label": "buried oxide, 2 µm",
+    "role": "insulates the waveguide from the substrate, thermally too",
+    "colour": "#8cbff2"
+   },
+   {
+    "key": "si",
+    "label": "silicon waveguide",
+    "role": "carries the light outside the gain section",
+    "colour": "#7793c1"
+   },
+   {
+    "key": "charge",
+    "label": "p charge layer (silicon)",
+    "role": "a thin sheet of acceptors that sets where the field is high",
+    "colour": "#f9c68e"
+   },
+   {
+    "key": "mult",
+    "label": "multiplication gap, undoped silicon",
+    "role": "about 400 kV/cm: electrons gain enough energy to ionise and multiply",
+    "colour": "#f7f7e5"
+   },
+   {
+    "key": "nn",
+    "label": "n++ silicon",
+    "role": "heavily doped: a low-resistance path to the contacts",
+    "colour": "#4c7acc"
+   },
+   {
+    "key": "cladx",
+    "label": "oxide cladding, 2.3 µm",
+    "role": "deposited oxide; the trenches cut through it and the BOX",
+    "colour": "#8cbff2"
+   },
+   {
+    "key": "gei",
+    "label": "germanium, undoped",
+    "role": "absorbs 1550 nm light; the field across it collects the carriers",
+    "colour": "#72757f"
+   },
+   {
+    "key": "pgecap",
+    "label": "p++ germanium cap",
+    "role": "the top contact: collects the holes",
+    "colour": "#d85b51"
+   },
+   {
+    "key": "wplug",
+    "label": "tungsten contacts and vias",
+    "role": "vertical plugs from silicon and germanium to the metal levels",
+    "colour": "#b7bcc6"
+   },
+   {
+    "key": "metal1",
+    "label": "metal 1",
+    "role": "first interconnect level",
+    "colour": "#edbc5b"
+   }
+  ],
+  "size_um": [
+   9.2,
+   24.0,
+   6.4
+  ]
  }
 ]

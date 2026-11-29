@@ -22,6 +22,15 @@ stacks the chapters already use, so that the 3D views and the 2D figures agree:
           0 V, p++ and n++ contact strips from 1.2 um, tungsten plugs and two metal-1 electrodes.
   ge      vertical PIN germanium photodiode of Worked Example 21.1: a strip waveguide tapering onto a p-doped silicon pad,
           germanium 3.8 um x 0.5 um and 15 um long with an n++ cap, p++ silicon contacts at the sides, plugs and metal 1.
+  qddfb   1.3 um quantum-dot laterally coupled DFB laser on GaAs after Li et al. (2018, open access): 8 InAs dot layers
+          under 6 nm InGaAs caps, 33 nm GaAs barriers, Al0.3Ga0.7As claddings, a first-order grating (194 nm) etched
+          beside a ridge that stops 280 nm above the dots; the dots themselves are drawn only at the front facet.
+  rsoa    reflective SOA, the gain chip of Figure 26.4: the SOA ridge stack on a 200 um bend, square to an HR-coated
+          rear facet (two Al2O3/a-Si quarter-wave pairs) and at 7 degrees to the AR-coated front facet.
+  gelat   lateral PIN germanium photodiode butt-coupled to a strip (the type of Vivien et al., 2012): p++ and n++
+          germanium along its sides, 1 um undoped between them, plugs on the germanium.
+  gesic   silicon-contacted germanium fin photodiode (the type of Chen et al., 2016): no metal on the germanium.
+  geapd   waveguide SACM avalanche photodiode with lateral multiplication gaps (the type of Martinez et al., 2016).
   vcsel   oxide-aperture VCSEL of Figure 24.6, cut open: 34-pair n-DBR and 20-pair p-DBR (AlGaAs, n = 3.52 / 3.05 at
           850 nm, quarter-wave layers), a one-wavelength cavity with three 8 nm wells, a 30 nm AlAs layer oxidised
           to a 6 um aperture, a 20 um mesa and a ring contact.
@@ -41,7 +50,7 @@ import pathlib
 
 import numpy as np
 import trimesh
-from shapely.geometry import Polygon, Point, box as sbox
+from shapely.geometry import LineString, Polygon, Point, box as sbox
 from trimesh.visual.material import PBRMaterial
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
@@ -78,8 +87,8 @@ MAT = {
     "alox":    ("aluminium oxide (oxidised AlAs)", (0.99, 0.98, 0.93, 1.0), 0.0, "insulating ring: funnels current and light into the aperture"),
     "alas":    ("AlAs aperture (unoxidised)", (0.35, 0.62, 0.86, 1.0), 0.05, "the 6 µm conducting disc left in the middle"),
 
-    "pdop":    ("p-doped silicon", (0.95, 0.66, 0.62, 1.0), 0.05, "the p side of the modulator's junction"),
-    "ndop":    ("n-doped silicon", (0.62, 0.74, 0.92, 1.0), 0.05, "the n side of the modulator's junction"),
+    "pdop":    ("p-doped silicon", (0.95, 0.66, 0.62, 1.0), 0.05, "the p side of the junction"),
+    "ndop":    ("n-doped silicon", (0.62, 0.74, 0.92, 1.0), 0.05, "the n side of the junction"),
     "pp":      ("p++ silicon", (0.85, 0.36, 0.32, 1.0), 0.05, "heavily doped: a low-resistance path to the contacts"),
     "nn":      ("n++ silicon", (0.30, 0.48, 0.80, 1.0), 0.05, "heavily doped: a low-resistance path to the contacts"),
     "ge":      ("germanium", (0.45, 0.46, 0.50, 1.0), 0.1, "absorbs 1550 nm light: the photodiode"),
@@ -94,6 +103,24 @@ MAT = {
     "dep":     ("depletion region", (0.97, 0.97, 0.90, 1.0), 0.05, "69 nm wide at 0 V, 123 nm at 2 V: where the carriers are swept out"),
     "gei":     ("germanium, undoped", (0.45, 0.46, 0.50, 1.0), 0.1, "absorbs 1550 nm light; the field across it collects the carriers"),
     "nge":     ("n++ germanium cap", (0.30, 0.48, 0.80, 1.0), 0.05, "the top contact of the vertical PIN"),
+
+    # quantum-dot DFB laser on GaAs
+    "nalgaas": ("n-Al₀.₃Ga₀.₇As cladding", (0.66, 0.73, 0.86, 1.0), 0.05, "confines the light from below and carries the electrons"),
+    "palgaas": ("p-Al₀.₃Ga₀.₇As cladding", (0.93, 0.74, 0.64, 1.0), 0.05, "confines the light from above and carries the holes"),
+    "gaasb":   ("GaAs barriers, 33 nm", (0.82, 0.78, 0.68, 1.0), 0.05, "separate the dot layers; p-doped near each layer to help the holes"),
+    "ingaas":  ("InGaAs caps, 6 nm", (0.98, 0.62, 0.38, 1.0), 0.05, "a thin well over each dot layer: lowers the strain, red-shifts the dots to 1.3 µm"),
+    "qd":      ("InAs quantum dots", (0.85, 0.12, 0.10, 1.0), 0.05, "the gain: islands about 20 nm wide and 6 nm tall, drawn only at the front facet"),
+    "lcg":     ("first-order grating beside the ridge", (0.62, 0.40, 0.50, 1.0), 0.05, "period 194 nm, 135 nm deep: feedback from the edges of the mode"),
+    "pgaas":   ("p++ GaAs contact layer", (0.32, 0.20, 0.18, 1.0), 0.05, "heavily doped: a low-resistance contact"),
+    # reflective SOA
+    "hrlo":    ("HR coating, Al₂O₃ layers", (0.92, 0.93, 0.96, 0.85), 0.0, "quarter-wave low-index layers of the rear mirror"),
+    "hrhi":    ("HR coating, amorphous Si layers", (0.30, 0.33, 0.42, 0.95), 0.1, "quarter-wave high-index layers: two pairs reflect about 90 %"),
+    # more germanium photodiodes
+    "pge":     ("p++ germanium", (0.85, 0.36, 0.32, 1.0), 0.05, "implanted into the germanium: one side of the lateral PIN"),
+    "nge2":    ("n++ germanium", (0.30, 0.48, 0.80, 1.0), 0.05, "implanted into the germanium: the other side"),
+    "pgecap":  ("p++ germanium cap", (0.85, 0.36, 0.32, 1.0), 0.05, "the top contact: collects the holes"),
+    "charge":  ("p charge layer (silicon)", (0.98, 0.78, 0.56, 1.0), 0.05, "a thin sheet of acceptors that sets where the field is high"),
+    "mult":    ("multiplication gap, undoped silicon", (0.97, 0.97, 0.90, 1.0), 0.05, "about 400 kV/cm: electrons gain enough energy to ionise and multiply"),
 }
 
 
@@ -258,7 +285,8 @@ def hetero():
     for s in (-1, 1):
         wall = Polygon([(0, s * 1.5), (XG, s * 1.5), (L, s * wm(L) / 2), (L, s * (wm(L) / 2 + t)), (XG, s * (1.5 + t)), (0, s * (1.5 + t))])
         m.prism(wall, z, zc, "sin", 8)
-        m.box(0, L, *sorted((s * (1.5 + t), s * 3.4)), z, z + t, "sin", 8)
+        floor = Polygon([(0, s * (1.5 + t)), (XG, s * (1.5 + t)), (L, s * (wm(L) / 2 + t)), (L, s * 3.4), (0, s * 3.4)])
+        m.prism(floor, z, z + t, "sin", 8)                                 # follows the mesa wall along the taper
         m.box(0, XG - 1, *sorted((s * 3.6, s * 5.6)), z, z + 0.5, "nmetal", 9)
     m.box(0, XG - 1, -1.4, 1.4, zc, zc + 0.4, "pmetal", 9)
     return m.export(0.8, dict(
@@ -452,8 +480,8 @@ def pn():
     for xm in (-1.7, 1.7):
         y = 1.0
         while y <= Y1 - 1.0 + 1e-9:
-            m.box(xm - 0.11, xm + 0.11, y - 0.11, y + 0.11, SLAB, M1[0], "wplug", 4); y += 2.0
-        m.box(xm - 0.6, xm + 0.6, Y0, Y1, M1[0], M1[1], "metal1", 5)
+            m.box(xm - 0.11, xm + 0.11, y - 0.11, y + 0.11, SLAB, M1[0], "wplug", 3); y += 2.0
+        m.box(xm - 0.6, xm + 0.6, Y0, Y1, M1[0], M1[1], "metal1", 3)     # plugs and metal stay in their cladding
     m.prism(area, T, CL, "cladx", 3)
     return m.export(0.7, dict(
         title="Depletion-mode PN phase shifter", short="PN phase shifter",
@@ -479,29 +507,240 @@ def gepd():
         while y <= yb + 1e-9:
             m.box(xm - 0.11, xm + 0.11, y - 0.11, y + 0.11, z0, M1[0], "wplug", 4); y += 2.0
     for xa, xb in ((-3.55, -2.55), (2.55, 3.55), (-0.6, 0.6)):
-        m.box(xa, xb, 4.5 if xb < 0 or xa > 0 else 6.5, 21.5 if xb < 0 or xa > 0 else 19.5, M1[0], M1[1], "metal1", 5)
-    area = sbox(X0, Y0, X1, Y1)
+        m.box(xa, xb, 4.5 if xb < 0 or xa > 0 else 6.5, 21.5 if xb < 0 or xa > 0 else 19.5, M1[0], M1[1], "metal1", 4)
+    area = sbox(X0, Y0, X1, Y1)                      # the cladding lifts as one piece with its plugs and metal
     si = feed.union(sbox(-3.55, 4.0, 3.55, 22.0))
-    m.prism(area.difference(si), 0.0, T, "cladx", 6)
-    m.prism(area.difference(sbox(-1.9, 5.5, 1.9, 20.5)), T, T + 0.5, "cladx", 6)
-    m.prism(area, T + 0.5, CL, "cladx", 6)
+    m.prism(area.difference(si), 0.0, T, "cladx", 4)
+    m.prism(area.difference(sbox(-1.9, 5.5, 1.9, 20.5)), T, T + 0.5, "cladx", 4)
+    m.prism(area, T + 0.5, CL, "cladx", 4)
     return m.export(0.7, dict(
         title="Vertical germanium photodiode", short="Ge photodiode",
         blurb="The PIN of Worked Example 21.1: a strip waveguide tapers onto a p-doped silicon pad, and on it sits germanium 3.8 µm wide, 0.5 µm thick and 15 µm long, undoped except for an n++ cap. The light leaks up into the germanium along its length and is absorbed (89.5 % in 15 µm, Figure 21.1c); the field across its thickness sweeps the carriers to the n++ cap above and to the p++ silicon strips at the sides, which tungsten plugs connect to metal 1.",
         orbit="-50deg 62deg 80%"))
 
 
+# ------------------------------------------------------------------------------------------------ more lasers and amplifiers
+def _dot(x0, y0, z0, b=0.018, top=0.008, h=0.006):
+    """A quantum dot: a truncated square pyramid, base b, top face 'top', height h, its base corner at (x0, y0, z0)."""
+    m = trimesh.creation.box(extents=[b, b, h])
+    v = m.vertices.copy(); up = v[:, 2] > 0
+    v[up, 0] *= top / b; v[up, 1] *= top / b
+    m.vertices = v
+    m.apply_translation([x0 + b / 2, y0 + b / 2, z0 + h / 2])
+    return m
+
+
+def qddfb():
+    """1.3 um quantum-dot laterally coupled DFB laser on GaAs, after Li et al. (Nanoscale Res. Lett. 13:267, 2018, CC BY):
+    8 x (2.7 ML InAs dots under a 6 nm InGaAs cap, 33 nm GaAs barriers), Al0.3Ga0.7As claddings (2.8 um n, 1.8 um p),
+    the ridge etched to 280 nm above the dots and a first-order grating (194 nm, 135 nm deep) etched into the floor
+    beside it. Ridge width (3 um), contact layer, BCB and metals illustrative."""
+    m = Model("qddfb")
+    L, Y, RW, PER, GW = 30.0, 8.0, 3.0, 0.194, 1.5           # length, half width, ridge, grating period, grating width per side
+    m.box(0, L, -Y, Y, -6.1, -5.8, "nmetal", 0)
+    m.box(0, L, -Y, Y, -5.8, -2.8, "gaas", 1)
+    m.box(0, L, -Y, Y, -2.8, 0.0, "nalgaas", 2)
+    z = 0.0
+    m.box(0, L, -Y, Y, z, z + 0.033, "gaasb", 3); z += 0.033
+    for k in range(8):                                          # dot layers: the dots are drawn at the front facet only
+        m.box(0, L, -Y, Y, z, z + 0.006, "ingaas", 3)
+        y = -2.2
+        while y < 2.2:
+            m.add(_dot(-0.004, y + (0.02 if k % 2 else 0.0), z), "qd", 3); y += 0.06
+        z += 0.006
+        m.box(0, L, -Y, Y, z, z + 0.033, "gaasb", 3); z += 0.033
+    zq = z                                                      # top of the active region, 0.345 um
+    zf, zg = zq + 0.280, zq + 0.280 - 0.135                     # etched floor; bottom of the grating grooves
+    m.box(0, L, -Y, Y, zq, zg, "palgaas", 4)
+    for sgn in (-1, 1):
+        a, b = sorted((sgn * RW / 2, sgn * (RW / 2 + GW)))
+        x = 0.0
+        while x < L - 1e-9:                                     # teeth (half the period) and grooves filled with BCB
+            m.box(x, min(x + PER / 2, L), a, b, zg, zf, "lcg", 4)
+            m.box(x + PER / 2, min(x + PER, L), a, b, zg, zf, "bcb", 6)
+            x += PER
+        a, b = sorted((sgn * (RW / 2 + GW), sgn * Y))
+        m.box(0, L, a, b, zg, zf, "palgaas", 4)
+    m.box(0, L, -RW / 2, RW / 2, zg, zf, "palgaas", 4)
+    ztop = zq + 1.8
+    m.box(0, L, -RW / 2, RW / 2, zf, ztop, "palgaas", 5)
+    m.box(0, L, -RW / 2, RW / 2, ztop, ztop + 0.2, "pgaas", 5); ztop += 0.2
+    for sgn in (-1, 1):
+        m.box(0, L, *sorted((sgn * RW / 2, sgn * Y)), zf, ztop, "bcb", 6)
+    m.box(0, L, -1.4, 1.4, ztop, ztop + 0.3, "pmetal", 7)
+    m.box(14, L, 1.4, 6.5, ztop, ztop + 0.3, "pmetal", 7)      # arm towards a bond pad on the BCB
+    return m.export(0.8, dict(
+        title="Quantum-dot DFB laser on GaAs (1.3 µm)", short="quantum-dot DFB laser",
+        blurb="A laterally coupled DFB laser after the open design of Li et al. (2018). Eight layers of InAs quantum dots, each under a 6 nm InGaAs cap and 33 nm of GaAs, sit between Al₀.₃Ga₀.₇As claddings on a GaAs wafer. The ridge is etched to 280 nm above the dots, and a first-order grating, period 194 nm and 135 nm deep, is cut into the floor on both sides of it, where it catches the edges of the mode. The grating needs no regrowth over the aluminium-bearing cladding. Zoom in on the front facet (right-drag or drag with two fingers to move the view there) to see the dots, drawn about 60 nm apart as a cross-section would cut them.",
+        orbit="-62deg 66deg 80%",
+        credit="Generic, illustrative device drawn for this tutorial after an open-access paper (Li et al., 2018), not any company's product; thicknesses to scale, length and width cut short, ridge width and metals illustrative."))
+
+
+def rsoa():
+    """Reflective SOA, the gain chip of Figure 26.4: the ridge stack of the SOA (Figure 28.1) on a curved path that
+    meets the HR-coated rear facet square and the AR-coated front facet at 7 degrees. About 1 mm long, cut to 80 um."""
+    m = Model("rsoa")
+    L, Y, RW, ANG, R = 80.0, 10.0, 2.5, 7.0, 200.0
+    a = math.radians(ANG)
+    pts = [(-2.0, -3.0), (30.0, -3.0)]
+    for t in np.linspace(0, a, 25)[1:]:                         # the bend: radius 200 um, through 7 degrees
+        pts.append((30.0 + R * math.sin(t), -3.0 + R * (1 - math.cos(t))))
+    xe, ye = pts[-1]
+    pts.append((L + 3.0, ye + (L + 3.0 - xe) * math.tan(a)))
+    chip = sbox(0, -Y, L, Y)
+    ridge = LineString(pts).buffer(RW / 2, cap_style=2, join_style=2).intersection(chip)
+    m.box(0, L, -Y, Y, -4.4, -4.0, "nmetal", 0)
+    m.box(0, L, -Y, Y, -4.0, -0.5, "sub", 1)
+    m.box(0, L, -Y, Y, -0.5, 0.0, "ninp", 2)
+    zt = sch_mqw(m, 0, L, -Y, Y, 0.0, 3)
+    zr = zt + 0.33
+    m.box(0, L, -Y, Y, zt, zr, "pinp", 4)
+    m.box(0, L, -Y, Y, zr, zr + 0.02, "estop", 4); zr += 0.02
+    ztop = zt + 1.80
+    m.prism(ridge, zr, ztop, "pinp", 5)
+    m.prism(ridge, ztop, ztop + 0.15, "cap", 5); ztop += 0.15
+    t = 0.2
+    floor = chip.difference(ridge)
+    m.prism(floor, zr, zr + t, "sin", 6)
+    walls = ridge.buffer(t, join_style=2).intersection(chip).difference(ridge)
+    m.prism(walls, zr + t, ztop, "sin", 6)
+    m.prism(floor.difference(ridge.buffer(t, join_style=2)), zr + t, ztop, "bcb", 7)
+    pm = LineString(pts).buffer(2.5, cap_style=2, join_style=2).intersection(sbox(3.0, -Y, L - 4.0, Y))
+    m.prism(pm, ztop, ztop + 0.3, "pmetal", 8)
+    # rear facet: two quarter-wave pairs at 1550 nm (Al2O3 n = 1.62, a-Si n = 3.5); front facet: AR coating
+    x = 0.0
+    for k in range(2):
+        m.box(x - 0.239, x, -Y, Y, -4.0, ztop, "hrlo", 9); x -= 0.239
+        m.box(x - 0.111, x, -Y, Y, -4.0, ztop, "hrhi", 9); x -= 0.111
+    m.box(L, L + 0.27, -Y, Y, -4.0, ztop, "ar", 9)
+    return m.export(0.9, dict(
+        title="Reflective SOA (InP): HR rear facet, angled front", short="reflective SOA",
+        blurb="The gain chip of the external-cavity laser of Figure 26.4, with the ridge stack of the SOA of Figure 28.1. Light enters and leaves through the front facet, which the ridge meets at 7° under an AR coating, so the coating's residual reflection is thrown out of the waveguide. It is amplified on the way in, reflected by the HR coating on the rear facet, which the ridge meets square, and amplified again on the way out. A bend of 200 µm radius joins the two ends. The coatings are quarter-wave layers for 1550 nm; a real chip is about 1 mm long.",
+        orbit="-24deg 58deg 100%"))
+
+
+# ------------------------------------------------------------------------------------------------ more germanium photodiodes
+def _soi_pd_base(m, X0, X1, Y0, Y1):
+    m.box(X0, X1, Y0, Y1, -3.0, -2.0, "sisub", 0)
+    m.box(X0, X1, Y0, Y1, -2.0, 0.0, "box", 1)
+
+
+def _plug_row(m, xm, ya, yb, z0, z1, grp, step=2.0, w=0.22):
+    y = ya
+    while y <= yb + 1e-9:
+        m.box(xm - w / 2, xm + w / 2, y - w / 2, y + w / 2, z0, z1, "wplug", grp); y += step
+
+
+PD_CREDIT = ("Generic, illustrative device drawn for this tutorial after open-access papers; not a device from any "
+             "foundry's PDK. Thicknesses to scale, lengths cut short, doping and spacings illustrative.")
+
+
+def gelat():
+    """Lateral PIN in germanium, butt-coupled (the type of Vivien et al., Opt. Express 20:1096, 2012): germanium in a
+    recess at the end of a strip waveguide, p++ and n++ implanted along its sides, metal on the germanium."""
+    m = Model("gelat")
+    X0, X1, Y0, Y1 = -4.0, 4.0, 0.0, 17.5
+    T, M1, CL = 0.22, (2.6, 3.2), 3.4
+    GW, GL, YG, ZR, TG = 4.0, 10.0, 5.0, 0.05, 0.55              # Ge width, length, start; recess floor; Ge top
+    _soi_pd_base(m, X0, X1, Y0, Y1)
+    m.box(-0.25, 0.25, Y0, YG, 0.0, T, "si", 2)                 # the feeding strip ends against the germanium
+    m.box(-GW / 2 - 0.5, GW / 2 + 0.5, YG, YG + GL + 0.5, 0.0, ZR, "si", 2)   # seed silicon left under the recess
+    for xa, xb, mat in ((-2.0, -1.0, "pge"), (-1.0, 1.0, "gei"), (1.0, 2.0, "nge2")):
+        m.box(xa, xb, YG, YG + GL, ZR, TG, mat, 3)
+    for xm, ya, yb in ((-1.5, YG + 1.0, YG + GL - 1.0), (1.5, YG + 1.0, YG + GL - 1.0)):
+        _plug_row(m, xm, ya, yb, TG, M1[0], 4)
+        m.box(xm - 0.5, xm + 0.5, YG + 0.5, YG + GL - 0.5, M1[0], M1[1], "metal1", 4)
+    area = sbox(X0, Y0, X1, Y1)
+    strip = sbox(-0.25, Y0, 0.25, YG)
+    seed = sbox(-GW / 2 - 0.5, YG, GW / 2 + 0.5, YG + GL + 0.5)
+    ge = sbox(-GW / 2, YG, GW / 2, YG + GL)
+    m.prism(area.difference(strip).difference(seed), 0.0, ZR, "cladx", 4)
+    m.prism(area.difference(strip).difference(ge), ZR, T, "cladx", 4)
+    m.prism(area.difference(ge), T, TG, "cladx", 4)
+    m.prism(area, TG, CL, "cladx", 4)
+    return m.export(0.7, dict(
+        title="Lateral germanium photodiode, butt-coupled", short="lateral Ge photodiode",
+        blurb="The lateral PIN of Figure 21.1b, of the kind Vivien et al. (2012) built. The strip waveguide ends against a block of germanium 10 µm long, grown selectively in a recess, so the light enters its end face (butt coupling) and is absorbed within a few micrometres. Strips along the two sides of the germanium are implanted p⁺⁺ and n⁺⁺, leaving 1 µm of undoped germanium between them: the field is horizontal and its width is set by lithography, not by the layer thickness. Tungsten plugs land on the doped germanium.",
+        orbit="-50deg 62deg 80%", credit=PD_CREDIT))
+
+
+def gesic():
+    """Silicon-contacted lateral PIN (the type of Chen et al., Opt. Express 24:4622, 2016): an undoped germanium fin
+    grown in a trench in the silicon, whose doped walls are the contacts; no metal touches the germanium. The fin
+    geometry is illustrative."""
+    m = Model("gesic")
+    X0, X1, Y0, Y1 = -4.6, 4.6, 0.0, 24.0
+    T, M1, CL = 0.22, (2.6, 3.2), 3.4
+    FW, ZF, TG, YG, YE = 0.8, 0.05, 0.50, 5.0, 20.0             # fin width, trench floor, fin top, fin start and end
+    _soi_pd_base(m, X0, X1, Y0, Y1)
+    feed = Polygon([(-0.25, 0.0), (0.25, 0.0), (0.25, 1.0), (2.0, 4.0), (-2.0, 4.0), (-0.25, 1.0)])
+    m.prism(feed, 0.0, T, "si", 2)
+    m.box(-2.0, 2.0, 4.0, YG, 0.0, T, "si", 2)
+    m.box(-FW / 2, FW / 2, YG, YE, 0.0, ZF, "si", 2)            # seed under the fin
+    m.box(-2.0, -FW / 2, YG, YE, 0.0, T, "pdop", 2); m.box(FW / 2, 2.0, YG, YE, 0.0, T, "ndop", 2)
+    m.box(-3.6, -2.0, YG, YE, 0.0, T, "pp", 2); m.box(2.0, 3.6, YG, YE, 0.0, T, "nn", 2)
+    m.box(-FW / 2, FW / 2, YG, YE, ZF, TG, "gei", 3)
+    for xm in (-2.8, 2.8):
+        _plug_row(m, xm, YG + 1.0, YE - 1.0, T, M1[0], 4)
+        m.box(xm - 0.6, xm + 0.6, YG + 0.5, YE - 0.5, M1[0], M1[1], "metal1", 4)
+    area = sbox(X0, Y0, X1, Y1)
+    si = feed.union(sbox(-2.0, 4.0, 2.0, YG)).union(sbox(-3.6, YG, 3.6, YE))
+    fin = sbox(-FW / 2, YG, FW / 2, YE)
+    m.prism(area.difference(si), 0.0, T, "cladx", 4)
+    m.prism(area.difference(fin), T, TG, "cladx", 4)
+    m.prism(area, TG, CL, "cladx", 4)
+    return m.export(0.7, dict(
+        title="Silicon-contacted germanium fin photodiode", short="Si-contacted Ge photodiode",
+        blurb="A lateral PIN with no metal on the germanium, the silicon-contacted type of Chen et al. (2016). A taper widens the strip waveguide onto a silicon pad, and an undoped germanium fin 0.8 µm wide is grown in a trench along its centre, so the light runs into the fin's end. The silicon walls of the trench are doped p on one side and n on the other, with p⁺⁺ and n⁺⁺ strips further out under the plugs. The field crosses the narrow fin sideways, so the carriers have little distance to go, and keeping the contacts off the germanium lowers the optical loss and the capacitance.",
+        orbit="-50deg 62deg 80%", credit=PD_CREDIT))
+
+
+def geapd():
+    """Waveguide Ge-on-Si SACM APD with lateral multiplication regions (the type of Martinez et al., Opt. Express
+    24:19072, 2016): undoped germanium on a p charge layer, undoped silicon gaps either side where the electrons
+    multiply, n++ silicon beyond, a p++ germanium cap on top."""
+    m = Model("geapd")
+    X0, X1, Y0, Y1 = -4.6, 4.6, 0.0, 24.0
+    T, M1, CL = 0.22, (2.6, 3.2), 3.4
+    GW, GAP, YG, YE = 2.0, 0.4, 5.5, 20.5
+    _soi_pd_base(m, X0, X1, Y0, Y1)
+    feed = Polygon([(-0.25, 0.0), (0.25, 0.0), (0.25, 1.5), (GW / 2, 4.0), (-GW / 2, 4.0), (-0.25, 1.5)])
+    m.prism(feed, 0.0, T, "si", 2)
+    m.box(-GW / 2, GW / 2, 4.0, YE + 0.5, 0.0, T, "charge", 2)
+    for sgn in (-1, 1):
+        m.box(*sorted((sgn * GW / 2, sgn * (GW / 2 + GAP))), 4.0, YE + 0.5, 0.0, T, "mult", 2)
+        m.box(*sorted((sgn * (GW / 2 + GAP), sgn * (GW / 2 + GAP + 1.4))), 4.0, YE + 0.5, 0.0, T, "nn", 2)
+    m.box(-GW / 2 + 0.05, GW / 2 - 0.05, YG, YE, T, T + 0.42, "gei", 3)
+    m.box(-GW / 2 + 0.10, GW / 2 - 0.10, YG, YE, T + 0.42, T + 0.5, "pgecap", 3)
+    xn = GW / 2 + GAP + 0.7
+    for xm, z0, ya, yb in ((-xn, T, YG, YE), (xn, T, YG, YE), (0.0, T + 0.5, YG + 1.5, YE - 1.5)):
+        _plug_row(m, xm, ya, yb, z0, M1[0], 4)
+        m.box(xm - 0.5, xm + 0.5, ya - 0.5, yb + 0.5, M1[0], M1[1], "metal1", 4)
+    area = sbox(X0, Y0, X1, Y1)
+    w = GW / 2 + GAP + 1.4
+    si = feed.union(sbox(-w, 4.0, w, YE + 0.5))
+    ge = sbox(-GW / 2 + 0.05, YG, GW / 2 - 0.05, YE)
+    m.prism(area.difference(si), 0.0, T, "cladx", 4)
+    m.prism(area.difference(ge), T, T + 0.5, "cladx", 4)
+    m.prism(area, T + 0.5, CL, "cladx", 4)
+    return m.export(0.7, dict(
+        title="Germanium-on-silicon avalanche photodiode", short="Ge/Si APD",
+        blurb="A waveguide SACM APD with lateral multiplication regions, the type Martinez et al. (2016) built, and Section 21.5's way of combining the two materials. The light is absorbed in undoped germanium on a silicon charge layer, which keeps the field in the germanium low. The holes leave through the p⁺⁺ germanium cap; the electrons drop into the silicon and cross a 0.4 µm undoped gap to the n⁺⁺ strips on either side, where the high field multiplies them. Silicon's small ionisation ratio, k ≈ 0.1, keeps the excess noise low.",
+        orbit="-50deg 62deg 80%", credit=PD_CREDIT))
+
+
 if __name__ == "__main__":
     import sys
     OUT.mkdir(parents=True, exist_ok=True)
-    ALL = {"ridge": ridge, "bh": bh, "hetero": hetero, "soa": soa, "vcsel": vcsel, "soi": soi, "heater": heater, "pn": pn, "ge": gepd}
+    ALL = {"ridge": ridge, "bh": bh, "hetero": hetero, "soa": soa, "vcsel": vcsel, "soi": soi, "heater": heater, "pn": pn, "ge": gepd,
+           "qddfb": qddfb, "rsoa": rsoa, "gelat": gelat, "gesic": gesic, "geapd": geapd}
     names = sys.argv[1:] or list(ALL)                 # name some models to export only those; the manifest keeps the others
     man = ROOT / "_data" / "stacks3d.json"
     old = {e["slug"]: e for e in json.loads(man.read_text(encoding="utf-8"))} if man.exists() else {}
     new = {}
     for n in names:
         e = ALL[n]()
-        e["credit"] = "Generic, illustrative stack drawn for this tutorial (not any company's process); thicknesses to scale, length and width cut short."
+        e.setdefault("credit", "Generic, illustrative stack drawn for this tutorial (not any company's process); thicknesses to scale, length and width cut short.")
         new[e["slug"]] = e
     order = list(old) + [k for k in new if k not in old]
     entries = [new.get(k, old.get(k)) for k in order]

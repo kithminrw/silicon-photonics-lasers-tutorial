@@ -169,11 +169,12 @@ def fig_transient():
     tf = np.logspace(-9, -1.4, 400); f = np.logspace(1, 8, 400)
     for name, lab in (("box", "Si strip, 2 µm BOX"), ("slab", "Si slab, 2 µm BOX")):
         T = D["transient"][name]; t = np.array(T["t"]); z = np.array(T["Z"]); tau = np.array(T["tau"]); R = np.array(T["R"])
-        a.plot(t, z, color=CCOL[name], label=lab + " (2D model)")
+        a.plot(t, z, color=CCOL[name], label=lab.replace(", 2 µm BOX", "") + ", 2D model")
         a.plot(tf, (R[None, :] * (1 - np.exp(-tf[:, None] / tau[None, :]))).sum(1), "--", color=INK, lw=0.8)
         k50 = np.argmin(np.abs(z - 0.5 * z[-1])); a.plot([t[k50]], [z[k50]], "o", color=CCOL[name], ms=3.5)
-        a.annotate(f"half at {t[k50]*1e6:.1f} µs", xy=(t[k50], z[k50]), xytext=(t[k50] * 0.03, z[k50] + (40 if name == "box" else 25)),
-                   fontsize=6.0, color=INK, arrowprops=dict(arrowstyle="-", color=MUTED, lw=0.6))
+        # text to the right of the point, between the curves (strip) or under the slab's plateau (slab)
+        a.annotate(f"half at {t[k50]*1e6:.1f} µs", xy=(t[k50], z[k50]), xytext=((1.6e-5, 222) if name == "box" else (1.0e-5, 52)),
+                   fontsize=6.0, color=INK, va="center", arrowprops=dict(arrowstyle="-", color=MUTED, lw=0.6, shrinkA=1, shrinkB=2.5))
         Zf = (R[None, :] / (1 + 2j * np.pi * f[:, None] * tau[None, :])).sum(1)
         b.loglog(f, np.abs(Zf), color=CCOL[name], label=lab)
         fc = f[np.argmin(np.abs(np.abs(Zf) - np.abs(Zf[0]) / np.sqrt(2)))]
@@ -183,7 +184,8 @@ def fig_transient():
                ha="left" if up else "right", va="bottom" if up else "top")
     a.plot([], [], "--", color=INK, lw=0.8, label="Foster fit")
     a.set_xscale("log"); a.set_xlim(1e-9, 4e-2); a.set_ylim(0, 420)
-    finish(a, "Time after the heat is switched on (s)", "Thermal impedance (K/W)", legend=True, loc="center right")
+    finish(a, "Time after the heat is switched on (s)", "Thermal impedance (K/W)", legend=True, loc="upper left")
+    a.text(1.4e-9, 268, "both on a 2 µm BOX", fontsize=6.0, color=MUTED, va="center")
     tag(a, "a")
     b.set_xlim(10, 1e8); b.set_ylim(0.3, 800)
     finish(b, "Frequency of the heat modulation (Hz)", "Thermal impedance, magnitude (K/W)", legend=True, loc="lower left")
@@ -368,8 +370,8 @@ def fig_stop():
           (5.95, "Structural model", "displacements u, stresses σ\n(Section 38.6)"), (8.5, "Optical model", "misalignment, Δn, λ shift,\nthen coupling and wavelength")]
     for x, t, s in bx:
         block(a, x, 1.45, 2.0, 1.25, "", fc="#F3F6FB")
-        a.text(x, 1.8, t, ha="center", va="center", fontsize=7.0, color=INK, fontweight="bold")
-        a.text(x, 1.25, s, ha="center", va="center", fontsize=6.0, color=INK)
+        a.text(x, 1.82, t, ha="center", va="center", fontsize=7.0, color=INK, fontweight="bold")
+        a.text(x, 1.22, s, ha="center", va="center", fontsize=6.0, color=INK, linespacing=1.35)
     for x0, x1 in ((2.05, 2.4), (4.4, 4.95), (6.95, 7.5)):
         arrow(a, (x0, 1.45), (x1, 1.45), col=INK, lw=1.0, ms=8)
     # feedback paths: absorbed light heats; temperature changes the optics directly (dn/dT)
@@ -390,20 +392,21 @@ def fig_stop():
         x0, w = (0, 420) if n == "AlN" else ((60, 330) if n == "AuSn" else (60, 330))
         th = t + dL * (t * al) / tot
         box(b, x0, y, w, th, mat, ec=INK, lw=0.4, z=2); y += th
-    b.plot([60, 390], [y - 6, y - 6], color=MAT["mqw"], lw=1.2, zorder=3)
+    b.plot([60, 390], [y - 2, y - 2], color=MAT["mqw"], lw=1.2, zorder=3)        # active layer: a few um under the top
     # fibre on its epoxy column
     te = st[0][1]; th = te + dF - FIBRE_R * 0.55e-6 * dT * ex
     box(b, 520, 0, 620, th, "epoxy", ec=INK, lw=0.4, z=2)
     box(b, 470, th, 790, 2 * FIBRE_R, "glass", ec=INK, lw=0.5, z=2)
     b.plot([470, 1260], [th + FIBRE_R, th + FIBRE_R], color=MAT["core"], lw=2.2, zorder=3)
-    b.plot([470, 1260], [te + FIBRE_R, te + FIBRE_R], color=INK, lw=0.6, ls="--", zorder=4)
-    b.plot([380, 470], [y - 6, y - 6], color=RED, lw=1.0, zorder=3)
-    dim(b, (1180, te + FIBRE_R), (1180, th + FIBRE_R), "", lw=0.6)
+    yb = y - 2                                                               # the laser's beam height at +60 K
+    b.plot([390, 470], [yb, yb], color=RED, lw=1.0, zorder=3)
+    b.plot([470, 1215], [yb, yb], color=RED, lw=0.7, ls=(0, (3, 2)), zorder=4)
+    dim(b, (1180, yb), (1180, th + FIBRE_R), "", lw=0.6)
     label(b, 230, 480, f"core rises {(shift_per_K(st) - shift_per_K(H_LASER) + FIBRE_R*0.55e-6)*dT:.2f} µm\nabove the laser at +{dT:.0f} K",
           fs=6.0, ha="center")
     label(b, 210, 120, "AlN submount", fs=6.0); label(b, 225, 300, "InP laser", fs=6.0)
     label(b, 830, 140, "epoxy column", fs=6.0); label(b, 830, th + 2 * FIBRE_R + 30, "lensed fibre", fs=6.0)
-    note(b, f"heights to scale, thermal displacements × {ex:.0f}; dashed: aligned at 25 °C", loc="lower left", fs=5.6)
+    note(b, f"heights to scale, thermal displacements × {ex:.0f}; red dashed: the laser's beam height", loc="lower left", fs=5.6)
     panel(b, "b", x=0.0, y=1.0)
     # (c) coupling loss against case temperature for three attachments
     c = fig.add_axes([0.6, 0.1, 0.38, 0.46])

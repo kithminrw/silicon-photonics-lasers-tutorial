@@ -176,17 +176,19 @@ With $$n_g = 3.5$$, a 20 GHz repetition rate needs $$L = c/(2n_gf_\mathrm{rep}) 
 
 ## In 3D
 
-The two lasers of this chapter: the III–V/silicon external-cavity laser of Figure 26.4 with its Vernier rings, and a buried-heterostructure DFB laser with its grating above the wells. Drag to turn them, scroll to zoom, click a layer in the legend to hide it (shift-click to show it alone), and switch to the exploded view or to 3× height to see the thin layers. They are generic concepts drawn with this chapter's dimensions, not devices from a PDK; real PDK devices are in the [PDK devices in 3D]({% link devices-3d.md %}) gallery.
+The lasers of this chapter: the III–V/silicon external-cavity laser of Figure 26.4 with its Vernier rings, and the reflective SOA that is its gain chip, with the HR rear facet and the 7° front facet that Figure 26.4 leaves out; a buried-heterostructure DFB laser with its grating above the wells; and a 1.3 µm quantum-dot DFB laser on GaAs whose first-order grating is etched beside the ridge instead, so that no layers have to be regrown over it {% include cite.html keys="li2018qd" %}. Drag to turn them, scroll to zoom, right-drag (or drag with two fingers) to move them, click a layer in the legend to hide it (shift-click to show it alone), and switch to the exploded view or to 3× height to see the thin layers. They are generic concepts, drawn with this chapter's dimensions or, for the quantum-dot laser, after an open-access paper; none is a device from a PDK or a company's product. Real PDK devices are in the [PDK devices in 3D]({% link devices-3d.md %}) gallery.
 
 {% include stack3d-assets.html %}
 <div class="d3-grid">
 {% include stack3d.html slug="ecl" %}
+{% include stack3d.html slug="rsoa" %}
 {% include stack3d.html slug="bh" %}
+{% include stack3d.html slug="qddfb" %}
 </div>
 
 ## Reading
 
-{% include reflist.html keys="coldren,komljenovic2016,xiang2021,haus2000,davenport2018" %}
+{% include reflist.html keys="coldren,komljenovic2016,xiang2021,haus2000,davenport2018,li2018qd" %}
 
 <div class="tbox tbox-takeaways" markdown="1">
 <div class="tbox-title">Key takeaways</div>
