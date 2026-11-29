@@ -213,7 +213,7 @@ Every compact model has a range of validity, and extrapolation is its classic fa
 
 ## <span class="secnum">31.8</span>Closing the loop with measurement
 
-The last arrow of [Figure 31.1](#fig-31-1) is the most valuable: measurements of the fabricated chip update the models. Plan it before tape-out, by placing test structures that measure what the models need ([Chapters 38]({% link chapters/38_testing.md %}) and [37]({% link chapters/39_analysis.md %})): cutbacks for loss, interferometers and rings for the group index, gap series for coupling, width series for the bias. Then compare distributions, not single devices: a mean offset from the prediction points to a bias or a wrong model parameter, a wider spread to the process.
+The last arrow of [Figure 31.1](#fig-31-1) is the most valuable: measurements of the fabricated chip update the models. Plan it before tape-out, by placing test structures that measure what the models need ([Chapters 38]({% link chapters/38_testing.md %}) and [39]({% link chapters/39_analysis.md %})): cutbacks for loss, interferometers and rings for the group index, gap series for coupling, width series for the bias. Then compare distributions, not single devices: a mean offset from the prediction points to a bias or a wrong model parameter, a wider spread to the process.
 
 Measurements also answer inverse questions. A ring's resonance moves with both width and thickness, so one ring cannot tell them apart; two rings of different widths can, because a 1 µm strip barely notices its width ([Figure 31.8](#fig-31-8)). From femwell, a ring of 500 nm strip moves by 0.59 and 1.38 nm per nanometre of width and thickness, one of 1 µm strip by 0.08 and 1.39. Two measured shifts give two equations,
 
@@ -240,7 +240,7 @@ This tutorial follows the same rules. Every figure is drawn by a script in <code
 
 ## <span class="secnum">31.10</span>Design for manufacturing and for test
 
-**Design for manufacturing** turns this chapter's analysis into layout habits; [Chapter 37]({% link chapters/37_fab.md %}) (Section 37.7) gives the process view, and [Chapters 35]({% link chapters/35_layout.md %}) and [34]({% link chapters/36_verification.md %}) the layout practice and the rule checks.
+**Design for manufacturing** turns this chapter's analysis into layout habits; [Chapter 37]({% link chapters/37_fab.md %}) (Section 37.7) gives the process view, and [Chapters 35]({% link chapters/35_layout.md %}) and [36]({% link chapters/36_verification.md %}) the layout practice and the rule checks.
 
 - Use the PDK's validated cells where they exist: a measured cell beats a simulated one.
 - Prefer tolerant geometries: bias-tolerant couplers, wide waveguides in long arms, adiabatic couplers or MMIs where the split must be broadband.
@@ -248,7 +248,7 @@ This tutorial follows the same rules. Every figure is drawn by a script in <code
 - Match what must match: devices that must agree close together, in the same orientation, with the same surroundings and pattern density.
 - Budget for tuning, centre every design in its window, and parameterise the layout so that a measured bias can be applied to the next tape-out.
 
-**Design for test** makes the chip measurable ([Chapters 36]({% link chapters/36_verification.md %}) and [36]({% link chapters/38_testing.md %})):
+**Design for test** makes the chip measurable ([Chapters 36]({% link chapters/36_verification.md %}) and [38]({% link chapters/38_testing.md %})):
 
 - Every device that matters can be measured on its own, or through a tap and a monitor photodiode.
 - Loopbacks calibrate the fibre couplers; parameter series (gap, width, length) extract the models; copies in different corners of the die measure the within-die variation.

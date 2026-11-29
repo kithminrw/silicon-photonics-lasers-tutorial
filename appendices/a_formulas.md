@@ -38,7 +38,7 @@ The key equations of the tutorial on one page, in the notation used throughout, 
 | Single-mode slab (symmetric) | $$d < \lambda/(2\sqrt{n_1^2 - n_2^2})$$ | [5]({% link chapters/05_slab.md %}) |
 | Evanescent decay | $$\gamma = k_0\sqrt{n_\mathrm{eff}^2 - n_2^2}$$ | [5]({% link chapters/05_slab.md %}) |
 | Group index | $$n_g = n_\mathrm{eff} - \lambda\,\mathrm{d}n_\mathrm{eff}/\mathrm{d}\lambda$$ | [6]({% link chapters/06_soi.md %}) |
-| Resonance shift from fabrication | $$\Delta\lambda = (\lambda/n_g)(\partial_W n_\mathrm{eff}\,\Delta W + \partial_t n_\mathrm{eff}\,\Delta t)$$ | [6]({% link chapters/06_soi.md %}), [35]({% link chapters/37_fab.md %}) |
+| Resonance shift from fabrication | $$\Delta\lambda = (\lambda/n_g)(\partial_W n_\mathrm{eff}\,\Delta W + \partial_t n_\mathrm{eff}\,\Delta t)$$ | [6]({% link chapters/06_soi.md %}), [37]({% link chapters/37_fab.md %}) |
 | Two-photon absorption | $$\alpha_\mathrm{TPA} = \beta_\mathrm{TPA}I$$ | [7]({% link chapters/07_loss.md %}) |
 
 ## Couplers, interferometers, rings and gratings
@@ -74,7 +74,7 @@ The key equations of the tutorial on one page, in the notation used throughout, 
 | Butt coupling (elliptical mode) | $$\eta = 4/[(w_x/w_f + w_f/w_x)(w_y/w_f + w_f/w_y)]$$ | [16]({% link chapters/16_edge.md %}) |
 | 1 dB lateral offset of two Gaussian modes | $$d_\mathrm{1dB} = \sqrt{0.115\,(w_1^2 + w_2^2)}$$ | [17]({% link chapters/17_fiberarrays.md %}) |
 | Facet-lens length (waist $$w_0$$ to $$W$$) | $$L = z_R\sqrt{(W/w_0)^2 - 1}, \quad z_R = \pi n w_0^2/\lambda$$ | [17]({% link chapters/17_fiberarrays.md %}) |
-| Expanded-beam 1 dB tolerances | $$d = 0.48\,W, \quad \theta = 0.153\,\lambda/W, \quad g = 1.02\,\pi W^2/\lambda$$ | [17]({% link chapters/17_fiberarrays.md %}), [36]({% link chapters/38_testing.md %}) |
+| Expanded-beam 1 dB tolerances | $$d = 0.48\,W, \quad \theta = 0.153\,\lambda/W, \quad g = 1.02\,\pi W^2/\lambda$$ | [17]({% link chapters/17_fiberarrays.md %}), [38]({% link chapters/38_testing.md %}) |
 | Astigmatism (one direction defocused by Δz) | $$\eta_\mathrm{1D} = [1 + (\Delta z/2z_R)^2]^{-1/2}$$ | [16]({% link chapters/16_edge.md %}), [24]({% link chapters/24_fp.md %}) |
 
 ## Active devices
@@ -118,16 +118,51 @@ The key equations of the tutorial on one page, in the notation used throughout, 
 | VCSEL oxide aperture (effective index) | $$\Delta n_\mathrm{eff}/n_\mathrm{eff} = \Delta\lambda/\lambda$$ (resonance shift under the oxide) | [24]({% link chapters/24_fp.md %}) |
 | Mode-locked pulse train | $$f_\mathrm{rep} = c/(2n_gL), \quad \tau \ge 0.44/\Delta\nu, \quad P_\mathrm{peak}/P_\mathrm{mean} \approx 0.94/(f_\mathrm{rep}\tau)$$ | [26]({% link chapters/26_tunable.md %}) |
 
+## Heat, stress and reliability
+
+| Quantity | Formula | Chapter |
+|---|---|---|
+| Dissipated power | $$P_\mathrm{diss} = IV - P_\mathrm{out} = I^2R_s + IV_j - P_\mathrm{out}$$ | [29]({% link chapters/29_thermal.md %}) |
+| Spreading length (layer $$s$$ over an insulating layer $$b$$) | $$L_s = \sqrt{k_s t_s t_b/k_b}$$ | [29]({% link chapters/29_thermal.md %}) |
+| Thermal impedance from the lasing wavelength | $$Z_\mathrm{th} = (\mathrm{d}\lambda/\mathrm{d}P_\mathrm{diss})/(\mathrm{d}\lambda/\mathrm{d}T)$$ | [29]({% link chapters/29_thermal.md %}) |
+| Transient thermal impedance (Foster) | $$Z_\mathrm{th}(t) = \sum_i R_i(1 - e^{-t/\tau_i}), \quad Z_\mathrm{th}(f) = \sum_i R_i/(1 + \mathrm{j}2\pi f\tau_i)$$ | [29]({% link chapters/29_thermal.md %}) |
+| Self-consistent operating point | $$T = T_\mathrm{sink} + Z_\mathrm{th}[IV - P_\mathrm{out}], \quad P_\mathrm{out} = \eta(T)[I - I_\mathrm{th}(T)]$$ | [29]({% link chapters/29_thermal.md %}) |
+| Thermal mismatch strain and stress | $$\varepsilon = (\alpha_\mathrm{sub} - \alpha_\mathrm{film})\Delta T, \quad \sigma = E\varepsilon/(1 - \nu)$$ | [29]({% link chapters/29_thermal.md %}) |
+| Bow of a bonded pair (Timoshenko) | $$\delta = \kappa L^2/8$$, with $$\kappa$$ from the thicknesses, moduli and $$\Delta\alpha\,\Delta T$$ | [29]({% link chapters/29_thermal.md %}) |
+| Loss from an offset between equal Gaussian modes | $$\eta = e^{-d^2/w^2}, \quad L \approx 4.34\,d^2/w^2\ \mathrm{dB}$$ | [29]({% link chapters/29_thermal.md %}) |
+| Failure rate, FIT and the lognormal life | $$h = f/(1 - F), \quad F = \Phi[\ln(t/t_{50})/\sigma], \quad 1\ \mathrm{FIT} = 1\ \text{failure per}\ 10^9\ \mathrm{h}$$ | [30]({% link chapters/30_reliability.md %}) |
+| Acceleration factor (temperature and current) | $$\mathrm{AF} = \exp[(E_a/k)(1/T_\mathrm{use} - 1/T_\mathrm{stress})]\,(I_\mathrm{stress}/I_\mathrm{use})^n$$ | [30]({% link chapters/30_reliability.md %}) |
+| Upper bound on a random failure rate after $$r$$ failures in $$T$$ device-hours | $$\lambda < \chi^2(\mathrm{CL};\,2r + 2)/(2T)$$; for $$r = 0$$, $$-\ln(1 - \mathrm{CL})/T$$ | [30]({% link chapters/30_reliability.md %}) |
+| Log-likelihood of a test with survivors | $$\ln\mathcal{L} = \sum_\text{fail} \ln[\varphi(z_i)/(\sigma t_i)] + \sum_\text{surv} \ln[1 - \Phi(z_T)], \quad z = (\ln t - \mu)/\sigma$$ | [30]({% link chapters/30_reliability.md %}) |
+| Zero-failure test of $$n$$ units for a B-life | $$[1 - F(\mathrm{AF}\cdot T)]^n \le 1 - \mathrm{CL}$$ | [30]({% link chapters/30_reliability.md %}) |
+| Fatigue (Coffin–Manson) | $$N_f \propto \Delta\varepsilon_p^{-c}, \quad c \approx 2$$ | [30]({% link chapters/30_reliability.md %}) |
+| Temperature cycling (Norris–Landzberg) | $$N_\mathrm{use}/N_\mathrm{test} = (\Delta T_\mathrm{test}/\Delta T_\mathrm{use})^n (f_\mathrm{use}/f_\mathrm{test})^m \exp[(E_a/k)(1/T_\mathrm{max,use} - 1/T_\mathrm{max,test})]$$ | [30]({% link chapters/30_reliability.md %}) |
+| Damp heat (Peck) | $$\mathrm{AF} = (\mathrm{RH}_\mathrm{test}/\mathrm{RH}_\mathrm{use})^{2.7} \exp[(0.79\ \mathrm{eV}/k)(1/T_\mathrm{use} - 1/T_\mathrm{test})]$$ | [30]({% link chapters/30_reliability.md %}) |
+| Electromigration (Black) | $$\mathrm{MTTF} = A J^{-n} e^{E_a/kT}, \quad n \approx 2$$ | [30]({% link chapters/30_reliability.md %}) |
+| Series system | $$h_\mathrm{module}(t) = \sum_i N_i h_i(t)$$ | [30]({% link chapters/30_reliability.md %}) |
+
+## Design, simulation, layout and test
+
+| Quantity | Formula | Chapter |
+|---|---|---|
+| Yield of a Gaussian performance between limits | $$Y = \Phi[(U - \mu)/\sigma] - \Phi[(L - \mu)/\sigma]$$ | [31]({% link chapters/31_design.md %}) |
+| Yield from N simulated dies | standard error $$\sqrt{Y(1 - Y)/N}$$ | [31]({% link chapters/31_design.md %}) |
+| FDTD time step (Courant limit) | $$\Delta t \le 1/(c\sqrt{1/\Delta x^2 + 1/\Delta y^2 + 1/\Delta z^2})$$ | [33]({% link chapters/33_simulators.md %}) |
+| FDTD cost in 3D | memory $$\propto V/\Delta x^3$$, run time $$\propto VT/\Delta x^4$$ | [33]({% link chapters/33_simulators.md %}) |
+| PML reflection | $$R(\theta) = \exp[-2n\cos\theta\,\sigma_\mathrm{max}d/(c(m + 1))]$$ | [33]({% link chapters/33_simulators.md %}) |
+| GDSII coordinate range | $$x_\mathrm{max} = (2^{31} - 1)\,\delta$$ for a database unit $$\delta$$ | [35]({% link chapters/35_layout.md %}) |
+| Sagitta and vertices per circle | $$s \approx R\theta^2/8, \quad N \approx \pi\sqrt{R/(2s_\mathrm{max})}$$ | [35]({% link chapters/35_layout.md %}) |
+| Group index from a measured FSR | $$n_g = \lambda^2/(\mathrm{FSR}\cdot\Delta L)$$ (MZI), $$\lambda^2/(\mathrm{FSR}\cdot L)$$ (ring) | [39]({% link chapters/39_analysis.md %}) |
+
 ## Systems
 
 | Quantity | Formula | Chapter |
 |---|---|---|
-| Coherent balanced detection (90° hybrid) | $$i_I = \mathcal{R}\sqrt{P_SP_\mathrm{LO}}\cos\Delta\phi, \quad i_Q = \mathcal{R}\sqrt{P_SP_\mathrm{LO}}\sin\Delta\phi$$ | [38]({% link chapters/40_links.md %}) |
-| Link margin | $$P_\mathrm{launch} - \sum L_i - \sum \mathrm{penalties} - P_\mathrm{sens}$$ | [38]({% link chapters/40_links.md %}) |
-| Ring sensor | $$S = (\lambda/n_g)\,\partial n_\mathrm{eff}/\partial n_c, \quad \mathrm{LOD} = 3\sigma_\lambda/S$$ | [39]({% link chapters/41_apps.md %}) |
-| Phased-array steering | $$\sin\theta = \Delta\phi\,\lambda/(2\pi d)$$ | [39]({% link chapters/41_apps.md %}) |
-| FMCW ranging | $$f_b = 2RB/(cT), \quad \Delta R = c/(2B)$$ | [39]({% link chapters/41_apps.md %}) |
-| Yield from N simulated dies | standard error $$\sqrt{Y(1 - Y)/N}$$ | [29]({% link chapters/31_design.md %}) |
-| MZI mesh (rectangular) | $$N(N - 1)/2$$ MZIs and $$N$$ output phases: $$N^2$$ settings for any $$N\times N$$ unitary | [39]({% link chapters/41_apps.md %}) |
-| Fourier-transform spectrometer | $$\delta\lambda \approx \lambda^2/(N n_g\Delta L)$$, about $$N/2$$ channels | [39]({% link chapters/41_apps.md %}) |
-| Sagnac effect | $$\Delta\phi = 8\pi NA\Omega/(\lambda c)$$; in a ring, $$\Delta\nu = 4A\Omega/(n_g\lambda P)$$ | [39]({% link chapters/41_apps.md %}) |
+| Coherent balanced detection (90° hybrid) | $$i_I = \mathcal{R}\sqrt{P_SP_\mathrm{LO}}\cos\Delta\phi, \quad i_Q = \mathcal{R}\sqrt{P_SP_\mathrm{LO}}\sin\Delta\phi$$ | [40]({% link chapters/40_links.md %}) |
+| Link margin | $$P_\mathrm{launch} - \sum L_i - \sum \mathrm{penalties} - P_\mathrm{sens}$$ | [40]({% link chapters/40_links.md %}) |
+| Ring sensor | $$S = (\lambda/n_g)\,\partial n_\mathrm{eff}/\partial n_c, \quad \mathrm{LOD} = 3\sigma_\lambda/S$$ | [41]({% link chapters/41_apps.md %}) |
+| Phased-array steering | $$\sin\theta = \Delta\phi\,\lambda/(2\pi d)$$ | [41]({% link chapters/41_apps.md %}) |
+| FMCW ranging | $$f_b = 2RB/(cT), \quad \Delta R = c/(2B)$$ | [41]({% link chapters/41_apps.md %}) |
+| MZI mesh (rectangular) | $$N(N - 1)/2$$ MZIs and $$N$$ output phases: $$N^2$$ settings for any $$N\times N$$ unitary | [41]({% link chapters/41_apps.md %}) |
+| Fourier-transform spectrometer | $$\delta\lambda \approx \lambda^2/(N n_g\Delta L)$$, about $$N/2$$ channels | [41]({% link chapters/41_apps.md %}) |
+| Sagnac effect | $$\Delta\phi = 8\pi NA\Omega/(\lambda c)$$; in a ring, $$\Delta\nu = 4A\Omega/(n_g\lambda P)$$ | [41]({% link chapters/41_apps.md %}) |

@@ -34,7 +34,7 @@ Which tools and files carry a design from a simulation to a manufacturable layou
 A photonic design moves through the same stages as an electronic one, with different physics at each ([Figure 32.1](#fig-32-1)):
 
 1. **Concept**: the function, its specifications and a block diagram (for example the reference link of [Chapter 1]({% link chapters/01_why.md %})), broken down into budgets and component targets ([Chapter 31]({% link chapters/31_design.md %})).
-2. **Component simulation**: the cross-sections and devices, with mode solvers and propagation solvers (Section 32.5; [Chapters 33]({% link chapters/33_simulators.md %}) and [32]({% link chapters/34_simtools.md %})).
+2. **Component simulation**: the cross-sections and devices, with mode solvers and propagation solvers (Section 32.5; [Chapters 33]({% link chapters/33_simulators.md %}) and [34]({% link chapters/34_simtools.md %})).
 3. **Compact models**: each device reduced to a frequency-dependent scattering matrix, often fitted to simulation or measurement.
 4. **Circuit simulation**: the devices connected, and the circuit's response computed from the compact models (Section 32.6).
 5. **Layout**: the geometry drawn on the foundry's layers, from PDK cells and routed waveguides (Sections 32.3–32.4; [Chapter 35]({% link chapters/35_layout.md %})).

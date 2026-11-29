@@ -90,6 +90,40 @@ The figure scripts in <code>figsrc/</code> use these published Sellmeier fits:
 | Characteristic temperature T₀ | ≈ 60 K |
 | Germanium saturation velocity | ≈ 6 × 10⁶ cm/s (photodiode transit time) |
 
+## Packaging, mechanics and reliability
+
+**Table B.6. Thermal and mechanical constants of the laser stacks and packages of [Chapter 29]({% link chapters/29_thermal.md %}).** Typical room-temperature handbook values; they vary with grade, filler, doping and temperature, so treat them as illustrative.
+{: .tabcaption #tab-b-6 }
+
+| Material | Thermal conductivity (W/m·K) | Expansion (ppm/K) | Young's modulus (GPa) |
+|---|---|---|---|
+| Copper | 400 | 17.0 | 120 |
+| Gold | 317 | 14.2 | |
+| Aluminium nitride (submount) | 170 | 4.5 | 330 |
+| Silicon | 148 | 2.6 | 130 |
+| Indium phosphide | 68 | 4.6 | 61 (ν = 0.36) |
+| Gold–tin solder | 57 | 16.0 | |
+| Copper–tungsten | | 6.5 | 250 |
+| Gallium arsenide | | 5.7 | |
+| InGaAsP (MQW region) | 4.4 | | |
+| Silica (BOX; fused silica) | 1.4 | 0.55 | |
+| Epoxy, unfilled | 0.2 | 55 | |
+| Epoxy, filled | | 30 | |
+| Air | 0.026 | | |
+
+**Table B.7. Reliability model constants used in [Chapter 30]({% link chapters/30_reliability.md %}).**
+{: .tabcaption #tab-b-7 }
+
+| Model | Constants | Note |
+|---|---|---|
+| Arrhenius acceleration | $$k$$ = 8.617 × 10⁻⁵ eV/K; $$E_a$$ of failure mechanisms about 0.3–1.5 eV | the example laser population: 0.61 eV, $$t_{50}$$ = 1.064 × 10⁶ h at 40 °C, σ = 0.618 |
+| Current acceleration | $$(I_\mathrm{stress}/I_\mathrm{use})^n$$, $$n$$ = 2 in the examples | illustrative |
+| Coffin–Manson | $$c \approx 2$$ | many metals |
+| Norris–Landzberg | $$n \approx 1.9$$, $$m \approx 1/3$$, $$E_a/k \approx 1414$$ K | the original tin–lead flip-chip fits |
+| Peck (damp heat) | $$n = 2.7$$, $$E_a = 0.79$$ eV | fitted to epoxy-packaged integrated circuits |
+| Black (electromigration) | $$n \approx 2$$; $$E_a$$ = 0.7 eV in Worked Example 30.8 | illustrative; the foundry's rule sets the limit |
+| ESD, human-body model | 100 pF through 1.5 kΩ | the standard test circuit |
+
 ## Physical constants
 
 | Constant | Value |

@@ -7,13 +7,13 @@ across the **Si, SiN, thin-film LiNbO₃ (TFLN), BaTiO₃ (BTO) and InP** platfo
 
 **Read it online:** <https://www.kithminrw.com/silicon-photonics-lasers-tutorial/>
 
-> **Status: draft v0.1 (November 2026).** All ten parts and nineteen labs are written. Corrections are very welcome
-> (see [Contributing](#contributing)).
+> **Status: version 1.0 (November 2026), complete.** 41 chapters in ten parts, 57 interactive demos, 19 labs, a quiz at
+> the end of every chapter, five appendices and 44 explorable 3D models. Corrections are very welcome (see [Contributing](#contributing)).
 
 ## What makes it different
 
 - **Interactive demos in every chapter.** Small physical models that run in the browser with no
-  installation: change a slider and watch the light. Fifty-six are built so far, including a slab-waveguide
+  installation: change a slider and watch the light. There are fifty-seven, including a slab-waveguide
   mode solver, a full-vectorial 2D mode solver, sidewall roughness loss, taper adiabaticity, exact fibre LP modes, Fresnel reflection and evanescent fields, Gaussian-beam coupling,
   directional couplers, MMI self-imaging, Mach–Zehnder interferometers, ring resonators, Bragg gratings by
   transfer matrix, a four-ring demultiplexer, grating-coupler phase matching and efficiency budget, an inverse-taper edge coupler from
@@ -22,16 +22,22 @@ across the **Si, SiN, thin-film LiNbO₃ (TFLN), BaTiO₃ (BTO) and InP** platfo
   modulator, photodiode bandwidth, receiver sensitivity, level systems, semiconductor gain spectra, laser
   dynamics and linewidth, III–V/Si supermodes, an SOA, a wafer-map Monte Carlo, a circuit simulator, a virtual
   test bench, ring fitting, the full link budget, a biosensor, an optical phased array, a laser rate-equation
-  simulator, a Vernier tunable laser, a STOP analysis of a laser package and a 2D FDTD simulation that runs in the browser. All of them are listed on the
+  simulator, a Vernier tunable laser, a STOP analysis of a laser package, the analysis of a life test with survivors and a 2D FDTD simulation that runs in the browser. All of them are listed on the
   [demos page](https://www.kithminrw.com/silicon-photonics-lasers-tutorial/demos/).
 - **Real devices in 3D.** Devices from open process design kits (SiEPIC EBeam, CORNERSTONE, Luxtelligence
   TFLN) extruded from their layouts with their PDK layer stacks, which you can rotate, slice by layer
   and stretch vertically, with credit to the people who designed them. Generic concept models of the
   devices themselves (waveguides, couplers, rings, gratings, couplers to fibre, phase shifters, modulators,
-  photodiodes, lasers and SOAs) close the device chapters, in the same explorable viewer.
+  photodiodes, lasers and SOAs, among them a quantum-dot DFB laser, a reflective SOA and four germanium photodiodes)
+  close the device chapters, in the same explorable viewer; zoom in on a laser facet to find its quantum wells.
 - **One design–fabrication–test thread.** A first passive chip in 220 nm SOI, of the kind made in the
   SiEPIC openEBL runs, is laid out, submitted and analysed with free tools; a four-wavelength reference
   link (4 × 50 Gb/s over 2 km) ties the active devices and lasers together.
+- **From the device to its life.** Self-heating, stress and a STOP analysis of a laser package, then laser
+  reliability: failure physics, life tests with survivors, failure analysis, the rest of the PIC and a
+  transceiver's failure-rate budget.
+- **Worked examples, labs and quizzes.** Every chapter works its numbers through, ends with three quiz
+  questions, and points to labs that run with free Python tools.
 - **Open material only.** Built from open-source PDKs and tools, open-access papers and public datasets.
   Textbooks, courses and papers that are not open are cited and linked, never copied.
 
@@ -51,9 +57,9 @@ across the **Si, SiN, thin-film LiNbO₃ (TFLN), BaTiO₃ (BTO) and InP** platfo
 | IX. Fabrication, testing, data | 37 Fabrication · 38 Testing · 39 Data analysis | **written** |
 | X. Systems | 40 Links and transceivers · 41 Sensing, LiDAR, quantum, computing | **written** |
 | Hands-on labs | 19 labs: simulate, make (openEBL), lasers and links, Fabry–Pérot fringes, coupling, laser heating, ring-modulator drive, SOAs, a STOP analysis, a life test | **written** |
-| PDK devices in 3D | 15 devices from three open PDKs | working |
-| Device concepts in 3D | 24 generic models at the ends of the device chapters and in Sections 24.9 and 37.4 | working |
-| Appendices | A formulas · B materials · C glossary · D open tools, PDKs, data · E reading and free simulations | in progress |
+| PDK devices in 3D | 15 devices from three open PDKs | **complete** |
+| Device concepts in 3D | 29 generic models at the ends of the device chapters and in Sections 24.9 and 37.4 | **complete** |
+| Appendices | A formulas · B materials · C glossary · D open tools, PDKs, data · E reading and free simulations | **complete** |
 
 ## Run it locally
 
@@ -81,15 +87,22 @@ index.md, preface.md, outline.md      home page, preface, the whole outline on o
 chapters/NN_name.md                   one page per chapter
 parts/part-N.md                       one page per part
 appendices/                           appendices A–E
+labs.md, labs/                        the hands-on labs: one page and one script each
+demos.md                              every demo, linked to its chapter (written by tools/make_demos_page.py)
 devices-3d.md                         the 3D gallery (reads _data/devices3d.json)
 references.md, _data/references.yml   the reference list; a citation's number is its position in the file
 _includes/demos/*.html                the interactive demos (plain JavaScript, no dependencies)
 assets/js/demos.js                    shared plotting and slider helpers for the demos
 assets/figs/                          figures (SVG)
-assets/models/*.glb                   3D models of open-PDK devices
+assets/models/*.glb                   3D models: open-PDK devices and the generic concept models
+_data/stacks3d.json                   legends and captions of the concept models (written by the exporters)
+_data/quizzes.json                    the end-of-chapter quizzes (written by tools/make_quizzes.py)
 figsrc/                               Python scripts that draw the figures (style: figstyle.py)
 tools/export_3d.py                    exports PDK devices to glTF with gdsfactory
 tools/export_stacks.py, export_devices.py   generic device and layer-stack models (numpy, trimesh, shapely)
+tools/a11y_audit.py                   static accessibility check of the built site
+redirects/                            old chapter addresses that point to the new ones
+HANDOFF.md                            working notes: conventions, sources and the history of the build
 _config.yml, _sass/, _includes/       site settings, "Wafer" colour theme, dark mode, KaTeX maths
 .github/workflows/pages.yml           builds and deploys the site on every push to main
 ```
@@ -124,9 +137,16 @@ When writing a page:
 python3.12 -m venv .venv && .venv/bin/pip install numpy matplotlib gdsfactory ubcpdk cspdk trimesh
 .venv/bin/python figsrc/part1_figs.py            # Part I figures -> assets/figs/
 .venv/bin/python tools/export_3d.py              # SiEPIC EBeam and CORNERSTONE models -> assets/models/
-python3 -I tools/export_stacks.py                # generic laser, SOA and VCSEL stacks of Section 24.9 (numpy, trimesh, shapely)
+python3 -I tools/export_stacks.py                # generic laser, SOA, VCSEL, silicon-chip and photodiode stacks (numpy, trimesh, shapely)
 python3 -I tools/export_devices.py               # generic passive and active device models for the chapters' "In 3D" sections
+python3 -I tools/make_quizzes.py                 # end-of-chapter quizzes -> _data/quizzes.json
+python3 -I tools/make_demos_page.py              # the demos page -> demos.md
+python3 -I tools/a11y_audit.py _site             # after a build: accessibility check of every page
 ```
+
+Each figure script prints the numbers its figure and caption use. A few solves need SciPy (the facet
+cross-section modes and the laser heat model of Chapter 29, `figsrc/ch29_thermal.py`); the rest need only
+NumPy and Matplotlib 3.11 or newer (older versions write an SVG font declaration that browsers draw in Times).
 
 The Luxtelligence TFLN models need that PDK in its own environment, because it pins its own gdsfactory
 version: clone [Luxtelligence/lxt_pdk_gf](https://github.com/Luxtelligence/lxt_pdk_gf), install it with
@@ -150,8 +170,8 @@ Each device keeps its licence, and its designers and papers are named on the 3D 
 
 ## AI assistance
 
-This tutorial is being written with the help of AI tools and may contain mistakes. Please report any you
-find through an issue.
+This tutorial was written with the help of AI tools, and its numbers were recomputed and checked, but it may
+still contain mistakes. Please report any you find through an issue.
 
 ## Licence
 

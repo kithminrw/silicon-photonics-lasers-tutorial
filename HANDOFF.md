@@ -1,5 +1,13 @@
 # HANDOFF — Open-Photonics (pick up here)
 
+> **Status on 28 Nov 2026: version 1.0, complete.** 41 chapters in ten parts (I Foundations 1–4, II Waveguides 5–8,
+> III Passive Devices 9–14, IV Coupling and Packaging 15–17, V Active Devices 18–21, VI Lasers and Amplifiers 22–28,
+> VII Heat, Stress and Reliability 29–30, VIII Design, Simulation and Layout 31–36, IX Fabrication, Testing and Data
+> Analysis 37–39, X Systems and Applications 40–41), 57 demos, 19 labs, 123 quiz questions, five appendices (formulas,
+> materials, a 127-term glossary, tools, reading), 15 open-PDK devices and 29 generic concept models in 3D. Every page
+> passes the link check (anchors included) and `tools/a11y_audit.py`. The notes below record how it was built; their
+> chapter numbers are those of the day each note was written. Further work, if any, is corrections.
+
 > **Out of date in places.** These working notes were last written on 18 Nov 2026. On 19 Nov a new Part VII
 > (Design, Simulation and Layout, Ch 29–34) was added and the later chapters renumbered (Fabrication 35, Testing 36,
 > Data Analysis 37, Links 38, Applications 39); 171 figures, Labs 2–12, six more demos (48 in all), sections 25.10

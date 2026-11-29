@@ -57,7 +57,7 @@ Everything here was written and drawn for this tutorial, with the help of AI too
 
 This is a personal, independent project. It is not written for or on behalf of any company or institution, it contains no private or confidential information, and naming a company, foundry or product is not an endorsement.
 
-The text, figures, demos and labs have been checked and their numbers recomputed, but this is a draft and mistakes may remain. Any mistake will be corrected as soon as it is pointed out (the link at the bottom of every page opens an issue), and so will any credit that should be given differently.
+The text, figures, demos and labs have been checked and their numbers recomputed, but mistakes may remain. Any mistake will be corrected as soon as it is pointed out (the link at the bottom of every page opens an issue), and so will any credit that should be given differently.
 
 ## Acknowledgements
 

@@ -145,8 +145,11 @@
       if (S.g > GMAX) { var xm = (gx0 + gx1) / 2; g.strokeStyle = BD.C.white; g.beginPath(); g.moveTo(xm - 5, H - 15); g.lineTo(xm - 1, H - 5); g.moveTo(xm + 1, H - 15); g.lineTo(xm + 5, H - 5); g.stroke(); }
       var gl = (faml ? 'gap ' : 'error ') + S.g.toFixed(0) + ' µm' + (S.g > GMAX ? ' (drawn shorter)' : '');
       g.font = '9.5px "IBM Plex Mono", monospace';
+      var sbR = 10 + Math.min(90, Wc / 4) + 6, gly = H - 16;              // keep clear of the scale bar's label
       var glw = g.measureText(gl).width, glx = Math.min(Math.max((gx0 + gx1) / 2, glw / 2 + 4), Wc - glw / 2 - 4);
-      BD.label(g, gl, glx, H - 16, BD.C.gold, 'center');
+      if (glx - glw / 2 < sbR && S.g > GMAX) { gl = (faml ? 'gap ' : 'error ') + S.g.toFixed(0) + ' µm'; glw = g.measureText(gl).width; }
+      if (glx - glw / 2 < sbR) { glx = sbR + glw / 2; if (glx + glw / 2 > Wc - 4) { glx = Math.min(Math.max((gx0 + gx1) / 2, glw / 2 + 4), Wc - glw / 2 - 4); gly = H - 30; } }
+      BD.label(g, gl, glx, gly, BD.C.gold, 'center');
       // labels: chip on the left, fibre on the right, beam in the middle when it fits
       var l1 = 'chip · MFD ' + S.mc.toFixed(1) + ' µm', l2 = (faml ? 'fibre array' : 'lensed fibre') + ' · MFD ' + (faml ? '10.4' : S.mc.toFixed(1)) + ' µm';
       var w1 = g.measureText(l1).width, w2 = g.measureText(l2).width;
@@ -162,7 +165,7 @@
       // the active interface's curve keeps the other misalignments at their slider values; the other interface's curve has none
       { hi: 15, f: function (w, v, a) { return etaW(w, v, a ? S.th : 0, a ? S.g : 0); }, cur: S.d, xt: [[0, '0'], [5, '5'], [10, '10'], [15, '15 µm']], name: 'offset' },
       { hi: 12, f: function (w, v, a) { return etaW(w, a ? S.d : 0, v, a ? S.g : 0); }, cur: S.th, xt: [[0, '0'], [4, '4'], [8, '8'], [12, '12°']], name: 'tilt' },
-      { hi: 1000, log: true, f: function (w, v, a) { return etaW(w, a ? S.d : 0, a ? S.th : 0, v); }, cur: Math.max(0.1, S.g), xt: [[0.1, '0.1'], [1, '1'], [10, '10'], [100, '100'], [1000, '1 mm']], name: 'gap' }];
+      { hi: 1000, log: true, f: function (w, v, a) { return etaW(w, a ? S.d : 0, a ? S.th : 0, v); }, cur: Math.max(0.1, S.g), xt: W3 < 140 ? [[0.1, '0.1'], [10, '10'], [1000, '1 mm']] : [[0.1, '0.1'], [1, '1'], [10, '10'], [100, '100'], [1000, '1 mm']], name: 'gap' }];
     panels.forEach(function (P, k) {
       var f = BD.frame(dv, { x: [P.log ? 0.1 : 0, P.hi], xlog: !!P.log, y: [-6, 0.3], pad: { l: k * W3 + 34, r: (2 - k) * W3 + 8, b: 22, t: 34 }, xt: P.xt,
         yt: k === 0 ? [[-6, '−6'], [-3, '−3'], [-1, '−1'], [0, '0 dB']] : [[-6, ''], [-3, ''], [-1, ''], [0, '']] });
