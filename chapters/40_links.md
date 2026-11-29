@@ -195,7 +195,7 @@ Between today's pluggables and co-packaged optics sits **linear-drive** optics. 
 | **Margin** | **5.9 dB** | |
 | Energy: lasers (15 % wall plug), heaters, TIAs, drivers, modulators | 1.33 + 0.80 + 1.0 + 0.5 + 0.02 = 3.65 pJ/bit | 18, 20; TIAs and drivers: typical values |
 
-The link closes with 5.9 dB of margin and uses about 3.7 pJ/bit against the 5 pJ/bit target. The weakest points are the ones the earlier chapters flagged: the ring modulator's tight trade between extinction, loss and bandwidth ([Chapter 20]({% link chapters/20_modulators.md %})), the grating couplers (with the measured PDK design at −4 dB each, the margin drops to 3.9 dB), and the heater power, which depends on the fabrication spread ([Chapter 35]({% link chapters/35_fab.md %})). The margin could also be spent on cutting the laser power: 2.9 dB less light per lane saves 0.65 pJ/bit and still leaves the 3 dB the targets ask for.
+The link closes with 5.9 dB of margin and uses about 3.7 pJ/bit against the 5 pJ/bit target. The weakest points are the ones the earlier chapters flagged: the ring modulator's tight trade between extinction, loss and bandwidth ([Chapter 20]({% link chapters/20_modulators.md %})), the grating couplers (with the measured PDK design at −4 dB each, the margin drops to 3.9 dB), and the heater power, which depends on the fabrication spread ([Chapter 37]({% link chapters/37_fab.md %})). The margin could also be spent on cutting the laser power: 2.9 dB less light per lane saves 0.65 pJ/bit and still leaves the 3 dB the targets ask for.
 
 **Try it.** Change any block, the laser's wall-plug efficiency or the heater power, and watch the budget and the energy per bit.
 

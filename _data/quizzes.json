@@ -1735,7 +1735,7 @@
    ]
   }
  ],
- "29": [
+ "31": [
   {
    "q": "How should independent variations be combined in a design margin?",
    "options": [
@@ -1797,7 +1797,7 @@
    ]
   }
  ],
- "30": [
+ "32": [
   {
    "q": "What does a PDK contain?",
    "options": [
@@ -1859,7 +1859,7 @@
    ]
   }
  ],
- "31": [
+ "33": [
   {
    "q": "When is 3D FDTD stable?",
    "options": [
@@ -1921,7 +1921,7 @@
    ]
   }
  ],
- "32": [
+ "34": [
   {
    "q": "What should you do before sweeping a design in any tool?",
    "options": [
@@ -1983,7 +1983,7 @@
    ]
   }
  ],
- "33": [
+ "35": [
   {
    "q": "What are GDSII coordinates?",
    "options": [
@@ -2045,7 +2045,7 @@
    ]
   }
  ],
- "34": [
+ "36": [
   {
    "q": "Which check catches a component moved 50 nm off its waveguide?",
    "options": [
@@ -2107,7 +2107,7 @@
    ]
   }
  ],
- "35": [
+ "37": [
   {
    "q": "How are SOI wafers made?",
    "options": [
@@ -2169,7 +2169,7 @@
    ]
   }
  ],
- "36": [
+ "38": [
   {
    "q": "How are grating couplers de-embedded from a measurement?",
    "options": [
@@ -2231,7 +2231,7 @@
    ]
   }
  ],
- "37": [
+ "39": [
   {
    "q": "What gives the propagation loss in a cutback measurement?",
    "options": [
@@ -2417,7 +2417,7 @@
    ]
   }
  ],
- "38": [
+ "29": [
   {
    "q": "What sets how far a laser's heat spreads sideways before it crosses the buried oxide?",
    "options": [
@@ -2469,7 +2469,7 @@
     {
      "t": "The deterministic displacement adds linearly; independent random errors add in quadrature",
      "ok": true,
-     "why": "In Worked Example 38.3, 0.87 µm of thermal motion plus 0.34 µm of random terms (RSS) gives a 1.21 µm worst case, 2.8 dB."
+     "why": "In Worked Example 29.3, 0.87 µm of thermal motion plus 0.34 µm of random terms (RSS) gives a 1.21 µm worst case, 2.8 dB."
     },
     {
      "t": "Everything adds in quadrature",
@@ -2479,7 +2479,7 @@
    ]
   }
  ],
- "39": [
+ "30": [
   {
    "q": "Why is an MTTF of 1,141 years (a constant 100 FIT) not a laser's life?",
    "options": [

@@ -1,13 +1,13 @@
 # SPDX-License-Identifier: MIT
 # Copyright (c) 2026 the Open-Photonics authors
-"""Lab 18: a STOP analysis of a laser package (Open-Photonics, Chapter 38).
+"""Lab 18: a STOP analysis of a laser package (Open-Photonics, Chapter 29).
 
 Run it from a terminal:
     python lab18_stop.py              # prints every checkpoint and saves lab18_stop.png
     python lab18_stop.py --no-plot    # numbers only
 
 NumPy only (Matplotlib for the figure). The laser is the one of Table 27.1 and Worked Example 27.1 (130 mW of heat over
-500 um at 100 mA); the 2D heat-model results it compares against come from figsrc/ch38_thermal.py and are copied below.
+500 um at 100 mA); the 2D heat-model results it compares against come from figsrc/ch29_thermal.py and are copied below.
 Material values are typical room-temperature handbook values, so treat every number as illustrative.
 The lab page explains each part: https://www.kithminrw.com/silicon-photonics-lasers-tutorial/labs/lab-18/
 """
@@ -19,14 +19,14 @@ import numpy as np
 L = 500e-6                                                 # laser length, m
 K = {"si": 148.0, "ox": 1.4, "inp": 68.0, "mqw": 4.4}      # W/m/K
 P_MQW, P_JOULE = 0.070, 0.060                              # W, the split of Worked Example 27.1
-# 2D finite-volume results (Table 38.1) and Foster fits (tau s, R K/W) of the step response, from figsrc/ch38_thermal.py
+# 2D finite-volume results (Table 29.1) and Foster fits (tau s, R K/W) of the step response, from figsrc/ch29_thermal.py
 MODEL = {"box": 390.4, "slab": 169.9, "shunt": 87.6, "native": 69.2}
 FOSTER = {"box": ([1e-8, 3.16e-7, 1e-6, 3.16e-6, 1e-5, 3.16e-4], [4.05, 16.03, 10.99, 201.23, 156.61, 1.27]),
           "slab": ([1e-8, 3.16e-8, 3.16e-7, 1e-6, 3.16e-6, 1e-5, 3.16e-5, 1e-4], [3.69, 1.38, 13.77, 34.72, 86.6, 24.03, 2.98, 2.76])}
 
 
 # ---------------------------------------------------------------------------------------------------------
-# Part A. Thermal resistance from layers, and the transient (Sections 38.1-38.3)
+# Part A. Thermal resistance from layers, and the transient (Sections 29.1-29.3)
 # ---------------------------------------------------------------------------------------------------------
 def spreading_length(k_s, t_s, k_b, t_b):
     """Distance (m) over which a conducting sheet (k_s, t_s) over a barrier (k_b, t_b) carries heat sideways."""
@@ -59,7 +59,7 @@ def foster_freq(f, tau, R):
 
 
 # ---------------------------------------------------------------------------------------------------------
-# Part B. Light, voltage and temperature together (Section 38.5)
+# Part B. Light, voltage and temperature together (Section 29.5)
 # ---------------------------------------------------------------------------------------------------------
 ITH0, T0, V0, RS = 0.020, 60.0, 0.9, 6.0                  # threshold at the heat-sink temperature, K, V, ohm
 ETA = 0.020 / (0.100 - ITH0 * math.exp(80.0 * (0.100 * 1.5 - 0.020) / T0))   # Figure 27.5's calibration: 0.262 W/A
@@ -78,7 +78,7 @@ def operating_point(I, Z, damping=0.3, tol=1e-9, maxit=2000):
 
 
 # ---------------------------------------------------------------------------------------------------------
-# Part C. Thermo-mechanics: mismatch strain, bow and stack rise (Section 38.6)
+# Part C. Thermo-mechanics: mismatch strain, bow and stack rise (Section 29.6)
 # ---------------------------------------------------------------------------------------------------------
 def mismatch_strain(a_sub, a_film, dT):
     """Strain left in a thin film on a thick substrate after cooling by dT (positive = compressive)."""
@@ -109,7 +109,7 @@ def relative_rise(name):
 
 
 # ---------------------------------------------------------------------------------------------------------
-# Part D. Coupling and a Monte Carlo tolerance budget (Section 38.7)
+# Part D. Coupling and a Monte Carlo tolerance budget (Section 29.7)
 # ---------------------------------------------------------------------------------------------------------
 def loss_db(dx, dy, w):
     """Extra loss (dB) between two equal Gaussian modes of radius w offset by (dx, dy)."""

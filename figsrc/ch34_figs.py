@@ -1,712 +1,419 @@
-"""Figures of Chapter 34 (verification and tape-out).
+"""Figures of Chapter 34 (simulation tools in practice).
 
-    python -I -X utf8 figsrc/ch34_figs.py [name ...]
+    python -I -X utf8 figsrc/ch34_figs.py
 
-ch34_flow      the verification flow, from the layout to the tape-out package
-ch34_rules     twelve kinds of design rule, each drawn with a violation
-ch34_engine    how a DRC engine checks: edge pairs, sizing, Euclidean and projection metrics (ch34_engine.json)
-ch34_markers   the DRC run of the chapter's deck on its test layout (ch34_geom.json, ch34_drc.json)
-ch34_curved    curved geometry on a grid: off-grid ring vertices and the gap ripple of a pulley coupler
-               (computed here; counts from ch34_pulley.json)
-ch34_connect   SiEPIC-Tools connectivity check of an MZI with three mistakes (ch34_connect.json)
-ch34_derive    drawn layers -> mask layers, a trench-style process, and a sliver (ch34_derive.json)
-ch34_density   silicon density of a 1 mm die in 100 um windows, before and after dummy fill (ch34_density.json)
+ch34_lumerical   the Ansys Lumerical products, the solvers in each and the data passed between them (diagram)
+ch34_tidy3d      the Tidy3D workflow: Python on your computer, runs on the vendor's servers (diagram)
+ch34_modeconv    convergence of the strip's n_eff in three mode solvers   (data: ch34_tidy3d.json, ch34_femwell.json, ch34_meep_modes.json)
+ch34_loop        the set-up, run and check loop that applies to any tool (diagram)
+ch34_fit         checking a material fit: silicon (Li 1980) with one and two poles    (data: ch34_tidy3d.json)
+ch34_region      the worked example's simulation region to scale, with its grid       (data: ch34_tidy3d.json)
+ch34_bendconv    3D MEEP bend: transmission, reflection and cost against resolution  (data: ch34_meep_bend.json)
+ch34_cost        cells, time steps and memory of the same bend in three set-ups      (data: both, plus the estimate below)
 
-The JSON files come from ch34_drc.py, ch34_connect.py and ch34_density.py (KLayout's Python module) and from the
-KLayout application running ch34_deck.lydrc; see those files.
+The JSON files come from figsrc/ch34_tidy3d.py (Tidy3D 2.12.2, local) and figsrc/ch34_meep_bend.py (MEEP 1.35.1),
+both run in the photonics-labs Docker container. The Lumerical cell count is this script's own estimate (lumerical_grid).
 """
-import json
-import math
-import os
-import sys
-
+import json, os, sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from figstyle import *
 from geomstyle import *
-from matplotlib.patches import Rectangle, Polygon as MPoly, Circle
-from matplotlib.path import Path
-from matplotlib.patches import PathPatch
+savefig = save          # plots and drawings alike: SVG, plus a PNG preview when FIGPREVIEW is set
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-CHECK_FC, SIGN_FC, PKG_FC = "#EEF3FA", "#FBF3E6", "#EAF4EC"
-ERR = RED
-SLAB_C, HTR_C, M_C, FP_C = "#D7E3F0", MAT["tin"], "#E9C77F", MUTED
+T3D = json.load(open(os.path.join(HERE, "ch34_tidy3d.json"))) if os.path.exists(os.path.join(HERE, "ch34_tidy3d.json")) else None
+MEEP = json.load(open(os.path.join(HERE, "ch34_meep_bend.json"))) if os.path.exists(os.path.join(HERE, "ch34_meep_bend.json")) else None
 
+PROD_FC, DATA_FC, AUTO_FC, CLOUD_FC = "#EEF3FA", "#FBF3E6", "#EEF6F1", "#F3EEF9"
+MONO = {"family": "monospace"}
 
-def load(name):
-    with open(os.path.join(HERE, name)) as f:
-        return json.load(f)
-
-
-def draw_poly(ax, hull, holes=(), fc=MAT["si"], ec="none", lw=0.0, z=2, alpha=1.0, **kw):
-    """Polygon with holes as a single path (even-odd)."""
-    verts, codes = [], []
-    for ring in [hull] + list(holes):
-        ring = list(ring)
-        if not ring:
-            continue
-        verts += ring + [ring[0]]
-        codes += [Path.MOVETO] + [Path.LINETO] * (len(ring) - 1) + [Path.CLOSEPOLY]
-    p = PathPatch(Path(verts, codes), fc=fc, ec=ec, lw=lw, zorder=z, alpha=alpha, **kw)
-    ax.add_patch(p)
-    return p
-
-
-def mark_circle(ax, x, y, r, col=ERR, lw=1.0, z=8):
-    ax.add_patch(Circle((x, y), r, fill=False, ec=col, lw=lw, zorder=z))
-
-
-def meets(pts, win):
-    """True if the bounding box of pts meets the window ((x0, x1), (y0, y1)); always True without a window."""
-    if win is None:
-        return True
-    xs = [q[0] for q in pts]; ys = [q[1] for q in pts]
-    (x0, x1), (y0, y1) = win
-    return not (max(xs) < x0 or min(xs) > x1 or max(ys) < y0 or min(ys) > y1)
-
-
-def clip_ring(pts, win, pad=0.2):
-    """Clip a closed outline to an enlarged window (Sutherland-Hodgman), so a close-up stores only what it shows."""
-    if win is None:
-        return pts
-    (x0, x1), (y0, y1) = win
-    dx, dy = (x1 - x0) * pad, (y1 - y0) * pad
-    x0, x1, y0, y1 = x0 - dx, x1 + dx, y0 - dy, y1 + dy
-    out = list(pts)
-    for inside, inter in (
-            (lambda q: q[0] >= x0, lambda a, b: (x0, a[1] + (b[1] - a[1]) * (x0 - a[0]) / (b[0] - a[0]))),
-            (lambda q: q[0] <= x1, lambda a, b: (x1, a[1] + (b[1] - a[1]) * (x1 - a[0]) / (b[0] - a[0]))),
-            (lambda q: q[1] >= y0, lambda a, b: (a[0] + (b[0] - a[0]) * (y0 - a[1]) / (b[1] - a[1]), y0)),
-            (lambda q: q[1] <= y1, lambda a, b: (a[0] + (b[0] - a[0]) * (y1 - a[1]) / (b[1] - a[1]), y1))):
-        inp, out = out, []
-        if not inp:
-            break
-        prev = inp[-1]
-        for cur in inp:
-            if inside(cur):
-                if not inside(prev):
-                    out.append(inter(prev, cur))
-                out.append(cur)
-            elif inside(prev):
-                out.append(inter(prev, cur))
-            prev = cur
-    return out
-
-
-def draw_clipped(ax, hull, holes, win, **kw):
-    if not meets(hull, win):
-        return
-    h = clip_ring(hull, win)
-    if len(h) < 3:
-        return
-    hs = [clip_ring(x, win) for x in holes if meets(x, win)]
-    draw_poly(ax, h, [x for x in hs if len(x) >= 3], **kw)
+# the worked example (Section 34.6): a 2 um-radius 90-degree bend of a 500 x 220 nm strip
+R, W, T = 2.0, 0.5, 0.22
+DOM = dict(x=(-1.5, 3.25), y=(-3.25, 1.5), z=(-1.0, 1.0))   # region inside the absorbing layers (um)
+N_SI, N_OX = 3.476, 1.444
+LAM0, LAM_MIN = 1.55, 1.50
+C0 = 299792458.0
+T_RUN = 250e-15                                              # physical time simulated in every set-up (s)
 
 
 # ------------------------------------------------------------------ Figure 34.1
-def fig_flow():
-    fig, ax = geom_axes(figsize=(6.3, 3.15), xlim=(0, 10.5), ylim=(-0.05, 5.2), equal=False)
-    # the layout
-    block(ax, 0.68, 2.55, 1.2, 0.95, "layout\n(GDS or\nOASIS)", fc="#F3F6FB", fs=7.0, bold=True)
-    checks = [("design-rule check", "widths, gaps, enclosures,", "angles, grid, density"),
-              ("connectivity", "pins meet, widths match,", "no overlapping cells"),
-              ("layout vs schematic", "extracted netlist", "= intended circuit"),
-              ("design for test", "labels, coupler pitch", "and orientation"),
-              ("extracted simulation", "lengths and bends", "as drawn")]
-    xc, bw, bh = 2.95, 2.1, 0.8
-    ys = [4.55, 3.55, 2.55, 1.55, 0.55]
-    for (t, s1, s2), y in zip(checks, ys):
-        block(ax, xc, y, bw, bh, "", fc=CHECK_FC)
-        label(ax, xc, y + 0.2, t, fs=6.8, bold=True)
-        label(ax, xc, y - 0.05, s1, fs=5.6, col=MUTED)
-        label(ax, xc, y - 0.24, s2, fs=5.6, col=MUTED)
-        ax.plot([1.28, 1.6, 1.6], [2.55, 2.55, y], color=INK, lw=0.8, zorder=1)
-        arrow(ax, (1.6, y), (xc - bw / 2 - 0.02, y), lw=0.8, ms=6)
-        ax.plot([xc + bw / 2, 4.25, 4.25], [y, y, 2.55], color=INK, lw=0.8, zorder=1)
-    # review: clean?
-    dx, dy = 4.95, 2.55
-    ax.add_patch(MPoly([(dx - 0.6, dy), (dx, dy + 0.55), (dx + 0.6, dy), (dx, dy - 0.55)], closed=True, fc="white", ec=INK, lw=0.8, zorder=3))
-    label(ax, dx, dy, "markers\nreviewed", fs=6.2)
-    arrow(ax, (4.25, 2.55), (dx - 0.6, dy), lw=0.8, ms=6)
-    # fix loop
-    ax.plot([dx, dx], [dy - 0.55, -0.0], color=ERR, lw=1.0, zorder=1)
-    ax.plot([dx, 0.68], [0.0, 0.0], color=ERR, lw=1.0, zorder=1)
-    arrow(ax, (0.68, 0.0), (0.68, 2.55 - 0.48), col=ERR, lw=1.0, ms=7)
-    label(ax, 5.1, 0.95, "error: fix the\nlayout, run every\ncheck again", fs=5.8, col=ERR, ha="left")
-    # waiver
-    label(ax, dx + 0.05, 3.55, "false or intended:\nwaive, with a reason", fs=5.8, col=VIOLET)
-    ax.plot([dx, dx], [3.25, dy + 0.55], color=VIOLET, lw=0.6)
-    # sign-off and package
-    sx, pw, ph = 7.0, 1.65, 2.0
-    block(ax, sx, 2.55, pw, ph, "", fc=SIGN_FC)
-    label(ax, sx, 3.3, "foundry sign-off", fs=6.8, bold=True)
-    for k, t in enumerate(("layer map, derived", "masks and merges", "density and fill", "manufacturing grid", "die size, keep-outs",
-                           "the foundry's DRC")):
-        label(ax, sx, 3.0 - 0.25 * k, t, fs=5.7, col=MUTED)
-    arrow(ax, (dx + 0.6, dy), (sx - pw / 2 - 0.02, 2.55), lw=0.8, ms=6)
-    label(ax, (dx + 0.6 + sx - pw / 2) / 2, 2.72, "clean", fs=5.8, col=TEAL)
-    px = 9.3
-    block(ax, px, 2.55, pw, ph, "", fc=PKG_FC)
-    label(ax, px, 3.3, "tape-out package", fs=6.8, bold=True)
-    for k, t in enumerate(("GDS or OASIS file", "layer map", "DRC report", "waivers", "design notes", "test plan")):
-        label(ax, px, 3.0 - 0.25 * k, t, fs=5.7, col=MUTED)
-    arrow(ax, (sx + pw / 2 + 0.02, 2.55), (px - pw / 2 - 0.02, 2.55), lw=0.8, ms=6)
-    arrow(ax, (px, 2.55 - ph / 2 - 0.02), (px, 0.95), lw=0.8, ms=6)
-    label(ax, px, 0.7, "to the foundry\n(MPW run)", fs=6.2, bold=True)
-    label(ax, xc, 5.13, "run by the designer, after every change", fs=6.0, col=MUTED)
-    label(ax, (sx + px) / 2, 3.85, "repeated by the foundry or the run's checks", fs=6.0, col=MUTED)
-    save(fig, "ch34_flow")
+def fig_lumerical():
+    fig, ax = geom_axes(figsize=(6.3, 3.85), xlim=(0, 10.4), ylim=(0, 6.35), equal=False)
+
+    def prod(x, y, w, h, name, items, fc=PROD_FC, dy=0.43):
+        block(ax, x, y, w, h, fc=fc, lw=0.8, r=0.08)
+        label(ax, x, y + h / 2 - 0.2, name, fs=7.4, bold=True)
+        for k, (s, sub) in enumerate(items):
+            yy = y + h / 2 - 0.55 - k * dy
+            label(ax, x - w / 2 + 0.14, yy, s, fs=6.6, ha="left", bold=True, col=BLUE)
+            label(ax, x - w / 2 + 0.14, yy - 0.18, sub, fs=5.8, ha="left", col=MUTED)
+
+    prod(1.85, 5.1, 2.9, 1.7, "MODE", [("FDE", "eigenmodes of a cross-section"), ("EME", "bidirectional eigenmode expansion"),
+                                         ("varFDTD", "2.5D: slab modes + 2D FDTD")], dy=0.4)
+    prod(1.85, 3.2, 2.9, 1.3, "FDTD", [("3D / 2D FDTD", "any geometry, broadband, in time"),
+                                         ("RCWA, STACK", "periodic layers, thin films")], dy=0.4)
+    prod(8.75, 4.25, 2.9, 3.4, "INTERCONNECT", [("circuit solver", "frequency and time domain"), ("S-parameter element", "imports any N-port data"),
+                                                 ("compact models", "waveguides, couplers, lasers"), ("CML Compiler", "builds PDK model libraries")],
+         dy=0.55)
+    # Multiphysics: one wide box with its five solvers side by side
+    block(ax, 3.55, 1.55, 6.8, 1.2, fc=PROD_FC, lw=0.8, r=0.08)
+    label(ax, 3.55, 1.97, "Multiphysics", fs=7.4, bold=True)
+    mp_items = [("CHARGE", "drift-diffusion:\ncarriers, current"), ("HEAT", "conduction,\nJoule heating"),
+                ("FEEM", "finite-element\nmode solver"), ("DGTD", "finite-element\ntime domain"), ("MQW", "quantum-well\ngain, k·p")]
+    for k, (s, sub) in enumerate(mp_items):
+        xx = 0.45 + k * 1.33
+        label(ax, xx, 1.62, s, fs=6.6, ha="left", bold=True, col=BLUE)
+        label(ax, xx, 1.27, sub, fs=5.6, ha="left", col=MUTED)
+
+    def flow(p0, p1, col=RED, rad=0.0):
+        ax.annotate("", xy=p1, xytext=p0, arrowprops=dict(arrowstyle="-|>", color=col, lw=0.9, mutation_scale=7,
+                                                          shrinkA=0, shrinkB=0, connectionstyle=f"arc3,rad={rad}"), zorder=6)
+    flow((3.3, 5.45), (7.3, 5.1))
+    label(ax, 5.3, 5.55, "FDE: n$_\\mathrm{eff}$, n$_g$, loss against λ → waveguide model", fs=5.9, col=RED, bg="white", z=7)
+    flow((3.3, 4.95), (7.3, 4.45))
+    label(ax, 5.3, 4.9, "EME: S-matrix of a taper, MMI, coupler", fs=5.9, col=RED, bg="white", z=7)
+    flow((3.3, 3.2), (7.3, 3.4))
+    label(ax, 5.3, 3.5, "FDTD: S-parameters from a port sweep", fs=5.9, col=RED, bg="white", z=7)
+    label(ax, 5.3, 3.02, "→ N-port element in the circuit", fs=5.9, col=RED, bg="white", z=7)
+    # imported carrier density and temperature: a bracket on the left feeding MODE and FDTD
+    ax.plot([0.2, 0.2], [3.2, 5.1], color=TEAL, lw=0.9, zorder=6)
+    for yy in (3.2, 5.1):
+        arrow(ax, (0.2, yy), (0.4, yy), col=TEAL, lw=0.9, ms=6)
+    arrow(ax, (0.2, 2.15), (0.2, 3.2), col=TEAL, lw=0.9, ms=0.1)
+    label(ax, 0.32, 2.4, "carrier density, temperature → Δn, Δα", fs=5.8, col=TEAL, ha="left", bg="white", z=7)
+    flow((6.6, 2.15), (7.95, 2.55), col=TEAL, rad=-0.2)
+    label(ax, 6.85, 2.62, "gain → laser,\nSOA models", fs=5.7, col=TEAL, ha="right", bg="white", z=7)
+    # automation band
+    block(ax, 5.2, 0.42, 10.2, 0.62, fc=AUTO_FC, lw=0.7, r=0.06)
+    label(ax, 5.2, 0.53, "automation: Lumerical script (.lsf) in every product · Python API (PyLumerical, lumapi) · sweeps and optimisation · lumopt (adjoint)",
+          fs=6.1, col=INK)
+    label(ax, 5.2, 0.27, "project files: .lms (MODE)   .fsp (FDTD)   .ldev (Multiphysics)   .icp (INTERCONNECT)", fs=5.8, col=MUTED)
+    save(fig, "ch34_lumerical")
 
 
 # ------------------------------------------------------------------ Figure 34.2
-def fig_rules():
-    fig = plt.figure(figsize=(6.3, 4.6))
-    names = ["(a) width", "(b) space", "(c) notch", "(d) enclosure", "(e) overlap", "(f) extension",
-             "(g) area and holes", "(h) density", "(i) acute angle", "(j) off-grid vertex", "(k) self-intersection",
-             "(l) zero-width spike"]
-    axs = []
-    for k in range(12):
-        r, c = divmod(k, 4)
-        ax = fig.add_axes([0.005 + c * 0.25, 0.68 - r * 0.33, 0.235, 0.27])
-        frameless(ax, (0, 4), (0, 3))
-        ax.text(0.0, 3.25, names[k], fontsize=7.2, fontweight="bold", color=INK, ha="left", va="bottom")
-        axs.append(ax)
-    si = MAT["si"]
+def fig_tidy3d():
+    fig, ax = geom_axes(figsize=(6.3, 3.0), xlim=(0, 10.4), ylim=(0, 4.95), equal=False)
+    ax.add_patch(FancyBboxPatch((0.45, 0.62), 4.15, 4.2, boxstyle="round,pad=0,rounding_size=0.1", fc="#F7F9FC", ec=GRID, lw=0.8))
+    ax.add_patch(FancyBboxPatch((4.85, 0.62), 5.45, 4.2, boxstyle="round,pad=0,rounding_size=0.1", fc=CLOUD_FC, ec=GRID, lw=0.8))
+    label(ax, 0.62, 4.6, "your computer: Python and the tidy3d package", fs=6.8, bold=True, ha="left")
+    label(ax, 5.02, 4.6, "the vendor's servers (needs an account)", fs=6.8, bold=True, ha="left")
 
-    def red_dim(ax, p0, p1, t, off=(0, 0), toff=(0, 0), ha="center"):
-        dim(ax, p0, p1, t, off=off, col=ERR, fs=6.0, text_off=toff, ha=ha)
-
-    # (a) width: a waveguide with a narrow neck
-    ax = axs[0]
-    poly(ax, [(0.1, 1.1), (1.4, 1.1), (1.7, 1.35), (2.3, 1.35), (2.6, 1.1), (3.9, 1.1), (3.9, 1.9), (2.6, 1.9), (2.3, 1.65),
-              (1.7, 1.65), (1.4, 1.9), (0.1, 1.9)], "si")
-    red_dim(ax, (2.0, 1.35), (2.0, 1.65), "", )
-    label(ax, 2.0, 0.65, "w < w$_\\min$", fs=6.3, col=ERR)
-    ax.plot([2.0, 2.0], [0.8, 1.3], color=ERR, lw=0.5)
-    # (b) space: two waveguides, gap below minimum
-    ax = axs[1]
-    box(ax, 0.2, 1.62, 3.6, 0.55, "si"); box(ax, 0.2, 0.83, 3.6, 0.55, "si")
-    red_dim(ax, (2.0, 1.38), (2.0, 1.62), "")
-    label(ax, 2.0, 2.55, "s < s$_\\min$ between shapes", fs=6.3, col=ERR)
-    ax.plot([2.0, 2.0], [1.62, 2.4], color=ERR, lw=0.5)
-    # (c) notch: one polygon with a slot
-    ax = axs[2]
-    poly(ax, [(0.4, 0.5), (3.6, 0.5), (3.6, 2.5), (2.15, 2.5), (2.15, 1.1), (1.85, 1.1), (1.85, 2.5), (0.4, 2.5)], "si")
-    red_dim(ax, (1.85, 1.9), (2.15, 1.9), "")
-    label(ax, 2.0, 2.78, "space inside one shape", fs=6.3, col=ERR)
-    # (d) enclosure: slab around a rib core
-    ax = axs[3]
-    box(ax, 0.3, 0.6, 3.4, 1.65, SLAB_C, ec=MUTED, lw=0.4)
-    box(ax, 0.3, 1.25, 3.4, 0.45, "si", z=3)
-    label(ax, 3.55, 0.85, "slab", fs=6.0, col=MUTED, ha="right")
-    red_dim(ax, (2.6, 1.7), (2.6, 2.25), "")
-    label(ax, 2.75, 2.6, "e < e$_\\min$", fs=6.3, col=ERR, ha="left")
-    dim(ax, (1.2, 0.6), (1.2, 1.25), "", col=TEAL, fs=6.0)
-    label(ax, 1.1, 0.35, "e ≥ e$_\\min$", fs=6.0, col=TEAL, ha="right")
-    # (e) overlap: metal pad over the end of a heater
-    ax = axs[4]
-    box(ax, 0.2, 1.15, 2.7, 0.7, HTR_C, alpha=0.85)
-    box(ax, 2.6, 0.6, 1.2, 1.8, M_C, alpha=0.75, ec=MAT["metal"], lw=0.6, z=3)
-    label(ax, 1.2, 1.5, "heater", fs=6.0)
-    label(ax, 3.2, 2.15, "metal", fs=6.0)
-    red_dim(ax, (2.6, 0.95), (2.9, 0.95), "")
-    label(ax, 2.0, 0.35, "overlap < o$_\\min$", fs=6.3, col=ERR)
-    # (f) extension: a doped region must extend past the end of the waveguide
-    ax = axs[5]
-    box(ax, 0.3, 0.8, 2.6, 1.4, MAT["pdop"], alpha=0.8)
-    box(ax, 0.1, 1.28, 2.75, 0.45, "si", z=3)
-    label(ax, 0.9, 2.45, "implant", fs=6.0, col=MUTED)
-    red_dim(ax, (2.85, 1.95), (2.9, 1.95), "")
-    ax.plot([2.85, 2.85], [1.28, 2.1], color=ERR, lw=0.5, ls=(0, (2, 1)))
-    label(ax, 3.0, 2.45, "x < x$_\\min$", fs=6.3, col=ERR)
-    # (g) area and holes
-    ax = axs[6]
-    box(ax, 0.3, 1.25, 0.25, 0.25, "si")
-    label(ax, 0.42, 0.85, "A < A$_\\min$", fs=6.0, col=ERR)
-    mark_circle(ax, 0.42, 1.37, 0.32, lw=0.8)
-    draw_poly(ax, [(1.5, 0.5), (3.8, 0.5), (3.8, 2.5), (1.5, 2.5)], [[(2.5, 1.4), (2.75, 1.4), (2.75, 1.65), (2.5, 1.65)]])
-    mark_circle(ax, 2.62, 1.52, 0.32, lw=0.8)
-    label(ax, 2.65, 2.78, "hole < A$_\\min$", fs=6.0, col=ERR)
-    # (h) density: a window with little silicon
-    ax = axs[7]
-    rng = np.random.default_rng(3)
-    ax.add_patch(Rectangle((0.5, 0.3), 2.6, 2.6, fill=False, ec=INK, lw=0.7, ls=(0, (3, 2))))
-    box(ax, 0.5, 1.5, 2.6, 0.12, "si")
-    box(ax, 1.8, 0.3, 0.12, 1.2, "si")
-    label(ax, 1.8, 2.45, "ρ = A$_\\mathrm{Si}$ / A$_\\mathrm{window}$", fs=6.0)
-    label(ax, 3.25, 0.55, "ρ < ρ$_\\min$", fs=6.3, col=ERR, ha="left", rot=90)
-    # (i) acute angle: a taper drawn to a point
-    ax = axs[8]
-    poly(ax, [(0.2, 1.1), (1.0, 1.1), (3.6, 1.5), (1.0, 1.9), (0.2, 1.9)], "si")
-    t = np.linspace(-0.15, 0.15, 20)
-    ax.plot(3.6 - 0.9 * np.cos(t), 1.5 + 0.9 * np.sin(t), color=ERR, lw=0.7)
-    label(ax, 2.55, 2.25, "θ < θ$_\\min$", fs=6.3, col=ERR)
-    mark_circle(ax, 3.6, 1.5, 0.22, lw=0.8)
-    # (j) off-grid vertex
-    ax = axs[9]
-    for gx in np.arange(0.5, 4.0, 0.5):
-        for gy in np.arange(0.5, 3.0, 0.5):
-            ax.plot(gx, gy, "o", ms=1.6, color=MUTED, zorder=5)
-    poly(ax, [(0.5, 0.5), (3.0, 0.5), (3.18, 1.77), (0.5, 2.5)], "si", alpha=0.9)
-    ax.plot(3.18, 1.77, "o", ms=3.2, color=ERR, zorder=6)
-    ax.plot(3.0, 2.0, "o", ms=3.2, mfc="none", mec=TEAL, zorder=6)
-    label(ax, 3.3, 1.45, "vertex off\nthe grid", fs=5.8, col=ERR, ha="left", bg="white")
-    # (k) self-intersection: the outline crosses itself
-    ax = axs[10]
-    pts = [(0.4, 2.0), (3.6, 2.0), (0.4, 1.0), (3.6, 1.0)]
-    poly(ax, pts, "si", alpha=0.9)
-    ax.plot([p[0] for p in pts + pts[:1]], [p[1] for p in pts + pts[:1]], color=INK, lw=0.6, zorder=4)
-    for (x, y), lab in zip(pts, "1234"):
-        label(ax, x, y + (0.18 if y > 1.5 else -0.18), lab, fs=5.6, col=MUTED)
-    mark_circle(ax, 2.0, 1.5, 0.25, lw=0.8)
-    label(ax, 2.0, 0.45, "edges 2→3 and 4→1 cross", fs=6.0, col=ERR)
-    # (l) zero-width spike
-    ax = axs[11]
-    poly(ax, [(0.4, 0.8), (3.6, 0.8), (3.6, 1.6), (2.0, 1.6), (2.0, 2.6), (2.0, 1.6), (0.4, 1.6)], "si")
-    ax.plot([2.0, 2.0], [1.6, 2.6], color=INK, lw=0.9, zorder=4)
-    mark_circle(ax, 2.0, 2.1, 0.55, lw=0.8)
-    label(ax, 2.0, 0.45, "out and back: no area", fs=6.0, col=ERR)
-    save(fig, "ch34_rules")
-
-
-# ------------------------------------------------------------------ Figure 34.3
-def edge_pair_poly(ep):
-    (a, b) = ep
-    return [(a[0], a[1]), (a[2], a[3]), (b[0], b[1]), (b[2], b[3])]
-
-
-def fig_engine():
-    d = load("ch34_engine.json")
-    fig = plt.figure(figsize=(6.3, 2.05))
-    ax1 = fig.add_axes([0.0, 0.0, 0.33, 0.84]); frameless(ax1, (-0.15, 3.15), (-0.45, 1.25))
-    ax2 = fig.add_axes([0.34, 0.0, 0.33, 0.84]); frameless(ax2, (-0.15, 3.15), (-0.45, 1.25))
-    ax3 = fig.add_axes([0.69, 0.0, 0.31, 0.84]); frameless(ax3, (-0.15, 2.95), (-0.95, 1.25))
-    for x, t in ((0.0, "(a) edge pairs"), (0.34, "(b) sizing"), (0.69, "(c) metrics")):
-        fig.text(x, 0.93, t, fontsize=7.5, fontweight="bold", color=INK, va="bottom")
-    # (a) the edges and the width-check edge pair on the neck
-    for p in d["bone"]:
-        draw_poly(ax1, p, fc=MAT["si"])
-        pts = p + [p[0]]
-        for (x0, y0), (x1, y1) in zip(pts[:-1], pts[1:]):
-            ax1.annotate("", xy=(x1, y1), xytext=(x0, y0), arrowprops=dict(arrowstyle="-|>", color=INK, lw=0.6, mutation_scale=5), zorder=4)
-    for ep in d["width_pairs"]:
-        draw_poly(ax1, edge_pair_poly(ep), fc="none", ec=ERR, lw=1.2, z=6)
-    label(ax1, 1.5, -0.17, "neck 120 nm: one edge pair < 150 nm", fs=6.0, col=ERR)
-    label(ax1, 1.5, -0.36, "edges run clockwise; inside on the right", fs=5.7, col=MUTED)
-    # (b) shrink by 75 nm, grow by 75 nm, compare
-    for p in d["bone"]:
-        draw_poly(ax2, p, fc="none", ec=INK, lw=0.6, ls=(0, (3, 2)), z=3)
-    for p in d["shrunk"]:
-        draw_poly(ax2, p, fc=MAT["si"], z=2)
-    for p in d["narrow"]:
-        draw_poly(ax2, p, fc=ERR, z=4)
-    label(ax2, 1.5, -0.17, "shrink by w/2, grow back: the neck is lost", fs=6.0)
-    label(ax2, 1.5, -0.36, "original − regrown = parts narrower than w", fs=6.0, col=ERR)
-    # (c) Euclidean vs projection metrics
-    for p in d["rects"]:
-        draw_poly(ax3, p, fc=MAT["si"])
-    for ep in d["space_euclid"]:
-        draw_poly(ax3, edge_pair_poly(ep), fc="none", ec=ERR, lw=1.0, z=6)
-    for ep in d["space_proj"]:
-        draw_poly(ax3, edge_pair_poly(ep), fc="none", ec=BLUE, lw=1.0, ls=(0, (2, 1)), z=7)
-    label(ax3, 1.2, 0.2, "corner to corner: 141 nm,\nEuclidean only", fs=5.8, col=ERR, ha="left")
-    label(ax3, 1.15, -0.4, "face to face: 150 nm,\nboth metrics", fs=5.8, col=INK, ha="left")
-    ax3.plot([0.05, 0.3], [-0.85, -0.85], color=ERR, lw=1.0); label(ax3, 0.36, -0.85, "Euclidean", fs=5.8, ha="left")
-    ax3.plot([1.25, 1.5], [-0.85, -0.85], color=BLUE, lw=1.0, ls=(0, (2, 1))); label(ax3, 1.56, -0.85, "projection", fs=5.8, ha="left")
-    save(fig, "ch34_engine")
+    def card(x, y, w, title, sub, fc):
+        two = "\n" in sub                      # a two-line subtitle sits a little lower
+        block(ax, x, y, w, 0.66, fc=fc, lw=0.8)
+        label(ax, x, y + (0.17 if two else 0.13), title, fs=6.6, bold=True)
+        label(ax, x, y - (0.12 if two else 0.15), sub, fs=5.5, col=MUTED)
+    card(2.52, 3.9, 3.75, "build a td.Simulation", "structures, sources, monitors,\ngrid_spec, boundary_spec, symmetry", PROD_FC)
+    card(2.52, 2.95, 3.75, "validate and look", "checks run as each object is made;\nplot, num_cells, num_time_steps", PROD_FC)
+    card(2.52, 2.0, 3.75, "local mode solver (optional)", "ModeSolver(...).solve() runs here: no account, no credits", "white")
+    card(2.52, 1.05, 3.75, "post-process and plot", "results as labelled arrays (xarray)", PROD_FC)
+    arrow(ax, (2.52, 3.56), (2.52, 3.29), lw=0.8, ms=6)
+    card(6.1, 2.95, 2.1, "upload the task", "web.Job, web.run", "white")
+    card(6.1, 2.0, 2.1, "estimate the cost", "upper bound: all time steps", "white")
+    card(6.1, 1.05, 2.1, "run on GPU servers", "stops early at shutoff", "white")
+    card(9.0, 1.05, 2.3, "results (HDF5 file)", "only the monitors' data", "white")
+    card(9.0, 3.2, 2.3, "web GUI in a browser", "build, view and run", "white")
+    arrow(ax, (4.41, 2.95), (5.04, 2.95), col=BLUE, lw=1.0, ms=7)
+    arrow(ax, (6.1, 2.61), (6.1, 2.34), lw=0.8, ms=6)
+    arrow(ax, (6.1, 1.66), (6.1, 1.39), lw=0.8, ms=6)
+    arrow(ax, (7.16, 1.05), (7.84, 1.05), lw=0.8, ms=6)
+    ax.plot([9.0, 9.0], [2.86, 1.39], color=MUTED, lw=0.7, ls=(0, (2, 2)))
+    wire(ax, [(9.0, 0.71), (9.0, 0.3), (2.52, 0.3), (2.52, 0.71)], col=BLUE, lw=1.0)
+    label(ax, 5.8, 0.42, "download", fs=5.9, col=BLUE, bg="white")
+    # optimisation loop
+    wire(ax, [(0.64, 1.05), (0.25, 1.05), (0.25, 3.9), (0.64, 3.9)], col=TEAL, lw=1.0)
+    label(ax, 0.13, 2.47, "optimise: gradient from a forward and an adjoint run", fs=5.6, col=TEAL, rot=90)
+    save(fig, "ch34_tidy3d")
 
 
 # ------------------------------------------------------------------ Figure 34.4
-def draw_layout(ax, g, lw_fp=0.7, win=None):
-    if win is None:
-        for p in g["fp"]:
-            h = p["hull"] + [p["hull"][0]]
-            ax.plot([q[0] for q in h], [q[1] for q in h], color=FP_C, lw=lw_fp, ls=(0, (4, 2)), zorder=1)
-    for p in g["slab"]:
-        draw_clipped(ax, p["hull"], p["holes"], win, fc=SLAB_C, ec=MUTED, lw=0.3, z=1)
-    for p in g["si"]:
-        draw_clipped(ax, p["hull"], p["holes"], win, fc=MAT["si"], z=2)
-    for p in g["htr"]:
-        draw_clipped(ax, p["hull"], p["holes"], win, fc=HTR_C, z=3, alpha=0.75)
-    for p in g["m"]:
-        draw_clipped(ax, p["hull"], p["holes"], win, fc=M_C, ec=MAT["metal"], lw=0.4, z=4, alpha=0.7)
+def fig_loop():
+    fig, ax = geom_axes(figsize=(6.3, 3.35), xlim=(0, 10.4), ylim=(0, 5.6), equal=False)
+    setup = [("1 geometry", "from the GDS or\nparametric code"), ("2 materials", "dispersion fit,\nthen check it"),
+             ("3 grid", "auto + refinement,\nsub-pixel averaging"), ("4 sources", "mode or beam,\nband, polarisation"),
+             ("5 monitors", "mode, flux, field;\nnormalisation"), ("6 boundaries", "PML far enough,\nsymmetry planes")]
+    xs = np.linspace(0.95, 9.45, 6)
+    for k, (t, s_) in enumerate(setup):
+        block(ax, xs[k], 4.3, 1.45, 0.55, t, fc=PROD_FC, fs=6.8, bold=True)
+        label(ax, xs[k], 4.92, s_, fs=5.6, col=MUTED)
+        if k < 5:
+            arrow(ax, (xs[k] + 0.74, 4.3), (xs[k + 1] - 0.74, 4.3), lw=0.8, ms=6)
+    label(ax, 0.22, 5.47, "set up", fs=6.8, col=BLUE, bold=True, ha="left")
+    run = [("7 first run", "power adds up? fields\ndecayed? reflections?"), ("8 converge", "grid, region size,\nrun time, mode count"),
+           ("9 sweep, optimise", "parameters, corners,\nadjoint design"), ("10 export", "S-parameters → circuit\n(INTERCONNECT, SAX)")]
+    xr = [9.3, 7.15, 5.0, 2.85]
+    for k, (t, s_) in enumerate(run):
+        block(ax, xr[k], 2.55, 1.65, 0.55, t, fc=DATA_FC, fs=6.8, bold=True)
+        label(ax, xr[k], 1.93, s_, fs=5.6, col=MUTED)
+        if k < 3:
+            arrow(ax, (xr[k] - 0.84, 2.55), (xr[k + 1] + 0.84, 2.55), lw=0.8, ms=6)
+    arrow(ax, (9.45, 4.02), (9.45, 2.83), lw=0.8, ms=6)
+    label(ax, 0.22, 3.15, "run and check", fs=6.8, col=BLUE, bold=True, ha="left")
+    block(ax, 0.88, 2.55, 1.42, 0.55, "11 record", fc=AUTO_FC, fs=6.8, bold=True)
+    arrow(ax, (xr[3] - 0.84, 2.55), (1.6, 2.55), lw=0.8, ms=6)
+    label(ax, 0.88, 1.93, "script, versions,\nsettings, data", fs=5.6, col=MUTED)
+    # failure loops
+    for p0, p1 in (((7.15, 2.83), (4.35, 4.02)), ((9.0, 2.83), (6.25, 4.02))):
+        ax.annotate("", xy=p1, xytext=p0, arrowprops=dict(arrowstyle="-|>", color=RED, lw=0.9, ls=(0, (3, 2)),
+                                                          mutation_scale=7, shrinkA=0, shrinkB=0, connectionstyle="arc3,rad=0.15"))
+    label(ax, 8.0, 3.62, "a check fails:\nfix the set-up", fs=5.9, col=RED, bg="white", ha="left")
+    # glue
+    block(ax, 5.2, 0.58, 10.1, 0.78, fc=AUTO_FC, lw=0.7, r=0.06)
+    ax.text(5.2, 0.76, "open glue: gdsfactory (layout as code) + gplugins → MEEP, Tidy3D, Lumerical, femwell, MPB, meow (EME) → SAX (circuits)",
+            fontsize=6.0, color=INK, ha="center", va="center")
+    ax.text(5.2, 0.41, "one component description, one layer stack, the same ports in every solver", fontsize=5.8, color=MUTED, ha="center", va="center")
+    save(fig, "ch34_loop")
 
 
-def draw_markers(ax, drc, rules=None, lw=0.8, dot=1.2, win=None):
-    for rule, v in drc.items():
-        if rules and rule not in rules:
+# ------------------------------------------------------------------ helpers for the data figures
+FEM = json.load(open(os.path.join(HERE, "ch34_femwell.json"))) if os.path.exists(os.path.join(HERE, "ch34_femwell.json")) else None
+MMODES = json.load(open(os.path.join(HERE, "ch34_meep_modes.json"))) if os.path.exists(os.path.join(HERE, "ch34_meep_modes.json")) else None
+
+
+def n_si_li(l):
+    l1 = 1.1071
+    return np.sqrt(11.6858 + 0.939816 / l**2 + 0.00810461 * l1**2 / (l**2 - l1**2))
+
+
+def axis_cells(lo, hi, fine_spans, d_fine, d_coarse):
+    """Cells along one axis of a rectilinear grid: steps of d_fine inside the spans that contain silicon, d_coarse
+    elsewhere, with an abrupt change between them (a simplification of any tool's graded mesh)."""
+    n, edges = 0, sorted(set([lo, hi] + [p for s_ in fine_spans for p in s_]))
+    for a, b_ in zip(edges[:-1], edges[1:]):
+        if b_ <= lo or a >= hi:
             continue
-        for m in v["markers"]:
-            xy = m["xy"]
-            pts = list(zip(xy[0::2], xy[1::2]))
-            if not meets(pts, win):
-                continue
-            if m["kind"] == "edge-pair":
-                if len(set(pts)) == 1:
-                    ax.plot(pts[0][0], pts[0][1], "o", ms=dot, color=ERR, zorder=9)
-                else:
-                    draw_poly(ax, pts, fc=ERR, ec=ERR, lw=lw, z=9, alpha=0.55)
-            else:
-                draw_poly(ax, pts, fc=ERR, ec=ERR, lw=lw, z=9, alpha=0.45)
+        a, b_ = max(a, lo), min(b_, hi)
+        fine = any(s_[0] <= a + 1e-9 and b_ <= s_[1] + 1e-9 for s_ in fine_spans)
+        n += int(np.ceil((b_ - a) / (d_fine if fine else d_coarse) - 1e-9))
+    return n
 
 
-def fig_markers():
-    g = load("ch34_geom.json")
-    drc = load("ch34_drc.json")
-    fig = plt.figure(figsize=(6.3, 5.25))
-    ax = fig.add_axes([0.0, 0.31, 1.0, 0.68]); frameless(ax, (-1.5, 97.5), (-1.0, 60.5))
-    draw_layout(ax, g)
-    draw_markers(ax, drc, lw=0.6)
-    ax.text(0.0, 1.0, "(a)", transform=ax.transAxes, fontsize=8.5, fontweight="bold", color=INK, va="top")
-    feats = {f[0].split()[0]: (f[1], f[2]) for f in g["features"]}
-    clean = ("A1", "A4", "B1")
-    # (feature, text, label position, ha)
-    calls = [("A2", "SI.W.1", (26, 55.3), "center"), ("A3", "SI.W.1\nSI.ANG.1", (43.5, 56.2), "center"),
-             ("A5", "SI.FP.1", (93.3, 55.3), "center"),
-             ("B2", "SI.S.1", (28, 43.2), "center"), ("B3", "SI.N.1 ×18", (42.6, 43.2), "center"),
-             ("B4", "SI.A.1", (51.5, 36.6), "center"), ("B5", "SI.ODD.1 ×1, SI.W.1 ×6,\nSI.N.1 ×4, SI.ANG.1 ×4", (63.0, 43.6), "left"),
-             ("C1", "SI.GRID.1 ×272", (12, 25.3), "center"), ("C2", "SI.S.1 ×58\nSI.W.1 ×2", (52.0, 14.5), "left"),
-             ("D1", "SLAB.EN.1", (82.0, 4.0), "left"), ("D2", "M.OV.1", (84.0, 14.3), "center")]
-    for f, t, (lx, ly), ha in calls:
-        label(ax, lx, ly, t, fs=6.4, col=ERR, ha=ha, va="center")
-    for k, (x, y) in feats.items():
-        dy = -2.0 if k[0] in "AB" else 0
-        if k in ("C1", "C2"):
-            label(ax, x, y, k, fs=6.6, col=MUTED, bold=True)
-        elif k in ("D1",):
-            label(ax, 58.0, 4.0, k, fs=6.6, col=MUTED, bold=True, ha="right")
-        elif k in ("D2",):
-            label(ax, 57.0, 10.0, k, fs=6.6, col=MUTED, bold=True, ha="right")
-        else:
-            label(ax, x, y + dy, k, fs=6.6, col=TEAL if k in clean else MUTED, bold=True)
-    for k in clean:
-        x, y = feats[k]
-        label(ax, x, y - 3.6, "clean", fs=6.2, col=TEAL)
-    label(ax, 89.5, 57.0, "floorplan", fs=5.8, col=MUTED, ha="right")
-    ax.annotate("", xy=(40.0, 12.4), xytext=(51.6, 14.5), arrowprops=dict(arrowstyle="-", color=ERR, lw=0.5))
-    ax.annotate("", xy=(59.0, 40.6), xytext=(62.8, 43.0), arrowprops=dict(arrowstyle="-", color=ERR, lw=0.5))
-    scalebar(ax, 2.0, 1.0, 10.0, "10 µm")
-    # close-ups
-    zooms = [("(b) C2: gap at the 200 nm minimum", (38.4, 41.6), (11.75, 12.95)),
-             ("(c) B3: grating notches", (40.75, 42.75), (39.55, 40.45)),
-             ("(d) B5: the outline crosses itself", (55.7, 59.3), (39.45, 40.55))]
-    for k, (t, xl, yl) in enumerate(zooms):
-        a = fig.add_axes([0.005 + k * 0.335, 0.0, 0.32, 0.26]); frameless(a, xl, yl)
-        draw_layout(a, g, win=(xl, yl))
-        draw_markers(a, drc, lw=0.6, win=(xl, yl))
-        a.add_patch(Rectangle((xl[0], yl[0]), xl[1] - xl[0], yl[1] - yl[0], fill=False, ec=MUTED, lw=0.6, zorder=10))
-        fig.text(0.005 + k * 0.335, 0.265, t, fontsize=7.0, fontweight="bold", color=INK, va="bottom")
-        span = xl[1] - xl[0]
-        sb = 0.5 if span > 2.5 else 0.2
-        scalebar(a, xl[0] + 0.05 * span, yl[0] + 0.06 * (yl[1] - yl[0]), sb, f"{int(sb * 1000)} nm")
-    save(fig, "ch34_markers")
+def lumerical_grid(accuracy=2, d_override=0.022):
+    """This chapter's estimate of a Lumerical set-up of the bend: auto non-uniform mesh at the given mesh accuracy
+    (6 + 4(accuracy - 1) points per wavelength at the shortest wavelength, 1.5 um) and a mesh override of d_override
+    over the silicon. Returns (nx, ny, nz) inside the PML. Not the tool's own mesher."""
+    ppw = 6 + 4 * (accuracy - 1)
+    d_ox = LAM_MIN / N_OX / ppw
+    nx = axis_cells(*DOM["x"], [(DOM["x"][0], R + W / 2)], d_override, d_ox)
+    ny = axis_cells(*DOM["y"], [(-R - W / 2, DOM["y"][1])], d_override, d_ox)
+    nz = axis_cells(*DOM["z"], [(-T / 2, T / 2)], d_override, d_ox)
+    return nx, ny, nz
+
+
+def dt_courant(d, factor):
+    """Largest stable time step of a 3D Yee grid whose smallest step is d (m) on every axis, times a safety factor."""
+    return factor / (C0 * np.sqrt(3.0 / d**2))
+
+
+def meep_runs():
+    return sorted(MEEP["runs"], key=lambda r: r["resolution"]) if MEEP else []
+
+
+def cells_inside(v, lo, hi):
+    c = (np.array(v[:-1]) + np.array(v[1:])) / 2
+    return int(np.sum((c > lo) & (c < hi)))
+
+
+def setups():
+    """The bend in three set-ups: interior cells, cells computed with the mirror plane, time steps for T_RUN."""
+    out = []
+    nx, ny, nz = lumerical_grid(2, 0.022)
+    n = nx * ny * nz
+    out.append(dict(name="Lumerical FDTD", sub="mesh accuracy 2 + 22 nm override", cells=n, computed=n / 2,
+                    steps=T_RUN / dt_courant(22e-9, 0.99), grid=(nx, ny, nz), how="estimate"))
+    if T3D:
+        g = T3D["bend_grid20"]
+        inside = [cells_inside(g[a], *DOM[a]) for a in "xyz"]
+        r20 = [r for r in T3D["bend"] if r["steps_per_wvl"] == 20 and r["symmetry"] == [0, 0, 1]][0]
+        n = int(np.prod(inside))
+        out.append(dict(name="Tidy3D", sub="auto grid, 20 steps per wavelength", cells=n, computed=n / 2, steps=r20["time_steps"],
+                        grid=tuple(inside), total=r20["num_cells"], how="from the object"))
+    for res, sub, how in ((25, "uniform, resolution 25 (40 nm)", "run here"), (45, "uniform, resolution 45 (22 nm)", "formula")):
+        n3 = [int(round((DOM[a][1] - DOM[a][0]) * res)) for a in "xyz"]
+        n = int(np.prod(n3))
+        out.append(dict(name="MEEP", sub=sub, cells=n, computed=n / 2, steps=T_RUN / (0.5 / res * 1e-6 / C0), grid=tuple(n3), how=how))
+    return out
+
+
+# ------------------------------------------------------------------ Figure 34.3
+def fig_modeconv():
+    if not (T3D and FEM):
+        return
+    fig, axs = plt.subplots(1, 2, figsize=(6.3, 2.55))
+    rows = T3D["modes"]
+    for ax, key, title in ((axs[0], "neff_TE", "TE$_0$"), (axs[1], "neff_TM", "TM$_0$")):
+        d = np.array([r["dmin_nm"] for r in rows]); n = np.array([r[key] for r in rows])
+        o = np.argsort(d)
+        ax.plot(d[o], n[o], color=C2, lw=0.8, marker="o", ms=3.2, label="Tidy3D, local (no sub-pixel averaging)")
+        fd = np.array([r["res_um"] * 1e3 for r in FEM["conv"]]); fn = np.array([r[key] for r in FEM["conv"]])
+        ax.plot(fd, fn, color=C1, lw=1.4, marker="s", ms=3.2, label="femwell (mesh follows the faces)")
+        if MMODES:
+            md = np.array([1e3 / r["resolution"] for r in MMODES["rows"]]); mn = np.array([r[key] for r in MMODES["rows"]])
+            ax.plot(md, mn, color=C3, lw=1.1, marker="^", ms=3.2, label="MEEP eigenmode (sub-pixel averaging)")
+        ax.axhline(fn[np.argmin(fd)], color=C1, lw=0.7, ls=(0, (3, 2)))
+        ax.set_xscale("log"); ax.invert_xaxis()
+        ax.set_xticks([100, 50, 20, 10, 5]); ax.set_xticklabels(["100", "50", "20", "10", "5"])
+        ax.minorticks_off()
+        ax.set_xlim(115, 4.5)
+        finish(ax, xlabel="cell or element size in the core (nm)", ylabel="n$_\\mathrm{eff}$")
+        ax.text(0.97, 0.05, title, transform=ax.transAxes, ha="right", va="bottom", fontsize=8.5, fontweight="bold", color=INK)
+    tag(axs[0], "a"); tag(axs[1], "b")
+    axs[0].set_ylim(2.08, 2.66); axs[1].set_ylim(1.62, 2.05)
+    h, l = axs[0].get_legend_handles_labels()
+    fig.tight_layout(w_pad=1.5, rect=(0, 0.1, 1, 1))
+    fig.legend(h, l, loc="lower center", ncol=3, fontsize=6.6, handlelength=1.8, bbox_to_anchor=(0.5, 0.0))
+    savefig(fig, "ch34_modeconv")
 
 
 # ------------------------------------------------------------------ Figure 34.5
-def ring_pts(cx, cy, r, step, a0=0.0, a1=360.0):
-    n = int(round((a1 - a0) / step))
-    full = abs((a1 - a0) - 360.0) < 1e-9
-    ks = np.arange(n) if full else np.arange(n + 1)
-    a = np.radians(a0 + ks * step)
-    return np.c_[cx + r * np.cos(a), cy + r * np.sin(a)]
-
-
-def q(pts, g):
-    """Round coordinates (um) to a grid g (um) -- exactly as integer multiples of g, as a layout would store them."""
-    return np.round(pts / g) * g
-
-
-def seg_dist(p, a, b):
-    """Distance from points p (N,2) to segments a->b (M,2); returns (N,) minimum over segments."""
-    ab = b - a
-    t = np.clip(((p[:, None, :] - a[None]) * ab[None]).sum(-1) / (ab * ab).sum(-1)[None], 0, 1)
-    proj = a[None] + t[..., None] * ab[None]
-    return np.sqrt(((p[:, None, :] - proj) ** 2).sum(-1)).min(1)
-
-
-def pulley_gap(g, R=5.0, w=0.5, gap=0.2, sr=2.5, sb=1.0, ring_only=False):
-    cx, cy = 40.0, 12.0 + 0.25 + gap + R + w / 2
-    ro = ring_pts(cx, cy, R + w / 2, sr)
-    bi = ring_pts(cx, cy, R + w / 2 + gap, sb, 225, 315)
-    if g:
-        ro, bi = q(ro, g), q(bi, g)
-    ro_closed = np.vstack([ro, ro[:1]])
-    # ring vertices under the bus, distance to the bus edge; bus vertices, distance to the ring edge
-    ang_r = (np.degrees(np.arctan2(ro[:, 1] - cy, ro[:, 0] - cx)) + 360) % 360
-    sel = (ang_r > 226) & (ang_r < 314)
-    d1 = seg_dist(ro[sel], bi[:-1], bi[1:])
-    if ring_only:
-        return ang_r[sel], d1 * 1000
-    d2 = seg_dist(bi[1:-1], ro_closed[:-1], ro_closed[1:])
-    ang_b = (np.degrees(np.arctan2(bi[1:-1, 1] - cy, bi[1:-1, 0] - cx)) + 360) % 360
-    a = np.r_[ang_r[sel], ang_b]; d = np.r_[d1, d2]
-    o = np.argsort(a)
-    return a[o], d[o] * 1000
-
-
-def fig_curved():
-    pul = load("ch34_pulley.json")
-    g = load("ch34_geom.json")
-    drc = load("ch34_drc.json")
-    R, w, GR = 5.0, 0.5, 0.005
-    c1 = g["rings"]["C1"]
-    pts = np.vstack([ring_pts(c1["cx"], c1["cy"], R + w / 2, 2.5), ring_pts(c1["cx"], c1["cy"], R - w / 2, 2.5)])
-    pts_nm = np.round(pts * 1000).astype(int)                    # 1 nm database unit
-    off = (pts_nm[:, 0] % 5 != 0) | (pts_nm[:, 1] % 5 != 0)
-    n_off = int(off.sum())
-    assert n_off == len(drc["SI.GRID.1"]["markers"]), (n_off, len(drc["SI.GRID.1"]["markers"]))
-    fig = plt.figure(figsize=(6.3, 2.75))
-    # (a) the ring, on- and off-grid vertices
-    ax = fig.add_axes([0.0, 0.02, 0.27, 0.86]); frameless(ax, (c1["cx"] - 5.6, c1["cx"] + 5.6), (c1["cy"] - 5.6, c1["cy"] + 5.6))
-    for p in g["si"]:
-        if abs(np.mean([h[0] for h in p["hull"]]) - c1["cx"]) < 3 and abs(np.mean([h[1] for h in p["hull"]]) - c1["cy"]) < 3:
-            draw_poly(ax, p["hull"], p["holes"], fc=MAT["si"])
-    ax.plot(pts[off, 0], pts[off, 1], "o", ms=1.6, color=ERR, zorder=5, lw=0)
-    ax.plot(pts[~off, 0], pts[~off, 1], "o", ms=3.0, mfc="white", mec=TEAL, mew=0.9, zorder=6, lw=0)
-    fig.text(0.0, 0.93, "(a) ring C1, 288 vertices", fontsize=7.5, fontweight="bold", color=INK)
-    label(ax, c1["cx"], c1["cy"] + 0.8, f"{n_off} off the\n5 nm grid", fs=6.0, col=ERR)
-    label(ax, c1["cx"], c1["cy"] - 0.9, f"{len(pts) - n_off} on it", fs=6.0, col=TEAL)
-    # (b) one vertex, its 1 nm and 5 nm grids
-    k = 5                                                         # the 6th outer vertex, at 12.5 degrees
-    v = pts[k]; vn = pts_nm[k] / 1000.0
-    ax = fig.add_axes([0.285, 0.1, 0.2, 0.74])
-    x0, y0 = np.floor(vn[0] * 200) / 200 - 0.005, np.floor(vn[1] * 200) / 200 - 0.005
-    frameless(ax, (x0, x0 + 0.02), (y0, y0 + 0.02))
-    for xx in np.arange(x0, x0 + 0.0201, 0.001):
-        ax.plot([xx, xx], [y0, y0 + 0.02], color=GRID, lw=0.4, zorder=1)
-        ax.plot([x0, x0 + 0.02], [xx - x0 + y0, xx - x0 + y0], color=GRID, lw=0.4, zorder=1)
-    for xx in np.arange(x0, x0 + 0.0201, 0.005):
-        ax.plot([xx, xx], [y0, y0 + 0.02], color=MUTED, lw=0.7, zorder=2)
-        ax.plot([x0, x0 + 0.02], [xx - x0 + y0, xx - x0 + y0], color=MUTED, lw=0.7, zorder=2)
-    vs = np.round(vn / GR) * GR
-    ax.plot(*v, "x", ms=5, color=INK, zorder=6)
-    ax.plot(*vn, "o", ms=4.5, color=ERR, zorder=7)
-    ax.plot(*vs, "o", ms=5, mfc="white", mec=TEAL, mew=1.2, zorder=7)
-    arrow(ax, tuple(vn), tuple(vs), col=TEAL, lw=0.8, ms=6, z=8)
-    fig.text(0.29, 0.93, "(b) one vertex, 20 × 20 nm", fontsize=7.5, fontweight="bold", color=INK)
-    ax.text(0.5, -0.05, "×: exact   ●: stored (1 nm)   ○: snapped (5 nm)", transform=ax.transAxes, fontsize=5.6, color=INK, ha="center", va="top")
-    # (c) the gap along the pulley coupler, at each ring vertex under the bus (the closest points)
-    ax = fig.add_axes([0.575, 0.17, 0.36, 0.66])
-    mins = {}
-    for gg, col, lab, mk in ((0, MUTED, "exact", None), (0.001, BLUE, "1 nm grid", "o"), (0.005, ERR, "5 nm grid", "s")):
-        a, d = pulley_gap(gg, ring_only=True)
-        ax.plot(a, d, color=col, lw=0.9, label=lab, marker=mk, ms=2.2)
-        mins[gg] = d.min()
-    ax.axhline(200, color=INK, lw=0.8, ls=(0, (4, 2)))
-    ax.axhline(198, color=MUTED, lw=0.7, ls=(0, (1, 1.5)))
-    # the two reference lines are labelled in the right margin, off the data
-    ax.text(1.015, 200, "rule\n200 nm", transform=ax.get_yaxis_transform(), fontsize=6.0, color=INK, ha="left", va="center")
-    ax.text(1.015, 198, "2 nm\ntolerance", transform=ax.get_yaxis_transform(), fontsize=6.0, color=MUTED, ha="left", va="center")
-    ax.set_xlim(226, 314); ax.set_ylim(197.0, 202.5)
-    finish(ax, xlabel="angle around the ring (°)", ylabel="gap at a ring vertex (nm)")
-    ax.legend(loc="lower left", fontsize=6.0, ncol=3, handlelength=1.6, columnspacing=0.9, bbox_to_anchor=(0.0, 1.0),
-              borderaxespad=0.2)
-    print("pulley minimum gap (nm): exact %.2f, 1 nm %.2f, 5 nm %.2f" % (mins[0], mins[0.001], mins[0.005]))
-    fig.text(0.53, 0.93, "(c)", fontsize=7.5, fontweight="bold", color=INK)
-    save(fig, "ch34_curved")
+def fig_fit():
+    if not T3D:
+        return
+    fig, axs = plt.subplots(1, 2, figsize=(6.3, 2.5))
+    for k, col in (("1", C4), ("2", C1)):
+        f = T3D["fit"][k]
+        wl = np.array(f["wl"]); nf = np.array(f["n_fit"]); n0 = n_si_li(wl)
+        axs[0].plot(wl, (nf - n0) * 1e4, color=col, label=f"{k} pole" + ("s" if k != "1" else ""))
+        # material group index N = n - lambda dn/dlambda, from the fit and from the formula
+        Nf = nf - wl * np.gradient(nf, wl); N0 = n0 - wl * np.gradient(n0, wl)
+        axs[1].plot(wl[3:-3], (Nf - N0)[3:-3] * 1e3, color=col)
+    for ax in axs:
+        ax.axvspan(1.5, 1.6, color=GRID, alpha=0.7, lw=0)
+        ax.axhline(0, color=INK, lw=0.6)
+        ax.set_xlim(1.2, 2.0)
+    finish(axs[0], xlabel="wavelength (µm)", ylabel="error in n (×10$^{-4}$)")
+    finish(axs[1], xlabel="wavelength (µm)", ylabel="error in group index (×10$^{-3}$)")
+    axs[0].legend(loc="lower left", fontsize=7)
+    tag(axs[0], "a"); tag(axs[1], "b")
+    fig.tight_layout(w_pad=1.5)
+    savefig(fig, "ch34_fit")
 
 
 # ------------------------------------------------------------------ Figure 34.6
-def pin_poly(pin):
-    (x0, y0), (x1, y1) = pin["pts"][0], pin["pts"][-1]
-    dx, dy = x1 - x0, y1 - y0
-    L = math.hypot(dx, dy) or 1.0
-    nx, ny = -dy / L * pin["width"] / 2, dx / L * pin["width"] / 2
-    return [(x0 + nx, y0 + ny), (x1 + nx, y1 + ny), (x1 - nx, y1 - ny), (x0 - nx, y0 - ny)]
+def fig_region():
+    if not T3D:
+        return
+    g = T3D["bend_grid20"]
+    gx, gy, gz = (np.array(g[k]) for k in "xyz")
+    PML_FC, GL = "#C9C2B0", dict(color="#8C99B0", lw=0.12, alpha=0.7, zorder=2)
 
+    def pml(ax, u, v, U, V):
+        for (u0, u1, v0, v1) in ((u[0], U[0], v[0], v[-1]), (U[1], u[-1], v[0], v[-1]), (U[0], U[1], v[0], V[0]), (U[0], U[1], V[1], v[-1])):
+            ax.add_patch(Rectangle((u0, v0), u1 - u0, v1 - v0, fc=PML_FC, alpha=0.6, ec="none", zorder=1))
+        for x in u:
+            ax.plot([x, x], [v[0], v[-1]], **GL)
+        for y in v:
+            ax.plot([u[0], u[-1]], [y, y], **GL)
 
-def draw_circuit(ax, r, devrec=True, pins=True, lw_dev=0.5, win=None):
-    for p in r["si"]:
-        draw_clipped(ax, p["hull"], p["holes"], win, fc=MAT["si"], z=2)
-    for c in r["components"]:
-        if devrec and c["devrec"] and meets(c["devrec"], win):
-            h = clip_ring(c["devrec"], win, pad=0.05) if win else c["devrec"]
-            if win:
-                ax.add_patch(MPoly(h, closed=True, fill=False, ec=MUTED, lw=lw_dev, ls=(0, (3, 2)), zorder=3))
-            else:
-                h = h + [h[0]]
-                ax.plot([q[0] for q in h], [q[1] for q in h], color=MUTED, lw=lw_dev, ls=(0, (3, 2)), zorder=3)
-        if pins:
-            for pin in c["pins"]:
-                if not meets(pin["pts"], win):
-                    continue
-                col = TEAL if pin["net"] is not None else ERR
-                draw_poly(ax, pin_poly(pin), fc=col, ec=col, lw=0.4, z=6, alpha=0.85)
-
-
-def fig_connect():
-    d = load("ch34_connect.json")
-    fig = plt.figure(figsize=(6.3, 3.6))
-    # (a) the MZI as routed
-    ax = fig.add_axes([0.0, 0.0, 0.33, 0.92]); frameless(ax, (-12, 116), (5, 176))
-    draw_circuit(ax, d["good"], pins=False)
-    for c in d["good"]["components"]:
-        for pin in c["pins"]:
-            ax.plot(*pin["pts"][0], "o", ms=2.2, color=TEAL, zorder=7)
-    fig.text(0.0, 0.95, "(a) MZI test circuit, 8 cells", fontsize=7.5, fontweight="bold", color=INK)
-    label(ax, 10, 33, "GC", fs=6.0, col=MUTED); label(ax, 10, 160, "GC", fs=6.0, col=MUTED)
-    label(ax, 57.4, 37.0, "Y1", fs=6.0, col=MUTED); label(ax, 66.5, 166.0, "Y2", fs=6.0, col=MUTED)
-    for (x, y, k) in ((50, 157, "1"), (40, 30, "2"), (104.8, 95, "3")):
-        mark_circle(ax, x, y, 5.5, lw=0.9)
-        label(ax, x + 8.5, y + 5.5, k, fs=7.0, col=ERR, bold=True)
-    scalebar(ax, -8, 9, 20, "20 µm")
-    # zooms
-    rows = [("nudge", "(b) 1: Y2 moved 50 nm after routing", (49.35, 50.65), (156.55, 157.6)),
-            ("width", "(c) 2: input routed as a 350 nm waveguide", (47.6, 51.6), (29.45, 30.55)),
-            ("overlap", "(d) 3: a stray Y-branch on the long arm", (94.0, 114.0), (89.5, 100.5))]
-    notes = {"nudge": "SiEPIC-Tools: 6 disconnected pins and, since the\ncircuit no longer reaches the labelled coupler,\n‘opt_in label: missing’. Netlist: 5 of 8 nets.\nDRC: no width or space error.",
-             "width": "SiEPIC-Tools: 2 mismatched pins\n(‘Pin widths: 500, 350’). Netlist: 8 of 8 nets.\nDRC: no width or space error.",
-             "overlap": "SiEPIC-Tools: 1 overlapping component\nand the stray cell’s 3 disconnected pins.\nDRC: 5 space errors where the silicon\nof the two cells comes too close."}
-    for k, (v, t, xl, yl) in enumerate(rows):
-        y0 = 0.655 - k * 0.325
-        a = fig.add_axes([0.355, y0, 0.3, 0.255]); frameless(a, xl, yl)
-        r = d[v]
-        draw_circuit(a, r, lw_dev=0.7, win=(xl, yl))
-        for cat, items in r["error_boxes"].items():
-            if "Overlapping" in cat:
-                for it in items:
-                    for b in it["boxes"]:
-                        a.add_patch(Rectangle((b[0], b[1]), b[2] - b[0], b[3] - b[1], fc=ERR, ec=ERR, alpha=0.35, lw=0.6, zorder=5))
-        a.add_patch(Rectangle((xl[0], yl[0]), xl[1] - xl[0], yl[1] - yl[0], fill=False, ec=MUTED, lw=0.6, zorder=10))
-        fig.text(0.355, y0 + 0.262, t, fontsize=7.0, fontweight="bold", color=INK)
-        fig.text(0.675, y0 + 0.215, notes[v], fontsize=6.1, color=INK, va="top", linespacing=1.35)
-        span = xl[1] - xl[0]
-        sb = {"nudge": 0.2, "width": 0.5, "overlap": 5.0}[v]
-        fx, fy = {"nudge": (0.12, 0.07), "width": (0.05, 0.07), "overlap": (0.05, 0.03)}[v]   # labels clear of the frame and DevRec
-        scalebar(a, xl[0] + fx * span, yl[0] + fy * (yl[1] - yl[0]), sb, f"{int(sb * 1000)} nm" if sb < 1 else f"{sb:g} µm")
-        if v == "nudge":
-            dim(a, (50.45, 157.25), (50.45, 157.30), "", col=ERR, fs=6.0)
-            label(a, 50.52, 157.36, "50 nm", fs=6.0, col=ERR, ha="left")
-    # legend
-    ax.plot(36, 19, "s", ms=4, color=TEAL); label(ax, 39, 19, "pin on a net", fs=5.8, ha="left")
-    ax.plot(76, 19, "s", ms=4, color=ERR); label(ax, 79, 19, "pin left open", fs=5.8, ha="left")
-    ax.plot([34.5, 37.5], [11, 11], color=MUTED, lw=0.6, ls=(0, (3, 2))); label(ax, 39, 11, "DevRec outline", fs=5.8, ha="left")
-    save(fig, "ch34_connect")
+    fig = plt.figure(figsize=(6.3, 3.45))
+    ax = fig.add_axes([0.0, 0.0, 0.58, 1.0]); frameless(ax, (gx[0] - 0.05, gx[-1] + 0.05), (gy[0] - 0.62, gy[-1] + 0.05))
+    box(ax, gx[0], gy[0], gx[-1] - gx[0], gy[-1] - gy[0], "ox", z=0)
+    pml(ax, gx, gy, DOM["x"], DOM["y"])
+    box(ax, gx[0], -R - W / 2, 0.01 - gx[0], W, "si", z=3)
+    wg_arc(ax, 0, 0, R, W, -90, 0, "si", z=3)
+    box(ax, R - W / 2, -0.01, W, gy[-1] + 0.01, "si", z=3)       # overlaps the bend by 0.01 um: no seam
+    ax.plot([-1.0, -1.0], [-R - 1.0, -R + 1.0], color=RED, lw=1.6, zorder=6)
+    ax.plot([-0.5, -0.5], [-R - 1.0, -R + 1.0], color=BLUE, lw=1.3, zorder=6)
+    ax.plot([R - 1.0, R + 1.0], [1.0, 1.0], color=BLUE, lw=1.3, zorder=6)
+    arrow(ax, (-0.95, -R), (-0.6, -R), col=RED, lw=1.0, ms=6, z=7)
+    label(ax, -1.0, -R - 1.08, "mode\nsource", fs=7.3, col=RED, va="top", bg="white")
+    label(ax, -0.45, -R + 1.08, "R monitor", fs=7.3, col=BLUE, va="bottom", ha="left", bg="white")
+    label(ax, R - 1.0, 1.12, "T monitor", fs=7.3, col=BLUE, ha="left", va="bottom", bg="white")
+    ax.plot([0, R * np.cos(np.radians(-45))], [0, R * np.sin(np.radians(-45))], color=INK, lw=0.7, zorder=5)
+    ax.plot([0], [0], marker="+", color=INK, ms=5, zorder=5)
+    label(ax, 0.62, -0.38, "R = 2 µm", fs=7.5, col=INK, bg="white", ha="left")
+    label(ax, (DOM["x"][0] + DOM["x"][1]) / 2, (gy[0] + DOM["y"][0]) / 2, "PML (12 cells)", fs=7.3, col=INK, bg="white")
+    dim(ax, (DOM["x"][0], gy[0] - 0.2), (DOM["x"][1], gy[0] - 0.2), "4.75 µm inside the PML", fs=7.3)
+    scalebar(ax, gx[-1] - 1.05, gy[0] - 0.55, 1.0, "1 µm")
+    panel(ax, "a", 0.0, 1.0)
+    ylo, yhi = gy[0], -0.4
+    ax2 = fig.add_axes([0.61, 0.22, 0.39, 0.66]); frameless(ax2, (ylo - 0.05, yhi), (gz[0] - 0.05, gz[-1] + 0.05))   # a cut at yhi
+    box(ax2, ylo, gz[0], yhi - ylo, gz[-1] - gz[0], "ox", z=0)
+    gyc = gy[gy <= yhi]
+    pml(ax2, np.r_[gyc, yhi], gz, (DOM["y"][0], yhi + 1), DOM["z"])
+    box(ax2, -R - W / 2, -T / 2, W, T, "si", z=3)
+    ax2.plot([ylo, yhi], [0, 0], color=TEAL, lw=1.0, ls=(0, (4, 2)), zorder=5)
+    ax2.add_patch(Rectangle((-R - 1.0, -0.8), 2.0, 1.6, fc="none", ec=RED, lw=1.0, zorder=6))
+    label(ax2, -R, 0.84, "source plane", fs=7.3, col=RED, va="bottom", bg="white")
+    label(ax2, ylo + 0.08, 0.07, "mirror plane", fs=7.3, col=TEAL, va="bottom", ha="left", bg="white")
+    label(ax2, (ylo + yhi) / 2, gz[0] - 0.12, "cross-section through the source (y–z)", fs=7.3, va="top")
+    panel(ax2, "b", 0.0, 1.08)
+    save(fig, "ch34_region")
 
 
 # ------------------------------------------------------------------ Figure 34.7
-def fig_derive():
-    d = load("ch34_derive.json")
-    fig = plt.figure(figsize=(6.3, 3.3))
-    W_, H_ = 40.0, 14.0
-    panels = [("(a) drawn: core and slab", 0.0, 0.52), ("(b) derived: full and shallow etch", 0.505, 0.52),
-              ("(c) trench-style alternative", 0.0, 0.03), ("(d) the two slivers, close up", 0.505, 0.03)]
-    axs = []
-    for t, x, y in panels:
-        a = fig.add_axes([x, y, 0.49, 0.4])
-        fig.text(x, y + 0.405, t, fontsize=7.3, fontweight="bold", color=INK)
-        axs.append(a)
-    for a in axs[:3]:
-        frameless(a, (-0.5, W_ + 0.5), (-0.5, H_ + 0.5))
-        a.add_patch(Rectangle((0, 0), W_, H_, fill=False, ec=MUTED, lw=0.5, zorder=8))
-    a = axs[0]
-    for p in d["slab"]:
-        draw_poly(a, p["hull"], p["holes"], fc=SLAB_C, ec=MUTED, lw=0.4, z=2)
-    for p in d["core"]:
-        draw_poly(a, p["hull"], p["holes"], fc=MAT["si"], z=3)
-    label(a, 22, 4.0 + 2.6, "slab (kept 90 nm)", fs=5.8, col=MUTED)
-    label(a, 34, 13.2, "slab drawn by hand", fs=5.8, col=MUTED)
-    label(a, 3.0, 11.6, "core (strip)", fs=5.8); label(a, 3.0, 5.2, "core (rib)", fs=5.8)
-    a = axs[1]
-    for p in d["core"]:
-        draw_poly(a, p["hull"], p["holes"], fc=MAT["si"], z=1)
-    for p in d["full_etch"]:
-        draw_poly(a, p["hull"], p["holes"], fc="#5E6B80", z=2, alpha=0.85)
-    for p in d["shallow"]:
-        draw_poly(a, p["hull"], p["holes"], fc="#A9B6C9", z=3)
-    label(a, 20, 1.0, "full etch = window − (core + slab)", fs=5.8, col="white")
-    label(a, 22, 6.6, "shallow = slab − core", fs=5.8, col=INK, bg="white")
-    a = axs[2]
-    a.add_patch(Rectangle((0, 0), W_, H_, fc=MAT["si"], alpha=0.45, ec="none", zorder=1))
-    for p in d["trench"]:
-        draw_poly(a, p["hull"], p["holes"], fc="#5E6B80", z=2, alpha=0.85)
-    for p in d["core"]:
-        draw_poly(a, p["hull"], p["holes"], fc=MAT["si"], z=3)
-    label(a, 20, 7.25, "etch = (core sized by 2 µm) − core; the rest stays silicon", fs=5.8, col=INK, bg="white")
-    # (d) close-ups of the slivers: taper start (shallow etch) and the 5 nm gap (full etch), stretched vertically
-    a = axs[3]; a.set_axis_off()
-    s1 = fig.add_axes([0.505, 0.06, 0.225, 0.33]); frameless(s1, (5.8, 7.2), (3.55, 4.45))
-    s2 = fig.add_axes([0.765, 0.06, 0.225, 0.33]); frameless(s2, (29.6, 31.0), (10.70, 10.80), equal=False)
-    for ss in (s1, s2):
-        for p in d["slab"]:
-            draw_poly(ss, p["hull"], p["holes"], fc=SLAB_C, ec=MUTED, lw=0.4, z=2)
-        for p in d["core"]:
-            draw_poly(ss, p["hull"], p["holes"], fc=MAT["si"], z=3)
-        for p in d["narrow"]:
-            draw_poly(ss, p["hull"], p["holes"], fc=ERR, z=5, alpha=0.8)
-        xl, yl = ss.get_xlim(), ss.get_ylim()
-        ss.add_patch(Rectangle((xl[0], yl[0]), xl[1] - xl[0], yl[1] - yl[0], fill=False, ec=MUTED, lw=0.6, zorder=10))
-    label(s1, 6.5, 4.39, "slab taper starts at the core width:", fs=5.5, col=ERR, bg="white")
-    label(s1, 6.5, 3.61, f"two knife edges, {d['knife_len'] * 1000:.0f} nm long", fs=5.5, col=ERR, bg="white")
-    label(s2, 30.3, 10.792, "slab 5 nm from the core:", fs=5.5, col=ERR, bg="white")
-    label(s2, 30.3, 10.708, "a 5 nm line in the full etch", fs=5.5, col=ERR, bg="white")
-    fw, fh = fig.get_size_inches()
-    ex = (0.33 * fh / 0.10) / (0.225 * fw / 1.4)
-    s2.text(1.0, -0.04, f"vertical scale × {ex:.0f}", transform=s2.transAxes, fontsize=5.4, color=MUTED, style="italic", ha="right", va="top")
-    scalebar(s1, 6.75, 3.7, 0.2, "200 nm")
-    scalebar(s2, 30.65, 10.73, 0.2, "200 nm")
-    save(fig, "ch34_derive")
+def fig_cost():
+    S = setups()
+    fig, axs = plt.subplots(1, 2, figsize=(6.3, 2.45), sharey=True)
+    ylab = [f"{s_['name']}\n{s_['sub']}" for s_ in S]
+    yy = np.arange(len(S))[::-1]
+    cols = [C3, C1, C2, C2][:len(S)]
+    cells = np.array([s_["computed"] for s_ in S]) / 1e6
+    upd = np.array([s_["computed"] * s_["steps"] for s_ in S]) / 1e9
+    axs[0].barh(yy, cells, color=cols, height=0.6)
+    axs[1].barh(yy, upd, color=cols, height=0.6)
+    for k, s_ in enumerate(S):
+        axs[0].text(cells[k] + 0.04, yy[k], f"{cells[k]:.2f} M ({s_['how']})", va="center", fontsize=6.3, color=INK)
+        axs[1].text(upd[k] + 0.25, yy[k], f"{upd[k]:.1f}×10$^9$ ({s_['steps']:.0f} steps)", va="center", fontsize=6.3, color=INK)
+    axs[0].set_yticks(yy); axs[0].set_yticklabels(ylab, fontsize=6.4)
+    axs[0].set_xlim(0, cells.max() * 1.85); axs[1].set_xlim(0, upd.max() * 1.8)
+    finish(axs[0], xlabel="cells computed: PML excluded,\nmirror plane used (millions)")
+    finish(axs[1], xlabel="cell updates for 250 fs (×10$^9$)")
+    for ax in axs:
+        ax.grid(axis="y", visible=False)
+    tag(axs[0], "a"); tag(axs[1], "b")
+    fig.tight_layout(w_pad=0.8)
+    savefig(fig, "ch34_cost")
 
 
 # ------------------------------------------------------------------ Figure 34.8
-def fig_density():
-    d = load("ch34_density.json")
-    fig = plt.figure(figsize=(6.3, 3.0))
-    # (a) the die
-    ax = fig.add_axes([0.0, 0.02, 0.28, 0.84]); frameless(ax, (-10, 1010), (-10, 1010))
-    ax.add_patch(Rectangle((0, 0), 1000, 1000, fill=False, ec=MUTED, lw=0.6))
-    for p in d["si"]:
-        draw_poly(ax, p["hull"], p["holes"], fc=INK, ec=INK, lw=0.3, z=2)
-    for p in d["gc"]:
-        xs = [q[0] for q in p]; ys = [q[1] for q in p]
-        ax.add_patch(Rectangle((min(xs) - 10, min(ys) - 10), max(xs) - min(xs) + 20, max(ys) - min(ys) + 20, fc=AMBER, alpha=0.35, ec="none", zorder=1))
-    ax.add_patch(Rectangle((0, 150), 160, 190, fill=False, ec=BLUE, lw=0.7, zorder=4))
-    fig.text(0.0, 0.92, "(a) 1 mm die, Si 1.2 %", fontsize=7.5, fontweight="bold", color=INK)
-    scalebar(ax, 20, 25, 200, "200 µm")
-    # (b) close-up of fill around a coupler and the loopback
-    a = fig.add_axes([0.285, 0.02, 0.18, 0.84]); frameless(a, (0, 160), (150, 340))
-    verts, codes = [], []
-    for p in d["fill_zoom"]:
-        if not (p[0][0] < 160 and p[0][1] > 150 and p[0][1] < 340):
-            continue
-        verts += list(p) + [p[0]]; codes += [Path.MOVETO] + [Path.LINETO] * (len(p) - 1) + [Path.CLOSEPOLY]
-    a.add_patch(PathPatch(Path(verts, codes), fc=MUTED, ec="none", alpha=0.75, zorder=2))
-    for p in d["si"]:
-        xs = [q[0] for q in p["hull"]]; ys = [q[1] for q in p["hull"]]
-        if min(xs) < 160 and min(ys) < 340 and max(ys) > 150:
-            draw_clipped(a, p["hull"], p["holes"], ((0, 160), (150, 340)), fc=INK, ec=INK, lw=0.4, z=3)
-    a.add_patch(Rectangle((0, 150), 160, 190, fill=False, ec=BLUE, lw=0.7, zorder=4))
-    scalebar(a, 8, 156, 50, "50 µm")
-    fig.text(0.29, 0.92, "(b) fill, close up", fontsize=7.5, fontweight="bold", color=INK)
-    # (c), (d) density maps
-    n = len(d["map_before"])
-    cen = d["win"] / 2 + d["step"] * np.arange(n)
-    ext = (cen[0] - d["step"] / 2, cen[-1] + d["step"] / 2, cen[0] - d["step"] / 2, cen[-1] + d["step"] / 2)
-    cmap = plt.get_cmap("viridis")
-    for k, (key, t) in enumerate((("map_before", "(c) before fill"), ("map_after", "(d) after fill"))):
-        m = np.array(d[key]) * 100
-        a = fig.add_axes([0.56 + k * 0.215, 0.12, 0.18, 0.72])
-        im = a.imshow(m, origin="lower", extent=ext, cmap=cmap, vmin=0, vmax=35, interpolation="nearest")
-        a.contour(cen, cen, m, levels=[20], colors=[ERR], linewidths=0.9)
-        a.set_xticks([0, 500, 1000]); a.set_yticks([0, 500, 1000])
-        a.tick_params(labelsize=6.5); a.grid(False)
-        if k:
-            a.set_yticklabels([])
-        a.set_xlabel("x (µm)", fontsize=6.8)
-        if not k:
-            a.set_ylabel("y (µm)", fontsize=6.8)
-        st = d["before" if k == 0 else "after"]
-        fig.text(0.56 + k * 0.215, 0.92, t, fontsize=7.5, fontweight="bold", color=INK)
-        fig.text(0.56 + k * 0.215, 0.865, f"{st['below']} of {st['n']} windows < 20 %", fontsize=6.0, color=ERR)
-    cax = fig.add_axes([0.99, 0.12, 0.012, 0.72])             # clear of the last x tick label
-    cb = fig.colorbar(im, cax=cax); cb.ax.tick_params(labelsize=6.0); cb.set_label("Si density in a 100 µm window (%)", fontsize=6.3)
-    save(fig, "ch34_density")
+def fig_bendconv():
+    runs = meep_runs()
+    if not runs:
+        return
+    fig, axs = plt.subplots(1, 2, figsize=(6.3, 2.55))
+    res = np.array([r["resolution"] for r in runs])
+    L = np.array([-r["T1550_dB"] for r in runs])
+    Lb = np.array([[-10 * np.log10(x) for x in r["T"]] for r in runs])
+    Rr = np.array([r["R1550_dB"] for r in runs])
+    ax = axs[0]
+    ax.fill_between(res, Lb.min(axis=1), Lb.max(axis=1), color=C1, alpha=0.15, lw=0, label="1500–1600 nm")
+    ax.plot(res, L, color=C1, marker="o", ms=3.5, label="loss, 1550 nm")
+    ax.set_ylim(0, max(0.3, L.max() * 1.15))
+    finish(ax, xlabel="resolution (cells per µm)", ylabel="bend loss into TE$_0$ (dB)")
+    ax2 = ax.twinx()
+    ax2.plot(res, Rr, color=C4, marker="^", ms=3.5, lw=1.0, label="reflection")
+    ax2.set_ylabel("reflection, 1550 nm (dB)", color=C4); ax2.tick_params(axis="y", colors=C4)
+    ax2.spines["right"].set_visible(True); ax2.spines["right"].set_color(C4); ax2.grid(False); ax2.set_ylim(-50, 0)
+    h1, l1 = ax.get_legend_handles_labels(); h2, l2 = ax2.get_legend_handles_labels()
+    ax.legend(h1 + h2, l1 + l2, loc="upper right", fontsize=6.4)
+    ax = axs[1]
+    cells = np.array([r["cells_computed"] for r in runs]); cpu = np.array([r["cpu_s"] for r in runs])
+    ax.loglog(res, cells / 1e6, color=C3, marker="s", ms=3.5, label="cells computed (millions)")
+    ax.loglog(res, cpu / 60, color=C2, marker="o", ms=3.5, label="CPU time (minutes)")
+    ax.loglog(res, cells[0] / 1e6 * (res / res[0]) ** 3, color=C3, lw=0.7, ls=(0, (3, 2)))
+    ax.loglog(res, cpu[0] / 60 * (res / res[0]) ** 4, color=C2, lw=0.7, ls=(0, (3, 2)))
+    ax.text(22, cells[0] / 1e6 * (22 / res[0]) ** 3 * 0.45, r"$\propto$ res$^3$", fontsize=6.4, color=C3, ha="left", va="top")
+    ax.text(17, cpu[0] / 60 * (17 / res[0]) ** 4 * 1.6, r"$\propto$ res$^4$", fontsize=6.4, color=C2, ha="right", va="bottom")
+    ax.set_xlim(9, 33)
+    ax.set_xticks([10, 15, 20, 30]); ax.set_xticklabels(["10", "15", "20", "30"]); ax.minorticks_off()
+    finish(ax, xlabel="resolution (cells per µm)", ylabel="cost")
+    ax.legend(loc="upper left", fontsize=6.4)
+    tag(axs[0], "a"); tag(axs[1], "b")
+    fig.tight_layout(w_pad=2.0)
+    savefig(fig, "ch34_bendconv")
 
-
-FIGS = dict(flow=fig_flow, rules=fig_rules, engine=fig_engine, markers=fig_markers, curved=fig_curved,
-            connect=fig_connect, derive=fig_derive, density=fig_density)
 
 if __name__ == "__main__":
-    which = sys.argv[1:] or list(FIGS)
-    for w in which:
-        FIGS[w]()
+    fig_lumerical()
+    fig_tidy3d()
+    fig_modeconv()
+    fig_loop()
+    fig_fit()
+    fig_region()
+    fig_cost()
+    fig_bendconv()
+    for s_ in setups():
+        print(f"{s_['name']:16s} {s_['sub']:36s} grid {s_['grid']} cells {s_['cells']:,} computed {s_['computed']:,.0f} "
+              f"steps {s_['steps']:.0f} updates {s_['computed'] * s_['steps']:.3g} fields(double) {s_['computed'] * 48 / 2**20:.0f} MB")

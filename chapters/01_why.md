@@ -89,7 +89,7 @@ The roadmap by Shekhar and co-authors reviews where silicon photonics stands in 
 
 Silicon photonics started from a simple observation: the silicon-on-insulator (SOI) wafers used for some CMOS processes also make excellent optical waveguides {% include cite.html keys="reedbook,hochberg2013" %}. A thin silicon film (most often 220 nm) sits on a buried oxide (BOX) 2–3 µm thick. Silicon is transparent at the telecom wavelengths, above about 1.1 µm, and its index of 3.48 against 1.44 for silica gives a very strong index contrast. Light can then be confined in a strip of silicon only 500 nm wide and turned around bends a few micrometres in radius, so complex circuits fit on a few square millimetres.
 
-The decisive advantage is manufacturing. Silicon photonics uses the lithography, etching, implantation and metallisation tools of the CMOS industry, on 200 mm and 300 mm wafers, with the yield and statistics of that industry. Germanium, already used in CMOS for strain engineering, makes photodetectors; doped junctions make modulators; metal heaters make tuners ([Figure 1.2](#fig-1-2)). Foundries offer this as a multi-project wafer (MPW) service with a process design kit, so a designer without a fab can tape out a chip (Chapters 35 and 30).
+The decisive advantage is manufacturing. Silicon photonics uses the lithography, etching, implantation and metallisation tools of the CMOS industry, on 200 mm and 300 mm wafers, with the yield and statistics of that industry. Germanium, already used in CMOS for strain engineering, makes photodetectors; doped junctions make modulators; metal heaters make tuners ([Figure 1.2](#fig-1-2)). Foundries offer this as a multi-project wafer (MPW) service with a process design kit, so a designer without a fab can tape out a chip (Chapters 37 and 32).
 
 Silicon has five weaknesses, and each one shapes the rest of this tutorial:
 
@@ -97,7 +97,7 @@ Silicon has five weaknesses, and each one shapes the rest of this tutorial:
 2. **No linear electro-optic effect.** Silicon's crystal is centrosymmetric, so it has no Pockels effect. Its modulators move free carriers instead, which costs loss and limits linearity (Chapter 19).
 3. **Two-photon absorption.** At 1550 nm the photon energy is 0.80 eV, and two photons together exceed silicon's 1.12 eV bandgap, so high intensities are absorbed (Chapter 7).
 4. **Temperature sensitivity.** Silicon's index changes by about 1.8 × 10⁻⁴ per kelvin, so a silicon ring resonator drifts by about 75 pm/K and needs active control (Chapter 18).
-5. **Sensitivity to fabrication.** The strong confinement that makes devices small also makes them sensitive to nanometre changes in width and thickness (Chapter 35).
+5. **Sensitivity to fabrication.** The strong confinement that makes devices small also makes them sensitive to nanometre changes in width and thickness (Chapter 37).
 
 These weaknesses are why other materials have joined silicon: silicon nitride for low loss and wide transparency, thin-film lithium niobate and barium titanate for fast, efficient modulation, and indium phosphide and other III–V semiconductors for gain. [Chapter 4]({% link chapters/04_platforms.md %}) compares them.
 
@@ -169,7 +169,7 @@ The fibre couplers usually dominate a short link's budget: two grating couplers 
 
 ## <span class="secnum">1.6</span>The two running examples
 
-**Your first chip.** The labs build a passive chip in 220 nm SOI at 1550 nm, with grating couplers on a 127 µm pitch for a fibre array, of the kind fabricated in the SiEPIC openEBL runs {% include cite.html keys="openebl" %}. It carries the classic test structures: waveguide cut-backs to measure loss, Mach–Zehnder interferometers to measure the group index, ring resonators and Bragg gratings. You lay it out with open tools ([Chapter 30]({% link chapters/30_flow.md %})), and [Chapter 37]({% link chapters/37_analysis.md %}) analyses measured data from chips like it, so that the tutorial covers a whole design–fabrication–test cycle.
+**Your first chip.** The labs build a passive chip in 220 nm SOI at 1550 nm, with grating couplers on a 127 µm pitch for a fibre array, of the kind fabricated in the SiEPIC openEBL runs {% include cite.html keys="openebl" %}. It carries the classic test structures: waveguide cut-backs to measure loss, Mach–Zehnder interferometers to measure the group index, ring resonators and Bragg gratings. You lay it out with open tools ([Chapter 32]({% link chapters/32_flow.md %})), and [Chapter 39]({% link chapters/39_analysis.md %}) analyses measured data from chips like it, so that the tutorial covers a whole design–fabrication–test cycle.
 
 **The reference link.** The system thread of the tutorial is a four-wavelength WDM link ([Figure 1.4](#fig-1-4)): four lasers, four ring modulators on one bus, a grating coupler into 2 km of single-mode fibre, and on the receiving chip four drop rings that separate the wavelengths onto germanium photodiodes. Ring modulators double as the multiplexer, which keeps the transmitter compact; the price is that every ring must be held on its wavelength by a heater and a control loop. [Table 1.3](#tab-1-3) lists its draft targets, and the chapter that sets or meets each.
 

@@ -128,7 +128,7 @@ For a 10 µm radius silicon ring with 2 dB/cm of loss ($$a = 0.99855$$, $$Q_i = 
 
 ## <span class="secnum">12.5</span>Extracting parameters from measurements
 
-Fitting a measured through-port resonance with the all-pass formula gives $$a$$ and $$t$$, and so the propagation loss and the coupling, in a device a fraction of a millimetre long {% include cite.html keys="shi2012" %}. There is a catch: $$T(\phi)$$ is symmetric in $$a$$ and $$t$$, so an under-coupled ring with $$(a, t)$$ and an over-coupled one with $$(t, a)$$ give identical spectra. The ambiguity is resolved by measuring more than one spectrum: a series of rings with different gaps (the coupling changes, the loss does not), an add-drop ring (whose drop port breaks the symmetry), or the phase response ([Figure 12.2b](#fig-12-2)). [Chapter 37]({% link chapters/37_analysis.md %}) fits real data this way.
+Fitting a measured through-port resonance with the all-pass formula gives $$a$$ and $$t$$, and so the propagation loss and the coupling, in a device a fraction of a millimetre long {% include cite.html keys="shi2012" %}. There is a catch: $$T(\phi)$$ is symmetric in $$a$$ and $$t$$, so an under-coupled ring with $$(a, t)$$ and an over-coupled one with $$(t, a)$$ give identical spectra. The ambiguity is resolved by measuring more than one spectrum: a series of rings with different gaps (the coupling changes, the loss does not), an add-drop ring (whose drop port breaks the symmetry), or the phase response ([Figure 12.2b](#fig-12-2)). [Chapter 39]({% link chapters/39_analysis.md %}) fits real data this way.
 
 ## <span class="secnum">12.6</span>Non-idealities
 

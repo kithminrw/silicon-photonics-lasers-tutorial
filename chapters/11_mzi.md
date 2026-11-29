@@ -119,7 +119,7 @@ Because the FSR depends only on $$n_g$$ and the drawn $$\Delta L$$, an unbalance
 
 $$n_g = \frac{\lambda^2}{\mathrm{FSR}\,\Delta L}.$$
 
-A set of MZIs with different $$\Delta L$$ gives several estimates and an error bar ([Figure 11.5](#fig-11-5)); the depth of the fringes measures how well the couplers are balanced. This is one of the first things you put on a test chip and one of the first analyses of [Chapter 37]({% link chapters/37_analysis.md %}).
+A set of MZIs with different $$\Delta L$$ gives several estimates and an error bar ([Figure 11.5](#fig-11-5)); the depth of the fringes measures how well the couplers are balanced. This is one of the first things you put on a test chip and one of the first analyses of [Chapter 39]({% link chapters/39_analysis.md %}).
 
 <figure id="fig-11-5">
   <img src="{{ '/assets/figs/ch11_ng.svg' | relative_url }}" style="width:600px" alt="Left: bar-port spectra from 1540 to 1560 nm of unbalanced MZIs with arm-length differences of 50, 100 and 300 micrometres, with free spectral ranges of 11.5, 5.75 and 1.92 nm marked. Right: free spectral range against arm-length difference on log axes, with the group-index line through the three designs and a dashed effective-index line above it">

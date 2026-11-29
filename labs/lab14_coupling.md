@@ -7,14 +7,14 @@ permalink: /labs/lab-14/
 
 # <span class="chapnum">Lab 14 · Simulate and measure</span>Coupling Light into Chips: Overlaps, Printed Lenses and Fibre Arrays
 
-Check the overlap formulas of Chapter 17 on a grid, rebuild the test-interface table of Chapter 36, trace rays through a printed lens, and find out how often every channel of a fibre array is aligned at once.
+Check the overlap formulas of Chapter 17 on a grid, rebuild the test-interface table of Chapter 38, trace rays through a printed lens, and find out how often every channel of a fibre array is aligned at once.
 {: .chapterlead }
 
 <div class="tbox tbox-objectives" markdown="1">
 <div class="tbox-title">In this lab you will</div>
 
 - compute mode overlaps numerically and compare them with the closed forms for offset, tilt and gap;
-- reproduce the 1 dB tolerances of four test interfaces (Table 36.1);
+- reproduce the 1 dB tolerances of four test interfaces (Table 38.1);
 - design a facet-attached lens and check, by tracing rays, that its ellipsoidal surface collimates where a sphere does not;
 - run a Monte Carlo of an eight-fibre array and compare a lensed fibre array with printed lenses on both sides.
 
@@ -22,7 +22,7 @@ Check the overlap formulas of Chapter 17 on a grid, rebuild the test-interface t
 
 ## What you need
 
-- [Chapter 17]({% link chapters/17_fiberarrays.md %}) (Sections 17.2 and 17.5) and [Chapter 36]({% link chapters/36_testing.md %}) (Section 36.8); [Chapter 3]({% link chapters/03_gaussian.md %}) for Gaussian beams.
+- [Chapter 17]({% link chapters/17_fiberarrays.md %}) (Sections 17.2 and 17.5) and [Chapter 38]({% link chapters/38_testing.md %}) (Section 38.8); [Chapter 3]({% link chapters/03_gaussian.md %}) for Gaussian beams.
 - Python 3.11 or newer with NumPy and Matplotlib.
 - The script <a href="{{ '/labs/lab14_coupling.py' | relative_url }}" download><code>lab14_coupling.py</code></a>.
 - About an hour and a half.
@@ -47,7 +47,7 @@ Aligned: 0.98512 (−0.065 dB, the size mismatch). Offset 2.35 µm: 0.78338, −
 <div class="tbox tbox-specnote" markdown="1">
 <div class="tbox-title">Checkpoint B</div>
 
-Grating couplers ±2.36 µm, ±2.78°, 49.7 µm; high-NA fibres ±0.91 µm, ±7.17°, 7.5 µm; lensed fibres ±0.60 µm, ±10.85°, 3.2 µm; printed lenses on both sides ±6.00 µm, ±1.09°, 322 µm (Table 36.1: the same, rounded).
+Grating couplers ±2.36 µm, ±2.78°, 49.7 µm; high-NA fibres ±0.91 µm, ±7.17°, 7.5 µm; lensed fibres ±0.60 µm, ±10.85°, 3.2 µm; printed lenses on both sides ±6.00 µm, ±1.09°, 322 µm (Table 38.1: the same, rounded).
 
 </div>
 

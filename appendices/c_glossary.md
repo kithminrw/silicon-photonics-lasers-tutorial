@@ -25,24 +25,24 @@ Acronyms and terms used in the tutorial, with the chapter where each is introduc
 | BTO | Barium titanate (BaTiO₃): a Pockels material integrated on silicon | [4]({% link chapters/04_platforms.md %}) |
 | C band, O band | Telecom bands near 1530–1565 nm and 1260–1360 nm | [1]({% link chapters/01_why.md %}) |
 | CMOS | Complementary metal–oxide–semiconductor: the process technology of microelectronics | [1]({% link chapters/01_why.md %}) |
-| Corner (process corner) | A combination of the extreme values of the process variables, used to bound a design's response | [29]({% link chapters/29_design.md %}) |
+| Corner (process corner) | A combination of the extreme values of the process variables, used to bound a design's response | [29]({% link chapters/31_design.md %}) |
 | CPO | Co-packaged optics: photonics in the same package as a switch or processor | [17]({% link chapters/17_fiberarrays.md %}), [38]({% link chapters/40_links.md %}) |
 | CWDM, DWDM | Coarse (20 nm) and dense (ITU grid) wavelength-division multiplexing | [14]({% link chapters/14_wdm.md %}) |
 | DBR, DFB | Distributed Bragg reflector and distributed-feedback lasers | [26]({% link chapters/26_tunable.md %}) |
 | Deep trench | An etch through the cladding, BOX and into the substrate that leaves a smooth facet for edge couplers | [16]({% link chapters/16_edge.md %}), [17]({% link chapters/17_fiberarrays.md %}) |
-| DFM, DFT | Design for manufacturing; design for test | [35]({% link chapters/35_fab.md %}), [17]({% link chapters/17_fiberarrays.md %}) |
+| DFM, DFT | Design for manufacturing; design for test | [35]({% link chapters/37_fab.md %}), [17]({% link chapters/17_fiberarrays.md %}) |
 | DML | Directly modulated laser: the drive current modulates the light | [25]({% link chapters/25_dynamics.md %}) |
 | DP-16QAM | Dual-polarisation 16-level quadrature amplitude modulation: 8 bits per symbol | [38]({% link chapters/40_links.md %}) |
-| DRC | Design-rule check | [34]({% link chapters/34_verification.md %}) |
-| DUV | Deep-ultraviolet (248 and 193 nm) projection lithography | [35]({% link chapters/35_fab.md %}) |
+| DRC | Design-rule check | [34]({% link chapters/36_verification.md %}) |
+| DUV | Deep-ultraviolet (248 and 193 nm) projection lithography | [35]({% link chapters/37_fab.md %}) |
 | EAM, EML | Electro-absorption modulator; electro-absorption modulated laser | [20]({% link chapters/20_modulators.md %}), [25]({% link chapters/25_dynamics.md %}) |
-| EBL | Electron-beam lithography | [35]({% link chapters/35_fab.md %}) |
+| EBL | Electron-beam lithography | [35]({% link chapters/37_fab.md %}) |
 | EDFA | Erbium-doped fibre amplifier | [28]({% link chapters/28_soa.md %}) |
-| EME | Eigenmode expansion: a propagation solver | [31]({% link chapters/31_simulators.md %}) |
+| EME | Eigenmode expansion: a propagation solver | [31]({% link chapters/33_simulators.md %}) |
 | ER | Extinction ratio | [20]({% link chapters/20_modulators.md %}) |
-| FaML | Facet-attached microlens: a lens printed on a chip facet or fibre end that expands the beam to relax alignment | [17]({% link chapters/17_fiberarrays.md %}), [36]({% link chapters/36_testing.md %}) |
-| FDE | Finite-difference eigenmode solver: modes of a cross-section | [31]({% link chapters/31_simulators.md %}) |
-| FDTD | Finite-difference time-domain simulation; 2.5D or variational FDTD collapses the vertical dimension | [31]({% link chapters/31_simulators.md %}) |
+| FaML | Facet-attached microlens: a lens printed on a chip facet or fibre end that expands the beam to relax alignment | [17]({% link chapters/17_fiberarrays.md %}), [36]({% link chapters/38_testing.md %}) |
+| FDE | Finite-difference eigenmode solver: modes of a cross-section | [31]({% link chapters/33_simulators.md %}) |
+| FDTD | Finite-difference time-domain simulation; 2.5D or variational FDTD collapses the vertical dimension | [31]({% link chapters/33_simulators.md %}) |
 | FEC | Forward error correction | [21]({% link chapters/21_pd.md %}) |
 | Finesse | FSR divided by the linewidth of a resonance | [12]({% link chapters/12_rings.md %}), [13]({% link chapters/13_bragg.md %}) |
 | FIT | Failure rate in failures per 10⁹ device-hours | [27]({% link chapters/27_lasersonsi.md %}) |
@@ -52,24 +52,24 @@ Acronyms and terms used in the tutorial, with the chapter where each is introduc
 | FTS | Fourier-transform spectrometer: measures an interferogram at many path differences and Fourier-transforms it into a spectrum | [39]({% link chapters/41_apps.md %}) |
 | FWHM | Full width at half maximum | [12]({% link chapters/12_rings.md %}) |
 | GC | Grating coupler | [15]({% link chapters/15_gc.md %}) |
-| GDS (GDSII), OASIS | The standard file formats for layouts | [33]({% link chapters/33_layout.md %}) |
+| GDS (GDSII), OASIS | The standard file formats for layouts | [33]({% link chapters/35_layout.md %}) |
 | Hakki–Paoli method | Measuring a laser's gain below threshold from the depth of its emission fringes | [13]({% link chapters/13_bragg.md %}) |
 | IM-DD | Intensity modulation with direct detection | [38]({% link chapters/40_links.md %}) |
 | IQ modulator | Two nested MZMs that write the in-phase and quadrature parts of the field | [20]({% link chapters/20_modulators.md %}) |
 | Isolator | A device that passes light one way only; it must break Lorentz reciprocity (magneto-optics, time modulation) | [25]({% link chapters/25_dynamics.md %}), [27]({% link chapters/27_lasersonsi.md %}) |
 | KP4 | The Reed–Solomon FEC code of high-speed Ethernet (threshold BER about 2.4 × 10⁻⁴) | [21]({% link chapters/21_pd.md %}) |
-| Lensed fibre (array) | A fibre whose end is shaped into a lens that focuses to a 2–3 µm spot; an array holds several on a fixed pitch | [16]({% link chapters/16_edge.md %}), [36]({% link chapters/36_testing.md %}) |
+| Lensed fibre (array) | A fibre whose end is shaped into a lens that focuses to a 2–3 µm spot; an array holds several on a fixed pitch | [16]({% link chapters/16_edge.md %}), [36]({% link chapters/38_testing.md %}) |
 | LIV | Light–current–voltage characteristic of a laser | [24]({% link chapters/24_fp.md %}) |
 | LO | Local oscillator: the laser a coherent receiver mixes the signal with | [38]({% link chapters/40_links.md %}) |
 | LOD | Limit of detection | [39]({% link chapters/41_apps.md %}) |
-| LVS | Layout versus schematic: checking that the layout's connections match the intended circuit | [34]({% link chapters/34_verification.md %}) |
+| LVS | Layout versus schematic: checking that the layout's connections match the intended circuit | [34]({% link chapters/36_verification.md %}) |
 | MDM | Mode-division multiplexing: separate channels on the spatial modes of one waveguide | [14]({% link chapters/14_wdm.md %}) |
 | MFD | Mode-field diameter (1/e² intensity) | [3]({% link chapters/03_gaussian.md %}) |
 | Microcomb | A frequency comb generated by four-wave mixing in a high-Q microring; a dissipative Kerr soliton gives a smooth spectrum | [7]({% link chapters/07_loss.md %}), [26]({% link chapters/26_tunable.md %}) |
 | MMI | Multimode-interference coupler | [10]({% link chapters/10_mmi.md %}) |
 | Mode locking | Locking the phases of a laser's longitudinal modes so that they add up to a train of short pulses | [26]({% link chapters/26_tunable.md %}) |
 | MOVPE | Metal-organic vapour-phase epitaxy: the growth method of III–V laser wafers | [24]({% link chapters/24_fp.md %}) |
-| MPW | Multi-project wafer run | [35]({% link chapters/35_fab.md %}) |
+| MPW | Multi-project wafer run | [35]({% link chapters/37_fab.md %}) |
 | MQW | Multiple quantum wells | [23]({% link chapters/23_gain.md %}) |
 | MTTF | Mean time to failure | [27]({% link chapters/27_lasersonsi.md %}) |
 | MZI mesh | A grid of MZIs whose phases are set, in software, to realise a matrix or a circuit: programmable photonics | [39]({% link chapters/41_apps.md %}) |
@@ -80,12 +80,12 @@ Acronyms and terms used in the tutorial, with the chapter where each is introduc
 | OMA | Optical modulation amplitude | [1]({% link chapters/01_why.md %}) |
 | OPA | Optical phased array | [39]({% link chapters/41_apps.md %}) |
 | Oxide aperture | The unoxidised centre of an AlAs layer in a VCSEL, which funnels the current and guides the light | [24]({% link chapters/24_fp.md %}) |
-| PCell | Parameterised cell: a layout cell drawn by code from its parameters | [33]({% link chapters/33_layout.md %}) |
-| PDK | Process design kit | [30]({% link chapters/30_flow.md %}) |
+| PCell | Parameterised cell: a layout cell drawn by code from its parameters | [33]({% link chapters/35_layout.md %}) |
+| PDK | Process design kit | [30]({% link chapters/32_flow.md %}) |
 | Penetration depth | How far light reaches into a Bragg mirror; it adds to a cavity's effective length | [13]({% link chapters/13_bragg.md %}) |
 | PIC | Photonic integrated circuit | [1]({% link chapters/01_why.md %}) |
 | PM fibre | Polarisation-maintaining fibre | [17]({% link chapters/17_fiberarrays.md %}) |
-| PML | Perfectly matched layer: the absorbing boundary of a simulation | [31]({% link chapters/31_simulators.md %}) |
+| PML | Perfectly matched layer: the absorbing boundary of a simulation | [31]({% link chapters/33_simulators.md %}) |
 | PSR | Polarisation splitter-rotator | [14]({% link chapters/14_wdm.md %}) |
 | Q | Quality factor of a resonance: λ/Δλ<sub>FWHM</sub>; loaded Q<sub>L</sub> and intrinsic Q<sub>i</sub> | [12]({% link chapters/12_rings.md %}) |
 | QPM | Quasi-phase-matching: flipping the nonlinearity every coherence length (periodic poling) so a conversion keeps growing | [7]({% link chapters/07_loss.md %}) |

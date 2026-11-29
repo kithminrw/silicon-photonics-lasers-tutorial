@@ -1,6 +1,6 @@
 # SPDX-License-Identifier: MIT
 # Copyright (c) 2026 the Open-Photonics authors
-"""Lab 7: lay out your first chip (Open-Photonics, Chapter 30).
+"""Lab 7: lay out your first chip (Open-Photonics, Chapter 32).
 
 Run it from a terminal:
     python lab07_layout.py              # prints every checkpoint, writes the GDS and lab07_layout.png

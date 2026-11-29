@@ -6,7 +6,7 @@ permalink: /demos/
 
 # Interactive Demos
 
-All 56 demos of the tutorial on one page. Each runs in your browser with no installation, computes its pictures and numbers from a small model of the device, and reproduces the chapter's own numbers at its default settings. The link takes you to the demo inside its chapter, where the text explains what it shows.
+All 57 demos of the tutorial on one page. Each runs in your browser with no installation, computes its pictures and numbers from a small model of the device, and reproduces the chapter's own numbers at its default settings. The link takes you to the demo inside its chapter, where the text explains what it shows.
 {: .chapterlead }
 
 ## Part I · Foundations
@@ -149,39 +149,43 @@ All 56 demos of the tutorial on one page. Each runs in your browser with no inst
 
 - [SOA gain and noise figure]({{ '/part-6/ch28/' | relative_url }}#bdSoa): Gain saturation and noise figure of a semiconductor optical amplifier.
 
-## Part VII · Design, Simulation and Layout
+## Part VII · Heat, Stress and Reliability
 
-### [29. Design Principles and Simulation Workflows]({{ '/part-7/ch29/' | relative_url }})
+### [29. Self-Heating, Stress and STOP Analysis]({{ '/part-7/ch29/' | relative_url }})
 
-- [Corners or Monte Carlo]({{ '/part-7/ch29/' | relative_url }}#bdYield): Will a ring coupler meet its window? Compare process corners with a Monte Carlo yield and its error bar, and centre the design.
+- [STOP analysis of a laser package]({{ '/part-7/ch29/' | relative_url }}#bdStop): Drive a laser on four stacks, change the case temperature and the fibre attachment, and watch its self-heating, the package's expansion and the coupling loss follow.
 
-### [30. Design Flow and Open PDKs]({{ '/part-7/ch30/' | relative_url }})
+### [30. Laser Reliability]({{ '/part-7/ch30/' | relative_url }})
 
-- [Circuit simulator]({{ '/part-7/ch30/' | relative_url }}#bdCircuit): Chain S-parameter models of couplers, delays and rings into circuits and see their spectra.
+- [Turning a life test into a lifetime]({{ '/part-7/ch30/' | relative_url }}#bdLife): Run a life test that ends with failures and survivors, fit it with and without the survivors, and see what it predicts at 40 °C and how the assumed activation energy moves it.
 
-### [31. How Photonic Simulators Work]({{ '/part-7/ch31/' | relative_url }})
+## Part VIII · Design, Simulation and Layout
 
-- [FDTD in the browser]({{ '/part-7/ch31/' | relative_url }}#bdFdtd): A real 2D finite-difference time-domain simulation: resolution, the Courant limit and absorbing boundaries.
+### [31. Design Principles and Simulation Workflows]({{ '/part-8/ch31/' | relative_url }})
 
-## Part VIII · Fabrication, Testing and Data Analysis
+- [Corners or Monte Carlo]({{ '/part-8/ch31/' | relative_url }}#bdYield): Will a ring coupler meet its window? Compare process corners with a Monte Carlo yield and its error bar, and centre the design.
 
-### [35. Fabrication]({{ '/part-8/ch35/' | relative_url }})
+### [32. Design Flow and Open PDKs]({{ '/part-8/ch32/' | relative_url }})
 
-- [Wafer-map Monte Carlo]({{ '/part-8/ch35/' | relative_url }}#bdWafer): Thickness and width variation across a wafer, and the ring wavelengths and heater power it costs.
+- [Circuit simulator]({{ '/part-8/ch32/' | relative_url }}#bdCircuit): Chain S-parameter models of couplers, delays and rings into circuits and see their spectra.
 
-### [36. Testing Photonic Chips]({{ '/part-8/ch36/' | relative_url }})
+### [33. How Photonic Simulators Work]({{ '/part-8/ch33/' | relative_url }})
 
-- [Virtual test bench]({{ '/part-8/ch36/' | relative_url }}#bdBench): Sweep a laser across a ring and measure it as in the lab, with real instrument limits.
+- [FDTD in the browser]({{ '/part-8/ch33/' | relative_url }}#bdFdtd): A real 2D finite-difference time-domain simulation: resolution, the Courant limit and absorbing boundaries.
 
-### [37. Data Analysis]({{ '/part-8/ch37/' | relative_url }})
+## Part IX · Fabrication, Testing and Data Analysis
 
-- [Ring-fit playground]({{ '/part-8/ch37/' | relative_url }}#bdRingFit): Fit ring spectra to extract loss and coupling, and meet the coupling ambiguity.
+### [37. Fabrication]({{ '/part-9/ch37/' | relative_url }})
 
-## Part IX · Heat, Stress and Reliability
+- [Wafer-map Monte Carlo]({{ '/part-9/ch37/' | relative_url }}#bdWafer): Thickness and width variation across a wafer, and the ring wavelengths and heater power it costs.
 
-### [38. Self-Heating, Stress and STOP Analysis]({{ '/part-9/ch38/' | relative_url }})
+### [38. Testing Photonic Chips]({{ '/part-9/ch38/' | relative_url }})
 
-- [STOP analysis of a laser package]({{ '/part-9/ch38/' | relative_url }}#bdStop): Drive a laser on four stacks, change the case temperature and the fibre attachment, and watch its self-heating, the package's expansion and the coupling loss follow.
+- [Virtual test bench]({{ '/part-9/ch38/' | relative_url }}#bdBench): Sweep a laser across a ring and measure it as in the lab, with real instrument limits.
+
+### [39. Data Analysis]({{ '/part-9/ch39/' | relative_url }})
+
+- [Ring-fit playground]({{ '/part-9/ch39/' | relative_url }}#bdRingFit): Fit ring spectra to extract loss and coupling, and meet the coupling ambiguity.
 
 ## Part X · Systems and Applications
 

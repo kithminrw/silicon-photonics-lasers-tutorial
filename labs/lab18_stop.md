@@ -13,22 +13,22 @@ Estimate a laser's thermal impedance from its layers and check it against a 2D m
 <div class="tbox tbox-objectives" markdown="1">
 <div class="tbox-title">In this lab you will</div>
 
-- add up a laser's thermal resistances layer by layer, with the spreading length of Section 38.1, and compare them with the 2D model of Section 38.4;
-- compute the heating transient and the thermal corner frequency from Foster terms (Section 38.3);
-- find the self-consistent operating point by damped fixed-point iteration (Section 38.5);
-- compute mismatch strain, Timoshenko bow and the rise of each stack in the package (Section 38.6);
-- run a Monte Carlo tolerance budget for the coupling between a laser and a lensed fibre (Section 38.7).
+- add up a laser's thermal resistances layer by layer, with the spreading length of Section 29.1, and compare them with the 2D model of Section 29.4;
+- compute the heating transient and the thermal corner frequency from Foster terms (Section 29.3);
+- find the self-consistent operating point by damped fixed-point iteration (Section 29.5);
+- compute mismatch strain, Timoshenko bow and the rise of each stack in the package (Section 29.6);
+- run a Monte Carlo tolerance budget for the coupling between a laser and a lensed fibre (Section 29.7).
 
 </div>
 
 ## What you need
 
-- [Chapter 38]({% link chapters/38_thermal.md %}), and [Section 27.6]({% link chapters/27_lasersonsi.md %}#276thermal-and-reliability) for the laser.
+- [Chapter 29]({% link chapters/29_thermal.md %}), and [Section 27.6]({% link chapters/27_lasersonsi.md %}#276thermal-and-reliability) for the laser.
 - Python 3.11 or newer with NumPy and Matplotlib.
 - The script <a href="{{ '/labs/lab18_stop.py' | relative_url }}" download><code>lab18_stop.py</code></a>.
 - About an hour.
 
-Run `python lab18_stop.py`. The laser is that of Table 27.1 and Worked Example 27.1: 130 mW of heat over 500 µm at 100 mA, 70 mW of it in the MQW region and 60 mW in the p-InP. The 2D heat-model results the lab compares against are copied into the script from <code>figsrc/ch38_thermal.py</code>.
+Run `python lab18_stop.py`. The laser is that of Table 27.1 and Worked Example 27.1: 130 mW of heat over 500 µm at 100 mA, 70 mW of it in the MQW region and 60 mW in the p-InP. The 2D heat-model results the lab compares against are copied into the script from <code>figsrc/ch29_thermal.py</code>.
 
 ## <span class="secnum">L18.1</span>Thermal resistance from layers
 
@@ -48,7 +48,7 @@ On the silicon strip only the n-InP spreads the heat, over $$L_s$$ = 3.7 µm, so
 <div class="tbox tbox-specnote" markdown="1">
 <div class="tbox-title">Checkpoint B</div>
 
-At 100 mA the four stacks give 13.5 mW at +53.3 K (strip), 18.6 mW at +22.3 K (slab), 19.9 mW at +11.4 K (slab with shunts) and 20.1 mW at +9.0 K (InP), in 66–78 iterations, the values of Figure 38.6. The plot of output against current shows the strip laser rolling over near 120 mA and the slab laser at 40.0 mW near 245 mA.
+At 100 mA the four stacks give 13.5 mW at +53.3 K (strip), 18.6 mW at +22.3 K (slab), 19.9 mW at +11.4 K (slab with shunts) and 20.1 mW at +9.0 K (InP), in 66–78 iterations, the values of Figure 29.6. The plot of output against current shows the strip laser rolling over near 120 mA and the slab laser at 40.0 mW near 245 mA.
 
 </div>
 
@@ -70,13 +70,13 @@ InP soldered to copper at 280 °C is left 0.32 % compressed at room temperature.
 <div class="tbox tbox-specnote" markdown="1">
 <div class="tbox-title">Checkpoint D</div>
 
-With $$w$$ = 1.5 µm the worst case is −40 °C, 65 K from the alignment. The epoxy column has a median loss of 1.71 dB and a 99.7th percentile of 3.03 dB, and 97.3 % of modules lose more than 1 dB. Worked Example 38.3's linear-plus-RSS estimate, 2.8 dB at 85 °C, is close. The filled epoxy has a 99.7th percentile of 0.13 dB and the silicon pedestal 0.03 dB. Aligning the column at 22.5 °C, mid-range, lowers its 99.7th percentile only to 2.86 dB: the thermal term is simply too large.
+With $$w$$ = 1.5 µm the worst case is −40 °C, 65 K from the alignment. The epoxy column has a median loss of 1.71 dB and a 99.7th percentile of 3.03 dB, and 97.3 % of modules lose more than 1 dB. Worked Example 29.3's linear-plus-RSS estimate, 2.8 dB at 85 °C, is close. The filled epoxy has a 99.7th percentile of 0.13 dB and the silicon pedestal 0.03 dB. Aligning the column at 22.5 °C, mid-range, lowers its 99.7th percentile only to 2.86 dB: the thermal term is simply too large.
 
 </div>
 
 <figure id="fig-l18-1">
   <img src="{{ '/assets/figs/lab18_expected.png' | relative_url }}" style="width:760px" alt="Three plots from the lab script. Left: thermal impedance against time on a logarithmic axis for the strip and slab stacks, rising to 390 and 170 kelvin per watt, with dotted lines at the layer estimates, 405 and 182. Middle: output power against current from 0 to 400 milliamps for the four stacks: InP and shunts rise to about 83 and 73 milliwatts, the slab peaks at 40 milliwatts near 245 milliamps, the strip at 15 milliwatts near 120 milliamps. Right: histograms on a logarithmic density axis of the coupling loss at the worst-case temperature for 200,000 modules: the silicon pedestal and filled epoxy cluster near zero, the epoxy column spreads from about 0.3 to 4 decibels around 1.7, mostly beyond the 1 decibel line.">
-  <figcaption><span class="capnum">Figure L18.1.</span> <strong>What the script draws.</strong> (A) The heating transients of the strip and slab stacks from the 2D model's Foster terms, with the layer estimates of L18.1 dotted. (B) Self-consistent output against current for the four stacks of Table 38.1. (D) The distribution of coupling loss at the worst-case temperature for the three fibre attachments; the dotted line is 1 dB.</figcaption>
+  <figcaption><span class="capnum">Figure L18.1.</span> <strong>What the script draws.</strong> (A) The heating transients of the strip and slab stacks from the 2D model's Foster terms, with the layer estimates of L18.1 dotted. (B) Self-consistent output against current for the four stacks of Table 29.1. (D) The distribution of coupling loss at the worst-case temperature for the three fibre attachments; the dotted line is 1 dB.</figcaption>
 </figure>
 
 ## Exercises
@@ -97,5 +97,5 @@ With $$w$$ = 1.5 µm the worst case is −40 °C, 65 K from the alignment. The e
 ## Going further
 
 - [Lab 15]({% link labs/lab15_heating.md %}) solves the self-heating equations of Section 27.6 step by step.
-- The STOP demo of [Section 38.7]({% link chapters/38_thermal.md %}#387stop-analysis) puts the laser, the package and the coupling on one screen.
+- The STOP demo of [Section 29.7]({% link chapters/29_thermal.md %}#297stop-analysis) puts the laser, the package and the coupling on one screen.
 - [Lab 14]({% link labs/lab14_coupling.md %}) computes coupling tolerances from mode overlaps on a grid.

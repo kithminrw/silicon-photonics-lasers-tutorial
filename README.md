@@ -7,7 +7,7 @@ across the **Si, SiN, thin-film LiNbO₃ (TFLN), BaTiO₃ (BTO) and InP** platfo
 
 **Read it online:** <https://www.kithminrw.com/silicon-photonics-lasers-tutorial/>
 
-> **Status: draft v0.1 (November 2026).** All ten parts and eighteen labs are written. Corrections are very welcome
+> **Status: draft v0.1 (November 2026).** All ten parts and nineteen labs are written. Corrections are very welcome
 > (see [Contributing](#contributing)).
 
 ## What makes it different
@@ -46,13 +46,13 @@ across the **Si, SiN, thin-film LiNbO₃ (TFLN), BaTiO₃ (BTO) and InP** platfo
 | IV. Coupling and packaging | 15 Grating couplers · 16 Edge couplers · 17 Fibre arrays and packaging | **written** |
 | V. Active devices | 18 Thermo-optic tuning · 19 Electro-optic effects · 20 Modulators · 21 Photodetectors | **written** |
 | VI. Lasers and amplifiers | 22 Absorption, emission, gain · 23 Semiconductor gain · 24 Fabry–Pérot laser · 25 Dynamics and noise · 26 Tunable lasers · 27 Lasers on silicon · 28 SOAs | **written** |
-| VII. Design, simulation, layout | 29 Design principles and workflows · 30 Design flow and open PDKs · 31 How simulators work · 32 Simulation tools in practice · 33 KLayout and GDSII · 34 Verification and tape-out | **written** |
-| VIII. Fabrication, testing, data | 35 Fabrication · 36 Testing · 37 Data analysis | **written** |
-| IX. Heat, stress and reliability | 38 Self-heating, stress and STOP analysis · 39 Laser reliability | **written** |
+| VII. Heat, stress and reliability | 29 Self-heating, stress and STOP analysis · 30 Laser reliability | **written** |
+| VIII. Design, simulation, layout | 31 Design principles and workflows · 32 Design flow and open PDKs · 33 How simulators work · 34 Simulation tools in practice · 35 KLayout and GDSII · 36 Verification and tape-out | **written** |
+| IX. Fabrication, testing, data | 37 Fabrication · 38 Testing · 39 Data analysis | **written** |
 | X. Systems | 40 Links and transceivers · 41 Sensing, LiDAR, quantum, computing | **written** |
-| Hands-on labs | 18 labs: simulate, make (openEBL), lasers and links, Fabry–Pérot fringes, coupling, laser heating, ring-modulator drive, SOAs, a STOP analysis | **written** |
+| Hands-on labs | 19 labs: simulate, make (openEBL), lasers and links, Fabry–Pérot fringes, coupling, laser heating, ring-modulator drive, SOAs, a STOP analysis, a life test | **written** |
 | PDK devices in 3D | 15 devices from three open PDKs | working |
-| Device concepts in 3D | 24 generic models at the ends of the device chapters and in Sections 24.9 and 35.4 | working |
+| Device concepts in 3D | 24 generic models at the ends of the device chapters and in Sections 24.9 and 37.4 | working |
 | Appendices | A formulas · B materials · C glossary · D open tools, PDKs, data · E reading and free simulations | in progress |
 
 ## Run it locally

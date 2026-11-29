@@ -401,7 +401,7 @@ Q = {
    ("Below about 10 %", F, "Far too reflective."),
    ("Reflections do not matter", F, "They turn the SOA into a weak laser cavity.")]),
 ],
-29: [
+31: [
  ("How should independent variations be combined in a design margin?", [
    ("Not as stacked worst cases: use the spread", T, "Stacking worst cases of independent variables is pessimistic; centre the design and use statistics."),
    ("Always add all worst cases", F, "That over-designs."),
@@ -415,7 +415,7 @@ Q = {
    ("Always full 3D FDTD", F, "Too slow for design sweeps."),
    ("No model", F, "Design needs models.")]),
 ],
-30: [
+32: [
  ("What does a PDK contain?", [
    ("Layers, validated cells, compact models, rules and the layer stack", T, "Open PDKs make public designs possible."),
    ("Only a GDS template", F, "Much more than that."),
@@ -429,7 +429,7 @@ Q = {
    ("Always with 3D FDTD of the whole chip", F, "Far too expensive."),
    ("They cannot be simulated", F, "Circuit simulation is routine.")]),
 ],
-31: [
+33: [
  ("When is 3D FDTD stable?", [
    ("For a Courant number S ≤ 1/√3", T, "The time step must be short enough for the grid."),
    ("Always", F, "Too large a time step diverges."),
@@ -443,7 +443,7 @@ Q = {
    ("Broadband transients", F, "That is FDTD's strength."),
    ("Nothing", F, "It is very useful for tapers and MMIs.")]),
 ],
-32: [
+34: [
  ("What should you do before sweeping a design in any tool?", [
    ("Converge the simulation", T, "Check grid and settings; differences between tools are usually set-up differences."),
    ("Sweep first, check later", F, "Unconverged sweeps mislead."),
@@ -457,7 +457,7 @@ Q = {
    ("Physics is broken", F, "The method is the same."),
    ("One tool is always right", F, "Check the set-up first.")]),
 ],
-33: [
+35: [
  ("What are GDSII coordinates?", [
    ("32-bit integers in database units, usually 1 nm", T, "Hence a ±2.15 m range at 1 nm."),
    ("Floating-point micrometres", F, "GDSII stores integers."),
@@ -471,7 +471,7 @@ Q = {
    ("As a circle primitive", F, "GDSII has no circles."),
    ("It cannot", F, "The cut line handles it.")]),
 ],
-34: [
+36: [
  ("Which check catches a component moved 50 nm off its waveguide?", [
    ("Connectivity and LVS, not DRC", T, "Every width and space rule can still pass."),
    ("DRC", F, "Shapes may all be legal."),
@@ -485,7 +485,7 @@ Q = {
    ("373", F, "Markers are not mistakes."),
    ("0", F, "There were real mistakes.")]),
 ],
-35: [
+37: [
  ("How are SOI wafers made?", [
    ("By Smart Cut", T, "Hydrogen implantation, bonding and splitting."),
    ("By growing silicon on glass", F, "Not the standard process."),
@@ -499,7 +499,7 @@ Q = {
    ("Higher throughput", F, "EBL is slow."),
    ("Lower resolution", F, "It resolves finer features.")]),
 ],
-36: [
+38: [
  ("How are grating couplers de-embedded from a measurement?", [
    ("With a loopback or a fitted envelope", T, "Relative quantities are more robust than absolute losses."),
    ("They cannot be", F, "Loopbacks remove them."),
@@ -513,7 +513,7 @@ Q = {
    ("They are polarisation-independent", F, "They are not."),
    ("They have the lowest loss", F, "Edge couplers can lose less.")]),
 ],
-37: [
+39: [
  ("What gives the propagation loss in a cutback measurement?", [
    ("The slope of insertion loss against length", T, "Its error bar shrinks with the spread of lengths."),
    ("The intercept", F, "The intercept is the coupler loss."),
@@ -555,7 +555,7 @@ Q = {
    ("206 and 54 nm/RIU", F, "TM is the more sensitive one."),
    ("Both 1 nm/RIU", F, "Far too low.")]),
 ],
-38: [
+29: [
  ("What sets how far a laser's heat spreads sideways before it crosses the buried oxide?", [
    ("The conducting layer over the BOX: L_s = √(k_s t_s t_b / k_b), about 10 µm for a 500 nm silicon layer", T, "A silicon layer spreads the heat over about 10 µm, the 110 nm n-InP layer over only 3.7 µm, which is why keeping silicon under the laser halves its thermal impedance (390 to 170 K/W)."),
    ("The length of the laser", F, "Length divides the per-length impedance; the sideways spreading is set by the layers over the BOX."),
@@ -565,11 +565,11 @@ Q = {
    ("It divides the output power by the current", F, "That is a slope efficiency, not a thermal impedance."),
    ("It reads a thermocouple on the package", F, "No thermometer reaches the active region; the laser's own wavelength (or junction voltage) is the thermometer.")]),
  ("In a STOP tolerance budget, how do a thermal displacement at the extreme temperature and random alignment errors combine?", [
-   ("The deterministic displacement adds linearly; independent random errors add in quadrature", T, "In Worked Example 38.3, 0.87 µm of thermal motion plus 0.34 µm of random terms (RSS) gives a 1.21 µm worst case, 2.8 dB."),
+   ("The deterministic displacement adds linearly; independent random errors add in quadrature", T, "In Worked Example 29.3, 0.87 µm of thermal motion plus 0.34 µm of random terms (RSS) gives a 1.21 µm worst case, 2.8 dB."),
    ("Everything adds in quadrature", F, "A displacement that certainly occurs at the hottest case temperature is not a random error and must not be averaged away."),
    ("Only the largest term matters", F, "Smaller terms still add; the budget combines all of them.")]),
 ],
-39: [
+30: [
  ("Why is an MTTF of 1,141 years (a constant 100 FIT) not a laser's life?", [
    ("It describes a constant random rate: 10⁵ such lasers still lose 88 a year, and wear-out comes on top", T, "MTTF = 1/λ for random failures; a population's losses per year and its lognormal wear-out are what matter."),
    ("Because lasers really last longer than that", F, "No laser runs for a thousand years; the number is a rate in disguise."),

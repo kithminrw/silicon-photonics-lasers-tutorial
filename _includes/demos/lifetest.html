@@ -1,0 +1,160 @@
+{% include demos/assets.html %}
+<div class="bd" id="bdLife" role="group" aria-label="Interactive demo: turning a life test with survivors into a lifetime">
+  <div class="bd-head"><span>// try it · a life test ends with some lasers failed and the rest still running: what life does it show?</span>
+    <span class="bd-controls" style="margin:0"><button type="button" class="bd-btn" data-act="new">new sample</button><button type="button" class="bd-btn" data-act="ex">the example's lasers</button></span></div>
+  <div class="bd-sliders">
+    <label class="bd-sl"><span>lasers on test <b data-v="n"></b></span><input type="range" data-k="n" min="10" max="100" step="1" value="30" aria-label="lasers on test"></label>
+    <label class="bd-sl"><span>test time <b data-v="tt"></b></span><input type="range" data-k="tt" min="500" max="10000" step="100" value="3000" aria-label="test time"></label>
+    <label class="bd-sl"><span>junction temperature in the test <b data-v="T"></b></span><input type="range" data-k="T" min="70" max="150" step="1" value="125" aria-label="junction temperature"></label>
+    <label class="bd-sl"><span>current, times the use current <b data-v="I"></b></span><input type="range" data-k="I" min="1" max="2" step="0.05" value="1.5" aria-label="current ratio"></label>
+    <label class="bd-sl"><span>spread σ of the population <b data-v="s"></b></span><input type="range" data-k="s" min="0.3" max="1.2" step="0.002" value="0.618" aria-label="spread"></label>
+    <label class="bd-sl"><span>activation energy assumed to extrapolate <b data-v="ea"></b></span><input type="range" data-k="ea" min="0.4" max="0.9" step="0.01" value="0.61" aria-label="assumed activation energy"></label>
+  </div>
+  <div class="bd-row">
+    <div class="bd-scope tall"><canvas data-c="p" aria-hidden="true"></canvas><span class="bd-tag">lognormal probability plot at the stress</span></div>
+    <div class="bd-scope tall"><canvas data-c="h" aria-hidden="true"></canvas><span class="bd-tag">wear-out rate at 40 °C: true and estimated</span></div>
+  </div>
+  <div class="bd-scope short"><canvas data-c="g" aria-hidden="true"></canvas><span class="bd-tag">the lasers on test at its end: failed, and still running</span></div>
+  <div class="bd-read" aria-live="polite"><span>failures <b data-o="r">–</b></span><span>t₅₀ at the stress (90 % low) <b data-o="t50">–</b></span><span>σ <b data-o="sig">–</b></span><span>t₅₀ at 40 °C <b data-o="t40">–</b></span><span>at 10 years, 40 °C <b data-o="fit">–</b></span><span class="bd-pill" data-o="pill" hidden></span></div>
+  <p class="bd-caption" data-o="cap"></p>
+  <div class="bd-try"><p class="bd-try-h">Four things to try</p><ol>
+    <li><b>Leave out the survivors.</b> At the defaults (Worked Example 30.4), compare the solid fit, which uses all 30 lasers, with the dashed one, which uses only the 14 failures. Without the survivors the median comes out at 1,910 h instead of 3,190 h, and the spread too narrow (0.39 instead of 0.61), so the early failures at 40 °C look nine times rarer than they are.</li>
+    <li><b>Stop the test early.</b> Set the test time to 1500 h: only three lasers fail, and the 90 % lower bound on the median falls far below the estimate. A test with few failures says little about the spread, and the spread decides the early failures.</li>
+    <li><b>Test gently.</b> Set 85 °C and 1.0 × the current: no laser fails in 3000 h, and there is nothing to fit. Only drift extrapolation (Worked Example 30.3) or a harsher test gives a life.</li>
+    <li><b>Guess the activation energy.</b> Back at the defaults, set the assumed activation energy to 0.45 eV: the fit at the stress is unchanged, but the life at 40 °C shrinks three and a half times. The test cannot tell you which is right; tests at several temperatures can (Lab 19).</li>
+  </ol></div>
+  <div class="bd-check"><p class="bd-check-q"><span class="bd-check-h">Check yourself</span>A test ends with 14 of 30 lasers failed. Fitting the 14 failure times alone gives a median of 1,910 h. Why is that too short?</p>
+    <div class="bd-check-opts" role="group" aria-label="Answers">
+      <button type="button" data-correct data-why="The 16 survivors lasted at least 3000 h, longer than any failure. Leaving them out keeps only the shortest lives, which biases the median low and the spread narrow; a censored fit counts each survivor as 'still working at 3000 h'.">It keeps only the lasers that died first; the 16 survivors outlived them all</button>
+      <button type="button" data-why="The failure times are measured, not extrapolated; the bias comes from what was left out, the lasers still running.">The failure times are extrapolated, which adds error</button>
+      <button type="button" data-why="The fit at the stress does not use the activation energy at all; it enters only when the life is moved to 40 °C.">It uses the wrong activation energy</button>
+    </div>
+    <p class="bd-check-fb" aria-live="polite"></p>
+  </div>
+</div>
+<script>
+(function () {
+  var root = document.getElementById('bdLife'); if (!root || !window.BD) return;
+  var q = function (s) { return root.querySelector(s); };
+  // the population of Worked Example 30.3 (lognormal wear-out) and the 30 standard-normal draws of Worked Example 30.4
+  var KB = 8.617e-5, T50_40 = 1.064e6, EA_TRUE = 0.61, HYR = 8766;
+  var ZEX = [0.00123, 0.29875, -0.27414, -0.89059, -0.45467, -0.99165, 0.06014, 1.34022, -0.49221, -0.62047, 0.48984, 0.35689, 0.10541, -0.93047, -0.02925,
+             0.6953, -1.34421, -0.45762, -1.90122, -1.28954, -1.84174, -0.23509, -1.26745, 0.27126, 0.15675, -0.18693, -2.51676, -0.53869, -0.0485, 0.11331];
+  var seed = 0, Z = null;
+  var S = BD.bind(root, { n: { fmt: function (x) { return String(x); } }, tt: { fmt: function (x) { return x.toFixed(0) + ' h'; } },
+                          T: { fmt: function (x) { return x.toFixed(0) + ' °C'; } }, I: { fmt: function (x) { return x.toFixed(2) + ' ×'; } },
+                          s: { fmt: function (x) { return x.toFixed(3); } }, ea: { fmt: function (x) { return x.toFixed(2) + ' eV'; } } }, function () { draw(); });
+  q('[data-act="new"]').addEventListener('click', function () { seed = (seed * 48271 + 12345) % 2147483647 || 7; sample(); draw(); });
+  q('[data-act="ex"]').addEventListener('click', function () { seed = 0; sample(); draw(); });
+  function sample() {   // 100 draws: the example's 30 first (seed 0), or a fresh set
+    var r = BD.rng(seed || 99991), g = function () { var u = Math.max(1e-12, r()), v = r(); return Math.sqrt(-2 * Math.log(u)) * Math.cos(2 * Math.PI * v); };
+    Z = []; for (var i = 0; i < 100; i++) Z.push(seed === 0 && i < 30 ? ZEX[i] : g());
+  }
+  function erfc(x) {   // Numerical Recipes erfcc, |error| < 1.2e-7
+    var z = Math.abs(x), t = 1 / (1 + 0.5 * z);
+    var r = t * Math.exp(-z * z - 1.26551223 + t * (1.00002368 + t * (0.37409196 + t * (0.09678418 + t * (-0.18628806 + t * (0.27886807 + t * (-1.13520398 + t * (1.48851587 + t * (-0.82215223 + t * 0.17087277)))))))));
+    return x >= 0 ? r : 2 - r;
+  }
+  var Phi = function (z) { return 0.5 * erfc(-z / Math.SQRT2); }, lphi = function (z) { return -0.5 * z * z - 0.9189385332; };
+  function logS(z) { if (z < 5) return Math.log(Math.max(1e-300, 1 - Phi(z))); return lphi(z) - Math.log(z) - Math.log(1 + 1 / (z * z)); }   // tail form for large z
+  function ll(mu, s, tf, nc, tc) {
+    if (s <= 0.02) return -1e300;
+    var L = 0, i; for (i = 0; i < tf.length; i++) { var z = (Math.log(tf[i]) - mu) / s; L += lphi(z) - Math.log(s * tf[i]); }
+    if (nc) L += nc * logS((Math.log(tc) - mu) / s);
+    return L;
+  }
+  function nm(f, x0, st, it) {   // Nelder-Mead minimiser
+    var n = x0.length, P = [x0.slice()], V, i, j;
+    for (i = 0; i < n; i++) { var p = x0.slice(); p[i] += st[i]; P.push(p); }
+    V = P.map(f);
+    for (var k = 0; k < (it || 300); k++) {
+      var o = V.map(function (v, i) { return [v, i]; }).sort(function (a, b) { return a[0] - b[0]; }); P = o.map(function (a) { return P[a[1]]; }); V = o.map(function (a) { return a[0]; });
+      var c = new Array(n).fill(0); for (i = 0; i < n; i++) for (j = 0; j < n; j++) c[j] += P[i][j] / n;
+      var xr = c.map(function (cj, j) { return 2 * cj - P[n][j]; }), fr = f(xr);
+      if (fr < V[0]) { var xe = c.map(function (cj, j) { return 3 * cj - 2 * P[n][j]; }), fe = f(xe); if (fe < fr) { P[n] = xe; V[n] = fe; } else { P[n] = xr; V[n] = fr; } }
+      else if (fr < V[n - 1]) { P[n] = xr; V[n] = fr; }
+      else { var xc = c.map(function (cj, j) { return 0.5 * (cj + P[n][j]); }), fc = f(xc);
+        if (fc < V[n]) { P[n] = xc; V[n] = fc; } else { for (i = 1; i <= n; i++) { P[i] = P[i].map(function (pj, j) { return P[0][j] + 0.5 * (pj - P[0][j]); }); V[i] = f(P[i]); } } }
+    }
+    var b = V.indexOf(Math.min.apply(null, V)); return { x: P[b], v: V[b] };
+  }
+  function hz(t, t50, s) { var z = Math.log(t / t50) / s; return Math.exp(lphi(z)) / (s * t * Math.exp(logS(z))); }
+  function draw() {
+    if (!Z) sample();
+    var n = S.n, tt = S.tt, af = Math.exp(EA_TRUE / KB * (1 / 313.15 - 1 / (S.T + 273.15))) * S.I * S.I, t50s = T50_40 / af;
+    var t = Z.slice(0, n).map(function (z) { return t50s * Math.exp(S.s * z); }), tf = t.filter(function (x) { return x <= tt; }).sort(function (a, b) { return a - b; });
+    var r = tf.length, nc = n - r, fit = null, low = null, naive = null;
+    if (r >= 2) {
+      var m0 = Math.log(r >= n / 2 ? tf[Math.floor(r / 2)] : tt * 1.5);
+      var o = nm(function (p) { return -ll(p[0], p[1], tf, nc, tt); }, [m0, 0.7], [0.5, 0.2], 400); fit = { mu: o.x[0], s: o.x[1], L: -o.v };
+      var prof = function (mu) { return -nm(function (p) { return -ll(mu, p[0], tf, nc, tt); }, [fit.s], [0.2], 120).v; };
+      var lo = fit.mu - 4, hi = fit.mu; for (var k = 0; k < 40; k++) { var mid = (lo + hi) / 2; if (2 * (fit.L - prof(mid)) > 1.642) lo = mid; else hi = mid; } low = (lo + hi) / 2;
+      var lm = tf.map(Math.log), mm = lm.reduce(function (a, b) { return a + b; }, 0) / r, sd = Math.sqrt(lm.reduce(function (a, b) { return a + (b - mm) * (b - mm); }, 0) / (r - 1));
+      naive = { mu: mm, s: sd };
+    }
+    var afA = Math.exp(S.ea / KB * (1 / 313.15 - 1 / (S.T + 273.15))) * S.I * S.I;   // the acceleration the analyst assumes
+    // ---- probability plot
+    (function () {
+      var d = BD.setup(q('[data-c="p"]')), probit = function (F) { var x = 0; for (var i = 0; i < 50; i++) x -= (Phi(x) - F) / Math.exp(lphi(x)); return x; };
+      var xs = [100, 1e5], f = BD.frame(d, { x: xs, y: [probit(0.005), probit(0.995)], xlog: true, pad: { l: 34, b: 22 }, xt: BD.logticks(100, 1e5, ' h'),
+        yt: [[probit(0.01), '1'], [probit(0.1), '10'], [probit(0.5), '50'], [probit(0.9), '90'], [probit(0.99), '99 %']] });
+      d.g.fillStyle = 'rgba(140,190,240,.07)'; d.g.fillRect(f.X(tt), f.p.t, d.w - f.p.r - f.X(tt), d.h - f.p.t - f.p.b);
+      BD.vline(f, tt, BD.C.dim, [3, 3], '');
+      var lineOf = function (mu, s, col, w, dash) { var a = [], b = []; for (var lt = 2; lt <= 5.001; lt += 0.05) { a.push(Math.pow(10, lt)); b.push((lt * Math.LN10 - mu) / s); } f.clipIn(); BD.line(f, a, b, col, w, dash); f.clipOut(); };
+      lineOf(Math.log(t50s), S.s, BD.C.green, 1.2, [2, 3]);
+      if (naive) lineOf(naive.mu, naive.s, BD.C.dim, 1.3, [5, 3]);
+      if (fit) lineOf(fit.mu, fit.s, BD.C.blue, 1.8);
+      tf.forEach(function (x, i) { BD.dot(f, x, probit((i + 1 - 0.3) / (n + 0.4)), BD.C.red, 3); });
+      if (nc) { var sr = nc + ' still running →'; BD.label(d.g, sr, Math.min(f.X(tt) + 6, d.w - f.p.r - d.g.measureText(sr).width - 4), f.Y(probit(0.25)), BD.C.white); }
+      BD.label(d.g, 'solid: with survivors', d.w - f.p.r - 4, f.Y(probit(0.05)), BD.C.blue, 'right');
+      BD.label(d.g, 'dashed: failures only', d.w - f.p.r - 4, f.Y(probit(0.05)) + 12, BD.C.dim, 'right');
+      BD.label(d.g, 'dotted: true population', d.w - f.p.r - 4, f.Y(probit(0.05)) + 24, BD.C.green, 'right');
+    })();
+    // ---- wear-out rate at 40 C against years
+    (function () {
+      var d = BD.setup(q('[data-c="h"]')), f = BD.frame(d, { x: [0, 25], y: [0.01, 1e5], ylog: true, pad: { l: 40, b: 22 },
+        xt: [[0, '0'], [5, '5'], [10, '10'], [15, '15'], [20, '20'], [25, '25 years']], yt: BD.logticks(0.01, 1e5, ' FIT') });
+      var curve = function (t50, s, col, w, dash) { var a = [], b = []; for (var y = 0.5; y <= 25; y += 0.25) { a.push(y); b.push(1e9 * hz(y * HYR, t50, s)); } f.clipIn(); BD.line(f, a, b, col, w, dash); f.clipOut(); };
+      curve(T50_40, S.s, BD.C.green, 1.3, [2, 3]);
+      if (naive) curve(Math.exp(naive.mu) * afA, naive.s, BD.C.dim, 1.3, [5, 3]);
+      if (fit) { curve(Math.exp(low) * afA, fit.s, BD.C.gold, 1.3, [4, 2]); curve(Math.exp(fit.mu) * afA, fit.s, BD.C.blue, 1.8); }
+      BD.vline(f, 10, BD.C.dim, [2, 3], '');
+      BD.label(d.g, 'estimate', d.w - f.p.r - 4, f.Y(1), BD.C.blue, 'right');
+      BD.label(d.g, 'with the 90 % low t₅₀', d.w - f.p.r - 4, f.Y(1) + 12, BD.C.gold, 'right');
+      BD.label(d.g, 'true', d.w - f.p.r - 4, f.Y(1) + 24, BD.C.green, 'right');
+    })();
+    // ---- the lasers on test
+    (function () {
+      var d = BD.setup(q('[data-c="g"]')), g = d.g, cols = Math.min(50, n), rows = Math.ceil(n / cols), cw = Math.min(14, (d.w - 24) / cols), ch = Math.min(14, (d.h - 40) / rows);
+      var x0 = (d.w - cols * cw) / 2, y0 = 32;
+      for (var i = 0; i < n; i++) { var x = x0 + (i % cols) * cw, y = y0 + Math.floor(i / cols) * ch, dead = t[i] <= tt;
+        g.fillStyle = dead ? BD.C.red : BD.C.green; g.globalAlpha = dead ? 0.85 : 0.55; g.fillRect(x + 1, y + 1, cw - 2, ch - 2); g.globalAlpha = 1; }
+      BD.label(g, r + ' failed (red) · ' + nc + ' still running at ' + tt.toFixed(0) + ' h (green)', d.w / 2, Math.min(d.h - 6, y0 + rows * ch + 16), BD.C.white, 'center');
+    })();
+    var fmtH = function (h) { return h >= 1e6 ? (h / 1e6).toFixed(2) + ' Mh' : h >= 1e4 ? (h / 1e3).toFixed(0) + ' kh' : h.toFixed(0) + ' h'; };
+    q('[data-o="r"]').textContent = r + ' of ' + n;
+    var pill = q('[data-o="pill"]');
+    if (!fit) {
+      q('[data-o="t50"]').textContent = '–'; q('[data-o="sig"]').textContent = '–'; q('[data-o="t40"]').textContent = '–'; q('[data-o="fit"]').textContent = '–';
+      BD.pill(pill, r ? 'too few failures to fit' : 'no failures: nothing to fit', 'bad');
+    } else {
+      var t40 = Math.exp(fit.mu) * afA, h10 = 1e9 * hz(10 * HYR, t40, fit.s), h10l = 1e9 * hz(10 * HYR, Math.exp(low) * afA, fit.s), h10t = 1e9 * hz(10 * HYR, T50_40, S.s);
+      q('[data-o="t50"]').textContent = fmtH(Math.exp(fit.mu)) + ' (' + fmtH(Math.exp(low)) + ')';
+      q('[data-o="sig"]').textContent = fit.s.toFixed(3) + (naive ? ' (failures only ' + naive.s.toFixed(2) + ')' : '');
+      q('[data-o="t40"]').textContent = (t40 / HYR).toFixed(0) + ' years';
+      q('[data-o="fit"]').textContent = (h10 < 10 ? h10.toFixed(2) : h10.toFixed(0)) + ' FIT (true ' + (h10t < 10 ? h10t.toFixed(2) : h10t.toFixed(0)) + ')';
+      var ratio = h10 / h10t;
+      if (r < 5) BD.pill(pill, 'few failures: wide bounds', 'warn');
+      else if (ratio > 0.5 && ratio < 2) BD.pill(pill, 'estimate within ×2 of the truth', 'ok');
+      else BD.pill(pill, 'estimate off by ×' + (ratio > 1 ? ratio : 1 / ratio).toFixed(1), 'warn');
+    }
+    var c = n + ' lasers drawn from the population of Worked Example 30.3 run at a ' + S.T.toFixed(0) + ' °C junction and ' + S.I.toFixed(2) + ' times the use current for ' + tt.toFixed(0) + ' h: ';
+    c += 'the true acceleration over use at 40 °C is ' + af.toFixed(0) + ' (0.61 eV and a current exponent of 2), so the true median life at the stress is ' + fmtH(t50s) + '. ';
+    c += r + ' fail during the test and ' + nc + ' are still running. ';
+    if (fit) c += 'The maximum-likelihood fit counts each survivor as working at ' + tt.toFixed(0) + ' h; its 90 % lower bound on the median comes from the profile likelihood. Extrapolating with ' + S.ea.toFixed(2) + ' eV gives an acceleration of ' + afA.toFixed(0) + '. ';
+    c += '<i>Lognormal lives, one failure mode, end of life read without error; real tests also check that the failure mode is the same at every stress (Section 30.7).</i>';
+    q('[data-o="cap"]').innerHTML = c;
+  }
+  sample(); BD.observe(root, draw);
+})();
+</script>

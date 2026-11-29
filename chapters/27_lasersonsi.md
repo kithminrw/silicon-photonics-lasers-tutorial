@@ -121,11 +121,11 @@ Suppose a laser with $$Z_\mathrm{th} = 80$$ K/W is driven at 100 mA and 1.5 V an
 
 [Lab 15]({% link labs/lab15_heating.md %}) solves these equations step by step and finds what a hotter package or a thermal shunt does.
 
-Reliability follows temperature: III–V lasers age faster when hot, so the thermal impedance also sets how long a laser lives. [Chapter 39]({% link chapters/39_reliability.md %}) explains how lasers age and fail and how their life is measured, and its Worked Example 39.4 works out what the 80 K/W of this example costs in life.
+Reliability follows temperature: III–V lasers age faster when hot, so the thermal impedance also sets how long a laser lives. [Chapter 30]({% link chapters/30_reliability.md %}) explains how lasers age and fail and how their life is measured, and its Worked Example 30.6 works out what the 80 K/W of this example costs in life.
 
 ## <span class="secnum">27.7</span>Open laser-integration projects
 
-Laser integration has mostly been the domain of companies, but open projects now let students and researchers design lasers on silicon. The **SiEPICfab Shuksan** process design kit, released under the MIT licence, supports a multi-project run with laser integration {% include cite.html keys="shuksan" %}. UBC's **ELEC 413** course designs semiconductor lasers on these runs and publishes its designs and measurements {% include cite.html keys="elec413" %}, a source of real L–I curves and spectra for the analysis of [Chapter 37]({% link chapters/37_analysis.md %}).
+Laser integration has mostly been the domain of companies, but open projects now let students and researchers design lasers on silicon. The **SiEPICfab Shuksan** process design kit, released under the MIT licence, supports a multi-project run with laser integration {% include cite.html keys="shuksan" %}. UBC's **ELEC 413** course designs semiconductor lasers on these runs and publishes its designs and measurements {% include cite.html keys="elec413" %}, a source of real L–I curves and spectra for the analysis of [Chapter 39]({% link chapters/39_analysis.md %}).
 
 ## <span class="secnum">27.8</span>Directly modulated microring lasers
 
@@ -140,7 +140,7 @@ The ring's sensitivity is also its difficulty. A 40 µm ring with $$n_g = 3.7$$ 
 
 ## <span class="secnum">27.9</span>Reliability: how lasers age and fail
 
-A laser on silicon must work for the life of the equipment, and heat, which the buried oxide traps (Section 27.6), is what ages it fastest. How lasers degrade and fail, how their life is measured, predicted and qualified, and what bonded, grown and printed lasers on silicon add, now have a chapter of their own, [Chapter 39]({% link chapters/39_reliability.md %}). How to model a laser's heat, the stresses it causes and what they do to its light is the subject of [Chapter 38]({% link chapters/38_thermal.md %}). Section 39.6 works out what the 80 K/W of Worked Example 27.1 costs in life.
+A laser on silicon must work for the life of the equipment, and heat, which the buried oxide traps (Section 27.6), is what ages it fastest. How lasers degrade and fail, how their life is measured, predicted and qualified, and what bonded, grown and printed lasers on silicon add, now have a chapter of their own, [Chapter 30]({% link chapters/30_reliability.md %}). How to model a laser's heat, the stresses it causes and what they do to its light is the subject of [Chapter 29]({% link chapters/29_thermal.md %}). Section 30.8 works out what the 80 K/W of Worked Example 27.1 costs in life.
 
 <div class="tbox tbox-insight" markdown="1">
 <div class="tbox-title">Answer to the design question</div>
@@ -208,7 +208,7 @@ Two ways to put the laser on the chip: a heterogeneous III–V-on-silicon laser 
 - Open PDKs and course data (SiEPICfab Shuksan, UBC ELEC 413) make laser integration accessible.
 - Surface-emitting VCSELs can be flip-chipped over grating couplers, but only long-wavelength ones suit silicon waveguides.
 - Directly modulated microring lasers give one laser per WDM channel without modulators (modes 3.69 nm apart for a 40 µm ring), at the price of tuning (1.31 nm per 0.1 % of diameter), self-heating and edge-dependent dynamics.
-- How lasers age and fail, and how their life is predicted and qualified, is the subject of Chapter 39.
+- How lasers age and fail, and how their life is predicted and qualified, is the subject of Chapter 30.
 - Reciprocity forbids isolation in linear, unbiased structures. Magneto-optic garnets give a non-reciprocal phase (an MZI isolator), time modulation and nonlinearity are alternatives with limits, and most silicon transceivers instead use feedback-tolerant lasers and low reflections.
 
 </div>

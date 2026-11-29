@@ -1,6 +1,6 @@
 # SPDX-License-Identifier: MIT
 # Copyright (c) 2026 the Open-Photonics authors
-"""Lab 14: coupling light into chips (Open-Photonics, Chapters 3, 17 and 36).
+"""Lab 14: coupling light into chips (Open-Photonics, Chapters 3, 17 and 38).
 
 Run it from a terminal:
     python lab14_coupling.py              # prints every checkpoint and saves lab14_coupling.png
@@ -57,7 +57,7 @@ def part_a():
 
 
 # ---------------------------------------------------------------------------------------------------------
-# Part B. Four test interfaces (Table 36.1)
+# Part B. Four test interfaces (Table 38.1)
 # ---------------------------------------------------------------------------------------------------------
 def tol(f, hi):
     lo = 0.0
@@ -85,7 +85,7 @@ def part_b():
         g = tol(lambda v: eta_gap(v, w1, w2) / eta_gap(0, w1, w2), 1e5)
         print(f"  {name:45s} offset +-{d:5.2f} um, tilt +-{t:5.2f} deg, gap {g:6.1f} um, rotation over 889 um {math.degrees(d / 889):.3f} deg")
         out.append((name, d, t, g))
-    print("  Table 36.1: +-2.35, 2.8 deg, 50 um; +-0.91, 7.2 deg, 7.5 um; +-0.60, 10.9 deg, 3.2 um; +-6.0, 1.1 deg, 322 um")
+    print("  Table 38.1: +-2.35, 2.8 deg, 50 um; +-0.91, 7.2 deg, 7.5 um; +-0.60, 10.9 deg, 3.2 um; +-6.0, 1.1 deg, 322 um")
     return out
 
 
@@ -144,7 +144,7 @@ def part_c():
 
 
 # ---------------------------------------------------------------------------------------------------------
-# Part D. Every channel at once: a Monte Carlo of an 8-fibre array (Section 36.8)
+# Part D. Every channel at once: a Monte Carlo of an 8-fibre array (Section 38.8)
 # ---------------------------------------------------------------------------------------------------------
 def part_d(trials=20000, seed=3):
     print("Part D. Worst channel of an 8-fibre array (Monte Carlo, illustrative errors)")

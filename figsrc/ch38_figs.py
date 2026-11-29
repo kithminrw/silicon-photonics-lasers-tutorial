@@ -1,430 +1,403 @@
-"""Figures for Chapter 38 (self-heating, stress and STOP analysis).
+"""Figures of Chapter 38 (testing photonic chips).
 
-    ~/opt/anaconda3/envs/gmid/bin/python3 figsrc/ch38_figs.py
+    python -I -X utf8 figsrc/ch38_figs.py
 
-Reads figsrc/ch38_thermal.json, written by figsrc/ch38_thermal.py (the 2D finite-volume heat model of the laser of
-Table 27.1, run in a container with SciPy). Everything else is closed-form: the lumped self-heating model of
-Section 27.6, Gaussian mode overlaps and thin-layer thermal expansion. Material values are typical room-temperature
-handbook values; they vary with grade, filler, doping and temperature, so treat them as illustrative.
+ch38_setup     the passive test setup (block diagram with the chip in side view)
+ch38_dft       a design-for-test coupler row with the fibre array's footprint: loopback, device, cutback spiral
+ch38_probe     DC needles and a GSG probe on an active device, with the instruments
+ch38_liv       laser test: setup, L-I-V with the extracted parameters, threshold against temperature (synthetic)
+ch38_rf        high-speed tests: frequency domain (lightwave component analyser) and time domain (eye, BER)
+ch38_lensedfa  a lensed fibre array at a row of edge couplers, and one channel's spot against its tolerance
 """
-import os, json
-import numpy as np
+import os, sys
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from figstyle import *
 from geomstyle import *
-from matplotlib.patches import Rectangle
+from matplotlib.lines import Line2D
 
-HERE = os.path.dirname(os.path.abspath(__file__))
-D = json.load(open(os.path.join(HERE, "ch38_thermal.json")))
-HEAT = "#E08A3A"
-CASES = [("box", "Si strip,\n2 µm BOX"), ("slab", "Si slab,\n2 µm BOX"), ("shunt", "slab +\nCu shunts"),
-         ("thin", "shunts,\n1 µm BOX"), ("native", "InP\nsubstrate")]
-CCOL = {"box": RED, "slab": AMBER, "shunt": TEAL, "thin": BLUE, "native": MUTED}
-P_DISS = 0.130                                   # W (Worked Example 27.1)
-RING_PM_K, HEATER_NM_MW = 75.0, 0.26             # Chapter 18: ring drift and heater efficiency
-LASER_NM_K = 0.10                                # DFB / Bragg-mirror laser line, Worked Example 27.1
+INSTR = "#F3F6FB"
+LH = [Line2D([], [], color=OPT, lw=1.4, label="optical (fibre)"), Line2D([], [], color=ELEC, lw=1.0, label="electrical")]
 
 
-# ====================================================================== Figure 38.1: where the heat comes from
-def fig_heat():
-    fig = plt.figure(figsize=(6.3, 2.5))
-    a = fig.add_axes([0.07, 0.30, 0.36, 0.56])
-    segs = [(20, RED, "light out\n20 mW"), (70, HEAT, "active region\n70 mW"), (60, AMBER, "Joule heat\n60 mW")]
-    a.barh([1], [150], color="#C9D3DF", height=0.55, edgecolor=INK, lw=0.6)
-    a.text(75, 1, "electrical in: 100 mA × 1.5 V = 150 mW", ha="center", va="center", fontsize=6.6, color=INK)
-    x0 = 0
-    for w, c, s in segs:
-        a.barh([0], [w], left=[x0], color=c, height=0.55, edgecolor=INK, lw=0.6, alpha=0.85 if c != RED else 1.0)
-        a.text(x0 + w / 2, 0, s, ha="center", va="center", fontsize=6.0, color=INK if c != RED else "white")
-        x0 += w
-    a.annotate("", xy=(150, -0.42), xytext=(20, -0.42), arrowprops=dict(arrowstyle="<->", color=INK, lw=0.7))
-    a.text(85, -0.62, "heat: 130 mW", ha="center", va="top", fontsize=6.6, color=INK)
-    a.set_yticks([0, 1]); a.set_yticklabels(["out", "in"]); a.set_ylim(-0.95, 1.45); a.set_xlim(0, 152)
-    a.grid(axis="y", visible=False)
-    finish(a, "Power (mW)")
-    tag(a, "a")
-    # (b) thermal conductivities, log scale
-    b = fig.add_axes([0.62, 0.17, 0.36, 0.76])
-    mats = [("copper", 400), ("gold", 317), ("AlN (submount)", 170), ("silicon", 148), ("InP", 68), ("AuSn solder", 57),
-            ("InGaAsP (MQW)", 4.4), ("SiO₂ (BOX)", 1.4), ("epoxy (unfilled)", 0.2), ("air", 0.026)]
-    ys = np.arange(len(mats))[::-1]
-    for y, (n, k) in zip(ys, mats):
-        hot = n.startswith(("InGaAsP", "SiO"))
-        b.barh([y], [k], color=RED if hot else "#9DB3CC", height=0.62, edgecolor=INK, lw=0.4)
-        b.text(k * 1.25, y, f"{k:g}", va="center", fontsize=6.2, color=INK)
-    b.set_xscale("log"); b.set_xlim(0.01, 3000); b.set_yticks(ys); b.set_yticklabels([n for n, _ in mats], fontsize=6.6)
-    b.grid(axis="y", visible=False)
-    finish(b, "Thermal conductivity (W/m/K)")
-    tag(b, "b")
-    save(fig, "ch38_heat")
+def legend_paths(ax, loc="lower left", bbox=None, extra=(), ncol=1):
+    kw = dict(loc=loc, fontsize=6.3, frameon=False, handlelength=1.8, ncol=ncol)
+    if bbox: kw["bbox_to_anchor"] = bbox
+    ax.legend(handles=LH + list(extra), **kw)
 
 
-# ====================================================================== Figure 38.2: lumped models and measuring Z_th
-def resistor(ax, p0, p1, n=6, amp=0.09, lw=0.9, col=INK):
-    """Zig-zag resistor from p0 to p1 with straight leads (a single continuous line)."""
-    p0, p1 = np.array(p0, float), np.array(p1, float); v = p1 - p0; L = np.hypot(*v); u = v / L; nrm = np.array([-u[1], u[0]])
-    lead = 0.25 * L
-    pts = [p0, p0 + u * lead]
+def paddles(ax, x, y, r=0.13, n=3, dx=0.32):
     for k in range(n):
-        s = lead + (k + 0.5) * (L - 2 * lead) / n
-        pts.append(p0 + u * s + nrm * amp * (1 if k % 2 == 0 else -1))
-    pts += [p1 - u * lead, p1]
-    pts = np.array(pts); ax.plot(pts[:, 0], pts[:, 1], color=col, lw=lw, solid_joinstyle="miter", zorder=4)
+        xc = x + (k - (n - 1) / 2) * dx
+        ax.add_patch(Ellipse((xc, y), 2 * r * 0.75, 2 * r * 1.6, fc="white", ec=INK, lw=0.8, zorder=4))
 
 
-def capacitor(ax, x, ytop, ybot, gap=0.06, w=0.2, lw=0.9, col=INK):
-    """Vertical capacitor between ytop and ybot with its plates in the middle."""
-    ym = 0.5 * (ytop + ybot)
-    ax.plot([x, x], [ytop, ym + gap / 2], color=col, lw=lw, zorder=4); ax.plot([x, x], [ym - gap / 2, ybot], color=col, lw=lw, zorder=4)
-    for y in (ym + gap / 2, ym - gap / 2):
-        ax.plot([x - w / 2, x + w / 2], [y, y], color=col, lw=1.3, zorder=4)
+def owire(ax, pts, arrow_end=True):
+    wire(ax, pts, col=OPT, lw=1.3, arrow_end=arrow_end, ms=7)
 
 
-def ground(ax, x, y, col=INK):
-    for k, w in enumerate((0.26, 0.17, 0.08)):
-        ax.plot([x - w / 2, x + w / 2], [y - 0.05 * k, y - 0.05 * k], color=col, lw=0.9, zorder=4)
+def ewire(ax, pts, arrow_end=True, ls="-"):
+    wire(ax, pts, col=ELEC, lw=0.9, arrow_end=arrow_end, ms=6, ls=ls)
 
 
-def source(ax, x, ytop, ybot, col=HEAT):
-    """Heat (current) source between ytop and ybot: a circle with an upward arrow, leads continuous."""
-    ym = 0.5 * (ytop + ybot); r = 0.17
-    ax.plot([x, x], [ytop, ym + r], color=INK, lw=0.9, zorder=4); ax.plot([x, x], [ym - r, ybot], color=INK, lw=0.9, zorder=4)
-    ax.add_patch(Circle((x, ym), r, fc="white", ec=INK, lw=0.9, zorder=5))
-    arrow(ax, (x, ym - 0.11), (x, ym + 0.12), col=col, lw=1.1, ms=6, z=6)
+# ------------------------------------------------------------------ Figure 38.1
+def fig_setup():
+    fig, ax = geom_axes(figsize=(6.3, 3.1), xlim=(0, 10.6), ylim=(0, 5.2), equal=False)
+    yo = 4.15
+    block(ax, 0.95, yo, 1.6, 0.8, "tunable laser\n1500–1600 nm", fc=INSTR, fs=6.8)
+    ax.add_patch(Circle((2.25, yo), 0.07, fc=OPT, ec="none", zorder=5))
+    owire(ax, [(1.75, yo), (2.25, yo)], arrow_end=False)
+    owire(ax, [(2.25, yo), (2.25, 3.03)])
+    block(ax, 2.25, 2.75, 1.25, 0.55, "reference\ndetector", fc=INSTR, fs=6.4)
+    label(ax, 2.36, 3.6, "tap", fs=6.2, ha="left", col=OPT)
+    owire(ax, [(2.25, yo), (3.05, yo)], arrow_end=False)
+    block(ax, 3.75, yo, 1.4, 0.8, "", fc=INSTR)
+    paddles(ax, 3.75, yo + 0.1)
+    label(ax, 3.75, yo - 0.27, "polarisation ctrl", fs=6.2)
+    # fibre array over the chip (side view)
+    xa, ya = 6.0, 3.05
+    ax.plot([4.45, 5.25, 5.82], [yo, yo, ya + 0.75], color=OPT, lw=1.3, zorder=3)
+    label(ax, 4.85, yo + 0.12, "PM fibre", fs=6.2, col=OPT, va="bottom")
+    poly(ax, [(xa - 0.38, ya), (xa + 0.38, ya), (xa + 0.48, ya + 0.75), (xa - 0.28, ya + 0.75)], "glass", ec=MUTED, lw=0.6, z=4)
+    ax.plot([xa - 0.14, xa - 0.04], [ya + 0.75, ya + 0.02], color=OPT, lw=1.0, zorder=5)
+    ax.plot([xa + 0.14, xa + 0.24], [ya + 0.75, ya + 0.02], color=OPT, lw=1.0, zorder=5)
+    ax.plot([xa + 0.24, 6.6, 7.4], [ya + 0.75, yo, yo], color=OPT, lw=1.3, zorder=3)
+    callout(ax, (xa - 0.33, ya + 0.35), (4.9, 3.3), "fibre array", fs=6.3, ha="right")
+    box(ax, 5.1, 2.55, 1.8, 0.42, "si", z=3)
+    box(ax, 5.1, 2.97, 1.8, 0.05, "ox", z=3)
+    for k in range(4):
+        box(ax, 5.75 + 0.14 * k, 2.97, 0.07, 0.04, "#6F86A3", z=4)
+    label(ax, 6.0, 2.76, "chip", fs=6.3)
+    box(ax, 4.9, 2.25, 2.2, 0.3, "metal", z=3)
+    label(ax, 6.0, 2.4, "temperature-controlled stage", fs=5.9)
+    box(ax, 4.75, 1.85, 2.5, 0.4, "al", z=2)
+    label(ax, 6.0, 2.05, "motorised XYZ stages", fs=5.9)
+    block(ax, 8.6, yo, 1.9, 0.8, "power meters /\nphotodetectors", fc=INSTR, fs=6.6)
+    arrow(ax, (7.4, yo), (7.64, yo), col=OPT, lw=1.3)
+    block(ax, 8.6, 2.6, 1.9, 0.55, "temperature\ncontroller", fc=INSTR, fs=6.4)
+    ewire(ax, [(7.65, 2.6), (7.25, 2.6), (7.25, 2.4), (7.1, 2.4)], arrow_end=False)
+    # computer and control lines
+    block(ax, 5.425, 0.55, 9.45, 0.6, "computer: sweep, alignment, temperature, data", fc="#E9EEF6", fs=6.8)   # wide enough that every control line lands on it
+    yc = 0.85
+    for x, y in ((0.95, yo - 0.4), (2.25, 2.475), (6.0, 1.85), (8.6, 2.325)):
+        ax.plot([x, x], [yc, y], color=ELEC, lw=0.9, zorder=1)
+    ax.plot([9.9, 9.9, 9.55], [yc, yo, yo], color=ELEC, lw=0.9, zorder=1)
+    ax.plot([0.95, 0.95, 8.6, 8.6], [yo + 0.4, 4.95, 4.95, yo + 0.4], color=ELEC, lw=0.8, ls=(0, (3, 2)), zorder=1)
+    label(ax, 4.7, 5.02, "trigger: the detectors sample in step with the wavelength sweep", fs=6.2, col=ELEC, va="bottom")
+    legend_paths(ax, loc="lower left", bbox=(0.235, 0.17), extra=[Line2D([], [], color=ELEC, lw=0.8, ls=(0, (3, 2)), label="trigger")])   # in the free space, clear of the lines
+    note(ax, "not to scale")
+    save(fig, "ch38_setup")
 
 
-def dot(ax, x, y):
-    ax.add_patch(Circle((x, y), 0.035, fc=INK, ec="none", zorder=6))
+# ------------------------------------------------------------------ Figure 38.2
+def fig_dft():
+    P, CLAD, MFD = 127.0, 125.0, 10.4          # array pitch, fibre cladding diameter, SMF-28 mode field diameter at 1550 nm (um)
+    R_RING, GAP, ENL = 10.0, 0.25, 3.0          # ring of Table 12.1, drawn enlarged ENL times
+    fig, ax = geom_axes(figsize=(6.3, 3.25), xlim=(-95, 705), ylim=(-150, 262))
+    xs = [k * P for k in range(6)]
+    wl = dict(color=MAT["si"], lw=1.3, zorder=3, solid_capstyle="butt")
+
+    def gc(x):   # grating below, waveguide leaving upwards from (x, 0)
+        ax.add_patch(Polygon([[x - 0.25, 0], [x - 6, -22], [x + 6, -22], [x + 0.25, 0]], fc=MAT["si"], ec="none", alpha=0.6, zorder=3))
+        for k in range(10):
+            yy = -23 - 1.26 * k
+            ax.plot([x - 6 - 0.1 * k, x + 6 + 0.1 * k], [yy, yy], color=MAT["si"], lw=0.8, zorder=3)
+    for x in xs:
+        gc(x)
+        ax.add_patch(Circle((x, -28), CLAD / 2, fc=MAT["glass"], ec=MUTED, lw=0.5, alpha=0.5, zorder=2))
+        ax.add_patch(Circle((x, -28), MFD / 2, fc=MAT["core"], ec=AMBER, lw=0.5, zorder=4))
+    t = np.linspace(np.pi, 0, 80)
+    # loopback: couplers 1 and 2
+    yl = 30.0
+    ax.plot(np.r_[xs[0], xs[0] + P / 2 + P / 2 * np.cos(t), xs[1]], np.r_[0, yl + P / 2 * np.sin(t), 0], **wl)
+    label(ax, P / 2, yl + P / 2 + 14, "loopback", fs=FS, bold=True)
+    # device: a ring next to the bus between couplers 3 and 4
+    yd = 150.0
+    ax.plot(np.r_[xs[2], xs[2] + P / 2 + P / 2 * np.cos(t), xs[3]], np.r_[0, yd + P / 2 * np.sin(t), 0], **wl)
+    rr = ENL * R_RING
+    ax.add_patch(Circle((xs[2] - ENL * GAP - rr - 0.0, 85), rr, fc="none", ec=MAT["si"], lw=1.3, zorder=3))
+    label(ax, 2.5 * P, yd + P / 2 + 14, "device under test", fs=FS, bold=True)
+    label(ax, xs[2] - ENL * GAP - rr, 85 + rr + 12, "ring (×3)", fs=FS_SMALL, col=MUTED)
+    # cutback spiral between couplers 5 and 6
+    cx, cy, r0, pitch, turns = 4.5 * P, 175.0, 14.0, 7.0, 4
+    th = np.linspace(0, turns * 2 * np.pi, 900)
+    r = r0 + pitch * th / (2 * np.pi)
+    sx, sy = cx + r * np.cos(th), cy + r * np.sin(th)
+    ax.plot(sx, sy, **wl); ax.plot(2 * cx - sx, 2 * cy - sy, **wl)
+    ax.plot([sx[0], 2 * cx - sx[0]], [sy[0], 2 * cy - sy[0]], **wl)
+    re = r[-1]
+    ax.plot([xs[5], xs[5], cx + re], [0, cy, cy], **wl)
+    ax.plot([xs[4], xs[4], cx - re], [0, cy, cy], **wl)
+    label(ax, cx, cy + re + 14, "cutback spiral", fs=FS, bold=True)
+    # machine-readable labels, vertical beside each input coupler
+    for x, code in ((xs[0], "opt_in_TE_1550_loopback"), (xs[2], "opt_in_TE_1550_ring250"), (xs[4], "opt_in_TE_1550_spiral1")):
+        ax.text(x + (-9 if code.endswith("loopback") else 9), 8, code, fontsize=5.5, color=VIOLET, va="bottom", ha="center", rotation=90, family="monospace")
+    # dimensions and notes
+    dim(ax, (xs[0], -112), (xs[1], -112), "", col=INK)
+    label(ax, P / 2, -124, "127 µm", fs=FS_SMALL, va="top")
+    callout(ax, (xs[3] + 40, -28 - 40), (xs[3] + 20, -132), "fibre claddings (125 µm) and mode fields (10.4 µm)\nof the fibre array, over the couplers", fs=FS_SMALL, ha="left")
+    scalebar(ax, -80, 225, 100, "100 µm")
+    note(ax, "to scale except the ring (×3); waveguides drawn as lines", loc="upper right")
+    print(f"DFT: pitch {P} um, cladding {CLAD} um ({P - CLAD:.0f} um between fibres), MFD {MFD} um; spiral outer radius {re:.0f} um")
+    save(fig, "ch38_dft")
 
 
-def tj(ax, x, y):
-    ax.text(x - 0.02, y, "T", fontsize=6.6, style="italic", color=INK, ha="right", va="bottom", zorder=9)
-    ax.text(x - 0.01, y - 0.03, "j", fontsize=5.0, style="italic", color=INK, ha="left", va="bottom", zorder=9)
+# ------------------------------------------------------------------ Figure 38.3
+def fig_probe():
+    fig, ax = geom_axes(figsize=(6.3, 3.0), xlim=(0, 10.6), ylim=(0, 5.0), equal=False)
+    # chip
+    box(ax, 2.3, 0.55, 5.6, 3.55, "#E7EDF5", ec=MUTED, lw=0.6, z=1)
+    label(ax, 2.4, 0.7, "chip (top view)", fs=6.2, col=MUTED, ha="left")
+    # couplers and bus
+    for y in (3.2, 1.6):
+        poly(ax, [(2.95, y - 0.02), (2.6, y - 0.16), (2.6, y + 0.16), (2.95, y + 0.02)], "si", z=3)
+    wl = dict(color=MAT["si"], lw=1.6, zorder=3)
+    t = np.linspace(np.pi / 2, -np.pi / 2, 60)
+    ax.plot(np.r_[2.95, 5.3, 5.3 + 0.8 * np.cos(t), 5.3, 2.95], np.r_[3.2, 3.2, 2.4 + 0.8 * np.sin(t), 1.6, 1.6], **wl)
+    # ring modulator: PN junction (p outside, n inside) and a heater arc on top
+    xr, yr, rr = 4.3, 2.63, 0.45
+    ax.add_patch(Circle((xr, yr), rr + 0.06, fc=MAT["pdop"], ec="none", zorder=2))
+    ax.add_patch(Circle((xr, yr), rr - 0.06, fc=MAT["ndop"], ec="none", zorder=2))
+    ax.add_patch(Circle((xr, yr), rr, fc="none", ec=MAT["si"], lw=1.6, zorder=3))
+    ax.add_patch(Circle((xr, yr), rr - 0.17, fc="#E7EDF5", ec="none", zorder=2))
+    ax.add_patch(Wedge((xr, yr), rr + 0.03, 120, 240, width=0.06, fc=MAT["tin"], ec="none", zorder=4))
+    # metal: heater (left arc) to two DC pads at the top, junction to G-S-G pads at the right
+    def pad(x, y, s=0.42, txt=""):
+        box(ax, x - s / 2, y - s / 2, s, s, "metal", z=3)
+        if txt: label(ax, x, y, txt, fs=6.3, bold=True)
+    ca, sa = np.cos(np.radians(120)) * rr, np.sin(np.radians(120)) * rr
+    pads_dc = [(3.45, 3.65), (xr + ca, 3.65)]
+    for (x, y) in pads_dc: pad(x, y)
+    mt = dict(color=MAT["metal"], lw=1.2, zorder=2)
+    ax.plot([xr + ca, xr + ca], [yr + sa, 3.44], **mt)
+    ax.plot([xr + ca, 3.45, 3.45], [yr - sa, yr - sa, 3.44], **mt)
+    gsg = [(7.25, yr + 0.65, "G"), (7.25, yr, "S"), (7.25, yr - 0.65, "G")]
+    for (x, y, s) in gsg: pad(x, y, 0.48, s)
+    ax.plot([xr, 7.0], [yr, yr], **mt)                                                   # n (inside) to S
+    ax.plot([xr + 0.2, xr + 0.2, 6.6, 6.6], [yr - rr - 0.06, 1.25, 1.25, yr + 0.65], **mt)  # p (outside) to both G
+    for y in (yr + 0.65, yr - 0.65): ax.plot([6.6, 7.0], [y, y], **mt)
+    ax.plot([xr], [yr], "o", ms=2.5, color=MAT["metal"], zorder=4)
+    label(ax, 4.62, 2.02, "ring: PN junction,\nheater on the left", fs=6.0, va="top", ha="left")
+    # fibre array over the couplers
+    box(ax, 1.65, 1.2, 1.1, 2.4, "glass", ec=MUTED, lw=0.6, z=4, alpha=0.85)
+    for y in (3.2, 1.6):
+        ax.add_patch(Circle((2.68, y), 0.06, fc=MAT["core"], ec=AMBER, lw=0.5, zorder=5))
+    label(ax, 2.2, 2.4, "fibre\narray", fs=6.0)
+    block(ax, 0.75, 3.2, 1.2, 0.5, "laser", fc=INSTR, fs=6.4)
+    block(ax, 0.75, 1.6, 1.2, 0.5, "detector", fc=INSTR, fs=6.4)
+    owire(ax, [(1.35, 3.2), (1.65, 3.2)]); owire(ax, [(1.65, 1.6), (1.36, 1.6)])
+    # DC needles from the top
+    for (x, y) in pads_dc:
+        poly(ax, [(x - 0.03, y + 0.05), (x + 0.03, y + 0.05), (x + 0.45, 4.65), (x + 0.33, 4.65)], "#7E8794", z=6)
+    block(ax, 6.0, 4.62, 1.9, 0.48, "source-measure unit", fc=INSTR, fs=6.4)
+    ewire(ax, [(3.84, 4.66), (5.05, 4.66)], arrow_end=False)
+    ewire(ax, [(5.33, 4.66), (5.05, 4.66)], arrow_end=False)
+    label(ax, 3.2, 4.4, "DC needles", fs=6.3, ha="right")
+    # GSG probe from the right
+    poly(ax, [(7.3, 3.4), (7.3, 1.86), (8.3, 2.13), (9.0, 2.38), (9.0, 2.88), (8.3, 3.13)], "#9AA3B0", z=6, alpha=0.95)
+    for (x, y, s) in gsg:
+        ax.plot([7.4, 7.65], [y, y], color=INK, lw=1.0, zorder=7)
+    label(ax, 8.3, 2.63, "GSG\nprobe", fs=6.2, z=8)
+    block(ax, 9.75, 3.75, 1.5, 0.48, "bias tee", fc=INSTR, fs=6.4)
+    block(ax, 9.75, 4.6, 1.5, 0.45, "DC bias", fc=INSTR, fs=6.4)
+    block(ax, 9.75, 1.0, 1.5, 0.65, "network\nanalyser", fc=INSTR, fs=6.4)
+    ewire(ax, [(9.0, 2.63), (9.75, 2.63), (9.75, 3.51)], arrow_end=False)
+    ewire(ax, [(9.75, 4.38), (9.75, 3.99)], arrow_end=False)
+    ewire(ax, [(10.3, 3.51), (10.3, 1.33)], arrow_end=False)
+    label(ax, 10.38, 2.45, "RF", fs=6.0, ha="left", col=ELEC)
+    label(ax, 6.0, 0.25, "heater: IV and tuning against power   ·   junction: IV, shift against bias, and S$_{21}$ through the GSG probe", fs=6.2, col=INK)
+    note(ax, "not to scale", loc="upper left")
+    save(fig, "ch38_probe")
 
 
-def fig_lumped():
-    fig = plt.figure(figsize=(6.3, 2.75))
-    a = fig.add_axes([0.0, 0.0, 0.53, 1.0]); frameless(a, (-0.35, 5.6), (-0.3, 4.15))
-    # ---- Foster: series chain of parallel RC cells from T_j to the heat sink (top)
-    yt, yb = 3.45, 2.35
-    label(a, 0.15, 4.08, "Foster network (fits a measurement; its inner nodes mean nothing)", fs=6.4, ha="left")
-    source(a, 0.3, yt, yb)
-    a.plot([0.3, 0.85], [yt, yt], color=INK, lw=0.9); dot(a, 0.85, yt)
-    tj(a, 0.85, yt + 0.22)
-    xs = [0.85, 2.05, 3.25, 4.45]
-    for k in range(3):
-        xa, xb = xs[k], xs[k + 1]
-        a.plot([xa, xa + 0.15], [yt, yt], color=INK, lw=0.9); a.plot([xb - 0.15, xb], [yt, yt], color=INK, lw=0.9)
-        a.plot([xa + 0.15, xa + 0.15], [yt + 0.25, yt - 0.25], color=INK, lw=0.9); a.plot([xb - 0.15, xb - 0.15], [yt + 0.25, yt - 0.25], color=INK, lw=0.9)
-        resistor(a, (xa + 0.15, yt + 0.25), (xb - 0.15, yt + 0.25), n=5, amp=0.07)
-        xm = 0.5 * (xa + xb)
-        a.plot([xa + 0.15, xm - 0.08], [yt - 0.25, yt - 0.25], color=INK, lw=0.9); a.plot([xm + 0.08, xb - 0.15], [yt - 0.25, yt - 0.25], color=INK, lw=0.9)
-        a.plot([xm - 0.08, xm - 0.08], [yt - 0.37, yt - 0.13], color=INK, lw=1.3); a.plot([xm + 0.08, xm + 0.08], [yt - 0.37, yt - 0.13], color=INK, lw=1.3)
-        label(a, xm, yt + 0.5, f"R{k+1}", fs=6.2, bg="white", z=8); label(a, xm, yt - 0.52, f"C{k+1}", fs=6.2)
-        if k < 2: dot(a, xb, yt)
-    a.plot([4.45, 5.1, 5.1], [yt, yt, yb], color=INK, lw=0.9)
-    a.plot([0.3, 5.1], [yb, yb], color=INK, lw=0.9); ground(a, 2.7, yb)
-    label(a, 5.2, yb + 0.55, "heat\nsink", fs=6.2, ha="left")
-    # ---- Cauer: R ladder with capacitors to the reference (bottom): follows the layers of the structure
-    yt, yb = 1.3, 0.2
-    label(a, 0.15, 2.0, "Cauer network (follows the layers: MQW, InP, BOX, substrate)", fs=6.4, ha="left")
-    source(a, 0.3, yt, yb)
-    nodes = [0.85, 2.05, 3.25, 4.45]
-    a.plot([0.3, 0.85], [yt, yt], color=INK, lw=0.9)
-    for k, x in enumerate(nodes):
-        dot(a, x, yt); capacitor(a, x, yt, yb, w=0.22)
-        dot(a, x, yb)
-        if k < 3:
-            resistor(a, (x, yt), (nodes[k + 1], yt), n=5, amp=0.07)
-            label(a, 0.5 * (x + nodes[k + 1]), yt + 0.22, f"R{k+1}", fs=6.2)
-        label(a, x + 0.2, 0.5 * (yt + yb), f"C{k+1}", fs=6.2, ha="left")
-    tj(a, 0.85, yt + 0.22)
-    resistor(a, (4.45, yt), (5.1, yt), n=3, amp=0.07); a.plot([5.1, 5.1], [yt, yb], color=INK, lw=0.9)
-    label(a, 4.78, yt + 0.22, "R4", fs=6.2)
-    a.plot([0.3, 5.1], [yb, yb], color=INK, lw=0.9); ground(a, 2.7, yb)
-    label(a, 5.2, yb + 0.55, "heat\nsink", fs=6.2, ha="left")
-    label(a, 0.05, 0.75, "P", fs=6.4, ha="right", italic=True); label(a, 0.05, 2.9, "P", fs=6.4, ha="right", italic=True)
-    panel(a, "a", x=0.0, y=1.0)
-    # (b) wavelength against dissipated power at three heat-sink temperatures
-    b = fig.add_axes([0.62, 0.17, 0.36, 0.74])
-    Z = D["shunt"]["Zth"]; P = np.linspace(0, 200, 50)
-    for Ts, col in ((20, BLUE), (40, TEAL), (60, RED)):
-        lam = 1310.0 + LASER_NM_K * (Ts - 20) + LASER_NM_K * Z * P * 1e-3
-        b.plot(P, lam, color=col, label=f"heat sink {Ts} °C")
-        b.plot([0], [lam[0]], "o", color=col, ms=3.5, mfc="white", zorder=5)
-    b.annotate("", xy=(4, 1312.0), xytext=(4, 1310.0), arrowprops=dict(arrowstyle="<->", color=INK, lw=0.7))
-    b.text(9, 1311.0, f"pulsed: {LASER_NM_K:.2f} nm/K\n(2 nm per 20 K)", fontsize=6.0, va="center", color=INK)
-    b.annotate(f"CW slope {LASER_NM_K*Z:.2f} nm/W", xy=(150, 1314.0 + LASER_NM_K * Z * 0.150), xytext=(98, 1314.1), fontsize=6.0,
-               color=INK, arrowprops=dict(arrowstyle="-", color=MUTED, lw=0.6))
-    b.text(5, 1317.0, f"thermal impedance = CW slope ÷ pulsed slope = {Z:.0f} K/W", fontsize=6.2, ha="left", va="center", color=INK)
-    b.set_xlim(0, 200); b.set_ylim(1307.6, 1317.6)
-    finish(b, "Dissipated power, IV minus light out (mW)", "Lasing wavelength (nm)", legend=True, loc="lower right")
+# ------------------------------------------------------------------ Figure 38.4
+ITH25, ETA, V0, RS, T0 = 19.0, 0.21, 0.85, 5.0, 60.0     # Chapter 24 FP laser: mA, W/A per facet, V, ohm, K
+
+
+def laser_liv(I, T, rng):
+    """Synthetic L-I-V of the Chapter 24 laser at heat-sink temperature T (no self-heating). I in mA."""
+    ith = ITH25 * np.exp((T - 25) / T0)
+    s = 0.35
+    P = ETA * s * np.log1p(np.exp((I - ith) / s)) + 2e-4 * I                     # mW (W/A x mA), soft knee + spontaneous emission
+    nvt, I0 = 2 * 0.02585, ith / np.exp(V0 / (2 * 0.02585))               # diode reaching V0 at threshold
+    Vj = np.minimum(nvt * np.log1p(I / I0), V0 + 0 * I)                           # junction voltage clamps above threshold
+    V = Vj + RS * I * 1e-3
+    return P + rng.normal(0, 0.012, I.size), V + rng.normal(0, 0.002, I.size), ith
+
+
+def fig_liv():
+    rng = np.random.default_rng(31)
+    I = np.arange(0, 80.01, 0.5)
+    fig = plt.figure(figsize=(6.3, 4.0))
+    # (a) setup
+    ax = fig.add_axes([0.0, 0.62, 1.0, 0.38]); frameless(ax, (0, 10.6), (0, 2.0), equal=False)
+    panel(ax, "a", 0.0, 1.0)
+    block(ax, 1.0, 1.05, 1.5, 0.7, "current source,\nvoltage sense", fc=INSTR, fs=6.3)
+    block(ax, 2.75, 1.05, 1.1, 0.7, "laser\non TEC", fc="#FBF3E6", fs=6.3)
+    ewire(ax, [(1.75, 1.05), (2.2, 1.05)])
+    block(ax, 4.25, 1.05, 1.0, 0.7, "lens,\nfibre", fc=INSTR, fs=6.3)
+    owire(ax, [(3.3, 1.05), (3.75, 1.05)])
+    block(ax, 5.55, 1.05, 0.95, 0.7, "isolator", fc=INSTR, fs=6.3)
+    owire(ax, [(4.75, 1.05), (5.08, 1.05)])
+    ax.add_patch(Circle((6.45, 1.05), 0.1, fc=OPT, ec="none", zorder=5))
+    owire(ax, [(6.03, 1.05), (6.45, 1.05)], arrow_end=False)
+    outs = [(1.78, "power meter: L–I"), (1.3, "optical spectrum analyser: spectrum, SMSR"),
+            (0.82, "fast photodiode + electrical spectrum analyser: RIN"), (0.34, "delayed self-heterodyne: linewidth")]
+    for y, t_ in outs:
+        owire(ax, [(6.45, 1.05), (6.9, y), (7.15, y)])
+        ax.text(7.2, y, t_, fontsize=6.3, va="center", color=INK)
+    label(ax, 6.45, 1.36, "split", fs=5.8, col=OPT)
+    # (b) L-I-V at 25 C with the extraction
+    b = fig.add_axes([0.08, 0.08, 0.38, 0.45])
+    P, V, ith = laser_liv(I, 25.0, rng)
+    sel = (I > 1.3 * ith) & (I < 3.5 * ith)
+    k, c0 = np.polyfit(I[sel], P[sel], 1)
+    ith_fit = -c0 / k
+    kv, cv = np.polyfit(I[sel] * 1e-3, V[sel], 1)
+    print(f"LIV 25 C: true Ith {ith:.1f} mA; fitted Ith {ith_fit:.2f} mA, slope {k:.3f} W/A, Rs {kv:.2f} ohm, V(0) {cv:.3f} V")
+    b.plot(I, P, ".", ms=2.2, color=C1, label="output power")
+    xx = np.linspace(ith_fit, 80, 10)
+    b.plot(xx, k * xx + c0, color=C1, lw=0.8, ls="--")
+    b.set_xlim(0, 80); b.set_ylim(0, 14)
+    finish(b, xlabel="current (mA)", ylabel="power per facet (mW)")
+    b2 = b.twinx()
+    b2.plot(I, V, ".", ms=2.2, color=C2)
+    b2.plot(I, kv * I * 1e-3 + cv, color=C2, lw=0.8, ls="--")
+    b2.set_ylim(0, 1.8); b2.set_ylabel("voltage (V)", color=C2); b2.tick_params(axis="y", colors=C2); b2.grid(False)
+    b2.spines["right"].set_visible(True); b2.spines["right"].set_color(C2)
+    b.annotate(f"$I_\\mathrm{{th}}$ = {ith_fit:.1f} mA", xy=(ith_fit, 0.1), xytext=(2, 3.4), fontsize=6.5, color=C1,
+               arrowprops=dict(arrowstyle="-", color=C1, lw=0.6))
+    b.text(52, 5.2, f"slope {k:.2f} W/A", fontsize=6.5, color=C1, ha="left")
+    b.text(36, 12.3, f"dV/dI = {kv:.1f} Ω", fontsize=6.5, color=C2, ha="left")
     tag(b, "b")
-    save(fig, "ch38_lumped")
-
-
-# ====================================================================== Figure 38.3: thermal transients
-def fig_transient():
-    fig = plt.figure(figsize=(6.3, 2.5))
-    a = fig.add_axes([0.08, 0.18, 0.38, 0.74]); b = fig.add_axes([0.6, 0.18, 0.38, 0.74])
-    tf = np.logspace(-9, -1.4, 400); f = np.logspace(1, 8, 400)
-    for name, lab in (("box", "Si strip, 2 µm BOX"), ("slab", "Si slab, 2 µm BOX")):
-        T = D["transient"][name]; t = np.array(T["t"]); z = np.array(T["Z"]); tau = np.array(T["tau"]); R = np.array(T["R"])
-        a.plot(t, z, color=CCOL[name], label=lab.replace(", 2 µm BOX", "") + ", 2D model")
-        a.plot(tf, (R[None, :] * (1 - np.exp(-tf[:, None] / tau[None, :]))).sum(1), "--", color=INK, lw=0.8)
-        k50 = np.argmin(np.abs(z - 0.5 * z[-1])); a.plot([t[k50]], [z[k50]], "o", color=CCOL[name], ms=3.5)
-        # text to the right of the point, between the curves (strip) or under the slab's plateau (slab)
-        a.annotate(f"half at {t[k50]*1e6:.1f} µs", xy=(t[k50], z[k50]), xytext=((1.6e-5, 222) if name == "box" else (1.0e-5, 52)),
-                   fontsize=6.0, color=INK, va="center", arrowprops=dict(arrowstyle="-", color=MUTED, lw=0.6, shrinkA=1, shrinkB=2.5))
-        Zf = (R[None, :] / (1 + 2j * np.pi * f[:, None] * tau[None, :])).sum(1)
-        b.loglog(f, np.abs(Zf), color=CCOL[name], label=lab)
-        fc = f[np.argmin(np.abs(np.abs(Zf) - np.abs(Zf[0]) / np.sqrt(2)))]
-        b.plot([fc], [np.abs(Zf[0]) / np.sqrt(2)], "o", color=CCOL[name], ms=3.5)
-        up = name == "box"
-        b.text(fc * (1.4 if up else 0.7), np.abs(Zf[0]) / np.sqrt(2) * (1.12 if up else 0.62), f"{fc/1e3:.0f} kHz", fontsize=6.0, color=INK,
-               ha="left" if up else "right", va="bottom" if up else "top")
-    a.plot([], [], "--", color=INK, lw=0.8, label="Foster fit")
-    a.set_xscale("log"); a.set_xlim(1e-9, 4e-2); a.set_ylim(0, 420)
-    finish(a, "Time after the heat is switched on (s)", "Thermal impedance (K/W)", legend=True, loc="upper left")
-    a.text(1.4e-9, 268, "both on a 2 µm BOX", fontsize=6.0, color=MUTED, va="center")
-    tag(a, "a")
-    b.set_xlim(10, 1e8); b.set_ylim(0.3, 800)
-    finish(b, "Frequency of the heat modulation (Hz)", "Thermal impedance, magnitude (K/W)", legend=True, loc="lower left")
-    tag(b, "b")
-    save(fig, "ch38_transient")
-
-
-# ====================================================================== Figure 38.4: temperature maps
-def outline(ax, x, y, w, h, lw=0.45, col=INK, ls="-"):
-    ax.add_patch(Rectangle((x, y), w, h, fill=False, ec=col, lw=lw, ls=ls, zorder=4))
-
-
-def structure(ax, case):
-    tbox = 1.0 if case == "thin" else 2.0
-    if case == "native":
-        ax.plot([-12, 12], [0.53, 0.53], color=INK, lw=0.45, zorder=4)
-    else:
-        ax.plot([-12, 12], [-tbox, -tbox], color=INK, lw=0.45, zorder=4)            # bottom of the BOX
-        if case == "box":
-            outline(ax, -0.25, 0, 0.5, 0.5)
-        else:
-            ax.plot([-12, 12], [0, 0], color=INK, lw=0.45, zorder=4); ax.plot([-12, 12], [0.5, 0.5], color=INK, lw=0.45, zorder=4)
-        if case in ("shunt", "thin"):
-            for s in (-1, 1):
-                outline(ax, min(s * 3.6, s * 5.6), -tbox, 2.0, tbox + 0.53)
-    outline(ax, -6, 0.53, 12, 0.11); outline(ax, -1.5, 0.64, 3, 0.30); outline(ax, -1.5, 0.94, 3, 1.5)
-    outline(ax, -1.5, 2.44, 3, 0.1); outline(ax, -1.4, 2.54, 2.8, 0.4)
-    for s in (-1, 1):
-        outline(ax, min(s * 3.6, s * 5.6), 0.64, 2.0, 0.5)
-
-
-def fig_maps():
-    fig = plt.figure(figsize=(6.3, 2.75))
-    vmax = 55.0; lev = [1, 2, 5, 10, 20, 30, 40, 50]
-    pos = [[0.0, 0.575, 0.49, 0.338], [0.51, 0.575, 0.49, 0.338], [0.0, 0.164, 0.49, 0.338], [0.51, 0.164, 0.49, 0.338]]
-    titles = {"box": "Si strip on a 2 µm BOX", "slab": "silicon layer under the laser", "shunt": "slab + copper shunts through the BOX",
-              "native": "the same laser on InP"}
-    for k, case in enumerate(("box", "slab", "shunt", "native")):
-        ax = fig.add_axes(pos[k]); M = D[case]["map"]
-        x, y, T = np.array(M["x"]), np.array(M["y"]), np.array(M["T"])
-        im = ax.imshow(T, origin="lower", extent=(x[0], x[-1], y[0], y[-1]), cmap=HEAT_CMAP, vmin=0, vmax=vmax, aspect="equal",
-                       interpolation="bilinear", zorder=1)
-        cs = ax.contour(x, y, T, levels=[l for l in lev if l < T.max()], colors=INK, linewidths=0.35, alpha=0.75, zorder=3)
-        ax.clabel(cs, fmt="%g", fontsize=6.0, inline=True, inline_spacing=1)
-        structure(ax, case)
-        ax.set_xlim(-12, 12); ax.set_ylim(-4, 3.2); ax.set_xticks([]); ax.set_yticks([]); ax.grid(False)
-        for sp in ax.spines.values(): sp.set_visible(False)
-        d = D[case]
-        ax.text(0.0, 1.03, f"{'abcd'[k]}  {titles[case]}: MQW +{d['dT_mqw']:.1f} K, {d['Zth']:.0f} K/W", transform=ax.transAxes,
-                fontsize=6.6, color=INK, ha="left", va="bottom", fontweight="bold")
-        if k == 2:
-            scalebar(ax, -11.3, -3.6, 5.0, "5 µm")
-            label(ax, 4.6, -1.0, "Cu", fs=5.8)
-        if k == 1:
-            label(ax, -9.5, -1.0, "BOX", fs=5.8); label(ax, -9.5, -3.0, "Si substrate", fs=5.8)
-            label(ax, -4.6, 1.55, "n contact", fs=5.6)
-        if k == 3:
-            label(ax, -9.5, -2.0, "InP substrate", fs=5.8)
-    cax = fig.add_axes([0.3, 0.07, 0.4, 0.028])
-    cb = fig.colorbar(im, cax=cax, orientation="horizontal"); cb.set_label("Temperature rise above the heat sink (K)", fontsize=6.8)
-    cb.ax.tick_params(labelsize=6.3); cb.outline.set_linewidth(0.5)
-    save(fig, "ch38_maps")
-
-
-# ====================================================================== Figure 38.5: the five cases and the heat around the laser
-def fig_cases():
-    fig = plt.figure(figsize=(6.3, 2.6))
-    a = fig.add_axes([0.08, 0.26, 0.38, 0.66])
-    xs = np.arange(len(CASES))
-    for i, (c, lab) in enumerate(CASES):
-        z = D[c]["Zth"]; a.bar([i], [z], color=CCOL[c], width=0.62, edgecolor=INK, lw=0.4, alpha=0.9)
-        a.text(i, max(z, 84) + 8, f"{z:.0f}\n+{D[c]['dT_mqw']:.0f} K", ha="center", va="bottom", fontsize=6.0, color=INK)
-    a.axhline(80, color=INK, lw=0.8, ls="--")
-    a.annotate("80 K/W assumed in\nWorked Example 27.1", xy=(3.5, 82), xytext=(3.5, 215), ha="center", fontsize=6.0, color=INK,
-               arrowprops=dict(arrowstyle="-|>", color=INK, lw=0.6, mutation_scale=6))
-    a.set_xticks(xs); a.set_xticklabels([l for _, l in CASES], fontsize=6.2); a.set_ylim(0, 480); a.set_xlim(-0.5, 4.5)
-    a.grid(axis="x", visible=False)
-    finish(a, None, "Thermal impedance, 500 µm laser (K/W)")
-    tag(a, "a")
-    b = fig.add_axes([0.58, 0.26, 0.33, 0.66])
-    for c in ("box", "slab", "shunt", "thin"):
-        s = D[c]["surf"]; x = np.array(s["x"]); T = np.array(s["T"]); m = x >= 1.0
-        b.plot(x[m], T[m], color=CCOL[c], label=dict(CASES)[c].replace("\n", " "))
-    b.set_xlim(0, 100); b.set_ylim(0, 22)
-    b.axvspan(18, 22, color=GRID, alpha=0.8, lw=0); b.text(23.5, 8.6, "a ring\n20 µm away", ha="left", va="center", fontsize=5.8, color=INK)
-    finish(b, "Distance from the laser's centre (µm)", "Silicon-layer temperature rise (K)", legend=True, loc="upper right")
-    r = b.twinx(); r.set_ylim(0, 22 * RING_PM_K / 1e3); r.grid(False); r.spines["right"].set_visible(True)
-    r.set_ylabel("Ring detuning at 75 pm/K (nm)", fontsize=8.0)
-    tag(b, "b")
-    save(fig, "ch38_cases")
-
-
-# ====================================================================== Figure 38.6: self-consistent L-I-V-T
-ITH0, V0, RS, T0, I0, POUT0 = 0.020, 0.9, 6.0, 60.0, 0.100, 0.020          # the diode of Figure 27.5
-
-
-def lasing(I, Z, eta):
-    """Self-consistent output power and temperature rise: P = eta (I - Ith0 exp(dT/T0)), dT = Z (I V(I) - P)."""
-    Ps = np.linspace(0, 0.3, 30001)
-    dT = Z * (I * (V0 + RS * I) - Ps)
-    f = Ps - eta * np.clip(I - ITH0 * np.exp(dT / T0), 0, None)
-    k = np.argmax(f >= 0)
-    return Ps[k], Z * (I * (V0 + RS * I) - Ps[k])
-
-
-def fig_livt():
-    dT0 = 80.0 * (I0 * (V0 + RS * I0) - POUT0); eta = POUT0 / (I0 - ITH0 * np.exp(dT0 / T0))
-    fig = plt.figure(figsize=(6.3, 2.5))
-    a = fig.add_axes([0.08, 0.18, 0.38, 0.74]); b = fig.add_axes([0.6, 0.18, 0.38, 0.74])
-    Is = np.linspace(0, 0.4, 161)
-    for c in ("native", "thin", "slab", "box"):
-        Z = D[c]["Zth"]; res = np.array([lasing(I, Z, eta) for I in Is])
-        lab = f"{dict(CASES)[c].replace(chr(10), ' ')}: {Z:.0f} K/W"
-        a.plot(Is * 1e3, res[:, 0] * 1e3, color=CCOL[c], label=lab); b.plot(Is * 1e3, res[:, 1], color=CCOL[c], label=lab)
-        p1, t1 = lasing(I0, Z, eta)
-        a.plot([100], [p1 * 1e3], "o", color=CCOL[c], ms=3.2); b.plot([100], [t1], "o", color=CCOL[c], ms=3.2)
-        k = np.argmax(res[:, 0])
-        print(f"{c}: Z {Z:.0f} K/W -> P(100 mA) {p1*1e3:.1f} mW, dT {t1:.1f} K; peak {res[k,0]*1e3:.1f} mW at {Is[k]*1e3:.0f} mA")
-    a.set_xlim(0, 400); a.set_ylim(0, 118)
-    finish(a, "Current (mA)", "Output power (mW)", legend=True, loc="upper left")
-    tag(a, "a")
-    b.set_xlim(0, 400); b.set_ylim(0, 120)
-    finish(b, "Current (mA)", "Active-region temperature rise (K)")
-    tag(b, "b")
-    print(f"slope efficiency {eta:.3f} W/A (calibrated as in Figure 27.5)")
-    save(fig, "ch38_livt")
-
-
-# ====================================================================== Figure 38.7: stress from heat
-CTE = [("epoxy (unfilled)", 55.0), ("copper", 17.0), ("AuSn solder", 16.0), ("gold", 14.2), ("GaAs", 5.7), ("InP", 4.6),
-       ("AlN", 4.5), ("silicon", 2.6), ("fused silica", 0.55)]
-
-
-def fig_stress():
-    fig = plt.figure(figsize=(6.3, 2.55))
-    a = fig.add_axes([0.14, 0.18, 0.3, 0.74])
-    ys = np.arange(len(CTE))[::-1]
-    for y, (n, al) in zip(ys, CTE):
-        a.barh([y], [al], color=AMBER if al > 10 else "#9DB3CC", height=0.62, edgecolor=INK, lw=0.4)
-        a.text(al * 1.18, y, f"{al:g}", va="center", fontsize=6.2, color=INK)
-    a.set_xscale("log"); a.set_xlim(0.2, 300); a.set_yticks(ys); a.set_yticklabels([n for n, _ in CTE], fontsize=6.6)
-    a.grid(axis="y", visible=False)
-    finish(a, "Thermal expansion (ppm/K)")
-    tag(a, "a")
-    b = fig.add_axes([0.58, 0.18, 0.4, 0.74])
-    T = np.linspace(25, 650, 200)
-    al = dict(CTE)
-    for film, sub, col, lab in (("GaAs", "silicon", RED, "GaAs grown on Si"), ("InP", "silicon", AMBER, "InP bonded on Si"),
-                                ("InP", "AlN", TEAL, "InP die on AlN"), ("InP", "copper", BLUE, "InP die on copper")):
-        eps = (al[sub] - al[film]) * 1e-6 * (T - 25) * 100          # % ; positive = compressive in the film
-        b.plot(T, eps, color=col, label=lab)
-    b.axhline(0, color=INK, lw=0.6)
-    for x, s in ((280, "AuSn\n280 °C"), (300, ""), (600, "GaAs growth\n~600 °C")):
-        if s: b.axvline(x, color=MUTED, lw=0.6, ls=":"); b.text(x + 8, -0.33, s, fontsize=5.8, color=INK, va="bottom")
-    b.text(640, 0.025, "compressive", fontsize=6.0, color=MUTED, ha="right"); b.text(640, -0.03, "tensile", fontsize=6.0, color=MUTED, ha="right", va="top")
-    b.set_xlim(25, 650); b.set_ylim(-0.35, 0.65)
-    finish(b, "Joining or growth temperature (°C)", "Strain in the III–V at 25 °C (%)")
-    b.legend(loc="center right", bbox_to_anchor=(1.0, 0.66))
-    tag(b, "b")
-    save(fig, "ch38_stress")
-
-
-# ====================================================================== Figure 38.8: STOP analysis
-# Worked example: a laser on an AlN submount and a lensed fibre on a common base, aligned at 25 °C.
-H_LASER = [("AlN", 250.0, 4.5), ("AuSn", 5.0, 16.0), ("InP", 100.0, 4.6)]        # (layer, thickness um, CTE ppm/K)
-FIBRE_R = 62.5
-ATTACH = {"thick epoxy column": [("epoxy", 292.5, 55.0)],
-          "filled epoxy, 100 µm": [("silicon", 192.5, 2.6), ("filled epoxy", 100.0, 30.0)],
-          "thin epoxy on a silicon pedestal": [("silicon", 272.5, 2.6), ("epoxy", 20.0, 55.0)]}
-W_MODE = 1.5                                                                    # um, mode radius of laser and lensed fibre
-
-
-def shift_per_K(stack):
-    return sum(t * a for _, t, a in stack) * 1e-6                               # um per K
-
-
-def fig_stop():
-    fig = plt.figure(figsize=(6.3, 4.1))
-    # (a) the chain
-    a = fig.add_axes([0.0, 0.62, 1.0, 0.38]); frameless(a, (0, 10), (0, 2.6), equal=False)
-    bx = [(1.05, "Loads", "drive current, ambient,\ncase temperature"), (3.4, "Thermal model", "temperature field T(x, y, z)\n(Sections 38.2–38.5)"),
-          (5.95, "Structural model", "displacements u, stresses σ\n(Section 38.6)"), (8.5, "Optical model", "misalignment, Δn, λ shift,\nthen coupling and wavelength")]
-    for x, t, s in bx:
-        block(a, x, 1.45, 2.0, 1.25, "", fc="#F3F6FB")
-        a.text(x, 1.82, t, ha="center", va="center", fontsize=7.0, color=INK, fontweight="bold")
-        a.text(x, 1.22, s, ha="center", va="center", fontsize=6.0, color=INK, linespacing=1.35)
-    for x0, x1 in ((2.05, 2.4), (4.4, 4.95), (6.95, 7.5)):
-        arrow(a, (x0, 1.45), (x1, 1.45), col=INK, lw=1.0, ms=8)
-    # feedback paths: absorbed light heats; temperature changes the optics directly (dn/dT)
-    wire(a, [(8.5, 0.82), (8.5, 0.35), (3.4, 0.35), (3.4, 0.82)], col=HEAT, lw=0.9, ls="--")
-    a.text(5.95, 0.47, "absorbed light and changed drive feed back as heat", ha="center", va="bottom", fontsize=6.0, color=INK)
-    wire(a, [(3.4, 2.08), (3.4, 2.4), (8.5, 2.4), (8.5, 2.08)], col=TEAL, lw=0.9)
-    a.text(5.95, 2.43, "dn/dT and the gain peak act on the optics directly", ha="center", va="bottom", fontsize=6.0, color=INK)
-    panel(a, "a", x=0.0, y=1.0)
-    # (b) side view of the worked example, displacements exaggerated
-    b = fig.add_axes([0.0, 0.0, 0.5, 0.58]); frameless(b, (-60, 1260), (-150, 560))
-    ex = 120.0; dT = 60.0
-    hL = sum(t for _, t, _ in H_LASER); dL = shift_per_K(H_LASER) * dT * ex
-    st = ATTACH["thick epoxy column"]; dF = (shift_per_K(st) + FIBRE_R * 0.55e-6) * dT * ex
-    box(b, -60, -60, 1320, 60, "sub")
-    # laser stack: AlN, solder, InP die (hot = grown by dL, split in proportion)
-    y = 0.0; fr = [t * al for _, t, al in H_LASER]; tot = sum(fr)
-    for (n, t, al), mat in zip(H_LASER, ("glass", "metal", "inp")):
-        x0, w = (0, 420) if n == "AlN" else ((60, 330) if n == "AuSn" else (60, 330))
-        th = t + dL * (t * al) / tot
-        box(b, x0, y, w, th, mat, ec=INK, lw=0.4, z=2); y += th
-    b.plot([60, 390], [y - 2, y - 2], color=MAT["mqw"], lw=1.2, zorder=3)        # active layer: a few um under the top
-    # fibre on its epoxy column
-    te = st[0][1]; th = te + dF - FIBRE_R * 0.55e-6 * dT * ex
-    box(b, 520, 0, 620, th, "epoxy", ec=INK, lw=0.4, z=2)
-    box(b, 470, th, 790, 2 * FIBRE_R, "glass", ec=INK, lw=0.5, z=2)
-    b.plot([470, 1260], [th + FIBRE_R, th + FIBRE_R], color=MAT["core"], lw=2.2, zorder=3)
-    yb = y - 2                                                               # the laser's beam height at +60 K
-    b.plot([390, 470], [yb, yb], color=RED, lw=1.0, zorder=3)
-    b.plot([470, 1215], [yb, yb], color=RED, lw=0.7, ls=(0, (3, 2)), zorder=4)
-    dim(b, (1180, yb), (1180, th + FIBRE_R), "", lw=0.6)
-    label(b, 230, 480, f"core rises {(shift_per_K(st) - shift_per_K(H_LASER) + FIBRE_R*0.55e-6)*dT:.2f} µm\nabove the laser at +{dT:.0f} K",
-          fs=6.0, ha="center")
-    label(b, 210, 120, "AlN submount", fs=6.0); label(b, 225, 300, "InP laser", fs=6.0)
-    label(b, 830, 140, "epoxy column", fs=6.0); label(b, 830, th + 2 * FIBRE_R + 30, "lensed fibre", fs=6.0)
-    note(b, f"heights to scale, thermal displacements × {ex:.0f}; red dashed: the laser's beam height", loc="lower left", fs=5.6)
-    panel(b, "b", x=0.0, y=1.0)
-    # (c) coupling loss against case temperature for three attachments
-    c = fig.add_axes([0.6, 0.1, 0.38, 0.46])
-    Tc = np.linspace(-40, 95, 300)
-    for (nm, stck), col in zip(ATTACH.items(), (RED, AMBER, TEAL)):
-        rel = shift_per_K(stck) + FIBRE_R * 0.55e-6 - shift_per_K(H_LASER)
-        d = rel * (Tc - 25)
-        loss = -10 * np.log10(np.exp(-(d / W_MODE) ** 2))
-        c.plot(Tc, loss, color=col, label=f"{nm}: {rel*1e3:+.1f} nm/K")
-        print(f"STOP: {nm}: relative {rel*1e3:+.2f} nm/K; at 85 C {rel*60:.3f} um -> {-10*np.log10(np.exp(-(rel*60/W_MODE)**2)):.2f} dB;"
-              f" at -40 C {rel*65:.3f} um -> {-10*np.log10(np.exp(-(rel*65/W_MODE)**2)):.2f} dB")
-    print(f"STOP: laser stack {shift_per_K(H_LASER)*1e3:.3f} nm/K")
-    c.set_xlim(-40, 85); c.set_ylim(0, 2.2)
-    finish(c, "Case temperature, −40 to 85 °C", "Extra coupling loss (dB)", legend=True, loc="upper center")
-    c.legend(loc="upper center", fontsize=6.0)
+    # (c) L-I at four temperatures, threshold against temperature
+    c = fig.add_axes([0.6, 0.08, 0.38, 0.45])
+    temps = [25, 45, 65, 85]; cols = [C1, C3, C2, C4]; iths = []
+    for T, col in zip(temps, cols):
+        Pt, Vt, ith_t = laser_liv(I, T, rng)
+        sel = (I > 1.3 * ith_t) & (I < min(80, 3.5 * ith_t))
+        kt, ct = np.polyfit(I[sel], Pt[sel], 1); iths.append(-ct / kt)
+        c.plot(I, Pt, color=col, lw=1.1); c.text(81, Pt[-1], f"{T} °C", fontsize=6.3, color=col, va="center", ha="left", clip_on=False)
+    c.set_xlim(0, 80); c.set_ylim(0, 14)
+    finish(c, xlabel="current (mA)", ylabel="power per facet (mW)")
+    c.text(4, 13.3, "heat-sink temperature:", fontsize=6.3, color=INK, va="center") if False else None
     tag(c, "c")
-    save(fig, "ch38_stop")
+    iths = np.array(iths); slope, icpt = np.polyfit(temps, np.log(iths), 1)
+    print("thresholds (fitted):", np.round(iths, 2), f"-> T0 = {1/slope:.1f} K")
+    ins = fig.add_axes([0.645, 0.335, 0.13, 0.15])
+    ins.semilogy(temps, iths, "o", ms=3, color=INK)
+    tt = np.linspace(20, 90, 20); ins.semilogy(tt, np.exp(icpt + slope * tt), color=MUTED, lw=0.8)
+    ins.set_xticks([25, 85]); ins.set_yticks([20, 50]); ins.set_yticklabels(["20", "50"]); ins.minorticks_off()
+    ins.tick_params(labelsize=5.5, length=2, pad=1); ins.grid(False)
+    ins.set_xlabel("T (°C)", fontsize=5.5, labelpad=0); ins.set_ylabel("$I_\\mathrm{th}$ (mA)", fontsize=5.5, labelpad=0)
+    ins.set_title(f"$T_0$ = {1/slope:.0f} K", fontsize=6, pad=2, color=INK)
+    save(fig, "ch38_liv")
+
+
+# ------------------------------------------------------------------ Figure 38.5
+def fig_rf():
+    fig, ax = geom_axes(figsize=(6.3, 3.6), xlim=(0, 10.6), ylim=(0, 6.2), equal=False)
+    # (a) frequency domain
+    panel(ax, "a", 0.0, 1.0)
+    ax.text(0.3, 6.08, "frequency domain: electro-optic S$_{21}$ and the 3 dB bandwidth", fontsize=7, va="top", color=INK)
+    ya = 4.35
+    block(ax, 1.0, ya + 0.75, 1.3, 0.5, "CW laser", fc=INSTR, fs=6.4)
+    block(ax, 4.0, ya, 1.6, 0.8, "modulator\n(device)", fc="#FBF3E6", fs=6.6)
+    owire(ax, [(1.65, ya + 0.75), (2.7, ya + 0.75), (2.7, ya + 0.2), (3.2, ya + 0.2)])
+    block(ax, 2.2, ya - 0.55, 1.2, 0.5, "bias tee", fc=INSTR, fs=6.3); label(ax, 1.55, ya - 0.2, "+ DC bias", fs=5.8, col=ELEC, ha="left")
+    ewire(ax, [(2.8, ya - 0.55), (3.5, ya - 0.55), (3.5, ya - 0.4)])
+    label(ax, 3.62, ya - 0.47, "GSG", fs=5.8, ha="left", col=ELEC)
+    owire(ax, [(4.8, ya), (6.55, ya)])
+    ax.add_patch(FancyBboxPatch((6.35, ya - 1.25), 3.95, 1.75, boxstyle="round,pad=0,rounding_size=0.08", fc="none", ec=MUTED, lw=0.8, ls=(0, (3, 2))))
+    label(ax, 8.33, ya + 0.38, "lightwave component analyser", fs=6.2, col=MUTED)
+    block(ax, 7.35, ya, 1.6, 0.6, "calibrated\nphotoreceiver", fc=INSTR, fs=6.3)
+    block(ax, 9.3, ya - 0.55, 1.6, 0.9, "network analyser\nport 1 → port 2", fc=INSTR, fs=6.3)
+    ewire(ax, [(8.15, ya), (9.3, ya), (9.3, ya - 0.1)])
+    ewire(ax, [(8.5, ya - 0.55), (7.0, ya - 0.55), (7.0, ya - 0.95), (1.0, ya - 0.95), (1.0, ya - 0.55), (1.6, ya - 0.55)])
+    label(ax, 4.0, ya - 0.83, "RF drive, swept 0 → tens of GHz", fs=6.0, col=ELEC, va="bottom")
+    # (b) time domain
+    panel(ax, "b", 0.0, 0.45)
+    ax.text(0.3, 2.75, "time domain: eye diagram and bit-error ratio", fontsize=7, va="top", color=INK)
+    yb = 1.45
+    block(ax, 0.95, yb, 1.5, 0.75, "pattern\ngenerator", fc=INSTR, fs=6.4)
+    block(ax, 2.55, yb, 1.1, 0.6, "driver", fc=INSTR, fs=6.4)
+    ewire(ax, [(1.7, yb), (2.0, yb)])
+    block(ax, 3.8, yb, 1.0, 0.6, "bias tee", fc=INSTR, fs=6.2)
+    ewire(ax, [(3.1, yb), (3.3, yb)])
+    block(ax, 5.1, yb, 1.2, 0.75, "modulator\n(device)", fc="#FBF3E6", fs=6.4)
+    ewire(ax, [(4.3, yb), (4.5, yb)])
+    block(ax, 5.1, yb + 0.95, 1.1, 0.42, "CW laser", fc=INSTR, fs=6.2)
+    owire(ax, [(5.1, yb + 0.74), (5.1, yb + 0.375)])
+    block(ax, 6.65, yb, 1.1, 0.6, "attenuator", fc=INSTR, fs=6.2)
+    owire(ax, [(5.7, yb), (6.1, yb)])
+    ax.add_patch(Circle((7.5, yb), 0.07, fc=OPT, ec="none", zorder=5))
+    owire(ax, [(7.2, yb), (7.5, yb)], arrow_end=False)
+    block(ax, 9.2, yb + 0.6, 2.0, 0.55, "sampling oscilloscope: eye", fc=INSTR, fs=6.2)
+    block(ax, 8.5, yb - 0.6, 0.9, 0.5, "receiver", fc=INSTR, fs=6.2)
+    block(ax, 9.75, yb - 0.6, 1.1, 0.5, "error\ndetector: BER", fc=INSTR, fs=6.0)
+    owire(ax, [(7.5, yb), (7.8, yb + 0.6), (8.2, yb + 0.6)])
+    owire(ax, [(7.5, yb), (7.8, yb - 0.6), (8.05, yb - 0.6)])
+    ewire(ax, [(8.95, yb - 0.6), (9.2, yb - 0.6)])
+    ax.plot([0.95, 0.95, 10.5, 10.5, 10.2], [yb - 0.375, 0.35, 0.35, yb + 0.6, yb + 0.6], color=ELEC, lw=0.8, ls=(0, (3, 2)), zorder=1)
+    ax.plot([10.5, 10.3], [yb - 0.6, yb - 0.6], color=ELEC, lw=0.8, ls=(0, (3, 2)), zorder=1)
+    label(ax, 5.2, 0.43, "clock and pattern reference", fs=6.0, col=ELEC, va="bottom")
+    legend_paths(ax, loc="lower left", bbox=(0.0, 0.44), ncol=2)
+    note(ax, "not to scale")
+    save(fig, "ch38_rf")
+
+
+# ==================================================================== Figure 38.6: a lensed fibre array at edge couplers
+def fig_lensedfa():
+    """Top view, to scale, of four lensed fibres on a 127 um pitch facing four edge couplers at a facet, and a zoom on
+    one channel's spot against the 1 dB tolerance circle of 2.5 um modes (Table 38.1)."""
+    import math
+    P, WD, RT, LC = 127.0, 12.0, 7.0, 90.0          # pitch, working distance, tip radius, cone length (um)
+    fig = plt.figure(figsize=(6.3, 2.9))
+    ax = fig.add_axes([0.0, 0.0, 0.62, 1.0]); frameless(ax, (-170, 330), (-95, 505))
+    ys = [i * P for i in range(4)]
+    box(ax, -170, -95, 170, 600, "ox")
+    for y in ys:
+        wg_taper(ax, -170, -60, y, 4.0, 4.0, "si"); wg_taper(ax, -60, 0, y, 4.0, 1.2, "si")
+    ax.plot([-160, -160], [ys[0], ys[3]], color=MUTED, lw=0.7, ls=(0, (3, 2)))
+    for y in (ys[0], ys[3]):
+        ax.plot([-170, -160], [y, y], color=MUTED, lw=0.7, ls=(0, (3, 2)))
+    label(ax, -152, (ys[1] + ys[2]) / 2, "loopback joins\nthe outer pair", fs=FS_SMALL, ha="left")
+    ax.plot([0, 0], [-95, 505], color=INK, lw=0.9)
+    label(ax, -85, 485, "chip", fs=FS)
+    for y in ys:
+        xt = WD                                                   # apex of the lensed tip
+        th = np.linspace(np.pi / 2, 3 * np.pi / 2, 30)
+        tip = np.c_[xt + RT + RT * np.cos(th), y + RT * np.sin(th)]
+        body = [(xt + RT, y - RT), (xt + RT + LC, y - 62.5), (330, y - 62.5), (330, y + 62.5), (xt + RT + LC, y + 62.5), (xt + RT, y + RT)]
+        poly(ax, np.vstack([body, tip[::-1]]), "glass", ec=MUTED, lw=0.5, z=3)
+        box(ax, xt + RT + LC * 0.6, y - 4.1, 330 - xt - RT - LC * 0.6, 8.2, "core", z=4)
+        poly(ax, [(0, y - 1.25), (xt, y - RT * 0.8), (xt, y + RT * 0.8), (0, y + 1.25)], AMBER, alpha=0.7, z=5)
+    dim(ax, (240, ys[0]), (240, ys[1]), "127 µm", bg="white")
+    label(ax, 30, ys[3] + 88, f"working distance ≈ {WD:.0f} µm", fs=FS_SMALL, ha="left")
+    arrow(ax, (28, ys[3] + 80), (WD + 1, ys[3] + 10), col=INK, lw=0.6, ms=5)
+    label(ax, 255, 485, "lensed fibre array", fs=FS)
+    callout(ax, (-30, ys[2]), (-150, ys[2] + 52), "edge coupler\n(inverse taper)", ha="left")    # two lines: stays on the chip side of the facet
+    scalebar(ax, -155, -82, 100, "100 µm")          # on the chip side, clear of the fibre bodies
+    panel(ax, "a", 0.0, 1.0)
+    # (b) one channel's spot on its coupler, to scale in micrometres
+    b = fig.add_axes([0.64, 0.08, 0.35, 0.84]); frameless(b, (-3.2, 3.2), (-3.2, 3.6))
+    w = 1.25
+    b.add_patch(Circle((0, 0), w, fc=MAT["si"], ec=BLUE, lw=1.0, alpha=0.5, zorder=2))
+    b.add_patch(Circle((0, 0), 0.60, fc="none", ec=RED, lw=1.0, ls=(0, (3, 2)), zorder=4))
+    d = (0.45, 0.25)
+    b.add_patch(Circle(d, w, fc="none", ec=AMBER, lw=1.2, zorder=5))
+    arrow(b, (0, 0), d, col=INK, lw=0.8, ms=6)
+    label(b, 0, 3.2, "one channel at the facet", fs=FS)
+    callout(b, (-w * 0.71, -w * 0.71), (-3.1, -2.4), "coupler mode, 2.5 µm", ha="left", col=BLUE)
+    callout(b, (d[0] + w * 0.75, d[1] + w * 0.6), (0.9, 2.5), "fibre spot", ha="left", col=AMBER)
+    callout(b, (0.42, -0.43), (0.7, -1.9), "1 dB circle, ±0.60 µm", ha="left", col=RED)
+    scalebar(b, 1.7, -2.95, 1.0, "1 µm")
+    panel(b, "b", 0.0, 1.0)
+    save(fig, "ch38_lensedfa")
+    print(f"Fig 36.6: pitch {P} um, working distance {WD} um, tip radius {RT} um; 1 dB offset of 2.5 um modes "
+          f"{math.sqrt(0.115 * 2 * w * w):.2f} um; drawn offset {math.hypot(*d):.2f} um")
 
 
 if __name__ == "__main__":
-    fig_heat(); fig_lumped(); fig_transient(); fig_maps(); fig_cases(); fig_livt(); fig_stress(); fig_stop()
+    which = sys.argv[1:] or ["setup", "dft", "probe", "liv", "rf", "lensedfa"]
+    for k in which:
+        globals()["fig_" + k]()

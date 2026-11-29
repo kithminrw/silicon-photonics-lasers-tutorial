@@ -1,4 +1,4 @@
-"""Export generic laser, SOA, VCSEL and silicon-chip layer stacks to glTF (.glb) for Sections 24.9 and 35.4.
+"""Export generic laser, SOA, VCSEL and silicon-chip layer stacks to glTF (.glb) for Sections 24.9 and 37.4.
 
 Unlike tools/export_3d.py, nothing here comes from a PDK: there is no open InP PDK with published layouts. Each model
 is a short, cropped piece of a device, built from boxes and extruded polygons with the generic, illustrative layer
@@ -14,7 +14,7 @@ stacks the chapters already use, so that the 3D views and the 2D figures agree:
           100 nm p-InGaAs) tapering to a 0.6 um tip, n contacts beside the mesa, proton-implanted mesa edges.
   soa     output end of an angled-waveguide SOA (Figure 28.1): a 2.5 um ridge at 8 degrees to the facet normal, an
           unpumped InP window region 12 um long where the wells stop, and an AR coating on the facet.
-  soi     the active SOI process of Figure 35.5 (Chapter 35): PN phase shifter, Ge photodiode, heater, grating
+  soi     the active SOI process of Figure 37.5 (Chapter 37): PN phase shifter, Ge photodiode, heater, grating
           coupler, W contacts, two metal levels, cladding with a pad opening and a grating window.
   heater  TiN heater over a 500 x 220 nm rib (90 nm slab) of Table 18.1: 2 um wide, 1.7 um above the rib, 2.3 um of
           cladding on a 2 um BOX, deep trenches through cladding and BOX 3 um either side, vias and pads at the ends.
@@ -373,10 +373,10 @@ def vcsel(seg=56):
 
 
 def soi():
-    """The active SOI process of Figure 35.5 (Chapter 35), the same cross-section extruded along y and given ends:
+    """The active SOI process of Figure 37.5 (Chapter 37), the same cross-section extruded along y and given ends:
     a PN rib phase shifter (90 nm slab, p++/p/n/n++), a vertical Ge photodiode (4 um x 0.5 um, 10 um long) on a
     p-doped pad fed by a strip, a strip under a TiN heater 1.9 um above it, a shallow-etched grating coupler under an
-    oxide window, W contacts, two metal levels and a pad opening. Heights as in figsrc/ch35_figs.py."""
+    oxide window, W contacts, two metal levels and a pad opening. Heights as in figsrc/ch37_figs.py."""
     m = Model("soi")
     T, SLAB = 0.22, 0.09
     M1, M2, PAS = (2.6, 3.2), (4.0, 5.2), 5.9
@@ -432,7 +432,7 @@ def soi():
     m.prism(area.difference(window).difference(padopen), M2[1], PAS, "clad", 9)
     return m.export(0.9, dict(
         title="Active silicon photonics chip (SOI)", short="silicon chip",
-        blurb="The process of Figure 35.5 in three dimensions: from left to right a PN rib phase shifter with its p, n and heavily doped contact strips, a germanium photodiode on a p-doped silicon pad fed by a strip waveguide, a strip under a TiN heater, and a shallow-etched grating coupler under an oxide window. Tungsten plugs rise to metal 1, vias to metal 2, and the cladding is opened over a bond pad.",
+        blurb="The process of Figure 37.5 in three dimensions: from left to right a PN rib phase shifter with its p, n and heavily doped contact strips, a germanium photodiode on a p-doped silicon pad fed by a strip waveguide, a strip under a TiN heater, and a shallow-etched grating coupler under an oxide window. Tungsten plugs rise to metal 1, vias to metal 2, and the cladding is opened over a bond pad.",
         orbit="-28deg 62deg 80%"))
 
 

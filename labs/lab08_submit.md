@@ -23,7 +23,7 @@ Check the chip of Lab 7 the way openEBL's GitHub Actions will, first with a shor
 
 ## What you need
 
-- [Chapter 30]({% link chapters/30_flow.md %}) (Sections 30.7 and 30.8) and [Chapter 17]({% link chapters/17_fiberarrays.md %}) (Section 17.8), and [Lab 7]({% link labs/lab07_layout.md %}): its rules table and its script.
+- [Chapter 32]({% link chapters/32_flow.md %}) (Sections 32.7 and 32.8) and [Chapter 17]({% link chapters/17_fiberarrays.md %}) (Section 17.8), and [Lab 7]({% link labs/lab07_layout.md %}): its rules table and its script.
 - Python 3.11 or newer with KLayout's Python module, which gdsfactory installs (or `pip install klayout`); gdsfactory and ubcpdk as in Lab 7 to make or break the chip; and, for Section L8.6, SiEPIC-Tools and the EBeam PDK as Python packages: `pip install SiEPIC siepic_ebeam_pdk`. Tested with Python 3.12, klayout 0.30.13, SiEPIC 0.5.31, siepic_ebeam_pdk 0.4.53, gdsfactory 9.51.0 and ubcpdk 3.3.5.
 - The script <a href="{{ '/labs/lab08_checks.py' | relative_url }}" download><code>lab08_checks.py</code></a>, saved beside <a href="{{ '/labs/lab07_layout.py' | relative_url }}" download><code>lab07_layout.py</code></a>.
 - For the submission itself (Section L8.8): a GitHub account, and a place in an openEBL run (see below).
@@ -65,7 +65,7 @@ Instead of a GDS file you may submit a Python script that builds it, in `submiss
 | `aggregation.yml` | after verification, merges the submissions into the run's layout (`merge/EBeam_merge.py`) |
 {: .lab-table }
 
-After the deadline the merged layout is written by 100 keV electron-beam lithography at Applied Nanotools, and the chips are measured on SiEPIC's automated probe station ([Chapter 36]({% link chapters/36_testing.md %})). The openEBL page gives results "typically 4-6 weeks after tape-out date", and a link to the measurements on the homepage of the submission repository; the README says the results "will be posted in this repository", and the repository of the October 2025 run also holds SEM images in a `SEMs/` folder. We found no published time between the submission deadline and tape-out. [Lab 9]({% link labs/lab09_analysis.md %}) analyses the kind of data that comes back.
+After the deadline the merged layout is written by 100 keV electron-beam lithography at Applied Nanotools, and the chips are measured on SiEPIC's automated probe station ([Chapter 38]({% link chapters/38_testing.md %})). The openEBL page gives results "typically 4-6 weeks after tape-out date", and a link to the measurements on the homepage of the submission repository; the README says the results "will be posted in this repository", and the repository of the October 2025 run also holds SEM images in a `SEMs/` folder. We found no published time between the submission deadline and tape-out. [Lab 9]({% link labs/lab09_analysis.md %}) analyses the kind of data that comes back.
 
 ## <span class="secnum">L8.2</span>Top cell, floorplan and layers
 
@@ -215,7 +215,7 @@ Use the run that is open when you submit, and the file-name prefix your course g
 2. **Four couplers.** An add-drop ring ([Section 12.3]({% link chapters/12_rings.md %})) needs four couplers in its column: input, through, drop and add. Using the rules of `DFT.xml`, which coupler must carry the label, and where must the other three be?
 3. **Size, not position.** Shift every device 20 µm to the right, and leave the floorplan box where it is. Which check would `run_submission_checks.py` make, and would it pass? Which of this lab's checks fails?
 4. **Your own check.** openEBL's prober can only measure what its label names, and a label with someone else's name in it is easy to copy from an example. Add a check that every label's device ID equals your `USER`, and run it on a copy of the chip with one label changed.
-5. **Why these rules?** Explain each of these design-for-test rules from the prober's point of view ([Chapters 17]({% link chapters/17_fiberarrays.md %}) and [36]({% link chapters/36_testing.md %})): the couplers are never rotated; at most one coupler above and two below the labelled one; couplers at least 60 µm apart; the label within 10 µm of the coupler's origin.
+5. **Why these rules?** Explain each of these design-for-test rules from the prober's point of view ([Chapters 17]({% link chapters/17_fiberarrays.md %}) and [36]({% link chapters/38_testing.md %})): the couplers are never rotated; at most one coupler above and two below the labelled one; couplers at least 60 µm apart; the label within 10 µm of the coupler's origin.
 
 <details markdown="1">
 <summary>Answers</summary>

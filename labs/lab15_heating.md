@@ -99,4 +99,4 @@ At 85 °C, 80 K/W gives at most 39.0 mW and needs 153 mA for 20 mW, running 20.7
 ## Going further
 
 - [Lab 10]({% link labs/lab10_rate_equations.md %}) has the full rate equations; add this thermal loop to its steady state, with the transparency density growing with temperature as Lab 10 already does.
-- Worked Example 39.4 in [Section 39.6]({% link chapters/39_reliability.md %}#396heat-and-life-on-silicon) turns the temperature rise into lost lifetime.
+- Worked Example 30.6 in [Section 30.8]({% link chapters/30_reliability.md %}#308heat-and-life-on-silicon) turns the temperature rise into lost lifetime.

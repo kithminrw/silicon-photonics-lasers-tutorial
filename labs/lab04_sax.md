@@ -7,7 +7,7 @@ permalink: /labs/lab-04/
 
 # <span class="chapnum">Lab 4 · Simulate</span>MZI and Ring Circuits with S-Parameters
 
-Write compact models for a waveguide, a coupler and a ring, connect them into circuits with the open circuit simulator SAX, and reproduce the MZI, ring and lattice-filter numbers of Chapters 11, 12 and 30; then solve the same netlists with twenty lines of NumPy and get the same answers.
+Write compact models for a waveguide, a coupler and a ring, connect them into circuits with the open circuit simulator SAX, and reproduce the MZI, ring and lattice-filter numbers of Chapters 11, 12 and 32; then solve the same netlists with twenty lines of NumPy and get the same answers.
 {: .chapterlead }
 
 <div class="tbox tbox-objectives" markdown="1">
@@ -23,7 +23,7 @@ Write compact models for a waveguide, a coupler and a ring, connect them into ci
 
 ## What you need
 
-- [Chapter 11]({% link chapters/11_mzi.md %}) (Sections 11.2, 11.3 and 11.6), [Chapter 12]({% link chapters/12_rings.md %}) (Sections 12.2 to 12.4) and [Chapter 30]({% link chapters/30_flow.md %}) (Section 30.6); [Lab 2]({% link labs/lab02_femwell.md %}) for where the waveguide's numbers come from.
+- [Chapter 11]({% link chapters/11_mzi.md %}) (Sections 11.2, 11.3 and 11.6), [Chapter 12]({% link chapters/12_rings.md %}) (Sections 12.2 to 12.4) and [Chapter 32]({% link chapters/32_flow.md %}) (Section 32.6); [Lab 2]({% link labs/lab02_femwell.md %}) for where the waveguide's numbers come from.
 - Python 3.11 or newer with NumPy and Matplotlib: `pip install numpy matplotlib`. SAX is optional: `pip install sax` installs it with JAX. Without it, or with `--numpy`, the script solves every circuit with its own NumPy function and prints the same numbers. Tested with Python 3.12, SAX 0.18.2, JAX 0.9.2, NumPy 2.4.6 and Matplotlib 3.11.2.
 - The script <a href="{{ '/labs/lab04_sax.py' | relative_url }}" download><code>lab04_sax.py</code></a>.
 - About two hours, including the exercises.
@@ -39,7 +39,7 @@ It prints a checkpoint for each part below, with the value from the chapter besi
 
 ## <span class="secnum">L4.1</span>Compact models
 
-A circuit simulator does not see fields, only what each device does to the waves at its ports: its **scattering matrix** (Section 30.6). SAX stores it as a dictionary from a pair of ports, (from, to), to a complex transmission, with one entry per wavelength, and a model is a Python function that returns that dictionary. The script's two basic models follow the conventions of Chapters 9 and 11, a phase $$e^{-j\beta L}$$ and cross-coupling $$-j\kappa$$:
+A circuit simulator does not see fields, only what each device does to the waves at its ports: its **scattering matrix** (Section 32.6). SAX stores it as a dictionary from a pair of ports, (from, to), to a complex transmission, with one entry per wavelength, and a model is a Python function that returns that dictionary. The script's two basic models follow the conventions of Chapters 9 and 11, a phase $$e^{-j\beta L}$$ and cross-coupling $$-j\kappa$$:
 
 ```python
 def waveguide(wl=LAM, length=10.0, neff=N_EFF, ng=N_G, loss_db_cm=0.0, wl0=LAM):
@@ -53,7 +53,7 @@ def coupler(wl=LAM, coupling=0.5):
     return reciprocal({("in0", "out0"): t, ("in0", "out1"): k, ("in1", "out0"): k, ("in1", "out1"): t})
 ```
 
-The waveguide's effective index falls with wavelength at the rate $$\mathrm{d}n_\mathrm{eff}/\mathrm{d}\lambda = -(n_g - n_\mathrm{eff})/\lambda$$ (Chapter 2), so its phase has both the right value and the right slope: 2.446 and 4.18 from Lab 2 and Table 6.1. Two more details: `reciprocal` adds the reverse direction of every entry, since a passive device transmits equally both ways, and `xp` is `jax.numpy` when SAX is installed, NumPy otherwise, so the same model serves both. The coupler is lossless and the same at every wavelength, like the couplers of the Chapter 30 demo.
+The waveguide's effective index falls with wavelength at the rate $$\mathrm{d}n_\mathrm{eff}/\mathrm{d}\lambda = -(n_g - n_\mathrm{eff})/\lambda$$ (Chapter 2), so its phase has both the right value and the right slope: 2.446 and 4.18 from Lab 2 and Table 6.1. Two more details: `reciprocal` adds the reverse direction of every entry, since a passive device transmits equally both ways, and `xp` is `jax.numpy` when SAX is installed, NumPy otherwise, so the same model serves both. The coupler is lossless and the same at every wavelength, like the couplers of the Chapter 32 demo.
 
 <div class="tbox tbox-specnote" markdown="1">
 <div class="tbox-title">Checkpoint A</div>
@@ -64,7 +64,7 @@ The waveguide model's effective index is 2.5019 at 1500 nm and 2.3901 at 1600 nm
 
 ## <span class="secnum">L4.2</span>A netlist, and the unbalanced MZI
 
-A circuit is a **netlist**: the instances, each with its model and settings; the connections between their ports; and which ports are the circuit's own. `mzi_netlist` writes the MZI of the Chapter 30 demo, with the delay in the upper arm and the lower arm joining the couplers directly:
+A circuit is a **netlist**: the instances, each with its model and settings; the connections between their ports; and which ports are the circuit's own. `mzi_netlist` writes the MZI of the Chapter 32 demo, with the delay in the upper arm and the lower arm joining the couplers directly:
 
 ```python
 {"instances": {"dc1": {"component": "coupler", "settings": {"coupling": k1}},
@@ -79,7 +79,7 @@ A circuit is a **netlist**: the instances, each with its model and settings; the
 <div class="tbox tbox-specnote" markdown="1">
 <div class="tbox-title">Checkpoint B</div>
 
-With $$\Delta L = 100$$ µm, the bar port's nulls on either side of 1550 nm are at 1548.89 and 1554.65 nm, 5.761 nm apart; $$\lambda^2/(n_g\Delta L)$$ is 5.748 nm at 1550 nm (Chapter 11: 5.75 nm), and 5.761 nm at the midpoint of the two nulls. Reading the group index back from the measured FSR, as Section 11.6 does on a chip, gives 4.180. With $$n_\mathrm{eff}$$ instead of $$n_g$$ the FSR would be 9.82 nm (Chapter 6: 9.8 nm). At 1550 nm the bar port transmits −4.86 dB and the cross port −1.72 dB (Chapter 30 demo: −4.9 and −1.7 dB). The two outputs always add up to 1.000000, and the bar port's extinction is 104 dB, limited only by how close the wavelength grid comes to each null: with 50 % couplers and no loss the nulls are perfect.
+With $$\Delta L = 100$$ µm, the bar port's nulls on either side of 1550 nm are at 1548.89 and 1554.65 nm, 5.761 nm apart; $$\lambda^2/(n_g\Delta L)$$ is 5.748 nm at 1550 nm (Chapter 11: 5.75 nm), and 5.761 nm at the midpoint of the two nulls. Reading the group index back from the measured FSR, as Section 11.6 does on a chip, gives 4.180. With $$n_\mathrm{eff}$$ instead of $$n_g$$ the FSR would be 9.82 nm (Chapter 6: 9.8 nm). At 1550 nm the bar port transmits −4.86 dB and the cross port −1.72 dB (Chapter 32 demo: −4.9 and −1.7 dB). The two outputs always add up to 1.000000, and the bar port's extinction is 104 dB, limited only by how close the wavelength grid comes to each null: with 50 % couplers and no loss the nulls are perfect.
 
 </div>
 
@@ -127,12 +127,12 @@ The second coupler adds a second way out of the ring, so the add-drop ring is wi
 
 ## <span class="secnum">L4.5</span>A two-stage lattice filter
 
-`lattice_netlist` cascades three couplers with delays of $$\Delta L$$ and $$2\Delta L$$ in the upper arm, as the 2-stage lattice of the Chapter 30 demo does, with its suggested couplings of 78, 84 and 70 %. `flat_top` measures the cross port's passband around its highest point near 1550 nm, down to 1 dB below it, interpolating the edges as the demo does.
+`lattice_netlist` cascades three couplers with delays of $$\Delta L$$ and $$2\Delta L$$ in the upper arm, as the 2-stage lattice of the Chapter 32 demo does, with its suggested couplings of 78, 84 and 70 %. `flat_top` measures the cross port's passband around its highest point near 1550 nm, down to 1 dB below it, interpolating the edges as the demo does.
 
 <div class="tbox tbox-specnote" markdown="1">
 <div class="tbox-title">Checkpoint E</div>
 
-The lattice's passband is 2.88 nm wide within 1 dB, against 1.73 nm for the plain MZI (Chapter 30 demo: 2.9 and 1.7 nm). It has two peaks at −0.21 dB with a 0.94 dB dip between them, and its null reaches −20.8 dB (Chapter 30 demo: a −20 dB stop band). Each edge falls from −1 to −10 dB in 0.95 nm, against 1.42 nm for the MZI, but the lattice stays below −10 dB for only 0.95 nm of each 5.75 nm period, against 1.18 nm for the MZI.
+The lattice's passband is 2.88 nm wide within 1 dB, against 1.73 nm for the plain MZI (Chapter 32 demo: 2.9 and 1.7 nm). It has two peaks at −0.21 dB with a 0.94 dB dip between them, and its null reaches −20.8 dB (Chapter 32 demo: a −20 dB stop band). Each edge falls from −1 to −10 dB in 0.95 nm, against 1.42 nm for the MZI, but the lattice stays below −10 dB for only 0.95 nm of each 5.75 nm period, against 1.18 nm for the MZI.
 
 </div>
 
@@ -186,6 +186,6 @@ Over 1545–1555 nm, the largest difference between SAX and `np_circuit`, over a
 
 - Fit a compact model to a solver: replace the fixed coupling with $$\sin^2(\pi L\,\Delta n(\lambda)/\lambda)$$ from femwell's supermodes ([Lab 2]({% link labs/lab02_femwell.md %}), Chapter 9) and the waveguide's 2.446 and 4.18 with a polynomial in wavelength.
 - Optimise: SAX circuits are JAX functions, so `jax.grad` gives the derivative of, say, the lattice's passband ripple with respect to its three couplings. Find couplings that give a 3 nm flat top with less than 0.5 dB of ripple.
-- Lay the circuits out with gdsfactory and ubcpdk ([Section 30.4]({% link chapters/30_flow.md %})), and simulate them from the layout's own netlist, with the PDK's compact models in place of these ones.
+- Lay the circuits out with gdsfactory and ubcpdk ([Section 32.4]({% link chapters/32_flow.md %})), and simulate them from the layout's own netlist, with the PDK's compact models in place of these ones.
 - [Lab 11]({% link labs/lab11_vernier.md %}) uses two rings like these as the mirror of a tunable laser.
 

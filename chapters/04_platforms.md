@@ -141,7 +141,7 @@ When no single platform does everything, the chip combines them. The vocabulary 
 
 ### Open PDKs used in this tutorial
 
-Process design kits ([Chapter 30]({% link chapters/30_flow.md %})) are usually under non-disclosure agreements. A few are open source, and this tutorial uses only those for its layouts, labs and 3D models.
+Process design kits ([Chapter 32]({% link chapters/32_flow.md %})) are usually under non-disclosure agreements. A few are open source, and this tutorial uses only those for its layouts, labs and 3D models.
 
 **Table 4.3. Open photonic PDKs used in this tutorial.** All MIT-licensed; see [Appendix D]({% link appendices/d_tools.md %}) for links.
 {: .tabcaption #tab-4-3 }

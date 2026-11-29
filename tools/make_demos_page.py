@@ -62,6 +62,7 @@ DESC = {
     'biosensor': ('Ring biosensor', 'The shift of a ring resonance with the analyte\'s refractive index, and the limit of detection.'),
     'opa': ('Optical phased array', 'Steer a beam by setting the phases of an array of emitters.'),
     'mesh': ('Programmable MZI mesh', 'Set a 4 × 4 to 8 × 8 mesh for a target matrix, add phase and splitter errors, and watch the fidelity fall.'),
+    'lifetest': ('Turning a life test into a lifetime', 'Run a life test that ends with failures and survivors, fit it with and without the survivors, and see what it predicts at 40 °C and how the assumed activation energy moves it.'),
     'stop': ('STOP analysis of a laser package', 'Drive a laser on four stacks, change the case temperature and the fibre attachment, and watch its self-heating, the package\'s expansion and the coupling loss follow.'),
 }
 

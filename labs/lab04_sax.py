@@ -1,6 +1,6 @@
 # SPDX-License-Identifier: MIT
 # Copyright (c) 2026 the Open-Photonics authors
-"""Lab 4: MZI and ring circuits with S-parameters (Open-Photonics, Chapters 11, 12 and 30).
+"""Lab 4: MZI and ring circuits with S-parameters (Open-Photonics, Chapters 11, 12 and 32).
 
 Run it from a terminal:
     python lab04_sax.py              # prints every checkpoint and saves lab04_sax.png
@@ -30,7 +30,7 @@ N_EFF, N_G, LAM = 2.446, 4.18, 1.55   # 500 x 220 nm strip, TE0 at 1550 nm (Tabl
 
 
 # ---------------------------------------------------------------------------------------------------------
-# Part A. Compact models (Chapter 30, Section 30.6)
+# Part A. Compact models (Chapter 32, Section 32.6)
 # ---------------------------------------------------------------------------------------------------------
 def reciprocal(s):
     """Add the reverse direction of every entry: a passive, non-magnetic device is reciprocal."""
@@ -88,7 +88,7 @@ def ring_kappa2(gap, radius=10.0, lam=LAM):
 # Netlists: instances, the model and settings of each, connections, and the circuit's own ports
 # ---------------------------------------------------------------------------------------------------------
 def mzi_netlist(dl=100.0, k1=0.5, k2=0.5):
-    """Unbalanced MZI as in the Chapter 30 demo: the upper arm is dl longer; the lower arm joins the couplers."""
+    """Unbalanced MZI as in the Chapter 32 demo: the upper arm is dl longer; the lower arm joins the couplers."""
     return {"instances": {"dc1": {"component": "coupler", "settings": {"coupling": k1}},
                           "delay": {"component": "waveguide", "settings": {"length": dl}},
                           "dc2": {"component": "coupler", "settings": {"coupling": k2}}},
@@ -97,7 +97,7 @@ def mzi_netlist(dl=100.0, k1=0.5, k2=0.5):
 
 
 def lattice_netlist(dl=100.0, ks=(0.78, 0.84, 0.70)):
-    """Two-stage lattice of the Chapter 30 demo: couplers ks with delays dl and 2 dl in the upper arm."""
+    """Two-stage lattice of the Chapter 32 demo: couplers ks with delays dl and 2 dl in the upper arm."""
     inst = {f"dc{i + 1}": {"component": "coupler", "settings": {"coupling": k}} for i, k in enumerate(ks)}
     inst["d1"] = {"component": "waveguide", "settings": {"length": dl}}
     inst["d2"] = {"component": "waveguide", "settings": {"length": 2 * dl}}
@@ -284,7 +284,7 @@ def main(plot=True):
     print(f"   with n_eff instead of n_g it would be {1000 * LAM**2 / (N_EFF * 100):.2f} nm   (Chapter 6: 9.8 nm)")
     print(f"   n_g read back from the FSR (Section 11.6): {np.mean(pair)**2 / (fsr * 100):.3f}")
     print(f"   at 1550 nm: bar {db(power(s0, 'in', 'bar'))[0]:.2f} dB, cross {db(power(s0, 'in', 'cross'))[0]:.2f} dB"
-          f"   (Chapter 30 demo: -4.9 and -1.7 dB)")
+          f"   (Chapter 32 demo: -4.9 and -1.7 dB)")
     print(f"   extinction of the bar port {db(bar.max() / bar.min()):.0f} dB; bar + cross = "
           f"{(bar + cross).min():.6f} to {(bar + cross).max():.6f}\n")
 
@@ -338,14 +338,14 @@ def main(plot=True):
     w_mzi, w_lat = flat_top(wl, x_mzi), flat_top(wl, x_lat)
     print("E. Two-stage lattice filter, couplers 78 / 84 / 70 %, delays 100 and 200 um")
     print(f"   cross-port passband within 1 dB: lattice {1000 * w_lat:.2f} nm, plain MZI {1000 * w_mzi:.2f} nm"
-          f"   (Chapter 30 demo: 2.9 and 1.7 nm)")
+          f"   (Chapter 32 demo: 2.9 and 1.7 nm)")
     peaks = x_lat[np.where((x_lat[1:-1] > x_lat[:-2]) & (x_lat[1:-1] >= x_lat[2:]))[0] + 1]
     fsr = LAM**2 / (N_G * 100)
     one = np.linspace(LAM - fsr / 2, LAM + fsr / 2, 20001)            # one period around 1550 nm
     y_lat = db(power(circuit(lattice_netlist(100.0))(wl=one), "in", "cross"))
     y_mzi = db(power(circuit(mzi_netlist(100.0))(wl=one), "in", "cross"))
     print(f"   lattice: two peaks at {peaks.max():.2f} dB with a {peaks.max() - shallowest_minimum(x_lat):.2f} dB dip between them;"
-          f" null {x_lat.min():.1f} dB   (Chapter 30 demo: a -20 dB stop band)")
+          f" null {x_lat.min():.1f} dB   (Chapter 32 demo: a -20 dB stop band)")
     edges = [1000 * fsr * (1 - np.mean(y > y.max() - 1) - np.mean(y < -10)) / 2 for y in (y_lat, y_mzi)]
     print(f"   each edge falls from -1 to -10 dB in {edges[0]:.2f} nm (MZI {edges[1]:.2f} nm); below -10 dB for "
           f"{1000 * fsr * np.mean(y_lat < -10):.2f} nm of each {1000 * fsr:.2f} nm period (MZI {1000 * fsr * np.mean(y_mzi < -10):.2f} nm)\n")

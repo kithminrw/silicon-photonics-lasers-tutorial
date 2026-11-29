@@ -38,7 +38,7 @@ The key equations of the tutorial on one page, in the notation used throughout, 
 | Single-mode slab (symmetric) | $$d < \lambda/(2\sqrt{n_1^2 - n_2^2})$$ | [5]({% link chapters/05_slab.md %}) |
 | Evanescent decay | $$\gamma = k_0\sqrt{n_\mathrm{eff}^2 - n_2^2}$$ | [5]({% link chapters/05_slab.md %}) |
 | Group index | $$n_g = n_\mathrm{eff} - \lambda\,\mathrm{d}n_\mathrm{eff}/\mathrm{d}\lambda$$ | [6]({% link chapters/06_soi.md %}) |
-| Resonance shift from fabrication | $$\Delta\lambda = (\lambda/n_g)(\partial_W n_\mathrm{eff}\,\Delta W + \partial_t n_\mathrm{eff}\,\Delta t)$$ | [6]({% link chapters/06_soi.md %}), [35]({% link chapters/35_fab.md %}) |
+| Resonance shift from fabrication | $$\Delta\lambda = (\lambda/n_g)(\partial_W n_\mathrm{eff}\,\Delta W + \partial_t n_\mathrm{eff}\,\Delta t)$$ | [6]({% link chapters/06_soi.md %}), [35]({% link chapters/37_fab.md %}) |
 | Two-photon absorption | $$\alpha_\mathrm{TPA} = \beta_\mathrm{TPA}I$$ | [7]({% link chapters/07_loss.md %}) |
 
 ## Couplers, interferometers, rings and gratings
@@ -74,7 +74,7 @@ The key equations of the tutorial on one page, in the notation used throughout, 
 | Butt coupling (elliptical mode) | $$\eta = 4/[(w_x/w_f + w_f/w_x)(w_y/w_f + w_f/w_y)]$$ | [16]({% link chapters/16_edge.md %}) |
 | 1 dB lateral offset of two Gaussian modes | $$d_\mathrm{1dB} = \sqrt{0.115\,(w_1^2 + w_2^2)}$$ | [17]({% link chapters/17_fiberarrays.md %}) |
 | Facet-lens length (waist $$w_0$$ to $$W$$) | $$L = z_R\sqrt{(W/w_0)^2 - 1}, \quad z_R = \pi n w_0^2/\lambda$$ | [17]({% link chapters/17_fiberarrays.md %}) |
-| Expanded-beam 1 dB tolerances | $$d = 0.48\,W, \quad \theta = 0.153\,\lambda/W, \quad g = 1.02\,\pi W^2/\lambda$$ | [17]({% link chapters/17_fiberarrays.md %}), [36]({% link chapters/36_testing.md %}) |
+| Expanded-beam 1 dB tolerances | $$d = 0.48\,W, \quad \theta = 0.153\,\lambda/W, \quad g = 1.02\,\pi W^2/\lambda$$ | [17]({% link chapters/17_fiberarrays.md %}), [36]({% link chapters/38_testing.md %}) |
 | Astigmatism (one direction defocused by Δz) | $$\eta_\mathrm{1D} = [1 + (\Delta z/2z_R)^2]^{-1/2}$$ | [16]({% link chapters/16_edge.md %}), [24]({% link chapters/24_fp.md %}) |
 
 ## Active devices
@@ -127,7 +127,7 @@ The key equations of the tutorial on one page, in the notation used throughout, 
 | Ring sensor | $$S = (\lambda/n_g)\,\partial n_\mathrm{eff}/\partial n_c, \quad \mathrm{LOD} = 3\sigma_\lambda/S$$ | [39]({% link chapters/41_apps.md %}) |
 | Phased-array steering | $$\sin\theta = \Delta\phi\,\lambda/(2\pi d)$$ | [39]({% link chapters/41_apps.md %}) |
 | FMCW ranging | $$f_b = 2RB/(cT), \quad \Delta R = c/(2B)$$ | [39]({% link chapters/41_apps.md %}) |
-| Yield from N simulated dies | standard error $$\sqrt{Y(1 - Y)/N}$$ | [29]({% link chapters/29_design.md %}) |
+| Yield from N simulated dies | standard error $$\sqrt{Y(1 - Y)/N}$$ | [29]({% link chapters/31_design.md %}) |
 | MZI mesh (rectangular) | $$N(N - 1)/2$$ MZIs and $$N$$ output phases: $$N^2$$ settings for any $$N\times N$$ unitary | [39]({% link chapters/41_apps.md %}) |
 | Fourier-transform spectrometer | $$\delta\lambda \approx \lambda^2/(N n_g\Delta L)$$, about $$N/2$$ channels | [39]({% link chapters/41_apps.md %}) |
 | Sagnac effect | $$\Delta\phi = 8\pi NA\Omega/(\lambda c)$$; in a ring, $$\Delta\nu = 4A\Omega/(n_g\lambda P)$$ | [39]({% link chapters/41_apps.md %}) |

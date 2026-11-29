@@ -78,7 +78,7 @@ Demos: Cutback simulator; Sidewall-roughness scattering
 
 *How tight can a bend be, and how short a taper?*
 
-8.1 Radiation loss in bends · 8.2 Mode mismatch at straight–bend junctions · 8.3 Tapers and adiabaticity · 8.4 Overlap integrals and butt coupling · 8.5 Waveguide crossings · 8.6 Transitions between layers
+8.1 Radiation loss in bends · 8.2 Mode mismatch at straight–bend junctions · 8.3 Tapers and adiabaticity · 8.4 Overlap integrals and butt coupling · 8.5 Waveguide crossings · 8.6 Transitions between layers and modes
 
 Demos: Circular and Euler bends; Taper adiabaticity
 
@@ -106,7 +106,7 @@ Demos: MMI self-imaging
 
 *How does the arm-length difference set the spectrum?*
 
-11.1 Interference and optical phase · 11.2 The MZI transfer function · 11.3 Unbalanced MZIs · 11.4 Tuning · 11.5 Cascaded and lattice filters · 11.6 MZIs as test structures
+11.1 Interference and optical phase · 11.2 The MZI transfer function · 11.3 Unbalanced MZIs · 11.4 Tuning and switching · 11.5 Cascaded and lattice filters · 11.6 MZIs as test structures
 
 Demos: Mach–Zehnder interferometer
 
@@ -206,7 +206,7 @@ From the physics of gain to working lasers: emission and gain in semiconductors,
 
 *What does it take for a material to amplify light?*
 
-22.1 Photons and energy levels · 22.2 Absorption and emission · 22.3 Population inversion and gain · 22.4 Lineshape and gain spectrum · 22.5 Direct and indirect bandgaps
+22.1 Photons and energy levels · 22.2 Absorption and emission · 22.3 Population inversion and gain · 22.4 Lineshape and gain spectrum · 22.5 Direct and indirect band gaps
 
 Demos: Level-system model
 
@@ -258,97 +258,97 @@ Demos: III–V/Si supermodes · Magneto-optic isolator
 
 Demos: SOA gain and noise figure
 
-## Part VII · Design, Simulation and Layout
-
-From a specification to a verified layout: design principles, how the simulators work, how to use them, layout in KLayout and GDSII, and the checks before tape-out.
-
-### [29. Design Principles and Simulation Workflows]({% link chapters/29_design.md %})
-
-*How do you get from a system specification to a design that works on most of the dies, with the least simulation?*
-
-29.1 From specification to component targets · 29.2 Architecture and margins · 29.3 Choosing the level of model · 29.4 Simulations are experiments · 29.5 Corners, Monte Carlo and yield · 29.6 Optimisation and inverse design · 29.7 Compact models and their validity · 29.8 Closing the loop with measurement · 29.9 Reproducible simulation · 29.10 Design for manufacturing and for test
-
-Demos: Corners or Monte Carlo
-
-### [30. Design Flow and Open PDKs]({% link chapters/30_flow.md %})
-
-*What happens between a simulation and a manufacturable layout?*
-
-30.1 The design flow · 30.2 Process design kits · 30.3 Layout with KLayout and SiEPIC-Tools · 30.4 Layout as code with gdsfactory · 30.5 Component simulation · 30.6 Circuit simulation · 30.7 Verification · 30.8 Tape-out through openEBL
-
-Demos: Circuit simulator
-
-### [31. How Photonic Simulators Work]({% link chapters/31_simulators.md %})
-
-*Which solver, and how fine a grid, gives an answer you can trust in a time you can afford?*
-
-31.1 What every simulator does · 31.2 Mode solvers · 31.3 Eigenmode expansion · 31.4 Beam propagation · 31.5 FDTD: the Yee grid and the leapfrog · 31.6 Stability and numerical dispersion · 31.7 Absorbing boundaries: the perfectly matched layer · 31.8 Sources, monitors and the Fourier transform · 31.9 Materials, meshes and symmetry · 31.10 Convergence and cost · 31.11 2D, 2.5D and frequency-domain solvers · 31.12 Semi-analytic, circuit and multiphysics solvers · 31.13 Choosing a method
-
-Demos: FDTD in the browser
-
-### [32. Simulation Tools in Practice]({% link chapters/32_simtools.md %})
-
-*You need the loss of a 2 µm-radius silicon bend to within 0.01 dB. Which tool, which settings, and how do you know the answer is right?*
-
-32.1 From a solver to a tool · 32.2 Ansys Lumerical · 32.3 Tidy3D · 32.4 Open tools · 32.5 Setting up a run, step by step · 32.6 One problem, three tools: a 2 µm bend · 32.7 Choosing a tool
-
-### [33. Layout with KLayout and GDSII]({% link chapters/33_layout.md %})
-
-*How does a drawing become masks, and what do the file format and its grid do to a curved waveguide?*
-
-33.1 What a layout is for · 33.2 GDSII as data · 33.3 KLayout · 33.4 Layout as code with gdsfactory · 33.5 Curves on a grid · 33.6 Floorplans, routing and labels · 33.7 Hierarchy hygiene and version control
-
-### [34. Verification and Tape-Out]({% link chapters/34_verification.md %})
-
-*How do you know, before the chips come back, that the file you send is the chip you meant?*
-
-34.1 What can go wrong · 34.2 Design rules · 34.3 How a DRC engine works · 34.4 Running DRC in KLayout · 34.5 Curved geometry, grids and waivers · 34.6 Connectivity and layout versus schematic · 34.7 Design-for-test rules · 34.8 Foundry sign-off · 34.9 A pre-fabrication checklist
-
-## Part VIII · Fabrication, Testing and Data Analysis
-
-How photonic chips are made and measured: fabrication and its variations, test setups and data analysis.
-
-### [35. Fabrication]({% link chapters/35_fab.md %})
-
-*How do nanometre variations turn into nanometre wavelength shifts?*
-
-35.1 SOI wafers · 35.2 Lithography · 35.3 Etching and cladding · 35.4 Doping, metals and germanium · 35.5 Other platforms · 35.6 Process variation · 35.7 Design for manufacturing · 35.8 Access
-
-Demos: Wafer-map Monte Carlo
-
-### [36. Testing Photonic Chips]({% link chapters/36_testing.md %})
-
-*How do you trust a measured spectrum?*
-
-36.1 The passive test setup · 36.2 Automated testing and design for test · 36.3 Calibration and de-embedding · 36.4 Testing active devices · 36.5 Testing lasers · 36.6 High-speed testing · 36.7 Wafer-scale testing · 36.8 Testing edge couplers: lensed fibre arrays
-
-Demos: Virtual test bench
-
-### [37. Data Analysis]({% link chapters/37_analysis.md %})
-
-*How do you extract physical parameters, with error bars, from measured spectra?*
-
-37.1 Data formats and open datasets · 37.2 Calibrating out the grating couplers · 37.3 Propagation loss by cutback · 37.4 Group index from interferometers and rings · 37.5 Fitting ring resonances · 37.6 Bragg-grating parameters · 37.7 Statistics across a wafer · 37.8 Back to compact models
-
-Demos: Ring-fit playground
-
-## Part IX · Heat, Stress and Reliability
+## Part VII · Heat, Stress and Reliability
 
 What keeps a laser on a chip working: how to model its heat and the stresses it causes, what they do to its light, and how lasers age, fail and are qualified.
 
-### [38. Self-Heating, Stress and STOP Analysis]({% link chapters/38_thermal.md %})
+### [29. Self-Heating, Stress and STOP Analysis]({% link chapters/29_thermal.md %})
 
 *How hot does a laser on silicon run, and what does that heat do to its light and to its alignment?*
 
-38.1 Where the heat comes from · 38.2 Lumped models and measuring Z<sub>th</sub> · 38.3 Thermal transients · 38.4 The heat equation in the laser · 38.5 Light, voltage and temperature together · 38.6 Stress from heat · 38.7 STOP analysis
+29.1 Where the heat comes from · 29.2 Lumped models and measuring Zth · 29.3 Thermal transients · 29.4 The heat equation in the laser · 29.5 Light, voltage and temperature together · 29.6 Stress from heat · 29.7 STOP analysis
 
 Demos: STOP analysis of a laser package
 
-### [39. Laser Reliability]({% link chapters/39_reliability.md %})
+### [30. Laser Reliability]({% link chapters/30_reliability.md %})
 
 *How long will the lasers of a transceiver live, and what in its design sets that?*
 
-39.1 How lasers fail · 39.2 Life statistics: the bathtub curve · 39.3 End of life and automatic power control · 39.4 Accelerated testing · 39.5 Qualification · 39.6 Heat and life on silicon · 39.7 Package and assembly reliability · 39.8 A reliability budget for a transceiver
+30.1 How lasers fail · 30.2 Life statistics: the bathtub curve · 30.3 End of life and automatic power control · 30.4 Accelerated testing · 30.5 Turning a life test into a lifetime · 30.6 Qualification · 30.7 Failure analysis · 30.8 Heat and life on silicon · 30.9 Package and assembly reliability · 30.10 Reliability of the rest of the PIC · 30.11 A reliability budget for a transceiver
+
+## Part VIII · Design, Simulation and Layout
+
+From a specification to a verified layout: design principles, how the simulators work, how to use them, layout in KLayout and GDSII, and the checks before tape-out.
+
+### [31. Design Principles and Simulation Workflows]({% link chapters/31_design.md %})
+
+*How do you get from a system specification to a design that works on most of the dies, with the least simulation?*
+
+31.1 From specification to component targets · 31.2 Architecture and margins · 31.3 Choosing the level of model · 31.4 Simulations are experiments · 31.5 Corners, Monte Carlo and yield · 31.6 Optimisation and inverse design · 31.7 Compact models and their validity · 31.8 Closing the loop with measurement · 31.9 Reproducible simulation · 31.10 Design for manufacturing and for test
+
+Demos: Corners or Monte Carlo
+
+### [32. Design Flow and Open PDKs]({% link chapters/32_flow.md %})
+
+*What happens between a simulation and a manufacturable layout?*
+
+32.1 The design flow · 32.2 Process design kits · 32.3 Layout with KLayout and SiEPIC-Tools · 32.4 Layout as code with gdsfactory · 32.5 Component simulation · 32.6 Circuit simulation · 32.7 Verification · 32.8 Tape-out through openEBL
+
+Demos: Circuit simulator
+
+### [33. How Photonic Simulators Work]({% link chapters/33_simulators.md %})
+
+*Which solver, and how fine a grid, gives an answer you can trust in a time you can afford?*
+
+33.1 What every simulator does · 33.2 Mode solvers · 33.3 Eigenmode expansion · 33.4 Beam propagation · 33.5 FDTD: the Yee grid and the leapfrog · 33.6 Stability and numerical dispersion · 33.7 Absorbing boundaries: the perfectly matched layer · 33.8 Sources, monitors and the Fourier transform · 33.9 Materials, meshes and symmetry · 33.10 Convergence and cost · 33.11 2D, 2.5D and frequency-domain solvers · 33.12 Semi-analytic, circuit and multiphysics solvers · 33.13 Choosing a method
+
+Demos: FDTD in the browser
+
+### [34. Simulation Tools in Practice]({% link chapters/34_simtools.md %})
+
+*You need the loss of a 2 µm-radius silicon bend to within 0.01 dB. Which tool, which settings, and how do you know the answer is right?*
+
+34.1 From a solver to a tool · 34.2 Ansys Lumerical · 34.3 Tidy3D · 34.4 Open tools · 34.5 Setting up a run, step by step · 34.6 One problem, three tools: a 2 µm bend · 34.7 Choosing a tool
+
+### [35. Layout with KLayout and GDSII]({% link chapters/35_layout.md %})
+
+*How does a drawing become masks, and what do the file format and its grid do to a curved waveguide?*
+
+35.1 What a layout is for · 35.2 GDSII as data · 35.3 KLayout · 35.4 Layout as code with gdsfactory · 35.5 Curves on a grid · 35.6 Floorplans, routing and labels · 35.7 Hierarchy hygiene and version control
+
+### [36. Verification and Tape-Out]({% link chapters/36_verification.md %})
+
+*How do you know, before the chips come back, that the file you send is the chip you meant?*
+
+36.1 What can go wrong · 36.2 Design rules · 36.3 How a DRC engine works · 36.4 Running DRC in KLayout · 36.5 Curved geometry, grids and waivers · 36.6 Connectivity and layout versus schematic · 36.7 Design-for-test rules · 36.9 A pre-fabrication checklist
+
+## Part IX · Fabrication, Testing and Data Analysis
+
+How photonic chips are made and measured: fabrication and its variations, test setups and data analysis.
+
+### [37. Fabrication]({% link chapters/37_fab.md %})
+
+*How do nanometre variations turn into nanometre wavelength shifts?*
+
+37.1 SOI wafers · 37.2 Lithography · 37.3 Etching and cladding · 37.4 Doping, metals and germanium · 37.5 Other platforms · 37.6 Process variation · 37.7 Design for manufacturing · 37.8 Access
+
+Demos: Wafer-map Monte Carlo
+
+### [38. Testing Photonic Chips]({% link chapters/38_testing.md %})
+
+*How do you trust a measured spectrum?*
+
+38.1 The passive test setup · 38.2 Automated testing and design for test · 38.3 Calibration and de-embedding · 38.4 Testing active devices · 38.5 Testing lasers · 38.6 High-speed testing · 38.7 Wafer-scale testing · 38.8 Testing edge couplers: lensed fibre arrays
+
+Demos: Virtual test bench
+
+### [39. Data Analysis]({% link chapters/39_analysis.md %})
+
+*How do you extract physical parameters, with error bars, from measured spectra?*
+
+39.1 Data formats and open datasets · 39.2 Calibrating out the grating couplers · 39.3 Propagation loss by cutback · 39.4 Group index from interferometers and rings · 39.5 Fitting ring resonances · 39.6 Bragg-grating parameters · 39.7 Statistics across a wafer · 39.8 Back to compact models
+
+Demos: Ring-fit playground
 
 ## Part X · Systems and Applications
 
@@ -372,4 +372,4 @@ Demos: Ring biosensor · Optical phased array · Programmable MZI mesh
 
 ## Hands-On Labs
 
-Eighteen labs in three tracks, using free tools only: simulate (mode solvers, FDTD, circuit models), make (lay out, verify and submit an openEBL chip, then analyse its measurements), and lasers and links (rate equations, a Vernier laser, the reference-link budget), plus six that cross the tracks (Fabry–Pérot fringes, coupling, laser heating, ring-modulator drive, SOAs, a STOP analysis of a laser package). See [the labs page]({% link labs.md %}).
+Nineteen labs in three tracks, using free tools only: simulate (mode solvers, FDTD, circuit models), make (lay out, verify and submit an openEBL chip, then analyse its measurements), and lasers and links (rate equations, a Vernier laser, the reference-link budget), plus seven that cross the tracks (Fabry–Pérot fringes, coupling, laser heating, ring-modulator drive, SOAs, a STOP analysis of a laser package, a life test). See [the labs page]({% link labs.md %}).

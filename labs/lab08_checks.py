@@ -1,6 +1,6 @@
 # SPDX-License-Identifier: MIT
 # Copyright (c) 2026 the Open-Photonics authors
-"""Lab 8: check your first chip before you submit it to openEBL (Open-Photonics, Chapter 30).
+"""Lab 8: check your first chip before you submit it to openEBL (Open-Photonics, Chapter 32).
 
 Run it from a terminal, in the folder where you saved lab07_layout.py:
     python lab08_checks.py                   # checks EBeam_YourName_firstchip.gds; makes it with Lab 7 if it is missing

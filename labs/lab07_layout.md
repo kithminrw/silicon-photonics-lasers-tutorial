@@ -24,7 +24,7 @@ Write the first chip of this tutorial as Python code, with gdsfactory and the Si
 
 ## What you need
 
-- [Chapter 30]({% link chapters/30_flow.md %}) (Sections 30.2 to 30.4, 30.7 and 30.8), with [Chapter 17]({% link chapters/17_fiberarrays.md %}) (Section 17.8), [Chapter 15]({% link chapters/15_gc.md %}) (Section 15.7), [Chapter 11]({% link chapters/11_mzi.md %}) (Section 11.3), [Chapter 12]({% link chapters/12_rings.md %}) (Table 12.1) and [Chapter 7]({% link chapters/07_loss.md %}) (Section 7.7).
+- [Chapter 32]({% link chapters/32_flow.md %}) (Sections 32.2 to 32.4, 32.7 and 32.8), with [Chapter 17]({% link chapters/17_fiberarrays.md %}) (Section 17.8), [Chapter 15]({% link chapters/15_gc.md %}) (Section 15.7), [Chapter 11]({% link chapters/11_mzi.md %}) (Section 11.3), [Chapter 12]({% link chapters/12_rings.md %}) (Table 12.1) and [Chapter 7]({% link chapters/07_loss.md %}) (Section 7.7).
 - Python 3.11 or newer with gdsfactory, ubcpdk and Matplotlib: `pip install "gdsfactory==9.51.0" "ubcpdk==3.3.5" matplotlib`. Tested with Python 3.12, gdsfactory 9.51.0, ubcpdk 3.3.5 (the SiEPIC EBeam PDK for gdsfactory {% include cite.html keys="ubcpdk" %}), the KLayout Python module 0.30.13 that gdsfactory installs, NumPy 2.4 and Matplotlib 3.11.
 - Optionally [KLayout](https://www.klayout.de) 0.29 or newer, to look at the layout (Section L7.7). The lab does not need it.
 - The script <a href="{{ '/labs/lab07_layout.py' | relative_url }}" download><code>lab07_layout.py</code></a>.
@@ -38,7 +38,7 @@ python lab07_layout.py
 
 It prints a checkpoint for each part below, writes the layout `EBeam_YourName_firstchip.gds` and saves the figure `lab07_layout.png`, in a minute or two. Read each part, then the matching function in the script; change things and run it again. All lengths are in micrometres. Before you submit anything, set `USER` at the top of the script to your own name (letters and digits only): it goes into the file name, the top cell and every label.
 
-The chip is the "your first chip" of Chapters 6–37: a passive 220 nm SOI chip at 1550 nm, measured through grating couplers. [Lab 8]({% link labs/lab08_submit.md %}) checks it and walks through the submission, and [Lab 9]({% link labs/lab09_analysis.md %}) analyses the kind of data it returns.
+The chip is the "your first chip" of Chapters 6–39: a passive 220 nm SOI chip at 1550 nm, measured through grating couplers. [Lab 8]({% link labs/lab08_submit.md %}) checks it and walks through the submission, and [Lab 9]({% link labs/lab09_analysis.md %}) analyses the kind of data it returns.
 
 ## <span class="secnum">L7.1</span>The openEBL rules
 
@@ -112,7 +112,7 @@ The MZI of [Worked Example 11.2]({% link chapters/11_mzi.md %}) has $$\Delta L =
           waypoints=[(s[0] + r, s[1]), (s[0] + r, s[1] - depth), (e[0] - r, e[1] - depth), (e[0] - r, e[1])])
 ```
 
-The script then measures $$\Delta L$$ from the two drawn routes rather than trusting the formula. This is the habit of [Section 30.7]({% link chapters/30_flow.md %}): simulate and check what was drawn, not what was meant.
+The script then measures $$\Delta L$$ from the two drawn routes rather than trusting the formula. This is the habit of [Section 32.7]({% link chapters/32_flow.md %}): simulate and check what was drawn, not what was meant.
 
 <div class="tbox tbox-specnote" markdown="1">
 <div class="tbox-title">Checkpoint B</div>
@@ -183,7 +183,7 @@ def label_text(name, user=USER):
             chip.add_label(label_text(name), position=(in_xy[0] + lx, in_xy[1] + ly), layer=LAYER_TEXT)
 ```
 
-The label tells the automated prober what to do: align to this coupler (the "laser" fibre, [Chapter 36]({% link chapters/36_testing.md %})), sweep the TE laser around 1550 nm, and record the couplers of the same circuit as detectors. ubcpdk's own `add_fiber_array` writes labels with hyphens, `…device_<user>-<name>`; this lab uses the underscores of SiEPIC's examples. The extra arguments `move_label` and `move_device` exist to break the chip on purpose in Lab 8.
+The label tells the automated prober what to do: align to this coupler (the "laser" fibre, [Chapter 38]({% link chapters/38_testing.md %})), sweep the TE laser around 1550 nm, and record the couplers of the same circuit as detectors. ubcpdk's own `add_fiber_array` writes labels with hyphens, `…device_<user>-<name>`; this lab uses the underscores of SiEPIC's examples. The extra arguments `move_label` and `move_device` exist to break the chip on purpose in Lab 8.
 
 <div class="tbox tbox-specnote" markdown="1">
 <div class="tbox-title">Checkpoint E</div>
@@ -230,5 +230,5 @@ The script's figure is drawn from the GDS file with KLayout's Python module, whi
 
 - [Lab 8]({% link labs/lab08_submit.md %}) runs the openEBL checks on this file, breaks it on purpose, and walks through the pull request; [Lab 9]({% link labs/lab09_analysis.md %}) analyses measurements of the same set of devices.
 - Add a Bragg grating ([Chapter 13]({% link chapters/13_bragg.md %})): the KLayout PDK has a parameterised `ebeam_bragg_te1550` cell; in gdsfactory, a corrugated waveguide can be drawn from `gf.components.dbr` with the period of [Lab 5]({% link labs/lab05_bragg.md %}), 317 nm. Run Lab 8 after adding it: a corrugation is the narrowest feature on the chip.
-- Simulate the layout before you submit it: extract the netlist in KLayout with SiEPIC-Tools, or simulate the gdsfactory component with SAX {% include cite.html keys="sax" %} ([Section 30.6]({% link chapters/30_flow.md %})).
+- Simulate the layout before you submit it: extract the netlist in KLayout with SiEPIC-Tools, or simulate the gdsfactory component with SAX {% include cite.html keys="sax" %} ([Section 32.6]({% link chapters/32_flow.md %})).
 - SiEPIC's own example, [`EBeam_LukasChrostowski_MZI.py`](https://github.com/SiEPIC/openEBL-2024-10/blob/main/submissions/KLayout%20Python/EBeam_LukasChrostowski_MZI.py), draws MZIs with SiEPIC-Tools' Python API instead of gdsfactory; openEBL also accepts such a script in place of a GDS file.
