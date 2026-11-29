@@ -126,7 +126,7 @@ Route with 500 × 220 nm strips (TE, 1550 nm): $$n_\mathrm{eff} = 2.446$$, $$n_g
 
 The same tools apply to every platform; only the numbers change ([Chapter 4]({% link chapters/04_platforms.md %}), Figure 4.2):
 
-- **Silicon nitride.** With $$n \approx 2.0$$, single-mode SiN strips are around 1 µm wide and 300–800 nm thick; a 1.2 × 0.4 µm guide has an effective index of about 1.66 and an evanescent tail of about 300 nm, against 100–125 nm for silicon.
+- **Silicon nitride.** With $$n \approx 2.0$$, single-mode SiN strips are around 1 µm wide and 300–800 nm thick; a 1.2 × 0.4 µm guide has an effective index of 1.664 (from the full-vectorial solver of Section 6.4; the effective-index method gives 1.673) and an evanescent tail of about 300 nm, against 100–125 nm for silicon.
 - **Thick SOI.** In 3 µm silicon, rib waveguides of a few micrometres are single-mode because their shallow etch makes the higher-order lateral modes leak into the slab; the mode is large, fibre-friendly and almost polarisation-independent {% include cite.html keys="vttpdk" %}.
 - **Thin-film lithium niobate.** Ridges etched halfway into a 300–600 nm film guide modes that overlap the electro-optic film strongly; the crystal's birefringence makes TE and TM very different, and the crystal cut sets which one sees $$r_{33}$$ ([Chapter 19]({% link chapters/19_eo.md %})).
 - **InP.** The small vertical contrast of InGaAsP on InP needs a thick core and deep etching for lateral confinement; the mode is micrometres across.

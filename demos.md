@@ -6,7 +6,7 @@ permalink: /demos/
 
 # Interactive Demos
 
-All 55 demos of the tutorial on one page. Each runs in your browser with no installation, computes its pictures and numbers from a small model of the device, and reproduces the chapter's own numbers at its default settings. The link takes you to the demo inside its chapter, where the text explains what it shows.
+All 56 demos of the tutorial on one page. Each runs in your browser with no installation, computes its pictures and numbers from a small model of the device, and reproduces the chapter's own numbers at its default settings. The link takes you to the demo inside its chapter, where the text explains what it shows.
 {: .chapterlead }
 
 ## Part I · Foundations
@@ -177,15 +177,21 @@ All 55 demos of the tutorial on one page. Each runs in your browser with no inst
 
 - [Ring-fit playground]({{ '/part-8/ch37/' | relative_url }}#bdRingFit): Fit ring spectra to extract loss and coupling, and meet the coupling ambiguity.
 
-## Part IX · Systems and Applications
+## Part IX · Heat, Stress and Reliability
 
-### [38. Optical Links and Transceivers]({{ '/part-9/ch38/' | relative_url }})
+### [38. Self-Heating, Stress and STOP Analysis]({{ '/part-9/ch38/' | relative_url }})
 
-- [Coherent transmission]({{ '/part-9/ch38/' | relative_url }}#bdCoh): Drive an IQ modulator, add noise, I–Q phase error and phase noise, and watch the QPSK or 16QAM constellation and its bit errors.
-- [Link budget]({{ '/part-9/ch38/' | relative_url }}#bdLink): Close the reference link's power budget with its penalties and margin.
+- [STOP analysis of a laser package]({{ '/part-9/ch38/' | relative_url }}#bdStop): Drive a laser on four stacks, change the case temperature and the fibre attachment, and watch its self-heating, the package's expansion and the coupling loss follow.
 
-### [39. Beyond Datacom: Sensing, LiDAR, Quantum and Computing]({{ '/part-9/ch39/' | relative_url }})
+## Part X · Systems and Applications
 
-- [Ring biosensor]({{ '/part-9/ch39/' | relative_url }}#bdBio): The shift of a ring resonance with the analyte's refractive index, and the limit of detection.
-- [Optical phased array]({{ '/part-9/ch39/' | relative_url }}#bdOpa): Steer a beam by setting the phases of an array of emitters.
-- [Programmable MZI mesh]({{ '/part-9/ch39/' | relative_url }}#bdMesh): Set a 4 × 4 to 8 × 8 mesh for a target matrix, add phase and splitter errors, and watch the fidelity fall.
+### [40. Optical Links and Transceivers]({{ '/part-10/ch40/' | relative_url }})
+
+- [Coherent transmission]({{ '/part-10/ch40/' | relative_url }}#bdCoh): Drive an IQ modulator, add noise, I–Q phase error and phase noise, and watch the QPSK or 16QAM constellation and its bit errors.
+- [Link budget]({{ '/part-10/ch40/' | relative_url }}#bdLink): Close the reference link's power budget with its penalties and margin.
+
+### [41. Beyond Datacom: Sensing, LiDAR, Quantum and Computing]({{ '/part-10/ch41/' | relative_url }})
+
+- [Ring biosensor]({{ '/part-10/ch41/' | relative_url }}#bdBio): The shift of a ring resonance with the analyte's refractive index, and the limit of detection.
+- [Optical phased array]({{ '/part-10/ch41/' | relative_url }}#bdOpa): Steer a beam by setting the phases of an array of emitters.
+- [Programmable MZI mesh]({{ '/part-10/ch41/' | relative_url }}#bdMesh): Set a 4 × 4 to 8 × 8 mesh for a target matrix, add phase and splitter errors, and watch the fidelity fall.

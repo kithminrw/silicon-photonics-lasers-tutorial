@@ -7,13 +7,13 @@ across the **Si, SiN, thin-film LiNbO₃ (TFLN), BaTiO₃ (BTO) and InP** platfo
 
 **Read it online:** <https://www.kithminrw.com/silicon-photonics-lasers-tutorial/>
 
-> **Status: draft v0.1 (November 2026).** All nine parts and seventeen labs are written. Corrections are very welcome
+> **Status: draft v0.1 (November 2026).** All ten parts and eighteen labs are written. Corrections are very welcome
 > (see [Contributing](#contributing)).
 
 ## What makes it different
 
 - **Interactive demos in every chapter.** Small physical models that run in the browser with no
-  installation: change a slider and watch the light. Forty-eight are built so far, including a slab-waveguide
+  installation: change a slider and watch the light. Fifty-six are built so far, including a slab-waveguide
   mode solver, a full-vectorial 2D mode solver, sidewall roughness loss, taper adiabaticity, exact fibre LP modes, Fresnel reflection and evanescent fields, Gaussian-beam coupling,
   directional couplers, MMI self-imaging, Mach–Zehnder interferometers, ring resonators, Bragg gratings by
   transfer matrix, a four-ring demultiplexer, grating-coupler phase matching and efficiency budget, an inverse-taper edge coupler from
@@ -22,7 +22,7 @@ across the **Si, SiN, thin-film LiNbO₃ (TFLN), BaTiO₃ (BTO) and InP** platfo
   modulator, photodiode bandwidth, receiver sensitivity, level systems, semiconductor gain spectra, laser
   dynamics and linewidth, III–V/Si supermodes, an SOA, a wafer-map Monte Carlo, a circuit simulator, a virtual
   test bench, ring fitting, the full link budget, a biosensor, an optical phased array, a laser rate-equation
-  simulator, a Vernier tunable laser and a 2D FDTD simulation that runs in the browser. All of them are listed on the
+  simulator, a Vernier tunable laser, a STOP analysis of a laser package and a 2D FDTD simulation that runs in the browser. All of them are listed on the
   [demos page](https://www.kithminrw.com/silicon-photonics-lasers-tutorial/demos/).
 - **Real devices in 3D.** Devices from open process design kits (SiEPIC EBeam, CORNERSTONE, Luxtelligence
   TFLN) extruded from their layouts with their PDK layer stacks, which you can rotate, slice by layer
@@ -48,8 +48,9 @@ across the **Si, SiN, thin-film LiNbO₃ (TFLN), BaTiO₃ (BTO) and InP** platfo
 | VI. Lasers and amplifiers | 22 Absorption, emission, gain · 23 Semiconductor gain · 24 Fabry–Pérot laser · 25 Dynamics and noise · 26 Tunable lasers · 27 Lasers on silicon · 28 SOAs | **written** |
 | VII. Design, simulation, layout | 29 Design principles and workflows · 30 Design flow and open PDKs · 31 How simulators work · 32 Simulation tools in practice · 33 KLayout and GDSII · 34 Verification and tape-out | **written** |
 | VIII. Fabrication, testing, data | 35 Fabrication · 36 Testing · 37 Data analysis | **written** |
-| IX. Systems | 38 Links and transceivers · 39 Sensing, LiDAR, quantum, computing | **written** |
-| Hands-on labs | 17 labs: simulate, make (openEBL), lasers and links, Fabry–Pérot fringes, coupling, laser heating, ring-modulator drive, SOAs | **written** |
+| IX. Heat, stress and reliability | 38 Self-heating, stress and STOP analysis · 39 Laser reliability | **written** |
+| X. Systems | 40 Links and transceivers · 41 Sensing, LiDAR, quantum, computing | **written** |
+| Hands-on labs | 18 labs: simulate, make (openEBL), lasers and links, Fabry–Pérot fringes, coupling, laser heating, ring-modulator drive, SOAs, a STOP analysis | **written** |
 | PDK devices in 3D | 15 devices from three open PDKs | working |
 | Device concepts in 3D | 24 generic models at the ends of the device chapters and in Sections 24.9 and 35.4 | working |
 | Appendices | A formulas · B materials · C glossary · D open tools, PDKs, data · E reading and free simulations | in progress |

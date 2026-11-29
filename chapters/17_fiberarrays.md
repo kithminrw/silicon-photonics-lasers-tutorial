@@ -168,7 +168,7 @@ Experiment agrees. Xu et al. coupled a fibre array to silicon edge couplers thro
 A silicon chip needs a light source, an electrical connection and, often, temperature control:
 
 - **Laser attach.** A III-V laser die can be **flip-chip** bonded face down onto the silicon chip, its height set by lithographically defined pedestals and its position by alignment marks, so that its facet butts against an edge coupler ([Figure 17.6](#fig-17-6)). Alternatively a micro-optical bench of ball lenses and an isolator couples a packaged laser, or the laser is integrated on the wafer ([Chapter 27]({% link chapters/27_lasersonsi.md %})).
-- **Electrical.** Wire bonds or flip-chip bumps connect modulators and photodiodes to their drivers and amplifiers. At tens of gigabits per second the length of every connection matters, which is why driver chips sit next to, or on top of, the photonic chip ([Chapter 38]({% link chapters/38_links.md %})).
+- **Electrical.** Wire bonds or flip-chip bumps connect modulators and photodiodes to their drivers and amplifiers. At tens of gigabits per second the length of every connection matters, which is why driver chips sit next to, or on top of, the photonic chip ([Chapter 40]({% link chapters/40_links.md %})).
 - **Thermal.** Rings and lasers drift with temperature ([Chapter 18]({% link chapters/18_thermal.md %})), so packages include heaters, thermistors and sometimes thermo-electric coolers.
 
 <figure id="fig-17-6">

@@ -494,7 +494,7 @@ def fig_microring():
     save(fig, "ch27_microring")
 
 
-# ================================================================== Figure 27.11: a magneto-optic MZI isolator (Section 27.10)
+# ================================================================== Figure 27.7: a magneto-optic MZI isolator (Section 27.10)
 def fig_isolator():
     """(a) Schematic of an MZI isolator: magneto-optic garnet on both arms, magnetised in opposite directions, gives
     non-reciprocal phases +-pi/4 (pi/2 between the arms), and a reciprocal delay gives -pi/2: forward the arms meet in

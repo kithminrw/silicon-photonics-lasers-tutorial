@@ -183,7 +183,7 @@ up to a factor of order one that depends on the coupling, with $$V_\mathrm{eff}$
 
 </div>
 
-Such sources serve the rest of the tutorial. A microcomb is a dense-WDM light source with lines locked together (Section 26.7 of [Chapter 26]({% link chapters/26_tunable.md %})), and a broadband source for LiDAR and spectroscopy. Below threshold, four-wave mixing makes pairs of single photons, the source of many integrated quantum-photonic circuits ([Chapter 39]({% link chapters/39_apps.md %})).
+Such sources serve the rest of the tutorial. A microcomb is a dense-WDM light source with lines locked together (Section 26.7 of [Chapter 26]({% link chapters/26_tunable.md %})), and a broadband source for LiDAR and spectroscopy. Below threshold, four-wave mixing makes pairs of single photons, the source of many integrated quantum-photonic circuits ([Chapter 41]({% link chapters/41_apps.md %})).
 
 ## Reading
 

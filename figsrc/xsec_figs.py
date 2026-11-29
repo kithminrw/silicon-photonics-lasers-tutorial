@@ -167,14 +167,14 @@ def fig_vcsel():
     tag(b, -10.8, (yc0 + yc1) / 2 + 0.05, "cavity", fs=5.8)
     b.annotate("AlOx, 30 nm", xy=(6.5, (yo0 + yo1) / 2), xytext=(6.0, -1.25), fontsize=6.0, color=INK, zorder=12,
                arrowprops=dict(arrowstyle="-", color=INK, lw=0.5), bbox=dict(boxstyle="square,pad=0.1", fc="white", ec="none", alpha=0.8))
-    items = [("patch", COL["metal"], "ring contacts: p on top, n on the n-DBR"), ("patch", COL["dbrh"], "Al$_{0.12}$GaAs, λ/4 = 60 nm"),
-             ("patch", COL["dbrl"], "Al$_{0.9}$GaAs, λ/4 = 70 nm"), ("patch", COL["alox"], "AlOx: the 30 nm AlAs, oxidised"),
-             ("patch", COL["alas"], "AlAs left in the aperture"), ("patch", COL["cav"], "Al$_{0.3}$GaAs cavity, one λ, 3 wells"),
-             ("patch", COL["gaas"], "GaAs substrate"), ("fill", RED, "fundamental mode (LP$_{01}$)"),
+    items = [("patch", COL["metal"], "ring contacts: p on top, n on the n-DBR"), ("patch", COL["dbrh"], "AlGaAs with 12 % Al, λ/4 = 60 nm"),
+             ("patch", COL["dbrl"], "AlGaAs with 90 % Al, λ/4 = 70 nm"), ("patch", COL["alox"], "AlOx: the 30 nm AlAs, oxidised"),
+             ("patch", COL["alas"], "AlAs left in the aperture"), ("patch", COL["cav"], "AlGaAs cavity (30 % Al), one λ, 3 wells"),
+             ("patch", COL["gaas"], "GaAs substrate"), ("fill", RED, "fundamental mode (LP₀₁)"),
              ("star", None, "its peak, in the cavity"), ("arrow", BLUE, "current, through the aperture")]
     rows = [("resonance in the aperture", f"{v['lam_ap']*1e3:.1f} nm"), ("resonance under the oxide", f"{v['lam_ox']*1e3:.1f} nm"),
             ("index step, Δn/n = Δλ/λ", f"{v['dn_rel']*100:.2f} %"), ("V of the aperture guide", f"{v['V']:.1f}: multimode"),
-            ("LP$_{01}$ diameter, 1/e²", f"{v['d_e2']:.1f} µm"), ("far field, FWHM", f"{v['ff']:.0f}°")]
+            ("LP₀₁ diameter, 1/e²", f"{v['d_e2']:.1f} µm"), ("far field, FWHM", f"{v['ff']:.0f}°")]
     legend_column(c, items, rows, dy=0.052)
     save(fig, "ch24_xsec_vcsel")
 
@@ -218,8 +218,8 @@ def fig_hetero():
              ("patch", COL["sin"], "SiN passivation, 0.15 µm"), ("patch", COL["bond"], "bonding oxide, 30 nm"),
              ("patch", COL["si"], "silicon strip, 0.5 µm thick"), ("patch", COL["ox"], "oxide (BOX and cladding)"),
              ("fill", RED, "mode (femwell): 1/e² and half"), ("star", None, "the mode's peak"), ("arrow", BLUE, "current: down, then sideways")]
-    rows = [("Si 0.50 µm: n_eff", f"{mo['neff']:.3f}"), ("   in MQW, in Si", f"{mo['G_mqw']*100:.0f} %, {mo['G_si']*100:.0f} %"),
-            ("Si 1.00 µm: n_eff", f"{mo2['neff']:.3f}"), ("   in MQW, in Si", f"{mo2['G_mqw']*100:.0f} %, {mo2['G_si']*100:.0f} %")]
+    rows = [("Si 0.50 µm: effective index", f"{mo['neff']:.3f}"), ("   in MQW, in Si", f"{mo['G_mqw']*100:.0f} %, {mo['G_si']*100:.0f} %"),
+            ("Si 1.00 µm: effective index", f"{mo2['neff']:.3f}"), ("   in MQW, in Si", f"{mo2['G_mqw']*100:.0f} %, {mo2['G_si']*100:.0f} %")]
     legend_column(c, items, rows, title="Computed with femwell (Table 27.1)", dy=0.047)
     save(fig, "ch24_xsec_hetero")
 
@@ -253,7 +253,7 @@ def fig_soa():
              ("patch", COL["ninp"], "n-InP"), ("fill", RED, "mode: 1/e² (dashed) and half"), ("star", None, "the mode's peak"),
              ("arrow", BLUE, "hole current")]
     rows = [("in the wells, Γ", f"{m1['gamma']*100:.1f} %  |  {m2['gamma']*100:.2f} %"), ("mode, 1/e² (µm)", f"{m1['w']:.1f}×{m1['h']:.1f}  |  {m2['w']:.1f}×{m2['h']:.1f}"),
-            ("A/Γ (µm²)", f"{m1['A_over_gamma']:.1f}  |  {m2['A_over_gamma']:.1f}"), ("P_sat, same a and τ", f"1  |  {r:.0f}×"),
+            ("A/Γ (µm²)", f"{m1['A_over_gamma']:.1f}  |  {m2['A_over_gamma']:.1f}"), ("saturation power, same a, τ", f"1  |  {r:.0f}×"),
             ("far field, FWHM", f"{m1['ffx']:.0f}°×{m1['ffy']:.0f}°  |  {m2['ffx']:.0f}°×{m2['ffy']:.0f}°")]
     legend_column(c, items, rows, title="Computed: (a)  |  (b)", dy=0.054, table_dy=0.06, fs=5.9)
     save(fig, "ch24_xsec_soa")

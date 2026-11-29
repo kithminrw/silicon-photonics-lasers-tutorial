@@ -122,12 +122,12 @@ The key equations of the tutorial on one page, in the notation used throughout, 
 
 | Quantity | Formula | Chapter |
 |---|---|---|
-| Coherent balanced detection (90° hybrid) | $$i_I = \mathcal{R}\sqrt{P_SP_\mathrm{LO}}\cos\Delta\phi, \quad i_Q = \mathcal{R}\sqrt{P_SP_\mathrm{LO}}\sin\Delta\phi$$ | [38]({% link chapters/38_links.md %}) |
-| Link margin | $$P_\mathrm{launch} - \sum L_i - \sum \mathrm{penalties} - P_\mathrm{sens}$$ | [38]({% link chapters/38_links.md %}) |
-| Ring sensor | $$S = (\lambda/n_g)\,\partial n_\mathrm{eff}/\partial n_c, \quad \mathrm{LOD} = 3\sigma_\lambda/S$$ | [39]({% link chapters/39_apps.md %}) |
-| Phased-array steering | $$\sin\theta = \Delta\phi\,\lambda/(2\pi d)$$ | [39]({% link chapters/39_apps.md %}) |
-| FMCW ranging | $$f_b = 2RB/(cT), \quad \Delta R = c/(2B)$$ | [39]({% link chapters/39_apps.md %}) |
+| Coherent balanced detection (90° hybrid) | $$i_I = \mathcal{R}\sqrt{P_SP_\mathrm{LO}}\cos\Delta\phi, \quad i_Q = \mathcal{R}\sqrt{P_SP_\mathrm{LO}}\sin\Delta\phi$$ | [38]({% link chapters/40_links.md %}) |
+| Link margin | $$P_\mathrm{launch} - \sum L_i - \sum \mathrm{penalties} - P_\mathrm{sens}$$ | [38]({% link chapters/40_links.md %}) |
+| Ring sensor | $$S = (\lambda/n_g)\,\partial n_\mathrm{eff}/\partial n_c, \quad \mathrm{LOD} = 3\sigma_\lambda/S$$ | [39]({% link chapters/41_apps.md %}) |
+| Phased-array steering | $$\sin\theta = \Delta\phi\,\lambda/(2\pi d)$$ | [39]({% link chapters/41_apps.md %}) |
+| FMCW ranging | $$f_b = 2RB/(cT), \quad \Delta R = c/(2B)$$ | [39]({% link chapters/41_apps.md %}) |
 | Yield from N simulated dies | standard error $$\sqrt{Y(1 - Y)/N}$$ | [29]({% link chapters/29_design.md %}) |
-| MZI mesh (rectangular) | $$N(N - 1)/2$$ MZIs and $$N$$ output phases: $$N^2$$ settings for any $$N\times N$$ unitary | [39]({% link chapters/39_apps.md %}) |
-| Fourier-transform spectrometer | $$\delta\lambda \approx \lambda^2/(N n_g\Delta L)$$, about $$N/2$$ channels | [39]({% link chapters/39_apps.md %}) |
-| Sagnac effect | $$\Delta\phi = 8\pi NA\Omega/(\lambda c)$$; in a ring, $$\Delta\nu = 4A\Omega/(n_g\lambda P)$$ | [39]({% link chapters/39_apps.md %}) |
+| MZI mesh (rectangular) | $$N(N - 1)/2$$ MZIs and $$N$$ output phases: $$N^2$$ settings for any $$N\times N$$ unitary | [39]({% link chapters/41_apps.md %}) |
+| Fourier-transform spectrometer | $$\delta\lambda \approx \lambda^2/(N n_g\Delta L)$$, about $$N/2$$ channels | [39]({% link chapters/41_apps.md %}) |
+| Sagnac effect | $$\Delta\phi = 8\pi NA\Omega/(\lambda c)$$; in a ring, $$\Delta\nu = 4A\Omega/(n_g\lambda P)$$ | [39]({% link chapters/41_apps.md %}) |

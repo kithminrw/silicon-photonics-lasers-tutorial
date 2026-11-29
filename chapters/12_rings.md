@@ -144,7 +144,7 @@ Fitting a measured through-port resonance with the all-pass formula gives $$a$$ 
 
 ## <span class="secnum">12.7</span>Applications
 
-Rings are the most versatile passive device in silicon photonics: WDM filters and multiplexers ([Chapter 14]({% link chapters/14_wdm.md %})), compact modulators that shift their resonance with carriers ([Chapter 20]({% link chapters/20_modulators.md %})), evanescent-field sensors that track a resonance as molecules bind ([Chapter 39]({% link chapters/39_apps.md %})), the wavelength-selective mirrors of tunable lasers, where two rings of slightly different radius form a Vernier filter ([Chapter 26]({% link chapters/26_tunable.md %})), and high-Q resonators for frequency combs and narrow-linewidth lasers.
+Rings are the most versatile passive device in silicon photonics: WDM filters and multiplexers ([Chapter 14]({% link chapters/14_wdm.md %})), compact modulators that shift their resonance with carriers ([Chapter 20]({% link chapters/20_modulators.md %})), evanescent-field sensors that track a resonance as molecules bind ([Chapter 41]({% link chapters/41_apps.md %})), the wavelength-selective mirrors of tunable lasers, where two rings of slightly different radius form a Vernier filter ([Chapter 26]({% link chapters/26_tunable.md %})), and high-Q resonators for frequency combs and narrow-linewidth lasers.
 
 <div class="tbox tbox-specnote" markdown="1">
 <div class="tbox-title">Your first chip</div>

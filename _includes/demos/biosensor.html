@@ -33,7 +33,7 @@
 (function () {
   var root = document.getElementById('bdBio'); if (!root || !window.BD) return;
   var q = function (s) { return root.querySelector(s); };
-  // figsrc/ch39_sensor.py: 500 x 220 nm strip, oxide below, water (1.318) above, 1550 nm
+  // figsrc/ch41_sensor.py: 500 x 220 nm strip, oxide below, water (1.318) above, 1550 nm
   var P = { TE: { S: 54, neff: 2.4263, ng: 4.235 }, TM: { S: 206, neff: 1.7031, ng: 3.740 } }, NW = 1.318, K0 = 2 * Math.PI / 1.55;
   var pl = 'TE', FZ = BD.field(q('[data-c="z"]'), { button: q('.bd-status'), hz: 1 }), nfr = 0;
   var S = BD.bind(root, { dn: { fmt: function (x) { return x.toFixed(1) + ' × 10⁻⁴ RIU'; } }, Q: { fmt: function (x) { return Math.round(Math.pow(10, x)).toLocaleString('en'); } }, s: { fmt: function (x) { return x.toFixed(1) + ' pm'; } } }, function () { draw(); });

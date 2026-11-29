@@ -332,26 +332,44 @@ Demos: Virtual test bench
 
 Demos: Ring-fit playground
 
-## Part IX · Systems and Applications
+## Part IX · Heat, Stress and Reliability
+
+What keeps a laser on a chip working: how to model its heat and the stresses it causes, what they do to its light, and how lasers age, fail and are qualified.
+
+### [38. Self-Heating, Stress and STOP Analysis]({% link chapters/38_thermal.md %})
+
+*How hot does a laser on silicon run, and what does that heat do to its light and to its alignment?*
+
+38.1 Where the heat comes from · 38.2 Lumped models and measuring Z<sub>th</sub> · 38.3 Thermal transients · 38.4 The heat equation in the laser · 38.5 Light, voltage and temperature together · 38.6 Stress from heat · 38.7 STOP analysis
+
+Demos: STOP analysis of a laser package
+
+### [39. Laser Reliability]({% link chapters/39_reliability.md %})
+
+*How long will the lasers of a transceiver live, and what in its design sets that?*
+
+39.1 How lasers fail · 39.2 Life statistics: the bathtub curve · 39.3 End of life and automatic power control · 39.4 Accelerated testing · 39.5 Qualification · 39.6 Heat and life on silicon · 39.7 Package and assembly reliability · 39.8 A reliability budget for a transceiver
+
+## Part X · Systems and Applications
 
 Everything together: optical links and transceivers, and the sensing, LiDAR, quantum and computing systems built from the same blocks.
 
-### [38. Optical Links and Transceivers]({% link chapters/38_links.md %})
+### [40. Optical Links and Transceivers]({% link chapters/40_links.md %})
 
 *Does the reference link close, and what does each block contribute?*
 
-38.1 Link architectures · 38.2 Power budget and penalties · 38.3 WDM transceivers · 38.4 Coherent transceivers · 38.5 Energy per bit · 38.6 Co-packaged optics · 38.7 The reference link, block by block · 38.8 NRZ or PAM4 · 38.9 Drivers and equalisation · 38.10 Clocking, jitter and the timing budget · 38.11 Optimising for energy
+40.1 Link architectures · 40.2 Power budget and penalties · 40.3 WDM transceivers · 40.4 Coherent transceivers · 40.5 Energy per bit · 40.6 Co-packaged optics · 40.7 The reference link, block by block · 40.8 NRZ or PAM4 · 40.9 Drivers and equalisation · 40.10 Clocking, jitter and the timing budget · 40.11 Optimising for energy
 
 Demos: Link budget · Coherent transmission
 
-### [39. Beyond Datacom: Sensing, LiDAR, Quantum and Computing]({% link chapters/39_apps.md %})
+### [41. Beyond Datacom: Sensing, LiDAR, Quantum and Computing]({% link chapters/41_apps.md %})
 
 *What changes when the chip is a sensor, a beam steerer or a processor instead of a transceiver?*
 
-39.1 Biosensing with evanescent fields · 39.2 LiDAR and optical phased arrays · 39.3 Quantum photonics · 39.4 Photonic computing · 39.5 Microwave photonics and frequency combs · 39.6 On-chip spectrometers · 39.7 Optical gyroscopes · 39.8 Visible and mid-infrared photonics
+41.1 Biosensing with evanescent fields · 41.2 LiDAR and optical phased arrays · 41.3 Quantum photonics · 41.4 Photonic computing · 41.5 Microwave photonics and frequency combs · 41.6 On-chip spectrometers · 41.7 Optical gyroscopes · 41.8 Visible and mid-infrared photonics
 
 Demos: Ring biosensor · Optical phased array · Programmable MZI mesh
 
 ## Hands-On Labs
 
-Seventeen labs in three tracks, using free tools only: simulate (mode solvers, FDTD, circuit models), make (lay out, verify and submit an openEBL chip, then analyse its measurements), and lasers and links (rate equations, a Vernier laser, the reference-link budget), plus five that cross the tracks (Fabry–Pérot fringes, coupling, laser heating, ring-modulator drive, SOAs). See [the labs page]({% link labs.md %}).
+Eighteen labs in three tracks, using free tools only: simulate (mode solvers, FDTD, circuit models), make (lay out, verify and submit an openEBL chip, then analyse its measurements), and lasers and links (rate equations, a Vernier laser, the reference-link budget), plus six that cross the tracks (Fabry–Pérot fringes, coupling, laser heating, ring-modulator drive, SOAs, a STOP analysis of a laser package). See [the labs page]({% link labs.md %}).

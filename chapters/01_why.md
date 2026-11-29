@@ -78,12 +78,12 @@ Photonic integrated circuits (PICs) are now in several markets, each pulling the
 
 - **Data-centre transceivers and AI clusters.** Pluggable modules convert electrical lanes to light over hundreds of metres to a few kilometres of fibre at 400 Gb/s, 800 Gb/s and beyond. Clusters of AI accelerators need far more bandwidth between chips than copper can deliver at acceptable power, which is driving optics into the package (co-packaged optics, Chapter 17).
 - **Coherent telecom.** Long-haul and metro links encode data in the amplitude and phase of light in two polarisations and recover it with a local oscillator and digital signal processing. They need low-loss IQ modulators and narrow-linewidth tunable lasers (Chapters 20 and 26).
-- **LiDAR and free-space beam steering.** Frequency-modulated continuous-wave (FMCW) LiDAR measures distance and velocity from the beat between transmitted and received light; optical phased arrays steer the beam without moving parts (Chapter 39).
+- **LiDAR and free-space beam steering.** Frequency-modulated continuous-wave (FMCW) LiDAR measures distance and velocity from the beat between transmitted and received light; optical phased arrays steer the beam without moving parts (Chapter 41).
 - **Sensing.** The evanescent field of a waveguide resonator responds to molecules binding at its surface, giving label-free biosensors; the same idea detects gases and measures rotation and strain.
 - **Quantum photonics.** Photon-pair sources, large interferometer meshes and single-photon detectors on a chip are a route to quantum communication and computing.
 - **Photonic computing.** Meshes of interferometers perform matrix multiplication at the speed of light, with the electronics around them as the bottleneck.
 
-The roadmap by Shekhar and co-authors reviews where silicon photonics stands in each of these {% include cite.html keys="shekhar2024" %}. In all of them the same few building blocks recur: waveguides, couplers, interferometers, resonators, modulators, detectors and lasers. That is why this tutorial is organised by building block, and only returns to systems in Part IX.
+The roadmap by Shekhar and co-authors reviews where silicon photonics stands in each of these {% include cite.html keys="shekhar2024" %}. In all of them the same few building blocks recur: waveguides, couplers, interferometers, resonators, modulators, detectors and lasers. That is why this tutorial is organised by building block, and only returns to systems in Part X.
 
 ## <span class="secnum">1.3</span>Why silicon, and why not only silicon
 
@@ -178,23 +178,23 @@ The fibre couplers usually dominate a short link's budget: two grating couplers 
   <figcaption><span class="capnum">Figure 1.4.</span> <strong>The reference link.</strong> Four wavelengths on the 400 GHz ITU grid near 1550 nm, each carrying 50 Gb/s NRZ, share one waveguide and one fibre. On the receiver, four drop rings demultiplex the channels onto germanium photodiodes and transimpedance amplifiers.</figcaption>
 </figure>
 
-**Table 1.3. Draft targets of the reference link.** Set here, checked block by block, and closed in Chapter 38.
+**Table 1.3. Draft targets of the reference link.** Set here, checked block by block, and closed in Chapter 40.
 {: .tabcaption #tab-1-3 }
 
 | Quantity | Draft target | Set or met in |
 |---|---|---|
 | Channels | 4 wavelengths on the 400 GHz ITU grid: 1546.12, 1549.32, 1552.52, 1555.75 nm {% include cite.html keys="itug694" %} | Ch 12, 14 |
 | Modulation and rate | NRZ, 50 Gb/s per channel, 200 Gb/s in total | Ch 20, 21 |
-| Reach | 2 km of standard single-mode fibre, two connectors | Ch 3, 38 |
-| Bit-error ratio | below 10⁻¹² without forward error correction | Ch 21, 38 |
+| Reach | 2 km of standard single-mode fibre, two connectors | Ch 3, 40 |
+| Bit-error ratio | below 10⁻¹² without forward error correction | Ch 21, 40 |
 | Laser | ≥ +10 dBm per wavelength in the waveguide; side-mode suppression ≥ 35 dB | Ch 24–27 |
 | Ring modulator | extinction ≥ 4 dB with ≤ 2 V peak-to-peak drive; insertion loss ≤ 3 dB | Ch 12, 19, 20 |
 | Fibre couplers | ≤ 3 dB each, 1 dB bandwidth covering all four channels | Ch 15–17 |
 | Demultiplexer | crosstalk from neighbouring channels ≤ −20 dB; drop loss ≤ 1 dB | Ch 12, 14 |
 | Receiver | sensitivity ≤ −12 dBm average power at 50 Gb/s | Ch 21 |
 | Temperature | rings held on their channels from 20 to 70 °C | Ch 18 |
-| Link margin | ≥ 3 dB after all penalties | Ch 38 |
-| Energy | ≤ 5 pJ/bit for the whole link, including laser wall-plug power, drivers, receivers and heaters | Ch 38 |
+| Link margin | ≥ 3 dB after all penalties | Ch 40 |
+| Energy | ≤ 5 pJ/bit for the whole link, including laser wall-plug power, drivers, receivers and heaters | Ch 40 |
 
 The 400 GHz spacing (about 3.2 nm) is wide enough that ring filters whose free spectral range spans four channel spacings (12.8 nm), more than the 9.6 nm from the first channel to the last, separate them cleanly, and it leaves room for the thermal drift that the heaters must correct. At about 75 pm/K, a 50 K temperature change moves a silicon ring by 3.75 nm, more than one channel spacing: thermal control is not optional. [Figure 1.5](#fig-1-5) places the four channels in the C band.
 

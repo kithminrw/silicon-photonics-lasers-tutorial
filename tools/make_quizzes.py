@@ -527,7 +527,7 @@ Q = {
    ("A longer sweep", F, "The ambiguity remains."),
    ("Nothing", F, "Several gaps resolve it.")]),
 ],
-38: [
+40: [
  ("In a coherent receiver, why does the local oscillator help?", [
    ("The beat current grows as √(P_S P_LO), lifting the signal above the TIA noise", T, "About 30 dB more electrical signal for −20 dBm signal and +10 dBm LO."),
    ("It adds power to the fibre", F, "It is local to the receiver."),
@@ -541,7 +541,7 @@ Q = {
    ("−3 dB", F, "It closes."),
    ("50 dB", F, "Far too optimistic.")]),
 ],
-39: [
+41: [
  ("What sets FMCW LiDAR's range resolution?", [
    ("The chirp bandwidth: c/(2B)", T, "A wider sweep resolves smaller distances."),
    ("The laser power", F, "Power sets reach, not resolution."),
@@ -554,6 +554,34 @@ Q = {
    ("54 and 206 nm/RIU", T, "TM's field reaches further into the water."),
    ("206 and 54 nm/RIU", F, "TM is the more sensitive one."),
    ("Both 1 nm/RIU", F, "Far too low.")]),
+],
+38: [
+ ("What sets how far a laser's heat spreads sideways before it crosses the buried oxide?", [
+   ("The conducting layer over the BOX: L_s = √(k_s t_s t_b / k_b), about 10 µm for a 500 nm silicon layer", T, "A silicon layer spreads the heat over about 10 µm, the 110 nm n-InP layer over only 3.7 µm, which is why keeping silicon under the laser halves its thermal impedance (390 to 170 K/W)."),
+   ("The length of the laser", F, "Length divides the per-length impedance; the sideways spreading is set by the layers over the BOX."),
+   ("The lasing wavelength", F, "Heat flow does not depend on the light's wavelength.")]),
+ ("How does the wavelength method measure a laser's thermal impedance?", [
+   ("It divides the continuous shift per watt dissipated by the pulsed shift per kelvin of heat-sink temperature", T, "Z_th = (dλ/dP_diss)/(dλ/dT): for example 8.76 nm/W over 0.10 nm/K gives 87.6 K/W. The dissipated power must exclude the light that leaves."),
+   ("It divides the output power by the current", F, "That is a slope efficiency, not a thermal impedance."),
+   ("It reads a thermocouple on the package", F, "No thermometer reaches the active region; the laser's own wavelength (or junction voltage) is the thermometer.")]),
+ ("In a STOP tolerance budget, how do a thermal displacement at the extreme temperature and random alignment errors combine?", [
+   ("The deterministic displacement adds linearly; independent random errors add in quadrature", T, "In Worked Example 38.3, 0.87 µm of thermal motion plus 0.34 µm of random terms (RSS) gives a 1.21 µm worst case, 2.8 dB."),
+   ("Everything adds in quadrature", F, "A displacement that certainly occurs at the hottest case temperature is not a random error and must not be averaged away."),
+   ("Only the largest term matters", F, "Smaller terms still add; the budget combines all of them.")]),
+],
+39: [
+ ("Why is an MTTF of 1,141 years (a constant 100 FIT) not a laser's life?", [
+   ("It describes a constant random rate: 10⁵ such lasers still lose 88 a year, and wear-out comes on top", T, "MTTF = 1/λ for random failures; a population's losses per year and its lognormal wear-out are what matter."),
+   ("Because lasers really last longer than that", F, "No laser runs for a thousand years; the number is a rate in disguise."),
+   ("Because FIT counts only infant failures", F, "FIT counts failures per 10⁹ device-hours from any cause.")]),
+ ("What does a 5000 h life test at 85 °C stand for at 40 °C?", [
+   ("Between 3.7 and 14.8 years, for activation energies of 0.4 to 0.7 eV", T, "Arrhenius factors of 6.4 to 26.0: the same test proves four times more or less depending on an activation energy rarely known better than this."),
+   ("Exactly 10 years", F, "The equivalence depends on the activation energy."),
+   ("Only 5000 h", F, "Heat accelerates wear-out, which is the point of the test.")]),
+ ("What do 500 temperature cycles from −40 to +85 °C prove about solder joints?", [
+   ("It depends on the use: about 21 years of daily 20 K swings, but only 2.7 years of daily 50 K swings", T, "The Norris–Landzberg factor falls steeply with the field swing: 15.2 field cycles per test cycle for 20 K, 2.0 for 50 K."),
+   ("Always 500 days of service", F, "The field swings are smaller and slower, so each test cycle stands for a different number of field cycles."),
+   ("Nothing: temperature cycling does not age joints", F, "Cycling drives the fatigue that cracks die attaches and bumps.")]),
 ],
 }
 
