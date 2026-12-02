@@ -24,7 +24,7 @@ const TEMPLATES = [
     scene: { size: [5, 5], background: b, structures: [box(-1, 1.5, 2.5, 0.5, c), vbox(2.5, 3.5, 6, 0.5, c)], source: src(0.5, 2.5),
       ports: [port('in', 1.0, 2.5, 'x', '-', 1.6), port('out', 2.5, 4.2, 'y', '+', 1.6)] },
     box: [1.5, 1.5, 3.5, 3.5], goals: [{ port: 'out', mode: 0, lam: 1.55, weight: 1 }], symmetry: 'none', band: [1.5, 1.6],
-    about: 'Turn the light through 90° inside 2 × 2 µm. A circular bend that tight loses a third of the power.' }) },
+    about: 'Turn the light through 90° inside 2 × 2 µm. The tightest circular bend that fits (1 µm radius) puts 81 % into the output guide’s fundamental mode in this model (88 % counting every mode); let the optimizer find a better shape.' }) },
   { id: 'mode', name: 'Mode converter: TE0 in, TE1 out', build: (c, b) => ({
     scene: { size: [6, 4], background: b, structures: [box(-1, 1.5, 2, 0.5, c), box(4.5, 7, 2, 1.0, c)], source: src(0.5, 2),
       ports: [port('in', 1.0, 2, 'x', '-', 1.6), port('out', 5.2, 2, 'x', '+', 2.0, 2)] },
