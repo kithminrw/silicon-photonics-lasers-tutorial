@@ -10,6 +10,9 @@ import { init3D, refresh3D, redraw3D, busy3D, DEFAULT_3D } from './pg-3dtab.js';
 import { spread, LUT_HZ, LUT_MAG } from './pg-chart.js';
 import { parseGds, flatten, layerTable, sceneFromLayers } from './pg-gds.js';
 import { TOOLS, scriptFor, colabUrl } from './pg-export.js';
+import { initEditor, editorDraw } from './pg-editor.js';
+import { initInv, redrawInv, invBusy } from './pg-invtab.js';
+import { initCirc, redrawCirc, circBusy } from './pg-circtab.js';
 
 const $ = id => document.getElementById(id);
 const RM = !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
@@ -61,6 +64,8 @@ function start() {
   if (!S) return;
   if (sweepBusy()) { toast('A sweep is running: stop it first, or wait for it.'); return; }
   if (busy3D()) { toast('A 3D run is going: stop it in the 3D tab first, or wait for it.'); return; }
+  if (invBusy()) { toast('An inverse design is running: stop it in its tab first, or wait for it.'); return; }
+  if (circBusy()) { toast('The Circuits tab is measuring the device: wait a moment.'); return; }
   if (S.done) { rebuild(true); return; }
   running = true; setRunButton();
   requestAnimationFrame(tick);
@@ -206,6 +211,7 @@ function draw() {
   else label('index: ' + Math.sqrt(IMG.emin).toFixed(3) + ' (dark) to ' + Math.sqrt(IMG.emax).toFixed(3) + ' (light)', x0, y0 + bh + 18, 'rgba(200, 214, 235, 0.85)');
   const tfs = S.n * G.dt * G.d / C_UM_FS;
   cv.setAttribute('aria-label', (state.custom ? 'Custom scene' : presetById(state.preset).name) + ': ' + (state.view === 'eps' ? 'refractive index map' : state.view === 'dft' ? 'field magnitude at the centre wavelength' : 'the magnetic field H_z') + ' after ' + Math.round(tfs) + ' fs. Results are listed beside the picture.');
+  editorDraw();
 }
 function drawEmpty() { const cv = $('pg-field'); const { g, w, h } = fitCanvas(cv); g.clearRect(0, 0, w, h); IMG = null; }
 
@@ -457,17 +463,17 @@ function toast(m) { const el = $('pg-toast'); el.textContent = m; el.classList.a
 // ---------------------------------------------------------------- controls
 function changed() {
   clearTimeout(pending);
-  pending = setTimeout(() => { fillJson(); refreshSweepControls(); refresh3D(); rebuild((running || state.auto) && !sweepBusy() && !busy3D() && currentTab() === 'fdtd'); }, 220);
+  pending = setTimeout(() => { fillJson(); refreshSweepControls(); refresh3D(); rebuild((running || state.auto) && !sweepBusy() && !busy3D() && !invBusy() && currentTab() === 'fdtd'); }, 220);
   updateHash();
 }
 
 // ---------------------------------------------------------------- tabs: FDTD, 3D, Sweep, Mode solver, Python
-const TABS = ['fdtd', '3d', 'sweep', 'xsec', 'py'];
+const TABS = ['fdtd', '3d', 'sweep', 'inv', 'circ', 'xsec', 'py'];
 function currentTab() { const t = document.querySelector('.pg-tabs [aria-selected="true"]'); return t ? t.id.slice(5) : 'fdtd'; }
 function selectTab(id, focus) {
   TABS.forEach(t => { const b = $('pg-t-' + t), on = t === id; b.setAttribute('aria-selected', on ? 'true' : 'false'); b.tabIndex = on ? 0 : -1; $('pg-p-' + t).hidden = !on; });
   if (focus) $('pg-t-' + id).focus();
-  if (id === 'fdtd') { draw(); drawSpec(); } else if (id === '3d') redraw3D(); else if (id === 'sweep') { refreshSweepControls(); drawSweep(); } else if (id === 'xsec') redrawPy();
+  if (id === 'fdtd') { draw(); drawSpec(); } else if (id === '3d') redraw3D(); else if (id === 'inv') redrawInv(); else if (id === 'circ') redrawCirc(); else if (id === 'sweep') { refreshSweepControls(); drawSweep(); } else if (id === 'xsec') redrawPy();
 }
 function wireTabs() {
   TABS.forEach((t, i) => {
@@ -754,6 +760,19 @@ async function init() {
     stackChanged: () => { syncMaterials(); changed(); }, saveState: updateHash,
     last2D: () => S && S.spec && S.spec.ok && !S.G.cw ? { sc: S.sc, sp: S.spec, G: S.G } : null };
   initSweep(ctx); initPy(ctx); init3D(ctx);
+  // the layout editor draws over the field picture in its coordinates and applies each change as a custom scene
+  initEditor({ state, toast, geometry: () => geometryOf(makeScene(state)),
+    view: () => S && VIEW ? { x0: VIEW.x0, y0: VIEW.y0, sc: VIEW.sc, bh: VIEW.bh, d: S.G.d, P: S.G.P } : null,
+    commit: geo => { state.custom = geo; $('pg-preset').value = 'custom'; buildParams(); syncMaterials(); syncSim(); changed(); } });
+  // the inverse design tab hands its result over as a custom scene, to be run here
+  ctx.useScene = (geo, band) => {
+    state.custom = geo; state.mat = '2d'; if (band) { state.sim.lmin = band.lmin; state.sim.lmax = band.lmax; }
+    $('pg-preset').value = 'custom'; buildParams(); syncMaterials(); syncSim(); selectTab('fdtd', true);
+    clearTimeout(pending); fillJson(); refresh3D(); rebuild(true); updateHash();
+  };
+  initInv(ctx);
+  ctx.presetName = () => presetById(state.preset).name;
+  initCirc(ctx);
   seg('view', () => state.view, v => { state.view = v; updateHash(); if (S && v === 'dft' && !running && S.n) refreshFields(); else draw(); });
   seg('spec', () => state.spec, v => { state.spec = v; TIPX = -1; drawSpec(); fillTable(); });
   seg('db', () => state.db ? '1' : '0', v => { state.db = v === '1'; drawSpec(); });
@@ -764,7 +783,7 @@ async function init() {
   $('pg-theme').addEventListener('click', () => {
     const t = document.documentElement.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
     document.documentElement.setAttribute('data-theme', t); try { localStorage.setItem('oph-theme', t); } catch (e) { /* private mode */ }
-    setThemeButton(); drawSpec(); fillTable(); drawMode(); drawSweep(); redrawPy(); redraw3D();
+    setThemeButton(); drawSpec(); fillTable(); drawMode(); drawSweep(); redrawPy(); redraw3D(); redrawInv(); redrawCirc();
   });
   setThemeButton();
   $('pg-json-apply').addEventListener('click', () => applyJson($('pg-json').value));

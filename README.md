@@ -34,7 +34,11 @@ across the **Si, SiN, thin-film LiNbO₃ (TFLN), BaTiO₃ (BTO) and InP** platfo
   layouts import straight into a scene (a SiEPIC Y-branch splits 48 % / 48 %), and any scene exports as a MEEP, beamz
   or Tidy3D script or opens in a Colab notebook (`notebooks/`). A 3D tab runs the same device in a full-vector 3D
   FDTD on the layer stack (a 1.4-million-cell bend in under a minute on a laptop GPU), with a normalization run so
-  that transmission and reflection are exact fractions, and sets the result beside the 2D model's.
+  that transmission and reflection are exact fractions, shows the device and its field as a 3D scene you can turn and
+  zoom, and sets the result beside the 2D model's. A layout editor draws and reshapes devices with the mouse; an
+  inverse-design tab shapes a region by the adjoint method (a 2 × 2 µm bend to 93 %, a TE0-to-TE1 converter to 98 %,
+  a 1310/1550 nm splitter to 94 % in under a minute on the GPU) and exports GDS; and a circuits tab wires compact
+  models, or the FDTD device's measured S-matrix, into rings, Mach–Zehnders and lattice filters.
 - **Real devices in 3D.** Devices from open process design kits (SiEPIC EBeam, CORNERSTONE, Luxtelligence
   TFLN) extruded from their layouts with their PDK layer stacks, which you can rotate, slice by layer
   and stretch vertically, with credit to the people who designed them. Generic concept models of the
@@ -104,12 +108,14 @@ devices-3d.md                         the 3D gallery (reads _data/devices3d.json
 references.md, _data/references.yml   the reference list; a citation's number is its position in the file
 _includes/demos/*.html                the interactive demos (plain JavaScript, no dependencies)
 playground/index.html                 the Photonics Playground: a full-screen page with its own layout
-assets/playground/                    its code: pg-core.js (2D FDTD, dispersion, modes, monitors, CPU engine), pg-gpu.js,
-                                      pg-3d.js / pg-3d-gpu.js / pg-3dtab.js (the 3D FDTD, its WebGPU engine and tab),
-                                      (WebGPU engine), pg-materials.js (Sellmeier library, slab solver, layer stacks),
-                                      pg-presets.js (the devices), pg-headless.js, pg-sweep.js, pg-chart.js, pg-py.js and
-                                      pg-py-worker.js (Pyodide + femwell), pg-gds.js (GDSII import), pg-export.js,
-                                      pg-app.js (the page), playground.css
+assets/playground/                    its code: pg-core.js (2D FDTD, dispersion, modes, monitors, CPU engine), pg-gpu.js
+                                      (WebGPU engine), pg-3d.js / pg-3d-gpu.js / pg-3dtab.js / pg-3dview.js (the 3D FDTD,
+                                      its WebGPU engine, its tab and the three.js view), pg-materials.js (Sellmeier library,
+                                      slab solver, layer stacks), pg-presets.js (the devices), pg-editor.js (layout editor),
+                                      pg-inverse.js / pg-invtab.js (adjoint inverse design), pg-circuit.js / pg-circtab.js
+                                      (circuits), pg-headless.js, pg-sweep.js, pg-chart.js, pg-py.js and pg-py-worker.js
+                                      (Pyodide + femwell), pg-gds.js (GDSII import and export), pg-export.js, pg-app.js (the
+                                      page), playground.css
 assets/playground/export/             Python converters from a playground scene to MEEP, beamz and Tidy3D
 notebooks/                            Colab notebooks that run a playground scene in MEEP, beamz or Tidy3D
 assets/js/demos.js                    shared plotting and slider helpers for the demos

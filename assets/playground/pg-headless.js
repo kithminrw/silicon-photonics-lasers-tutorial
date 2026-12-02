@@ -39,7 +39,7 @@ async function run(scene, { engine = 'auto', onProgress, isCancelled } = {}) {
       if (E.kind === 'cpu') await new Promise(res => setTimeout(res, 0));
     }
   } finally { E.dispose(); }
-  return { G, sp: A.spectra(), why, steps: n, engine: E.kind };
+  return { G, sp: A.spectra(), A, why, steps: n, engine: E.kind };
 }
 
 // the spectra as plain numbers: wavelengths in nm, and per port (and mode) the power in the mode and in total

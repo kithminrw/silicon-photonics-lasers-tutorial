@@ -1,9 +1,10 @@
 // Photonics Playground: the 3D tab. The current device on its layer stack in a full-vector 3D FDTD on the graphics card:
-// first a short normalization run (the input guide alone, for the power the source puts in), then the device. Shows a
-// top view through the middle of the core, the power flowing through a port's cross-section, the spectra, and a table
-// at the centre wavelength beside the 2D result when the FDTD tab has one for the same device.
+// first a short normalization run (the input guide alone, for the power the source puts in), then the device. Shows the
+// device in 3D (pg-3dview.js: turn it with the mouse, the field as a glowing volume or a slice through the core; a flat
+// top view as before), the power flowing through a port's cross-section, the spectra, and a table at the centre
+// wavelength beside the 2D result when the FDTD tab has one for the same device.
 import { build3D, buildRef3D, stepTable3D, Analyzer3D, energy3D, C_UM_FS } from './pg-3d.js';
-import { Gpu3D, MAX_STEPS_3D } from './pg-3d-gpu.js';
+import { Gpu3D, MAX_STEPS_3D, volDims } from './pg-3d-gpu.js';
 import { PLATFORMS, platformIndices } from './pg-materials.js';
 import { stackOf } from './pg-presets.js';
 import { lineChart, LUT_HZ, LUT_MAG } from './pg-chart.js';
@@ -16,6 +17,8 @@ const css = name => getComputedStyle(document.documentElement).getPropertyValue(
 const fmtPct = v => !isFinite(v) ? '–' : (100 * v >= 10 ? (100 * v).toFixed(1) : 100 * v >= 0.1 ? (100 * v).toFixed(2) : (100 * v).toPrecision(2)).replace('-', '−') + ' %';
 const fmtDb = v => !(v > 0) ? '–' : (10 * Math.log10(v)).toFixed(2).replace('-', '−');
 let ctx = null, R = null, busy = false, cancel = false, view = 'dft', spec = 'total', db = false, speed = 0;
+// the 3D view: look is 'volume', 'slice' or 'flat'; V the View3D once three.js has loaded
+let look = 'volume', V = null, vState = '', vTimer = 0;
 
 // ---------------------------------------------------------------- the set-up
 function stack3() {
@@ -31,7 +34,7 @@ function estimate() {
   const { st } = stack3(), d0 = ctx.state.s3.d, kt = Math.max(3, Math.round(st.t / d0)), d = st.t / kt;
   const nx = Math.max(8, Math.round(sc.size[0] / d)) + 2 * PML, ny = Math.max(8, Math.round(sc.size[1] / d)) + 2 * PML;
   const nz = Math.round(st.below / d) + kt + Math.round(st.above / d) + 2 * PML, N = (nx + 1) * (ny + 1) * (nz + 1);
-  return { d, nx, ny, nz, N, mb: N * 84 / 1e6 };
+  return { d, nx, ny, nz, N, mb: (N * 84 + 16 * volDims({ nx, ny, nz, P: PML }).Nv) / 1e6 };
 }
 
 export function refresh3D() {
@@ -47,6 +50,7 @@ export function refresh3D() {
     (big ? 'That is more than this page runs (9 million): choose a coarser grid or a smaller device.' : 'A run takes about ' + (sec < 90 ? Math.max(5, Math.round(sec / 5) * 5) + ' s' : Math.round(sec / 60) + ' min') + (speed ? ' on this graphics card.' : ' on a laptop graphics card.'));
   $('pg-3d-run').disabled = big && !busy;
   if (R && !busy) $('pg-3d-stale').hidden = R.key === keyOf();
+  if (!busy && look !== 'flat' && !$('pg-p-3d').hidden) { clearTimeout(vTimer); vTimer = setTimeout(updateView, 60); }
 }
 
 // ---------------------------------------------------------------- the run
@@ -61,7 +65,7 @@ async function run() {
   try { G = build3D(sc, st, { d0: ctx.state.s3.d, P: PML, nf: NF }); Gr = buildRef3D(G); }
   catch (err) { status(err.message); busy = false; setBtn(); refresh3D(); return; }
   R = { G, Gr, A: new Analyzer3D(G), Ar: Gr ? new Analyzer3D(Gr) : null, refOk: false, sc, pf, st, key: keyOf(), geo: geoKey(sc), n: 0, nr: 0, sp: null,
-    top: null, re: null, im: null, why: '', t0, wall: 0, amp: 0, ampPk: 0, img: prepare(G), phase: 'ref', gpu: 0 };
+    top: null, re: null, im: null, why: '', t0, wall: 0, amp: 0, ampPk: 0, img: prepare(G), phase: 'ref', gpu: 0, vol: null, volAmp: 0, volPk: 0, pm: null };
   $('pg-3d-stale').hidden = true;
   fillPorts(); draw(); drawXs(); drawSpec(); fillTable(); showGrid();
   try {
@@ -83,7 +87,9 @@ async function loop(G, A, phase) {
   let n = 0, eMax = 0, low = 0, k = Math.max(4, Math.min(200, Math.round(4e7 / G.N))), lastSpec = 0, why = '', gpuMs = 0;
   try {
     while (!cancel) {
-      const tb = performance.now(), T = stepTable3D(G, n, k), r = await E.run(T.tab, k, T.steps.length, { slices: true }), dtb = performance.now() - tb;
+      // the whole volume comes back only while the 3D view shows it (a few MB a batch)
+      const wantVol = phase === 'dev' && look === 'volume' && !!V && !$('pg-p-3d').hidden;
+      const tb = performance.now(), T = stepTable3D(G, n, k), r = await E.run(T.tab, k, T.steps.length, { slices: true, vol: wantVol }), dtb = performance.now() - tb;
       A.add(r.rec, T.steps); n += k; gpuMs += dtb;
       k = Math.max(4, Math.min(MAX_STEPS_3D, Math.round(k * Math.min(2, 250 / Math.max(1, dtb)))));   // about four batches a second
       const sl = E.slices(), e = energy3D(G, sl.top); eMax = Math.max(eMax, e);
@@ -96,6 +102,8 @@ async function loop(G, A, phase) {
         status('Normalization run (the input guide alone): ' + Math.round(fs) + ' fs, energy down ' + down.toFixed(0) + ' dB');
       } else {
         R.n = n; R.top = sl.top; R.re = sl.re; R.im = sl.im; $('pg-3d-bar').style.width = (20 + 80 * prog).toFixed(1) + '%';
+        topAmp(G);
+        if (wantVol) takeVol(E.vol());
         status('Device: ' + Math.round(fs) + ' fs, energy down ' + down.toFixed(0) + ' dB · ' + Math.round(speed / 1e6) + ' million cell updates per second');
         if (past && performance.now() - lastSpec > 700) { R.sp = A.spectra(R.refOk ? R.Ar : null); lastSpec = performance.now(); drawSpec(); fillTable(); drawXs(); }
         draw();
@@ -103,6 +111,8 @@ async function loop(G, A, phase) {
       if (low >= 2) { why = 'decayed'; break; }
       if (fs >= tMax) { why = 'time'; break; }
     }
+    // the volume at the end, so the 3D view can show it whatever it showed during the run
+    if (phase === 'dev' && n) { await E.run(null, 0, 0, { vol: true }); takeVol(E.vol()); }
   } finally { E.dispose(); }
   if (phase === 'dev') { R.why = cancel ? 'stopped' : why; R.gpu = gpuMs / 1000; R.speed = speed; }
 }
@@ -138,7 +148,79 @@ function fit(cv) {
 }
 function label(g, t, x, y, col, al) { g.textAlign = al || 'left'; g.lineWidth = 3; g.strokeStyle = 'rgba(10, 15, 28, 0.85)'; g.strokeText(t, x, y); g.fillStyle = col; g.fillText(t, x, y); g.lineWidth = 1; }
 
+// the running colour scale of H_z now: follows the peak down slowly, never below 3 % of the largest so far
+function topAmp(G) {
+  const Hz = R.top, P = G.P, Wx = G.Wx; let mx = 0;
+  for (let j = P; j < G.ny - P; j++) for (let i = P; i < G.nx - P; i++) { const a = Math.abs(Hz[j * Wx + i]); if (a > mx) mx = a; }
+  if (!(mx < 1e30)) mx = 1e30;
+  R.ampPk = Math.max(R.ampPk, mx); R.amp = Math.max(mx, 0.985 * R.amp, 0.03 * R.ampPk);
+}
+function takeVol(v) {
+  if (!v) return;
+  let mx = 0; const a = v.now; for (let q = 0; q < a.length; q++) { const x = Math.abs(a[q]); if (x > mx) mx = x; }
+  if (!(mx < 1e30)) mx = 1e30;
+  R.vol = v; R.volPk = Math.max(R.volPk, mx); R.volAmp = Math.max(mx, 0.9 * R.volAmp, 0.03 * R.volPk);
+}
+
 export function draw() {
+  if ($('pg-p-3d').hidden) return;
+  const flat = look === 'flat' || !V;
+  $('pg-3d-top').hidden = !flat; $('pg-3d-gl').hidden = flat; $('pg-3d-tools').hidden = flat;
+  if (look !== 'flat' && !V) ensureView();
+  if (flat) drawFlat(); else updateView();
+}
+
+// ---------------------------------------------------------------- the 3D view
+function ensureView() {
+  if (vState) return;
+  vState = 'loading';
+  import('./pg-3dview.js').then(async mod => {
+    await mod.loadThree();
+    V = new mod.View3D($('pg-3d-gl')); vState = 'ok';
+    V.select($('pg-3d-port').value);
+    const cv = V.r.domElement; cv.setAttribute('aria-label', 'The device in 3D. Drag to turn it, right-drag or shift-drag to move it, scroll or pinch to zoom; the arrow keys turn it and + and − zoom.');
+    draw();
+  }).catch(err => {
+    vState = 'failed'; look = 'flat'; segAll();
+    $('pg-3d-hint').textContent = 'The 3D view needs three.js from cdn.jsdelivr.net, which did not load (' + err.message + '), so this is the flat view.';
+    draw();
+  });
+}
+// what the 3D view draws: the run's device while it is current, else the set-up as it is now
+function viewModel() {
+  const live = R && (busy || R.key === keyOf());
+  let sc, st;
+  if (live) { sc = R.sc; st = R.st; } else { try { sc = ctx.makeScene(ctx.state); } catch (e) { return null; } st = stack3().st; }
+  const src = sc.source ? { normal: sc.source.normal === 'y' ? 'y' : 'x', center: sc.source.center, span: +sc.source.span || 2, dir: sc.source.dir === '-' ? '-' : '+' } : null;
+  return { live, m: { size: sc.size.slice(0, 2), structures: sc.structures.filter(x => x.layer !== 'slab'), t: st.t, slab: st.slab, below: st.below, above: st.above, win: 0.6, src,
+    ports: (sc.ports || []).map((p, k) => ({ name: p.name || 'port ' + (k + 1), normal: p.normal === 'y' ? 'y' : 'x', center: p.center, span: +p.span || 2, dir: p.dir })) } };
+}
+function updateView() {
+  if (!V || $('pg-p-3d').hidden || look === 'flat') return;
+  const vm = viewModel(); if (!vm) return;
+  V.setModel(vm.m);
+  const has = vm.live && R && R.top;
+  V.setField(has ? { mode: view, show: look, G: R.G, top: R.top, re: R.re, im: R.im, amp: R.amp, vol: R.vol, volAmp: R.volAmp, ports: portMaps() } : null);
+  const hint = !R ? 'Run in 3D to see the light in it.' : !vm.live ? 'The set-up has changed since the last run: this is the new device; run it to see the field.' : look === 'volume' && !R.vol ? 'The volume appears with the next batch of the run.' : '';
+  $('pg-3d-hint').textContent = hint || (look === 'volume' ? (view === 'eps' ? 'The device to scale.' : view === 'dft' ? 'The glow is |H_z| at ' + Math.round(1000 * R.G.lc) + ' nm through the whole volume.' : 'H_z now through the whole volume: red +, blue −.') : 'The slice is the middle of the core, ' + Math.round(1000 * Math.floor(R.G.kt / 2) * R.G.d) + ' nm above the box.');
+}
+// the power through each output port at λ0 on its plane, on one scale
+function portMaps() {
+  const sp = R.sp; if (!sp || !sp.ok) return [];
+  if (R.pm && R.pm.sp === sp) return R.pm.maps;
+  const G = R.G, P = G.P, d = G.d, maps = []; let mx = 0;
+  G.ports.forEach((o, pi) => {
+    if (pi === G.srcPort) return;
+    const r = portPower(pi), pl = o.pl;
+    maps.push({ name: o.name, normal: o.normal, pos: (pl.k - P) * d, a0: (pl.a - P) * d, a1: (pl.b - P) * d, z0: (pl.ka - G.k0 - 0.5) * d, z1: (pl.kb - G.k0 - 0.5) * d, w: r.L, h: r.nzp, S: r.S });
+    mx = Math.max(mx, r.mx);
+  });
+  maps.forEach(p => { p.max = mx; });
+  R.pm = { sp, maps };
+  return maps;
+}
+
+function drawFlat() {
   const cv = $('pg-3d-top'); if (!cv || $('pg-p-3d').hidden) return;
   const { g, w, h } = fit(cv);
   g.clearRect(0, 0, w, h);
@@ -158,10 +240,8 @@ export function draw() {
     I.fctx.putImageData(I.fimg, 0, 0); g.drawImage(I.fld, x0, y0, bw, bh); g.drawImage(I.edge, x0, y0, bw, bh);
   } else {
     g.drawImage(I.fill, x0, y0, bw, bh);
-    const Hz = R.top, u32 = I.u32; let mx = 0;
-    for (let j = P; j < ny - P; j++) for (let i = P; i < nx - P; i++) { const a = Math.abs(Hz[j * Wx + i]); if (a > mx) mx = a; }
-    if (!(mx < 1e30)) mx = 1e30;
-    R.ampPk = Math.max(R.ampPk, mx); R.amp = Math.max(mx, 0.985 * R.amp, 0.03 * R.ampPk);
+    const Hz = R.top, u32 = I.u32;
+    if (!R.amp) topAmp(G);
     const k = R.amp > 0 ? 255 / R.amp : 0;
     for (let j = 0; j < ny; j++) { const rw = (ny - 1 - j) * nx, rs = j * Wx; for (let i = 0; i < nx; i++) { let a = Hz[rs + i] * k; a = a > 255 ? 255 : a < -255 ? -255 : a; u32[rw + i] = LUT_HZ[(a + 255.5) | 0]; } }
     I.fctx.putImageData(I.fimg, 0, 0); g.drawImage(I.fld, x0, y0, bw, bh); g.drawImage(I.edge, x0, y0, bw, bh);
@@ -201,21 +281,25 @@ function fillPorts() {
 }
 const nearest = (lam, l) => { let b = 0; for (let f = 1; f < lam.length; f++) if (Math.abs(lam[f] - l) < Math.abs(lam[b] - l)) b = f; return b; };
 
-export function drawXs() {
-  const cv = $('pg-3d-xs'); if (!cv || $('pg-p-3d').hidden) return;
-  const { g, w, h } = fit(cv);
-  g.clearRect(0, 0, w, h); g.font = '11px "IBM Plex Mono", monospace';
-  const pi = R ? R.G.ports.findIndex(o => o.name === $('pg-3d-port').value) : -1;
-  if (!R || pi < 0) { label(g, 'The cross-section of a port appears here.', w / 2, h / 2, 'rgba(200, 214, 235, 0.85)', 'center'); return; }
+// S along port pi's outward normal on each node of its plane at λ0, and the index there
+function portPower(pi) {
   const G = R.G, o = G.ports[pi], pl = o.pl, L = pl.b - pl.a, nzp = pl.kb - pl.ka, fc = nearest(G.lam, G.lc), acc = R.A.acc, b0 = fc * G.M * 8 + 8 * o.off;
-  // S along the port's outward normal on each node, and the index there
-  const S = new Float64Array(L * nzp), eps = new Float64Array(L * nzp); let mx = 0;
+  const S = new Float32Array(L * nzp), eps = new Float32Array(L * nzp); let mx = 0;
   for (let kz = 0; kz < nzp; kz++) for (let m = 0; m < L; m++) {
     const q = b0 + 8 * (kz * L + m), v = 0.5 * o.dir * (acc[q] * acc[q + 4] + acc[q + 1] * acc[q + 5] - (acc[q + 2] * acc[q + 6] + acc[q + 3] * acc[q + 7]));
     S[kz * L + m] = v; if (v > mx) mx = v;
     const kk = pl.ka + kz, node = o.normal === 'x' ? kk * G.Sz + (pl.a + m) * G.Wx + pl.k : kk * G.Sz + pl.k * G.Wx + pl.a + m;
     eps[kz * L + m] = 1 / (o.normal === 'x' ? G.eiy[node] : G.eix[node]);
   }
+  return { S, eps, L, nzp, mx, fc };
+}
+export function drawXs() {
+  const cv = $('pg-3d-xs'); if (!cv || $('pg-p-3d').hidden) return;
+  const { g, w, h } = fit(cv);
+  g.clearRect(0, 0, w, h); g.font = '11px "IBM Plex Mono", monospace';
+  const pi = R ? R.G.ports.findIndex(o => o.name === $('pg-3d-port').value) : -1;
+  if (!R || pi < 0) { label(g, 'The cross-section of a port appears here.', w / 2, h / 2, 'rgba(200, 214, 235, 0.85)', 'center'); return; }
+  const G = R.G, o = G.ports[pi], pl = o.pl, { S, eps, L, nzp, mx, fc } = portPower(pi);
   const padL = 40, padB = 34, padT = 8, padR = 10, sc = Math.min((w - padL - padR) / L, (h - padT - padB) / nzp), bw = L * sc, bh = nzp * sc;
   const x0 = padL + Math.round((w - padL - padR - bw) / 2), y0 = padT + Math.round((h - padT - padB - bh) / 2);
   g.fillStyle = css('--scope'); g.fillRect(x0, y0, bw, bh);
@@ -320,6 +404,12 @@ function seg(name, get, set) {
     if (!b._w) { b._w = true; b.addEventListener('click', () => { set(b.dataset[name]); seg(name, get, set); }); }
   });
 }
+function segAll() {
+  seg('v3', () => view, v => { view = v; draw(); });
+  seg('l3', () => look, v => { look = v; draw(); });
+  seg('s3', () => spec, v => { spec = v; drawSpec(); });
+  seg('d3', () => db ? '1' : '0', v => { db = v === '1'; drawSpec(); });
+}
 export function redraw3D() { draw(); drawXs(); drawSpec(); fillTable(); refresh3D(); }
 export function busy3D() { return busy; }
 
@@ -336,11 +426,11 @@ export function init3D(context) {
   dsel.addEventListener('change', () => { s.s3.d = +dsel.value; ctx.saveState(); refresh3D(); });
   $('pg-3d-pad').addEventListener('change', () => { const v = +$('pg-3d-pad').value; if (v >= 0.3 && v <= 3) s.s3.pad = v; ctx.saveState(); refresh3D(); });
   $('pg-3d-run').addEventListener('click', run);
-  $('pg-3d-port').addEventListener('change', () => { draw(); drawXs(); });
-  seg('v3', () => view, v => { view = v; draw(); });
-  seg('s3', () => spec, v => { spec = v; drawSpec(); });
-  seg('d3', () => db ? '1' : '0', v => { db = v === '1'; drawSpec(); });
-  const ro = new ResizeObserver(() => { if (!$('pg-p-3d').hidden) { draw(); drawXs(); drawSpec(); } });
+  $('pg-3d-port').addEventListener('change', () => { if (V) V.select($('pg-3d-port').value); draw(); drawXs(); });
+  segAll();
+  document.querySelectorAll('[data-cam3]').forEach(b => b.addEventListener('click', () => { if (V) V.preset(b.dataset.cam3); }));
+  $('pg-3d-glow').addEventListener('input', () => { if (V) V.setGain(Math.pow(4, +$('pg-3d-glow').value)); });
+  const ro = new ResizeObserver(() => { if (!$('pg-p-3d').hidden) { if (look === 'flat' || !V) drawFlat(); drawXs(); drawSpec(); } });
   ['pg-3d-topw', 'pg-3d-xsw', 'pg-3d-chart'].forEach(id => ro.observe($(id)));
   refresh3D();
 }

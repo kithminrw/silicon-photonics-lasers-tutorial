@@ -176,3 +176,38 @@ export function sceneFromLayers(flat, coreKey, opts) {
   if (o.materials) scene.materials = o.materials;
   return { scene, ports: ports.length, bbox: [W, H] };
 }
+
+// ---------------------------------------------------------------- GDSII export
+// polys: [{ layer, datatype, points: [[x, y], ...] }] in µm, written as BOUNDARY elements of one cell with 1 nm database
+// units; a loop longer than a GDS record allows (8190 points) is thinned
+function real8Bytes(v) {
+  const out = new Uint8Array(8); if (v === 0) return out;
+  const sign = v < 0 ? 0x80 : 0; v = Math.abs(v);
+  let e = Math.floor(Math.log(v) / Math.log(16)) + 1, m = v / Math.pow(16, e);
+  while (m >= 1) { m /= 16; e++; } while (m < 1 / 16) { m *= 16; e--; }
+  out[0] = sign | (e + 64);
+  let mant = BigInt(Math.round(m * 2 ** 52)) << 4n;
+  for (let k = 7; k >= 1; k--) { out[k] = Number(mant & 0xffn); mant >>= 8n; }
+  return out;
+}
+export function writeGds(polys, opts) {
+  const o = Object.assign({ lib: 'PLAYGROUND', cell: 'TOP' }, opts || {}), parts = [];
+  const rec = (type, dt, data) => { const len = 4 + (data ? data.length : 0), b = new Uint8Array(len); b[0] = len >> 8; b[1] = len & 255; b[2] = type; b[3] = dt; if (data) b.set(data, 4); parts.push(b); };
+  const i2 = a => { const b = new Uint8Array(2 * a.length); a.forEach((v, k) => { b[2 * k] = (v >> 8) & 255; b[2 * k + 1] = v & 255; }); return b; };
+  const i4 = a => { const b = new Uint8Array(4 * a.length), dv = new DataView(b.buffer); a.forEach((v, k) => dv.setInt32(4 * k, v)); return b; };
+  const str = s => { let t = s; if (t.length % 2) t += '\0'; return Uint8Array.from(t, ch => ch.charCodeAt(0)); };
+  const now = new Date(), stamp = [now.getFullYear(), now.getMonth() + 1, now.getDate(), now.getHours(), now.getMinutes(), now.getSeconds()];
+  rec(0x00, 0x02, i2([600])); rec(0x01, 0x02, i2(stamp.concat(stamp))); rec(0x02, 0x06, str(o.lib));
+  const u = new Uint8Array(16); u.set(real8Bytes(1e-3), 0); u.set(real8Bytes(1e-9), 8); rec(0x03, 0x05, u);
+  rec(0x05, 0x02, i2(stamp.concat(stamp))); rec(0x06, 0x06, str(o.cell));
+  polys.forEach(p => {
+    let pts = p.points;
+    if (pts.length > 8190) { const st = Math.ceil(pts.length / 8190); pts = pts.filter((q, k) => k % st === 0); }
+    if (pts.length < 3) return;
+    const xy = []; pts.concat([pts[0]]).forEach(q => { xy.push(Math.round(q[0] * 1000), Math.round(q[1] * 1000)); });
+    rec(0x08, 0x00); rec(0x0d, 0x02, i2([p.layer | 0])); rec(0x0e, 0x02, i2([p.datatype | 0])); rec(0x10, 0x03, i4(xy)); rec(0x11, 0x00);
+  });
+  rec(0x07, 0x00); rec(0x04, 0x00);
+  const n = parts.reduce((s, b) => s + b.length, 0), out = new Uint8Array(n); let k = 0; parts.forEach(b => { out.set(b, k); k += b.length; });
+  return out;
+}

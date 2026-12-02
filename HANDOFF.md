@@ -97,6 +97,40 @@
 > adapter until the browser restarts). Batches are now sized to ~150 ms (headless), ~22 ms after a grid-sized first
 > batch (page) and ~250 ms (3D); the shared device asks for the adapter's largest buffers once and is never destroyed
 > under another engine; a lost device gets one fresh GPU start before falling back to the CPU.
+> **Phase 4 (2 Dec 2026).** The 3D tab's top view is now a 3D scene (`pg-3dview.js`, three.js 0.170.0 from jsDelivr's
+> `+esm` builds, so OrbitControls and three share one module and the page needs no import map; it loads when the tab
+> first opens and falls back to the flat view if the CDN fails). It draws the stack, the core (walls along a
+> marching-squares outline of the structures' coverage, top and bottom faces cut by an alpha map), the source and ports
+> to scale, the power through each output port on its plane, and the field either as a ray-marched volume (an R8 3D
+> texture of H_z now or of its DFT magnitude at λ0, every node inside the PML up to 1.5 M, else every second) or as the
+> slice through the core; drag to turn, right-drag to pan, wheel or pinch to zoom, arrow keys and +/- when focused.
+> `pg-3d-gpu.js` gained a running DFT of H_z over that volume (kernels `vdft`, `vout`; 16 bytes a voxel); the bend run
+> is unchanged (97.6 % / 96.0 % in the mode, 264 M cell updates/s). The volume is read back only while the view shows
+> it, and once at the end. Layout editor (`pg-editor.js`, Edit layout in the FDTD tab): a canvas over the field in its
+> coordinates; tools for paths (waveguides), boxes, rings, disks and ports; handles for box corners, radii, arc angles,
+> S-bend ends and path/polygon points (double-click an edge to add one); snapping, undo/redo, a numbers panel that
+> also works from the keyboard; the first change turns a preset into a custom scene and every release re-runs it. It
+> notices a scene changed elsewhere (preset, JSON, GDS) by comparing with its last commit. Inverse design
+> (`pg-inverse.js`, `pg-invtab.js`): density per grid cell in a rectangle, Gaussian filter (smallest feature),
+> tanh projection with β 1 → 32 in six steps, Adam (lr 0.05), E nodes take the mean of the two cells beside them.
+> Its own compact 2D engine (GPU and CPU; non-dispersive; coefficients and source swapped between runs) records the
+> DFT of Ex, Ey over the region at up to four wavelengths. Gradient: dx = C E_fwd·E_adj d(eps) with one adjoint run
+> per goal port (that port's mode launched inwards); C is measured once per goal and wavelength by one small change
+> along Re(E_fwd·E_adj). Checked against central finite differences of the full forward run at three places: ratios
+> 0.9988, 1.0058, 0.9998. Several goals are met together through a soft minimum of T_k / w_k (τ = 0.02), so equal
+> weights split evenly (a plain weighted sum left the symmetric splitter at 48.4 / 50.5 % because the grid is not
+> exactly mirror-symmetric). 60 iterations on this laptop's GPU at 14 cells/λ: 2 × 2 µm bend 93.2 % (28 s; as polygons
+> in the FDTD tab at 16 cells/λ 92.8 %), 1 × 2 splitter 49.3 / 49.6 % (41 s), TE0 → TE1 converter 97.9 % (33 s),
+> 1310 / 1550 nm splitter 94.4 / 94.3 % (40 s); the reported numbers are the thresholded design run again. Results go
+> to the FDTD tab as polygons (marching squares on the upsampled density, loops linked, holes joined by a zero-width
+> cut, Douglas–Peucker) or out as GDS (`writeGds` in `pg-gds.js`, 1 nm units; it reads back exactly through
+> `parseGds`). Circuits (`pg-circuit.js`, `pg-circtab.js`): waveguide (n_eff, n_g, loss), directional coupler,
+> Y-branch, phase shifter, grating coupler, terminator, pins, and the FDTD device (one headless run from each port,
+> S_ij = x_i √N_i / (x_in √N_j), linear in λ between samples; `pg-headless.js` now returns its Analyzer). Solve:
+> (I − S C) b = S e by complex LU per wavelength. Checks: all-pass ring, add-drop ring (through and drop) and MZI
+> against their closed forms to 1e-12; ring FSR 9.16 nm against λ²/(n_g L) 9.14 nm; the MMI preset measured from
+> the FDTD tab is reciprocal to 0.001 and gives −3.15 dB to the upper port and −42.25 dB back, as the FDTD tab's
+> own run (−3.15 dB, −42.24 dB). Not in the share link yet: the circuit and the inverse-design set-up.
 
 > **Out of date in places.** These working notes were last written on 18 Nov 2026. On 19 Nov a new Part VII
 > (Design, Simulation and Layout, Ch 29–34) was added and the later chapters renumbered (Fabrication 35, Testing 36,
