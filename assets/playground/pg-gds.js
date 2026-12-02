@@ -123,7 +123,7 @@ export function sceneFromLayers(flat, coreKey, opts) {
   if (W * H > 4e4) throw new Error('the layout is ' + W.toFixed(0) + ' × ' + H.toFixed(0) + ' µm: too large for a 2D FDTD in the browser (keep it under about 200 × 200 µm)');
   const sx = x => +(x - x0 + m).toFixed(4), sy = y => +(y - y0 + m).toFixed(4);
   const structures = [], r4 = v => +v.toFixed(4);
-  if (o.slabKey && flat.layers.get(o.slabKey)) flat.layers.get(o.slabKey).forEach(p => structures.push({ type: 'polygon', n: o.slab, points: p.map(([x, y]) => [sx(x), sy(y)]) }));
+  if (o.slabKey && flat.layers.get(o.slabKey)) flat.layers.get(o.slabKey).forEach(p => structures.push({ type: 'polygon', n: o.slab, layer: 'slab', points: p.map(([x, y]) => [sx(x), sy(y)]) }));
   core.forEach(p => structures.push({ type: 'polygon', n: o.core, points: p.map(([x, y]) => [sx(x), sy(y)]) }));
   // waveguide ends: pieces of polygon edge on the bounding box. After merging the pieces of one end, a real end has core
   // carrying on inwards from its middle, and none just beside it along the box (an arm that runs along the box has a long

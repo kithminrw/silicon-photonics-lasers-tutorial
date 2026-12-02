@@ -6,7 +6,8 @@ import { PRESETS, MATERIALS, DEFAULT_SIM, DEFAULT_STACK, presetById, defaultPara
 import { PLATFORMS, platformIndices } from './pg-materials.js';
 import { initSweep, refreshSweepControls, draw as drawSweep, sweepBusy } from './pg-sweep.js';
 import { initPy, redrawPy } from './pg-py.js';
-import { spread } from './pg-chart.js';
+import { init3D, refresh3D, redraw3D, busy3D, DEFAULT_3D } from './pg-3dtab.js';
+import { spread, LUT_HZ, LUT_MAG } from './pg-chart.js';
 import { parseGds, flatten, layerTable, sceneFromLayers } from './pg-gds.js';
 import { TOOLS, scriptFor, colabUrl } from './pg-export.js';
 
@@ -19,8 +20,8 @@ const fmtDb = v => !(v > 0) ? '–' : (10 * Math.log10(v)).toFixed(2).replace('-
 const minus = s => String(s).replace(/-/g, '−');
 
 // ---------------------------------------------------------------- state
-const state = { preset: 'bend', p: {}, core: 2.848, clad: 1.444, mat: '2d', stack: Object.assign({}, DEFAULT_STACK), sim: Object.assign({}, DEFAULT_SIM), custom: null, view: 'hz', spec: 'mode', db: false, speed: 'fast', auto: true };
-let S = null, running = false, gen = 0, pending = 0, ui = {};
+const state = { preset: 'bend', p: {}, core: 2.848, clad: 1.444, mat: '2d', stack: Object.assign({}, DEFAULT_STACK), sim: Object.assign({}, DEFAULT_SIM), s3: Object.assign({}, DEFAULT_3D), custom: null, view: 'hz', spec: 'mode', db: false, speed: 'fast', auto: true };
+let S = null, running = false, gen = 0, pending = 0, ui = {}, gpuResets = 0;
 
 // ---------------------------------------------------------------- the simulation
 async function rebuild(autorun) {
@@ -39,7 +40,7 @@ async function rebuild(autorun) {
   }
   if (my !== gen) { if (E) E.dispose(); return; }
   if (!E) E = new CpuEngine(G);
-  S = { G, E, A: new Analyzer(G), sc, n: 0, eMax: 0, e: 0, low: 0, done: false, why: '', gpuWhy: why, k: E.kind === 'gpu' ? 400 : 8, busy: false, spec: null, specT: 0, wall: 0, amp: 0, ampPk: 0, sps: 0, frames: 0 };
+  S = { G, E, A: new Analyzer(G), sc, n: 0, eMax: 0, e: 0, low: 0, done: false, why: '', gpuWhy: why, k: E.kind === 'gpu' ? clamp(Math.round(4e7 / (G.nx * G.ny)), 1, 400) : 8, busy: false, spec: null, specT: 0, wall: 0, amp: 0, ampPk: 0, sps: 0, frames: 0 };
   S.ng = groupIndex(G);
   prepareImages();
   showEngine();
@@ -59,6 +60,7 @@ function groupIndex(G) {   // n_g of the source mode from beta(omega) on this gr
 function start() {
   if (!S) return;
   if (sweepBusy()) { toast('A sweep is running: stop it first, or wait for it.'); return; }
+  if (busy3D()) { toast('A 3D run is going: stop it in the 3D tab first, or wait for it.'); return; }
   if (S.done) { rebuild(true); return; }
   running = true; setRunButton();
   requestAnimationFrame(tick);
@@ -82,7 +84,9 @@ async function tick() {
   } catch (e) {
     if (s !== S) return;
     s.busy = false; running = false;
-    if (s.E.kind === 'gpu') { toast('The GPU stopped (' + e.message + '); switching to the CPU.'); state.sim.engine = 'cpu'; syncSim(); rebuild(true); }
+    // a lost GPU device (a driver reset) gets one fresh start on the GPU; after that, the CPU
+    if (s.E.kind === 'gpu' && s.E.lost && gpuResets < 1) { gpuResets++; toast('The GPU was reset; starting the run again.'); rebuild(true); }
+    else if (s.E.kind === 'gpu') { toast('The GPU stopped (' + e.message + '); switching to the CPU.'); state.sim.engine = 'cpu'; syncSim(); rebuild(true); }
     else showError(e.message);
     return;
   }
@@ -111,25 +115,6 @@ async function tick() {
 
 // ---------------------------------------------------------------- the field picture
 let IMG = null;   // per-grid images: the index map, its faint fill, the outlines
-const LUT_HZ = (() => {   // diverging: blue (−) through transparent to red (+), on the dark scope
-  const lut = new Uint32Array(511);
-  for (let i = 0; i < 511; i++) {
-    const v = (i - 255) / 255, a = Math.pow(Math.abs(v), 0.8), c = v >= 0 ? [227, 73, 72] : [57, 135, 229], wt = Math.max(0, a - 0.7) / 0.3 * 0.5;
-    const r = Math.round(c[0] + (255 - c[0]) * wt), g = Math.round(c[1] + (255 - c[1]) * wt), b = Math.round(c[2] + (255 - c[2]) * wt), A = Math.round(255 * a);
-    lut[i] = ((A << 24) | (b << 16) | (g << 8) | r) >>> 0;
-  }
-  return lut;
-})();
-const LUT_MAG = (() => {   // sequential, one hue: the scope's navy up through the blue ramp to near white
-  const stops = [[10, 15, 28], [16, 66, 129], [42, 120, 214], [109, 167, 236], [205, 226, 251]], lut = new Uint32Array(256);
-  for (let i = 0; i < 256; i++) {
-    const t = Math.pow(i / 255, 0.75) * (stops.length - 1), k = Math.min(stops.length - 2, Math.floor(t)), f = t - k;
-    const c = [0, 1, 2].map(m => Math.round(stops[k][m] + (stops[k + 1][m] - stops[k][m]) * f));
-    lut[i] = ((255 << 24) | (c[2] << 16) | (c[1] << 8) | c[0]) >>> 0;
-  }
-  return lut;
-})();
-
 function prepareImages() {
   const G = S.G, nx = G.nx, ny = G.ny, W = G.W;
   let emin = Infinity, emax = -Infinity;
@@ -356,11 +341,13 @@ function fillTable() {
     tr.appendChild(a); tr.appendChild(b); tr.appendChild(c); tb.appendChild(tr);
   }
   // a reference result, where the preset has one
-  const pr = !state.custom && presetById(state.preset), rf = pr && pr.reference && pr.reference(Object.assign(defaultParams(pr), state.p), state.core, state.clad, G.lmin, G.lmax);
+  // (references are for the plain 2D indices: with a layer stack the run sees other, dispersive indices)
+  const pr = !state.custom && state.mat !== 'stack' && presetById(state.preset), rf = pr && pr.reference && pr.reference(Object.assign(defaultParams(pr), state.p), state.core, state.clad, G.lmin, G.lmax);
   if (rf && !G.cw) {
     const pi = G.ports.findIndex(o => o.name === rf.port), f = nearest(G, rf.lam);
     let txt = rf.text;
-    if (sp && sp.ok && pi >= 0) txt += ' This run: ' + fmtPct(sp.ports[pi].Ttot[f]) + (S.done ? '.' : ' so far.');
+    if (sp && sp.ok && rf.kind === 'R') { let b = 0; for (let k = 1; k < G.nf; k++) if (sp.R[k] > sp.R[b]) b = k; txt += ' This run: a peak of ' + fmtPct(sp.R[b]) + ' at ' + (1000 * G.lam[b]).toFixed(1) + ' nm' + (S.done ? '.' : ' so far.'); }
+    else if (sp && sp.ok && pi >= 0) txt += ' This run: ' + fmtPct(sp.ports[pi].Ttot[f]) + (S.done ? '.' : ' so far.');
     ref.textContent = txt; ref.hidden = false;
   } else ref.hidden = true;
 }
@@ -470,17 +457,17 @@ function toast(m) { const el = $('pg-toast'); el.textContent = m; el.classList.a
 // ---------------------------------------------------------------- controls
 function changed() {
   clearTimeout(pending);
-  pending = setTimeout(() => { fillJson(); refreshSweepControls(); rebuild((running || state.auto) && !sweepBusy() && currentTab() === 'fdtd'); }, 220);
+  pending = setTimeout(() => { fillJson(); refreshSweepControls(); refresh3D(); rebuild((running || state.auto) && !sweepBusy() && !busy3D() && currentTab() === 'fdtd'); }, 220);
   updateHash();
 }
 
-// ---------------------------------------------------------------- tabs: FDTD, Sweep, Mode solver, Python
-const TABS = ['fdtd', 'sweep', 'xsec', 'py'];
+// ---------------------------------------------------------------- tabs: FDTD, 3D, Sweep, Mode solver, Python
+const TABS = ['fdtd', '3d', 'sweep', 'xsec', 'py'];
 function currentTab() { const t = document.querySelector('.pg-tabs [aria-selected="true"]'); return t ? t.id.slice(5) : 'fdtd'; }
 function selectTab(id, focus) {
   TABS.forEach(t => { const b = $('pg-t-' + t), on = t === id; b.setAttribute('aria-selected', on ? 'true' : 'false'); b.tabIndex = on ? 0 : -1; $('pg-p-' + t).hidden = !on; });
   if (focus) $('pg-t-' + id).focus();
-  if (id === 'fdtd') { draw(); drawSpec(); } else if (id === 'sweep') { refreshSweepControls(); drawSweep(); } else if (id === 'xsec') redrawPy();
+  if (id === 'fdtd') { draw(); drawSpec(); } else if (id === '3d') redraw3D(); else if (id === 'sweep') { refreshSweepControls(); drawSweep(); } else if (id === 'xsec') redrawPy();
 }
 function wireTabs() {
   TABS.forEach((t, i) => {
@@ -698,7 +685,7 @@ async function exportColab() {
 
 // ---------------------------------------------------------------- sharing: the whole set-up in the link
 async function encodeState() {
-  const o = { v: 1, preset: state.preset, p: state.p, core: state.core, clad: state.clad, mat: state.mat, stack: state.stack, sim: state.sim, view: state.view, speed: state.speed, auto: state.auto };
+  const o = { v: 1, preset: state.preset, p: state.p, core: state.core, clad: state.clad, mat: state.mat, stack: state.stack, sim: state.sim, s3: state.s3, view: state.view, speed: state.speed, auto: state.auto };
   if (state.custom) o.custom = state.custom;
   const json = JSON.stringify(o);
   try {
@@ -736,6 +723,7 @@ async function readHash() {
     if (o.mat === 'stack') state.mat = 'stack';
     if (o.stack && PLATFORMS.some(p => p.id === o.stack.id)) state.stack = { id: o.stack.id, t: +o.stack.t || 0, slab: +o.stack.slab || 0, disp: o.stack.disp !== false };
     if (o.sim) Object.keys(DEFAULT_SIM).forEach(k => { if (o.sim[k] !== undefined) state.sim[k] = typeof DEFAULT_SIM[k] === 'number' ? +o.sim[k] : o.sim[k]; });
+    if (o.s3) { if (+o.s3.d >= 0.02 && +o.s3.d <= 0.1) state.s3.d = +o.s3.d; if (+o.s3.pad >= 0.3 && +o.s3.pad <= 3) state.s3.pad = +o.s3.pad; }
     if (['hz', 'dft', 'eps'].includes(o.view)) state.view = o.view;
     if (o.speed === 'slow') state.speed = 'slow';
     if (o.auto === false) state.auto = false;
@@ -762,8 +750,10 @@ function setThemeButton() {
 async function init() {
   await readHash();
   buildPresetSelect(); buildParams(); buildMaterials(); wireSim(); syncSim(); fillJson(); wireTabs();
-  const ctx = { state, makeScene, toast, saveFile, pauseMain: () => { if (running) pause(); } };
-  initSweep(ctx); initPy(ctx);
+  const ctx = { state, makeScene, toast, saveFile, pauseMain: () => { if (running) pause(); },
+    stackChanged: () => { syncMaterials(); changed(); }, saveState: updateHash,
+    last2D: () => S && S.spec && S.spec.ok && !S.G.cw ? { sc: S.sc, sp: S.spec, G: S.G } : null };
+  initSweep(ctx); initPy(ctx); init3D(ctx);
   seg('view', () => state.view, v => { state.view = v; updateHash(); if (S && v === 'dft' && !running && S.n) refreshFields(); else draw(); });
   seg('spec', () => state.spec, v => { state.spec = v; TIPX = -1; drawSpec(); fillTable(); });
   seg('db', () => state.db ? '1' : '0', v => { state.db = v === '1'; drawSpec(); });
@@ -774,7 +764,7 @@ async function init() {
   $('pg-theme').addEventListener('click', () => {
     const t = document.documentElement.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
     document.documentElement.setAttribute('data-theme', t); try { localStorage.setItem('oph-theme', t); } catch (e) { /* private mode */ }
-    setThemeButton(); drawSpec(); fillTable(); drawMode(); drawSweep(); redrawPy();
+    setThemeButton(); drawSpec(); fillTable(); drawMode(); drawSweep(); redrawPy(); redraw3D();
   });
   setThemeButton();
   $('pg-json-apply').addEventListener('click', () => applyJson($('pg-json').value));

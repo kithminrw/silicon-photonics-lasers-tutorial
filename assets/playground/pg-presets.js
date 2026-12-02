@@ -62,7 +62,7 @@ export const PRESETS = [
   {
     id: 'ring', name: 'Ring resonator',
     blurb: 'Light couples into the ring and comes back in phase every free spectral range: dips in the through port, peaks at the drop. A wider gap gives a higher Q, and a high-Q ring takes FDTD a long time to ring down (Q 1000 needs about 10 ps).',
-    sim: { maxPs: 8 },
+    sim: { maxPs: 14 },
     params: [{ k: 'R', label: 'radius R', min: 1.5, max: 8, step: 0.1, value: 2.5, unit: 'µm' }, { k: 'gap', label: 'gap', min: 0.05, max: 0.5, step: 0.01, value: 0.1, unit: 'µm' },
       { k: 'drop', label: 'drop bus', min: 0, max: 1, step: 1, value: 1, unit: '', options: ['all-pass', 'add-drop'] }, { k: 'w', label: 'width', min: 0.35, max: 0.7, step: 0.01, value: 0.5, unit: 'µm' }],
     build(p, nc, nb) {
@@ -119,6 +119,14 @@ export const PRESETS = [
     params: [{ k: 'per', label: 'period Λ', min: 0.25, max: 0.4, step: 0.001, value: 0.304, unit: 'µm' }, { k: 'dw', label: 'corrugation Δw', min: 0.01, max: 0.4, step: 0.005, value: 0.1, unit: 'µm' },
       { k: 'Np', label: 'periods', min: 5, max: 400, step: 1, value: 150, unit: '' }, { k: 'w', label: 'width', min: 0.35, max: 0.7, step: 0.01, value: 0.5, unit: 'µm' }],
     sim: { points: 201 },
+    // the playground's own convergence study of the default grating (2 Dec 2026): the 50 nm teeth are 1.5 cells deep at
+    // 16 cells per λ, and sub-pixel smoothing is least accurate at their corners, so the peak creeps up as the grid refines
+    reference(p, nc, nb, lo, hi) {
+      const q = Object.assign({ per: 0.304, dw: 0.1, Np: 150, w: 0.5 }, p);
+      if (typeof nc !== 'number' || typeof nb !== 'number' || Math.abs(nc - 2.848) > 1e-6 || Math.abs(nb - 1.444) > 1e-6 || Math.abs(q.per - 0.304) > 1e-9 ||
+        Math.abs(q.dw - 0.1) > 1e-9 || +q.Np !== 150 || Math.abs(q.w - 0.5) > 1e-9 || !(lo <= 1.545 && hi >= 1.545)) return null;
+      return { lam: 1.545, port: 'in', kind: 'R', text: 'The 50 nm teeth are only 1.5 cells deep at 16 cells per λ, so this grating converges slowly: its peak reflection is 54 % at 16 cells per λ, 60 % at 24, 65 % at 32 and 71 % at 48, near 1545 nm (the centre the mode solver predicts is 1546.6 nm). Raise the cells per λ, or sweep them in the Sweep tab, to watch it converge.' };
+    },
     build(p, nc, nb) {
       const xg = 3, Lx = r2(xg + p.Np * p.per + 3), yc = 1.6;
       const st = [wgx(-1, Lx + 1, yc, p.w, nc)];

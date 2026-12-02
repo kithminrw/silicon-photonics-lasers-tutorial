@@ -109,15 +109,15 @@ export async function gpuAvailable() {
 
 // one device for the whole session, re-requested only when a grid needs larger buffers than it allows
 let DEV = null;
-async function getDevice(need) {
+export async function getDevice(need) {
   if (DEV && !DEV.lost && need <= DEV.device.limits.maxStorageBufferBindingSize && need <= DEV.device.limits.maxBufferSize) return DEV;
   const adapter = await navigator.gpu.requestAdapter({ powerPreference: 'high-performance' });
   if (!adapter) throw new Error('no WebGPU adapter');
   const lim = adapter.limits;
   if (need > lim.maxStorageBufferBindingSize || need > lim.maxBufferSize) throw new Error('the grid is too large for this GPU');
-  const requiredLimits = {};
-  if (need > 134217728) { requiredLimits.maxStorageBufferBindingSize = Math.min(lim.maxStorageBufferBindingSize, 4 * need); requiredLimits.maxBufferSize = Math.min(lim.maxBufferSize, 4 * need); }
-  if (DEV) try { DEV.device.destroy(); } catch (e) { /* gone */ }
+  // ask for the adapter's largest buffers at once, so one device serves the 2D and the 3D engines; an older device is
+  // left alone (not destroyed), since an engine of another tab may still be using it
+  const requiredLimits = { maxStorageBufferBindingSize: lim.maxStorageBufferBindingSize, maxBufferSize: lim.maxBufferSize };
   const device = await adapter.requestDevice({ requiredLimits });
   const d = { device, lost: false, info: adapter.info ? [adapter.info.vendor, adapter.info.architecture].filter(Boolean).join(' ') : '' };
   device.lost.then(() => { d.lost = true; });

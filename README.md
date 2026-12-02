@@ -32,7 +32,9 @@ across the **Si, SiN, thin-film LiNbO₃ (TFLN), BaTiO₃ (BTO) and InP** platfo
   (SOI strip and rib, SiN, thin-film LiNbO₃) set the 2D indices and their dispersion; parameter sweeps; the 3D
   cross-section solved by femwell running in Python in the browser; and a Python tab that scripts it all. GDS
   layouts import straight into a scene (a SiEPIC Y-branch splits 48 % / 48 %), and any scene exports as a MEEP, beamz
-  or Tidy3D script or opens in a Colab notebook (`notebooks/`).
+  or Tidy3D script or opens in a Colab notebook (`notebooks/`). A 3D tab runs the same device in a full-vector 3D
+  FDTD on the layer stack (a 1.4-million-cell bend in under a minute on a laptop GPU), with a normalization run so
+  that transmission and reflection are exact fractions, and sets the result beside the 2D model's.
 - **Real devices in 3D.** Devices from open process design kits (SiEPIC EBeam, CORNERSTONE, Luxtelligence
   TFLN) extruded from their layouts with their PDK layer stacks, which you can rotate, slice by layer
   and stretch vertically, with credit to the people who designed them. Generic concept models of the
@@ -102,7 +104,8 @@ devices-3d.md                         the 3D gallery (reads _data/devices3d.json
 references.md, _data/references.yml   the reference list; a citation's number is its position in the file
 _includes/demos/*.html                the interactive demos (plain JavaScript, no dependencies)
 playground/index.html                 the Photonics Playground: a full-screen page with its own layout
-assets/playground/                    its code: pg-core.js (2D FDTD, dispersion, modes, monitors, CPU engine), pg-gpu.js
+assets/playground/                    its code: pg-core.js (2D FDTD, dispersion, modes, monitors, CPU engine), pg-gpu.js,
+                                      pg-3d.js / pg-3d-gpu.js / pg-3dtab.js (the 3D FDTD, its WebGPU engine and tab),
                                       (WebGPU engine), pg-materials.js (Sellmeier library, slab solver, layer stacks),
                                       pg-presets.js (the devices), pg-headless.js, pg-sweep.js, pg-chart.js, pg-py.js and
                                       pg-py-worker.js (Pyodide + femwell), pg-gds.js (GDSII import), pg-export.js,

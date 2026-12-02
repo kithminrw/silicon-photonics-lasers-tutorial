@@ -154,3 +154,23 @@ export function heatMap(cv, tip, cfg) {
   st.draw = draw; draw();
   return st;
 }
+
+// ---- colour tables for the field pictures on the dark scope (RGBA packed for a Uint32Array view of ImageData)
+export const LUT_HZ = (() => {   // diverging: blue (−) through transparent to red (+), on the dark scope
+  const lut = new Uint32Array(511);
+  for (let i = 0; i < 511; i++) {
+    const v = (i - 255) / 255, a = Math.pow(Math.abs(v), 0.8), c = v >= 0 ? [227, 73, 72] : [57, 135, 229], wt = Math.max(0, a - 0.7) / 0.3 * 0.5;
+    const r = Math.round(c[0] + (255 - c[0]) * wt), g = Math.round(c[1] + (255 - c[1]) * wt), b = Math.round(c[2] + (255 - c[2]) * wt), A = Math.round(255 * a);
+    lut[i] = ((A << 24) | (b << 16) | (g << 8) | r) >>> 0;
+  }
+  return lut;
+})();
+export const LUT_MAG = (() => {   // sequential, one hue: the scope's navy up through the blue ramp to near white
+  const stops = [[10, 15, 28], [16, 66, 129], [42, 120, 214], [109, 167, 236], [205, 226, 251]], lut = new Uint32Array(256);
+  for (let i = 0; i < 256; i++) {
+    const t = Math.pow(i / 255, 0.75) * (stops.length - 1), k = Math.min(stops.length - 2, Math.floor(t)), f = t - k;
+    const c = [0, 1, 2].map(m => Math.round(stops[k][m] + (stops[k + 1][m] - stops[k][m]) * f));
+    lut[i] = ((255 << 24) | (c[2] << 16) | (c[1] << 8) | c[0]) >>> 0;
+  }
+  return lut;
+})();

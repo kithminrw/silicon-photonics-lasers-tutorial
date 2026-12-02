@@ -18,13 +18,17 @@ async function run(scene, { engine = 'auto', onProgress, isCancelled } = {}) {
   if (!E) E = new CpuEngine(G);
   const A = new Analyzer(G), decay = scene.run && scene.run.decay || 1e-5, maxT = (scene.run && scene.run.maxTime || 5000) * C_UM_FS / G.d;   // fs -> cell units
   let n = 0, eMax = 0, low = 0, why = 'decayed', last = performance.now();
-  const k = E.kind === 'gpu' ? Math.min(MAX_STEPS, 2000) : Math.max(20, Math.min(400, Math.round(4e6 / (G.nx * G.ny))));
+  // GPU batches sized to take about 150 ms (a single submission much over a second or two trips the operating system's
+  // GPU watchdog and loses the device); the first one from the grid size
+  const cells = G.nx * G.ny;
+  let k = E.kind === 'gpu' ? Math.max(10, Math.min(MAX_STEPS, Math.round(5e7 / cells))) : Math.max(20, Math.min(400, Math.round(4e6 / cells)));
   try {
     for (;;) {
       if (isCancelled && isCancelled()) { why = 'cancelled'; break; }
-      const T = stepTable(G, n, k);
+      const T = stepTable(G, n, k), tb = performance.now();
       const r = await E.run(T.tab, k, T.steps.length, { hz: true });
       A.add(r.rec, T.steps); n += k;
+      if (E.kind === 'gpu') k = Math.max(10, Math.min(MAX_STEPS, Math.round(k * Math.min(2, 150 / Math.max(performance.now() - tb, 1)))));
       const e = hzEnergy(G, E.fields().hz);
       if (!(e < 1e30)) { why = 'unstable'; break; }
       eMax = Math.max(eMax, e);

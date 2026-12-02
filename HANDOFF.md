@@ -56,6 +56,47 @@
 > the two modules and the scene in one file; the Colab notebooks (`notebooks/playground_*.ipynb`, opened from GitHub)
 > fetch the converters from the site and take the scene from the clipboard. Next: a small 3D FDTD on WebGPU (and
 > fdtdx, which is 3D-native, as an export for it).
+> **Phase 3, 3D (2 Dec 2026).** A 3D tab (`pg-3dtab.js`) runs the current device in a full-vector 3D FDTD:
+> `pg-3d.js` (grid, source, ports, CPU reference engine, analysis) and `pg-3d-gpu.js` (WGSL; F 6N + split parts 12N +
+> 1/eps 3N floats, about 84 bytes a cell; 9 million cells at most). The 2D outline is extruded into the core layer of
+> the layer stack (box below, slab for ribs, cladding above, `s3.pad` µm each); the cubic grid has d = t / round(t/d0)
+> so the core's faces lie on grid planes; side walls take the 2D anisotropic smoothing, layers are averaged exactly in
+> z (arithmetic for Ex, Ey, harmonic for Ez), corners arithmetic for Ez; split-field PML on all six faces; constant
+> indices at the band centre. Source: a TF/SF quasi-TE profile, the 2D lateral eigenmode (on the EIM-mapped cut) times
+> the vertical slab mode. Ports record Et1, Et2 and H averaged across the plane every K steps; the flux through a plane
+> is exact, the "in the mode" split uses the separable profile (approximate, but its error cancels between like
+> cross-sections). A normalization run (`buildRef3D`: the source's cross-section extruded along its normal, one port
+> at the source port's distance) gives the incoming power, so T = flux / incoming and R = 1 - net / incoming are exact
+> (without it the separable profile leaves a reflection floor of about 3e-3). GDS slab polygons (`layer: 'slab'`) are
+> dropped in 3D: the stack's slab is uniform. Checks: CPU and GPU agree to 3.7e-8 (rib, air cladding, an x- and a
+> y-normal port); 500 × 220 nm strip: n_eff from the phase between two ports 2.4499 against femwell's 2.4458, flux
+> T 0.9984, R 1.1e-5 with the normalization run; a weak ten-tooth grating R 1.8 % peak (the 2D model 1.2 %) with
+> T + R = 0.989 (the rest radiates); the bend preset (R 1.5 µm) 97.6 % through the output plane, 96.0 % in the mode,
+> against the 2D model's 96.7 %, 1.41 M cells in 44 s at ~280 M cell updates/s; the MMI on the rib stack 47.4 / 47.5 %.
+> The table shows the FDTD tab's 2D result beside the 3D one when the geometry is the same.
+> **Verification pass (2 Dec 2026).** Every preset on the GPU: energy closes (sum of ports + R <= 1 except within
+> 0.2 % at sharp Bragg side lobes at the default grid, 0.02 % at 24 cells per λ), symmetric devices split symmetrically
+> (MMI and Y-branch within 0.1 %, crossing up = down), GPU = CPU to 3e-8. Against an independent 1D TM-like mode solver
+> (written for the check, exact to 1e-6 against the analytic slab): MMI 96.86 % in the two outputs vs 96.85 % by
+> eigenmode expansion at L = 5.3 µm; coupler crossover length 25.1 µm vs 25.2 µm from the supermodes; Bragg stop-band
+> centre 1549.8 nm (16 cells/λ) and 1545.8 nm (24) vs 1546.6 nm; ring FSR 47.97 nm = λ²/(n_g L) with the grid's own
+> n_g 3.184. Sweep tab vs MEEP over R = 1–3 µm: all within 0.1 %. femwell: 500 × 220 nm 2.4458 / 4.184, TM 1.7705;
+> wide guides extrapolate (1/w²) to 2.84818, the slab index the 2.5D model uses. Stack mode: n_eff and n_g carry the same
+> grid offsets as plain 2D (+0.44 %, +1.4 % at 16 cells/λ). Python's pg.run equals the page; the share link restores
+> the exact scene and the 3D settings; SiEPIC Y-branch 48.1 / 48.6 % again, and ebeam_bdc_te1550 50.3 / 48.3 % on both GPU and
+> CPU (the 50.7 / 47.7 % noted for phase 3 above came from an earlier build of that scene); at 24 cells/λ it splits
+> 53.7 / 45.0 % (a long coupler's split follows the supermode splitting, which the grid shifts by about 1 %). The 3D
+> strip's n_eff converges onto femwell: 2.4548 at 44 nm cells, 2.4472 at 27.5 nm (femwell 2.4458), T 0.998, R 4e-6. Tidy3D's mode solver converges at first order
+> in the 2D set-up (2.50099 at 10 nm, 2.49633 at 5 nm), extrapolating to 2.49167 against the exact 2.49166.
+> Fixes from it: the ring preset stops at 14 ps (it needs ~10 ps to decay 50 dB; at 8 ps the spectrum was truncated);
+> Python's pg.preset now takes the preset's own run settings (ring time, Bragg points), as the page does; the preset
+> reference line is not shown for layer-stack runs (it describes the 2D indices); the Bragg preset shows its
+> convergence (peak R 54 % at 16 cells/λ, 60 % at 24, 65 % at 32, 71 % at 48: the 50 nm teeth are 1.5 cells deep and
+> smoothing is least accurate at their corners), and Δw = 0.2 µm reflects ~0 at every grid. GPU robustness: a fixed
+> 2000-step batch on a 0.7 M-cell grid ran past the Windows GPU watchdog (DXGI_ERROR_DEVICE_HUNG; Chromium then gives no
+> adapter until the browser restarts). Batches are now sized to ~150 ms (headless), ~22 ms after a grid-sized first
+> batch (page) and ~250 ms (3D); the shared device asks for the adapter's largest buffers once and is never destroyed
+> under another engine; a lost device gets one fresh GPU start before falling back to the CPU.
 
 > **Out of date in places.** These working notes were last written on 18 Nov 2026. On 19 Nov a new Part VII
 > (Design, Simulation and Layout, Ch 29–34) was added and the later chapters renumbered (Fabrication 35, Testing 36,

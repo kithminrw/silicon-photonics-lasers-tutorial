@@ -22,7 +22,7 @@ const BRIDGE = {
   preset: (id, pjson, sjson) => {
     const pr = PRESETS.find(p => p.id === id);
     if (!pr) throw new Error('no preset "' + id + '"; choose from ' + PRESETS.map(p => p.id).join(', '));
-    const p = JSON.parse(pjson), sim = Object.assign({}, DEFAULT_SIM, JSON.parse(sjson));
+    const p = JSON.parse(pjson), sim = Object.assign({}, DEFAULT_SIM, pr.sim || {}, JSON.parse(sjson));   // the preset's own run settings, as on the page
     const known = Object.keys(defaultParams(pr)).concat(['core', 'clad']);
     Object.keys(p).forEach(k => { if (!known.includes(k)) throw new Error('preset "' + id + '" has no parameter "' + k + '" (it has ' + known.join(', ') + ')'); });
     const st = { preset: id, p, core: p.core || 2.848, clad: p.clad || 1.444, mat: '2d', sim };
