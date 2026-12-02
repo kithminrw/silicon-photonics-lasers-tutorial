@@ -1,0 +1,173 @@
+---
+title: Photonics Playground
+nav_order: 2.6
+permalink: /playground/
+layout: null
+description: A full-screen 2D FDTD playground for integrated photonics that runs in your browser on the graphics card.
+---
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Photonics Playground · Open-Photonics</title>
+<meta name="description" content="Simulate bends, couplers, rings, MMIs, crossings, Bragg gratings and tapers with a live 2D FDTD solver that runs in your browser: mode source, port monitors, spectra and shareable links.">
+<link rel="icon" href="../favicon.ico">
+<script>
+  // the site's light/dark choice (shared with the tutorial pages), else the system setting
+  (function () {
+    var t = null;
+    try { t = localStorage.getItem('oph-theme'); } catch (e) {}
+    if (t !== 'dark' && t !== 'light') t = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+    document.documentElement.setAttribute('data-theme', t);
+  })();
+</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Spectral:wght@600&family=Libre+Franklin:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../assets/playground/playground.css">
+</head>
+<body>
+<a class="pg-skip" href="#pg-controls">Skip to the controls</a>
+<header class="pg-top">
+  <a class="pg-home" href="../"><span aria-hidden="true">←</span> Open-Photonics</a>
+  <h1>Photonics Playground</h1>
+  <label class="pg-preset"><span class="pg-vh">Device</span><select id="pg-preset"></select></label>
+  <div class="pg-actions">
+    <button id="pg-run" class="pg-btn pg-primary" type="button">Run</button>
+    <button id="pg-reset" class="pg-btn" type="button">Reset</button>
+    <button id="pg-share" class="pg-btn" type="button">Copy link</button>
+    <button id="pg-theme" class="pg-btn pg-icon" type="button" aria-label="Switch to dark mode"><span aria-hidden="true">◐</span></button>
+  </div>
+</header>
+
+<main class="pg-main">
+  <section class="pg-stage" aria-labelledby="pg-stage-h">
+    <h2 id="pg-stage-h" class="pg-vh">Simulation</h2>
+    <div class="pg-viewbar">
+      <div class="pg-seg" role="group" aria-label="What the picture shows">
+        <button type="button" data-view="hz" aria-pressed="true">H<sub>z</sub> now</button>
+        <button type="button" data-view="dft" aria-pressed="false">|H<sub>z</sub>| at λ<sub>0</sub></button>
+        <button type="button" data-view="eps" aria-pressed="false">index</button>
+      </div>
+      <span class="pg-engine" id="pg-engine"></span>
+    </div>
+    <div class="pg-canvas-wrap" id="pg-wrap">
+      <canvas id="pg-field" role="img" aria-label="The simulation region"></canvas>
+      <div class="pg-hover" id="pg-hover" hidden></div>
+    </div>
+    <div class="pg-statusbar">
+      <div class="pg-progress" aria-hidden="true"><div id="pg-bar"></div></div>
+      <p class="pg-status" id="pg-status" aria-live="polite"></p>
+    </div>
+  </section>
+
+  <aside class="pg-side pg-results" aria-labelledby="pg-results-h">
+    <h2 id="pg-results-h" class="pg-vh">Results</h2>
+    <section class="pg-card">
+      <div class="pg-card-h">
+        <h3>Spectrum</h3>
+        <div class="pg-seg pg-small" role="group" aria-label="Power counted">
+          <button type="button" data-spec="mode" aria-pressed="true">in the mode</button>
+          <button type="button" data-spec="total" aria-pressed="false">total</button>
+        </div>
+        <div class="pg-seg pg-small" role="group" aria-label="Scale">
+          <button type="button" data-db="0" aria-pressed="true">linear</button>
+          <button type="button" data-db="1" aria-pressed="false">dB</button>
+        </div>
+      </div>
+      <div class="pg-chart" id="pg-chart">
+        <canvas id="pg-spec" tabindex="0" aria-label="Spectrum: power into each port against wavelength. Use the arrow keys to read values."></canvas>
+        <div class="pg-tip" id="pg-tip" hidden></div>
+      </div>
+      <ul class="pg-legend" id="pg-legend"></ul>
+      <p class="pg-note" id="pg-specnote"></p>
+      <button type="button" class="pg-btn pg-small" id="pg-csv">Download the spectra (CSV)</button>
+    </section>
+    <section class="pg-card">
+      <h3>At λ<sub>0</sub> = <span id="pg-l0">–</span></h3>
+      <table class="pg-table" id="pg-table"><caption class="pg-vh">Power into each port at the centre wavelength</caption>
+        <thead><tr><th scope="col">port</th><th scope="col">power</th><th scope="col">dB</th></tr></thead><tbody></tbody></table>
+      <p class="pg-ref" id="pg-ref" hidden></p>
+    </section>
+    <section class="pg-card">
+      <h3>Source mode</h3>
+      <div class="pg-chart pg-mode"><canvas id="pg-mode" aria-label="The source mode: H_z across the guide over the index profile"></canvas></div>
+      <dl class="pg-dl" id="pg-modeinfo"></dl>
+    </section>
+    <section class="pg-card">
+      <h3>Grid and checks</h3>
+      <dl class="pg-dl" id="pg-grid"></dl>
+      <ul class="pg-checks" id="pg-checks"></ul>
+    </section>
+  </aside>
+
+  <aside class="pg-side pg-controls" id="pg-controls" aria-labelledby="pg-controls-h" tabindex="-1">
+    <h2 id="pg-controls-h" class="pg-vh">Controls</h2>
+    <section class="pg-card">
+      <h3>Device</h3>
+      <p class="pg-blurb" id="pg-blurb"></p>
+      <div id="pg-params"></div>
+    </section>
+    <section class="pg-card">
+      <h3>Materials</h3>
+      <div class="pg-field">
+        <label for="pg-core-sel">core</label>
+        <div class="pg-mat"><select id="pg-core-sel" aria-label="core material"></select><input id="pg-core" type="number" min="1" max="5" step="0.001" aria-label="core index"></div>
+      </div>
+      <div class="pg-field">
+        <label for="pg-clad-sel">cladding</label>
+        <div class="pg-mat"><select id="pg-clad-sel" aria-label="cladding material"></select><input id="pg-clad" type="number" min="1" max="5" step="0.001" aria-label="cladding index"></div>
+      </div>
+      <p class="pg-note">In 2D the core stands for the slab’s effective index: 2.848 is the TE-like index of a 220 nm silicon slab in oxide (Chapter 6).</p>
+    </section>
+    <section class="pg-card">
+      <h3>Simulation</h3>
+      <div class="pg-row2">
+        <div class="pg-field"><label for="pg-lmin">λ from (nm)</label><input id="pg-lmin" type="number" min="400" max="3000" step="1"></div>
+        <div class="pg-field"><label for="pg-lmax">λ to (nm)</label><input id="pg-lmax" type="number" min="400" max="3000" step="1"></div>
+      </div>
+      <div class="pg-field"><label for="pg-points">wavelengths in the spectrum</label>
+        <select id="pg-points"><option>51</option><option>101</option><option>201</option><option>401</option></select></div>
+      <div class="pg-field pg-range"><label for="pg-N">cells per λ in the core <output id="pg-N-o" for="pg-N"></output></label><input id="pg-N" type="range" min="6" max="40" step="1"></div>
+      <div class="pg-field pg-range"><label for="pg-pml">PML thickness <output id="pg-pml-o" for="pg-pml"></output></label><input id="pg-pml" type="range" min="0" max="24" step="1"></div>
+      <div class="pg-field pg-range"><label for="pg-courant">Courant number S <output id="pg-courant-o" for="pg-courant"></output></label><input id="pg-courant" type="range" min="0.3" max="0.7" step="0.01"></div>
+      <div class="pg-field"><span class="pg-lab" id="pg-src-l">source</span>
+        <div class="pg-seg" role="group" aria-labelledby="pg-src-l"><button type="button" data-src="pulse" aria-pressed="true">pulse: spectrum</button><button type="button" data-src="cw" aria-pressed="false">CW at λ<sub>0</sub></button></div></div>
+      <div class="pg-row2">
+        <div class="pg-field"><label for="pg-decay">stop when energy is down</label>
+          <select id="pg-decay"><option value="30">30 dB</option><option value="40">40 dB</option><option value="50">50 dB</option><option value="60">60 dB</option></select></div>
+        <div class="pg-field"><label for="pg-maxps">or after (ps)</label><input id="pg-maxps" type="number" min="0.2" max="100" step="0.1"></div>
+      </div>
+      <div class="pg-field"><span class="pg-lab" id="pg-eng-l">engine</span>
+        <div class="pg-seg" role="group" aria-labelledby="pg-eng-l"><button type="button" data-eng="auto" aria-pressed="true">WebGPU if available</button><button type="button" data-eng="cpu" aria-pressed="false">CPU</button></div></div>
+      <div class="pg-field"><span class="pg-lab" id="pg-spd-l">speed</span>
+        <div class="pg-seg" role="group" aria-labelledby="pg-spd-l"><button type="button" data-spd="fast" aria-pressed="true">as fast as it goes</button><button type="button" data-spd="slow" aria-pressed="false">slow: watch the wave</button></div></div>
+      <label class="pg-check"><input type="checkbox" id="pg-auto"> run again when I change something</label>
+    </section>
+    <section class="pg-card">
+      <details id="pg-json-d">
+        <summary>Scene as JSON: build your own</summary>
+        <p class="pg-note">Structures (<code>box</code>, <code>disk</code>, <code>ring</code>, <code>arc</code>, <code>polygon</code>, <code>path</code>, <code>sbend</code>, each with an index <code>n</code>; later ones sit on top), a mode <code>source</code> and the <code>ports</code> to measure. Lengths in µm, the region runs from (0, 0) to <code>size</code>; structures that touch its edge carry on through the PML.</p>
+        <label for="pg-json" class="pg-vh">Scene JSON</label>
+        <textarea id="pg-json" spellcheck="false" rows="14"></textarea>
+        <div class="pg-btnrow">
+          <button type="button" class="pg-btn pg-primary pg-small" id="pg-json-apply">Apply</button>
+          <button type="button" class="pg-btn pg-small" id="pg-json-dl">Download</button>
+          <label class="pg-btn pg-small pg-file">Open a file<input type="file" id="pg-json-file" accept=".json,application/json"></label>
+        </div>
+        <p class="pg-err" id="pg-json-err" role="alert"></p>
+      </details>
+    </section>
+    <section class="pg-card pg-about">
+      <h3>About</h3>
+      <p>A 2D finite-difference time-domain (FDTD) solver: Maxwell’s equations stepped on a Yee grid with sub-pixel smoothing, a split-field PML, a one-way mode source and port monitors that split the power into the guide’s modes. It runs on your graphics card through WebGPU, or on the CPU, and nothing leaves your browser. It reproduces converged MEEP results for the bend to 0.1 %.</p>
+      <p>How it works is in <a href="../part-8/ch33/">Chapter 33, How photonic simulators work</a>; the waveguides in <a href="../part-2/ch06/">Chapter 6</a>. For full 3D work use MEEP, Tidy3D or fdtdx (see <a href="../appendices/d/">Appendix D</a>).</p>
+    </section>
+  </aside>
+</main>
+<div class="pg-toast" id="pg-toast" role="status" aria-live="polite"></div>
+<noscript><p class="pg-noscript">The playground needs JavaScript: it runs the simulation in your browser.</p></noscript>
+<script type="module" src="../assets/playground/pg-app.js"></script>
+</body>
+</html>

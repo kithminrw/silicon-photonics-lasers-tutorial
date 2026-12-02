@@ -9,6 +9,8 @@ permalink: /demos/
 All 57 demos of the tutorial on one page. Each runs in your browser with no installation, computes its pictures and numbers from a small model of the device, and reproduces the chapter's own numbers at its default settings. The link takes you to the demo inside its chapter, where the text explains what it shows.
 {: .chapterlead }
 
+To go beyond a demo, open the [Photonics Playground]({{ '/playground/' | relative_url }}): a full-screen 2D FDTD solver on your graphics card, with bends, couplers, rings, MMIs, crossings, Bragg gratings, tapers and scenes of your own, spectra from one pulse, and a link that shares the set-up.
+
 ## Part I · Foundations
 
 ### [1. Why Integrated Photonics?]({{ '/part-1/ch01/' | relative_url }})

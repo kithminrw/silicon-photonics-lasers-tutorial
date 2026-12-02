@@ -8,6 +8,28 @@
 > passes the link check (anchors included) and `tools/a11y_audit.py`. The notes below record how it was built; their
 > chapter numbers are those of the day each note was written. Further work, if any, is corrections.
 
+> **Photonics Playground (2 Dec 2026, phase 1).** A new full-screen section at /playground/ (`playground/index.html`,
+> `layout: null`, its own CSS and the site's theme key `oph-theme`; sidebar entry from `nav_order: 2.6`). The user chose
+> the name "Photonics Playground", knowing an unrelated MIT-licensed project of that name exists
+> (github.com/Photonics-Playground: FD mode solver, 2D FDFD, adjoint inverse design); none of its code is used here.
+> Code in `assets/playground/`: `pg-core.js` (2D TE-like Yee FDTD in cell units, dx = 1, dt = Courant number; sub-pixel
+> smoothing and the split-field PML taken over from the `fdtd` demo; materials painted on a 4x lattice; a TF/SF mode source
+> from the grid's own eigenmode, one-way to -88 dB at 1550 nm and -44 dB at the band edges; port monitors that record
+> Et and the averaged Hz every K steps and split the DFT into forward and backward modes; the CPU engine), `pg-gpu.js`
+> (the same update in WGSL, one dynamic-offset uniform per step; matches the CPU to 5 digits), `pg-presets.js` (straight,
+> bend, dc, ring, mmi, ybranch, crossing, bragg, taper; JSON scene format), `pg-app.js` (UI, run loop, chart, state in
+> the URL hash as deflate-raw base64url). Checks: straight guide T = 1.0000, R = -90 dB; the bend at N = 12 gives 88.35 %
+> (R = 1 µm) and 96.58 % (1.5 µm) against converged MEEP 88.3 % and 96.6 %; n_g 3.184 against the exact 2D slab 3.140 at
+> 16 cells per λ. The Bragg preset couples far more weakly than an n_eff transfer matrix predicts (17.5 % at 60 periods,
+> Δw = 0.1 µm, against 97 %) and almost not at all at Δw = 0.2 µm: an independent eigenmode-expansion (mode matching,
+> S-matrix cascade on the same transverse grid) gives the same (single step -42.6 dB both ways; grating 15.5 %; ~0 at
+> 0.2 µm), so it is the physics of abrupt teeth with E normal to them (most of the reflection goes into radiation), not
+> a bug. Defaults were retuned: MMI L 5.3 µm with 0.8 µm access guides (97 %), Y-branch arms 10 µm, Bragg 150 periods
+> of 0.304 µm. Without Jekyll, the page was tested with a small Python server that strips front matter. Links in: the
+> `fdtd` demo (Chapter 33), the demos page (`tools/make_demos_page.py`) and the README. Phase 2 ideas: femwell in the
+> browser (Pyodide; mesh in JS since gmsh has no WASM build), dispersive materials, sweeps, Python scripting; phase 3:
+> small 3D on WebGPU, GDS import, export to MEEP / Tidy3D / fdtdx / beamz scripts with "Open in Colab".
+
 > **Out of date in places.** These working notes were last written on 18 Nov 2026. On 19 Nov a new Part VII
 > (Design, Simulation and Layout, Ch 29–34) was added and the later chapters renumbered (Fabrication 35, Testing 36,
 > Data Analysis 37, Links 38, Applications 39); 171 figures, Labs 2–12, six more demos (48 in all), sections 25.10

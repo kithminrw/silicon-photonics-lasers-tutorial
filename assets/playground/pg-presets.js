@@ -1,0 +1,158 @@
+// Photonics Playground: the devices. Each preset turns a few parameters (µm) and the two indices into a scene: the
+// structures, the mode source and the ports. Everything is 2D: the core index stands for the slab's effective index
+// (2.848 is the TE-like index of a 220 nm silicon slab, Chapter 6), so the numbers are a 2D model of the real chip.
+
+const box = (x0, x1, y0, y1, n) => ({ type: 'box', center: [(x0 + x1) / 2, (y0 + y1) / 2], size: [x1 - x0, y1 - y0], n });
+const wgx = (x0, x1, y, w, n) => box(x0, x1, y - w / 2, y + w / 2, n);
+const wgy = (x, y0, y1, w, n) => box(x - w / 2, x + w / 2, y0, y1, n);
+const sbend = (x, y, L, D, w, n) => ({ type: 'sbend', start: [x, y], length: L, offset: D, width: w, n });
+const port = (name, x, y, normal, dir, span, modes) => Object.assign({ name, center: [x, y], normal, dir, span }, modes ? { modes } : {});
+const srcAt = (x, y, span, portName) => ({ center: [x, y], normal: 'x', dir: '+', span, port: portName || 'in' });
+const r2 = v => Math.round(v * 1000) / 1000;
+
+export const MATERIALS = {
+  core: [['2.848', 'Si, 220 nm slab, TE-like (2D)'], ['2.053', 'Si, 220 nm slab, TM-like (2D)'], ['3.476', 'Si, bulk'], ['1.996', 'SiN, bulk'], ['2.138', 'LiNbO₃, extraordinary'], ['3.17', 'InP, bulk']],
+  clad: [['1.444', 'SiO₂'], ['1.000', 'air'], ['1.318', 'water'], ['1.540', 'polymer']]
+};
+
+// converged MEEP 2D runs of the bend preset (500 nm core, 2.848 in 1.444, total power at 1550 nm), from the FDTD demo
+const MEEP_BEND = { '0.75': 0.766, '1.00': 0.883, '1.25': 0.941, '1.50': 0.966, '1.75': 0.976, '2.00': 0.983, '2.25': 0.988, '2.50': 0.990, '2.75': 0.992, '3.00': 0.994 };
+
+export const PRESETS = [
+  {
+    id: 'straight', name: 'Straight waveguide',
+    blurb: 'The sanity check: the source launches the guide’s own mode, so all of it should arrive. Watch the pulse spread as it travels, and how coarse cells make n_eff drift.',
+    params: [{ k: 'w', label: 'width', min: 0.2, max: 1.5, step: 0.01, value: 0.5, unit: 'µm' }, { k: 'L', label: 'length', min: 4, max: 40, step: 0.5, value: 8, unit: 'µm' }],
+    build(p, nc, nb) {
+      const y = 1.6, sp = p.w + 1.8;
+      return { size: [p.L, 3.2], background: nb, structures: [wgx(-1, p.L + 1, y, p.w, nc)], source: srcAt(0.6, y, sp),
+        ports: [port('in', 1.2, y, 'x', '-', sp), port('out', p.L - 1, y, 'x', '+', sp)] };
+    }
+  },
+  {
+    id: 'bend', name: '90° bend',
+    blurb: 'A circular bend. Tighter bends radiate where the straight guide meets the arc, and some light arrives in the second (odd) mode. Compare with the MEEP numbers below.',
+    params: [{ k: 'R', label: 'bend radius R', min: 0.75, max: 3, step: 0.05, value: 1.5, unit: 'µm' }, { k: 'w', label: 'width', min: 0.3, max: 0.8, step: 0.01, value: 0.5, unit: 'µm' }],
+    build(p, nc, nb) {
+      const y0 = 1, xo = 5.8, xc = xo - p.R, cy = y0 + p.R;
+      return { size: [7, 5], background: nb,
+        structures: [wgx(-1, xc, y0, p.w, nc), { type: 'arc', center: [xc, cy], radius: p.R, width: p.w, start: 270, end: 360, n: nc }, wgy(xo, cy, 6, p.w, nc)],
+        source: srcAt(0.6, y0, 1.8), ports: [port('in', 1.2, y0, 'x', '-', 1.8), port('out', xo, 4.4, 'y', '+', 1.8, 2)] };
+    },
+    reference(p, nc, nb, lo, hi) {
+      const key = (Math.round(p.R * 4) / 4).toFixed(2);
+      if (Math.abs(p.w - 0.5) > 1e-9 || Math.abs(nc - 2.848) > 1e-6 || Math.abs(nb - 1.444) > 1e-6 || Math.abs(p.R - +key) > 1e-9 || !(lo <= 1.55 && hi >= 1.55) || !MEEP_BEND[key]) return null;
+      return { lam: 1.55, port: 'out', total: MEEP_BEND[key], text: 'Converged MEEP 2D run of this bend: ' + (100 * MEEP_BEND[key]).toFixed(1) + ' % of the power reaches the output at 1550 nm (all modes).' };
+    }
+  },
+  {
+    id: 'dc', name: 'Directional coupler',
+    blurb: 'Two guides close together exchange power through their evanescent tails. The gap sets how fast, the length how far: find the 3 dB and full-crossover lengths.',
+    params: [{ k: 'gap', label: 'gap', min: 0.1, max: 0.6, step: 0.01, value: 0.2, unit: 'µm' }, { k: 'Lc', label: 'coupling length', min: 0, max: 40, step: 0.5, value: 8, unit: 'µm' }, { k: 'w', label: 'width', min: 0.35, max: 0.7, step: 0.01, value: 0.5, unit: 'µm' }],
+    build(p, nc, nb) {
+      const lead = 1.5, Ls = 6, Lx = 2 * lead + 2 * Ls + p.Lc, y1 = 1.2, yf = y1 + 2.2, yn = y1 + p.w + p.gap, a = lead + Ls, b = a + p.Lc;
+      const st = [wgx(-1, Lx + 1, y1, p.w, nc), wgx(-1, lead, yf, p.w, nc), sbend(lead, yf, Ls, yn - yf, p.w, nc)];
+      if (p.Lc > 0) st.push(wgx(a, b, yn, p.w, nc));
+      st.push(sbend(b, yn, Ls, yf - yn, p.w, nc), wgx(b + Ls, Lx + 1, yf, p.w, nc));
+      return { size: [Lx, yf + 1.2], background: nb, structures: st, source: srcAt(0.5, y1, 1.8),
+        ports: [port('in', 1.0, y1, 'x', '-', 1.8), port('through', Lx - 1, y1, 'x', '+', 1.8), port('cross', Lx - 1, yf, 'x', '+', 1.8), port('isolated', 1.0, yf, 'x', '-', 1.8)] };
+    }
+  },
+  {
+    id: 'ring', name: 'Ring resonator',
+    blurb: 'Light couples into the ring and comes back in phase every free spectral range: dips in the through port, peaks at the drop. A wider gap gives a higher Q, and a high-Q ring takes FDTD a long time to ring down (Q 1000 needs about 10 ps).',
+    sim: { maxPs: 8 },
+    params: [{ k: 'R', label: 'radius R', min: 1.5, max: 8, step: 0.1, value: 2.5, unit: 'µm' }, { k: 'gap', label: 'gap', min: 0.05, max: 0.5, step: 0.01, value: 0.1, unit: 'µm' },
+      { k: 'drop', label: 'drop bus', min: 0, max: 1, step: 1, value: 1, unit: '', options: ['all-pass', 'add-drop'] }, { k: 'w', label: 'width', min: 0.35, max: 0.7, step: 0.01, value: 0.5, unit: 'µm' }],
+    build(p, nc, nb) {
+      const yb = 1.2, yc = yb + p.w + p.gap + p.R, Lx = r2(2 * p.R + p.w + 6), xc = Lx / 2, yt = yc + p.R + p.w + p.gap;
+      const st = [wgx(-1, Lx + 1, yb, p.w, nc), { type: 'ring', center: [xc, yc], radius: p.R, width: p.w, n: nc }];
+      const ports = [port('in', 1.0, yb, 'x', '-', 1.8), port('through', Lx - 1, yb, 'x', '+', 1.8)];
+      if (p.drop) { st.push(wgx(-1, Lx + 1, yt, p.w, nc)); ports.push(port('drop', 1.0, yt, 'x', '-', 1.8), port('add', Lx - 1, yt, 'x', '+', 1.8)); }
+      return { size: [Lx, r2(p.drop ? yt + 1.2 : yc + p.R + p.w / 2 + 1.2)], background: nb, structures: st, source: srcAt(0.5, yb, 1.8), ports };
+    }
+  },
+  {
+    id: 'mmi', name: 'MMI splitter (1 × 2)',
+    blurb: 'A wide multimode section images the input: at the right length (5.3 µm here) the single input splits into two equal spots. Sweep the length and watch the self-images move; narrow access guides lose more light.',
+    params: [{ k: 'W', label: 'MMI width', min: 1.5, max: 5, step: 0.05, value: 2.5, unit: 'µm' }, { k: 'L', label: 'MMI length', min: 1, max: 20, step: 0.1, value: 5.3, unit: 'µm' },
+      { k: 'sep', label: 'output separation', min: 0.8, max: 3, step: 0.05, value: 1.25, unit: 'µm' }, { k: 'w', label: 'access width', min: 0.35, max: 1.2, step: 0.01, value: 0.8, unit: 'µm' }],
+    build(p, nc, nb) {
+      const xi = 2, Ls = 5, Lx = r2(xi + p.L + Ls + 2), sF = Math.max(2.4, p.sep), Ly = r2(Math.max(p.W, sF + 1.8) + 1.6), yc = Ly / 2, sp = Math.min(1.8, sF - 0.2);
+      const st = [wgx(-1, xi, yc, p.w, nc), box(xi, xi + p.L, yc - p.W / 2, yc + p.W / 2, nc)];
+      [1, -1].forEach(s => { st.push(sbend(xi + p.L, yc + s * p.sep / 2, Ls, s * (sF - p.sep) / 2, p.w, nc), wgx(xi + p.L + Ls, Lx + 1, yc + s * sF / 2, p.w, nc)); });
+      return { size: [Lx, Ly], background: nb, structures: st, source: srcAt(0.5, yc, 1.8),
+        ports: [port('in', 1.0, yc, 'x', '-', 1.8), port('upper', Lx - 1, yc + sF / 2, 'x', '+', sp), port('lower', Lx - 1, yc - sF / 2, 'x', '+', sp)] };
+    }
+  },
+  {
+    id: 'ybranch', name: 'Y-branch',
+    blurb: 'The simplest splitter: one guide forks into two S-bends. Longer, gentler arms lose less light; a short fork radiates at the junction and sends some light into each arm’s second mode.',
+    params: [{ k: 'Ls', label: 'arm length', min: 2, max: 15, step: 0.25, value: 10, unit: 'µm' }, { k: 'sF', label: 'arm separation', min: 1.2, max: 4, step: 0.05, value: 2.4, unit: 'µm' }, { k: 'w', label: 'width', min: 0.35, max: 0.7, step: 0.01, value: 0.5, unit: 'µm' }],
+    build(p, nc, nb) {
+      const xi = 2, Lx = r2(xi + p.Ls + 2.5), Ly = r2(p.sF + 3), yc = Ly / 2, sp = Math.min(1.8, p.sF - 0.2);
+      const st = [wgx(-1, xi, yc, p.w, nc)];
+      [1, -1].forEach(s => { st.push(sbend(xi, yc, p.Ls, s * p.sF / 2, p.w, nc), wgx(xi + p.Ls, Lx + 1, yc + s * p.sF / 2, p.w, nc)); });
+      return { size: [Lx, Ly], background: nb, structures: st, source: srcAt(0.5, yc, 1.8),
+        ports: [port('in', 1.0, yc, 'x', '-', 1.8), port('upper', Lx - 1, yc + p.sF / 2, 'x', '+', sp), port('lower', Lx - 1, yc - p.sF / 2, 'x', '+', sp)] };
+    }
+  },
+  {
+    id: 'crossing', name: 'Waveguide crossing',
+    blurb: 'Two guides cross at right angles. A plain crossing scatters light into the other arm; widening the centre (a small MMI) lets the mode pass with less loss and crosstalk.',
+    params: [{ k: 'wc', label: 'centre width', min: 0.35, max: 2, step: 0.05, value: 0.5, unit: 'µm' }, { k: 'Lt', label: 'taper length', min: 0.5, max: 4, step: 0.1, value: 2, unit: 'µm' }, { k: 'w', label: 'width', min: 0.35, max: 0.7, step: 0.01, value: 0.5, unit: 'µm' }],
+    build(p, nc, nb) {
+      const Lx = r2(2 * p.Lt + 6), c = Lx / 2, w = p.w, h = p.wc / 2;
+      const st = [wgx(-1, Lx + 1, c, w, nc), wgy(c, -1, Lx + 1, w, nc)];
+      if (p.wc > w) {
+        st.push({ type: 'polygon', n: nc, points: [[c - p.Lt, c - w / 2], [c, c - h], [c + p.Lt, c - w / 2], [c + p.Lt, c + w / 2], [c, c + h], [c - p.Lt, c + w / 2]] });
+        st.push({ type: 'polygon', n: nc, points: [[c - w / 2, c - p.Lt], [c - h, c], [c - w / 2, c + p.Lt], [c + w / 2, c + p.Lt], [c + h, c], [c + w / 2, c - p.Lt]] });
+      }
+      return { size: [Lx, Lx], background: nb, structures: st, source: srcAt(0.5, c, 1.8),
+        ports: [port('in', 1.0, c, 'x', '-', 1.8), port('through', Lx - 1, c, 'x', '+', 1.8), port('up', c, Lx - 1, 'y', '+', 1.8), port('down', c, 1.0, 'y', '-', 1.8)] };
+    }
+  },
+  {
+    id: 'bragg', name: 'Bragg grating',
+    blurb: 'A periodic corrugation reflects the wavelength that matches twice its period, λ_B = 2 n_eff Λ; more periods make the stop band deeper and narrower. The abrupt teeth scatter much of the light into radiation, so they couple more weakly than the simple n_eff picture predicts, and not monotonically: try Δw = 0.2 µm.',
+    params: [{ k: 'per', label: 'period Λ', min: 0.25, max: 0.4, step: 0.001, value: 0.304, unit: 'µm' }, { k: 'dw', label: 'corrugation Δw', min: 0.01, max: 0.4, step: 0.005, value: 0.1, unit: 'µm' },
+      { k: 'Np', label: 'periods', min: 5, max: 400, step: 1, value: 150, unit: '' }, { k: 'w', label: 'width', min: 0.35, max: 0.7, step: 0.01, value: 0.5, unit: 'µm' }],
+    sim: { points: 201 },
+    build(p, nc, nb) {
+      const xg = 3, Lx = r2(xg + p.Np * p.per + 3), yc = 1.6;
+      const st = [wgx(-1, Lx + 1, yc, p.w, nc)];
+      for (let k = 0; k < p.Np; k++) st.push(box(r2(xg + k * p.per), r2(xg + k * p.per + p.per / 2), yc - (p.w + p.dw) / 2, yc + (p.w + p.dw) / 2, nc));
+      return { size: [Lx, 3.2], background: nb, structures: st, source: srcAt(0.6, yc, 2), ports: [port('in', 1.2, yc, 'x', '-', 2), port('out', Lx - 1.2, yc, 'x', '+', 2)] };
+    }
+  },
+  {
+    id: 'taper', name: 'Taper',
+    blurb: 'A linear taper widens the guide. Slow enough (adiabatic) and the light stays in the fundamental mode; too abrupt and power leaks into higher modes and radiation.',
+    params: [{ k: 'w2', label: 'output width', min: 0.5, max: 3, step: 0.05, value: 2, unit: 'µm' }, { k: 'Lt', label: 'taper length', min: 0.1, max: 20, step: 0.1, value: 2, unit: 'µm' }, { k: 'w', label: 'input width', min: 0.3, max: 0.8, step: 0.01, value: 0.5, unit: 'µm' }],
+    build(p, nc, nb) {
+      const x0 = 2, Lx = r2(x0 + p.Lt + 3), Ly = r2(Math.max(p.w2, 1) + 2.6), yc = Ly / 2;
+      const st = [wgx(-1, x0, yc, p.w, nc), { type: 'polygon', n: nc, points: [[x0, yc - p.w / 2], [x0 + p.Lt, yc - p.w2 / 2], [x0 + p.Lt, yc + p.w2 / 2], [x0, yc + p.w / 2]] }, wgx(x0 + p.Lt, Lx + 1, yc, p.w2, nc)];
+      return { size: [Lx, Ly], background: nb, structures: st, source: srcAt(0.5, yc, p.w + 1.6),
+        ports: [port('in', 1.0, yc, 'x', '-', p.w + 1.6), port('out', Lx - 1, yc, 'x', '+', Math.min(Ly - 0.4, p.w2 + 1.8), 3)] };
+    }
+  }
+];
+
+export const DEFAULT_SIM = { lmin: 1.5, lmax: 1.6, points: 101, N: 16, pml: 12, courant: 0.5, cw: false, decayDb: 50, maxPs: 5, engine: 'auto' };
+
+export function presetById(id) { return PRESETS.find(p => p.id === id) || PRESETS[1]; }
+
+export function defaultParams(pr) { const o = {}; pr.params.forEach(q => { o[q.k] = q.value; }); return o; }
+
+// the full scene: geometry from the preset (or a custom scene) plus the simulation settings
+export function makeScene(state) {
+  const s = state.sim;
+  let geo;
+  if (state.custom) geo = state.custom;
+  else { const pr = presetById(state.preset); geo = pr.build(Object.assign(defaultParams(pr), state.p), +state.core, +state.clad); }
+  return Object.assign({}, geo, {
+    wavelength: { min: s.lmin, max: s.lmax, n: s.points },
+    grid: { cellsPerWavelength: s.N }, pml: s.pml, courant: s.courant,
+    run: { cw: !!s.cw, decay: Math.pow(10, -s.decayDb / 10), maxTime: s.maxPs * 1000 }
+  });
+}

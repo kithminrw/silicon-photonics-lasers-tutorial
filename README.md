@@ -24,6 +24,11 @@ across the **Si, SiN, thin-film LiNbO₃ (TFLN), BaTiO₃ (BTO) and InP** platfo
   test bench, ring fitting, the full link budget, a biosensor, an optical phased array, a laser rate-equation
   simulator, a Vernier tunable laser, a STOP analysis of a laser package, the analysis of a life test with survivors and a 2D FDTD simulation that runs in the browser. All of them are listed on the
   [demos page](https://www.kithminrw.com/silicon-photonics-lasers-tutorial/demos/).
+- **A photonics playground.** The [Photonics Playground](https://www.kithminrw.com/silicon-photonics-lasers-tutorial/playground/)
+  is a full-screen 2D FDTD solver that runs on the graphics card through WebGPU (or on the CPU): bends, directional
+  couplers, rings, MMIs, Y-branches, crossings, Bragg gratings, tapers and scenes of your own written as JSON, with a
+  one-way mode source, port monitors that split the power into the guide's modes, a whole spectrum from one pulse,
+  and the set-up shared as a link. It reproduces converged MEEP results for a 90° bend to 0.1 %.
 - **Real devices in 3D.** Devices from open process design kits (SiEPIC EBeam, CORNERSTONE, Luxtelligence
   TFLN) extruded from their layouts with their PDK layer stacks, which you can rotate, slice by layer
   and stretch vertically, with credit to the people who designed them. Generic concept models of the
@@ -92,6 +97,9 @@ demos.md                              every demo, linked to its chapter (written
 devices-3d.md                         the 3D gallery (reads _data/devices3d.json)
 references.md, _data/references.yml   the reference list; a citation's number is its position in the file
 _includes/demos/*.html                the interactive demos (plain JavaScript, no dependencies)
+playground/index.html                 the Photonics Playground: a full-screen page with its own layout
+assets/playground/                    its code: pg-core.js (2D FDTD, modes, monitors, CPU engine), pg-gpu.js (WebGPU
+                                      engine), pg-presets.js (the devices), pg-app.js (the page), playground.css
 assets/js/demos.js                    shared plotting and slider helpers for the demos
 assets/figs/                          figures (SVG)
 assets/models/*.glb                   3D models: open-PDK devices and the generic concept models

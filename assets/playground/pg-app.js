@@ -1,0 +1,694 @@
+// Photonics Playground: the page. State and controls, the run loop, the field picture, the spectrum chart, the source
+// mode, the checks, and sharing a set-up as a link. The physics is in pg-core.js, the GPU engine in pg-gpu.js.
+import { buildGrid, CpuEngine, Analyzer, stepTable, hzEnergy, cutMode, C_UM_FS } from './pg-core.js';
+import { GpuEngine, MAX_STEPS } from './pg-gpu.js';
+import { PRESETS, MATERIALS, DEFAULT_SIM, presetById, defaultParams, makeScene } from './pg-presets.js';
+
+const $ = id => document.getElementById(id);
+const RM = !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+const css = name => getComputedStyle(document.documentElement).getPropertyValue(name).trim();
+const clamp = (v, a, b) => v < a ? a : v > b ? b : v;
+const fmtPct = v => !isFinite(v) ? '–' : (100 * v >= 99.95 ? (100 * v).toFixed(1) : 100 * v >= 10 ? (100 * v).toFixed(1) : 100 * v >= 0.1 ? (100 * v).toFixed(2) : (100 * v).toPrecision(2)) + ' %';
+const fmtDb = v => !(v > 0) ? '–' : (10 * Math.log10(v)).toFixed(2).replace('-', '−');
+const minus = s => String(s).replace(/-/g, '−');
+
+// ---------------------------------------------------------------- state
+const state = { preset: 'bend', p: {}, core: 2.848, clad: 1.444, sim: Object.assign({}, DEFAULT_SIM), custom: null, view: 'hz', spec: 'mode', db: false, speed: 'fast', auto: true };
+let S = null, running = false, gen = 0, pending = 0, ui = {};
+
+// ---------------------------------------------------------------- the simulation
+async function rebuild(autorun) {
+  const my = ++gen;
+  running = false;
+  if (S && S.E) S.E.dispose();
+  S = null;
+  setRunButton();
+  let sc, G;
+  try { sc = makeScene(state); G = buildGrid(sc); }
+  catch (e) { showError(e.message); drawEmpty(); return; }
+  let E = null, why = '';
+  if (state.sim.engine !== 'cpu') {
+    if (!navigator.gpu) why = 'this browser has no WebGPU';
+    else { try { E = await GpuEngine.create(G); } catch (e) { why = e.message; } }
+  }
+  if (my !== gen) { if (E) E.dispose(); return; }
+  if (!E) E = new CpuEngine(G);
+  S = { G, E, A: new Analyzer(G), sc, n: 0, eMax: 0, e: 0, low: 0, done: false, why: '', gpuWhy: why, k: E.kind === 'gpu' ? 400 : 8, busy: false, spec: null, specT: 0, wall: 0, amp: 0, ampPk: 0, sps: 0, frames: 0 };
+  S.ng = groupIndex(G);
+  prepareImages();
+  showEngine();
+  drawMode(); showGrid(); showChecks();
+  S.spec = null; drawSpec(); fillTable();
+  draw();
+  setStatus();
+  updateHash();
+  if (autorun) start();
+}
+
+function groupIndex(G) {   // n_g of the source mode from beta(omega) on this grid
+  const s = G.src, q = (G.sc.source && G.sc.source.mode) | 0, d = 0.004 * G.om0, a = cutMode(G, s.cut, G.om0 - d, q), b = cutMode(G, s.cut, G.om0 + d, q);
+  return (b.beta - a.beta) / (2 * d);
+}
+
+function start() {
+  if (!S) return;
+  if (S.done) { rebuild(true); return; }
+  running = true; setRunButton();
+  requestAnimationFrame(tick);
+}
+function pause() { running = false; setRunButton(); setStatus(); }
+
+async function tick() {
+  const s = S;
+  if (!running || !s || s.busy) return;
+  s.busy = true;
+  const G = s.G, slow = state.speed === 'slow';
+  let k = Math.round(s.k);
+  if (slow) k = Math.max(1, Math.round(G.stepsPerPeriod / 8));
+  k = clamp(k, 1, MAX_STEPS);
+  const T = stepTable(G, s.n, k);
+  const t0 = performance.now();
+  try {
+    const r = await s.E.run(T.tab, k, T.steps.length, { hz: true, dft: state.view === 'dft' });
+    if (s !== S) return;
+    s.A.add(r.rec, T.steps);
+  } catch (e) {
+    if (s !== S) return;
+    s.busy = false; running = false;
+    if (s.E.kind === 'gpu') { toast('The GPU stopped (' + e.message + '); switching to the CPU.'); state.sim.engine = 'cpu'; syncSim(); rebuild(true); }
+    else showError(e.message);
+    return;
+  }
+  const el = performance.now() - t0;
+  s.n += k; s.wall += el; s.frames++;
+  if (!slow) s.k = clamp(k * clamp(22 / Math.max(el, 0.5), 0.5, 2), 1, MAX_STEPS);
+  s.sps = 0.8 * (s.sps || k * 1000 / Math.max(el, 1)) + 0.2 * k * 1000 / Math.max(el, 1);
+  // stopping: a pulse run ends when the energy in the grid has fallen far enough, or at the time limit
+  const F = s.E.fields(), e = hzEnergy(G, F.hz);
+  if (!(e < 1e30)) { s.busy = false; running = false; s.done = true; s.why = 'blew up'; setRunButton(); showError('The fields overflowed: the run is unstable.'); return; }
+  s.e = e; s.eMax = Math.max(s.eMax, e);
+  const tfs = s.n * G.dt * G.d / C_UM_FS;
+  if (!G.cw) {
+    if (s.n * G.dt > G.tEnd && e < Math.pow(10, -state.sim.decayDb / 10) * s.eMax) s.low++; else s.low = 0;
+    if (s.low >= 3) { s.done = true; s.why = 'decayed'; }
+    else if (tfs >= state.sim.maxPs * 1000) { s.done = true; s.why = 'time'; }
+  }
+  // spectra once the whole pulse has gone in (or the CW source is fully on): before that the ratios mean nothing
+  const now = performance.now(), ready = G.cw ? s.n * G.dt > G.ramp : s.n * G.dt > G.tEnd;
+  if (ready && (s.done || now - s.specT > 350)) { s.spec = s.A.spectra(); s.specT = now; drawSpec(); fillTable(); }
+  draw(); setStatus();
+  s.busy = false;
+  if (s.done) { running = false; setRunButton(); return; }
+  if (running && s === S) requestAnimationFrame(tick);
+}
+
+// ---------------------------------------------------------------- the field picture
+let IMG = null;   // per-grid images: the index map, its faint fill, the outlines
+const LUT_HZ = (() => {   // diverging: blue (−) through transparent to red (+), on the dark scope
+  const lut = new Uint32Array(511);
+  for (let i = 0; i < 511; i++) {
+    const v = (i - 255) / 255, a = Math.pow(Math.abs(v), 0.8), c = v >= 0 ? [227, 73, 72] : [57, 135, 229], wt = Math.max(0, a - 0.7) / 0.3 * 0.5;
+    const r = Math.round(c[0] + (255 - c[0]) * wt), g = Math.round(c[1] + (255 - c[1]) * wt), b = Math.round(c[2] + (255 - c[2]) * wt), A = Math.round(255 * a);
+    lut[i] = ((A << 24) | (b << 16) | (g << 8) | r) >>> 0;
+  }
+  return lut;
+})();
+const LUT_MAG = (() => {   // sequential, one hue: the scope's navy up through the blue ramp to near white
+  const stops = [[10, 15, 28], [16, 66, 129], [42, 120, 214], [109, 167, 236], [205, 226, 251]], lut = new Uint32Array(256);
+  for (let i = 0; i < 256; i++) {
+    const t = Math.pow(i / 255, 0.75) * (stops.length - 1), k = Math.min(stops.length - 2, Math.floor(t)), f = t - k;
+    const c = [0, 1, 2].map(m => Math.round(stops[k][m] + (stops[k + 1][m] - stops[k][m]) * f));
+    lut[i] = ((255 << 24) | (c[2] << 16) | (c[1] << 8) | c[0]) >>> 0;
+  }
+  return lut;
+})();
+
+function prepareImages() {
+  const G = S.G, nx = G.nx, ny = G.ny, W = G.W;
+  let emin = Infinity, emax = -Infinity;
+  for (let j = 0; j < ny; j++) for (let i = 0; i < nx; i++) { const e = 1 / G.eiy[j * W + i]; if (e < emin) emin = e; if (e > emax) emax = e; }
+  const span = emax - emin || 1;
+  const mk = () => { const c = document.createElement('canvas'); c.width = nx; c.height = ny; return c; };
+  const fill = mk(), map = mk(), edge = mk();
+  const fi = fill.getContext('2d').createImageData(nx, ny), mi = map.getContext('2d').createImageData(nx, ny), ei = edge.getContext('2d').createImageData(nx, ny);
+  for (let j = 0; j < ny; j++) for (let i = 0; i < nx; i++) {
+    const p = j * W + i, f = (1 / G.eiy[p] - emin) / span, o = 4 * ((ny - 1 - j) * nx + i);
+    fi.data[o] = 157; fi.data[o + 1] = 179; fi.data[o + 2] = 204; fi.data[o + 3] = Math.round(64 * f);
+    const gv = Math.round(18 + 200 * f); mi.data[o] = gv; mi.data[o + 1] = Math.round(gv * 1.02); mi.data[o + 2] = Math.min(255, Math.round(gv * 1.1 + 10)); mi.data[o + 3] = 255;
+    const a = G.eiy[p], dx = i < nx - 1 ? Math.abs(a - G.eiy[p + 1]) : 0, dy = j < ny - 1 ? Math.abs(a - G.eiy[p + W]) : 0;
+    if (Math.max(dx, dy) > 0.02 * a) { ei.data[o] = 220; ei.data[o + 1] = 232; ei.data[o + 2] = 248; ei.data[o + 3] = 150; }
+  }
+  fill.getContext('2d').putImageData(fi, 0, 0); map.getContext('2d').putImageData(mi, 0, 0); edge.getContext('2d').putImageData(ei, 0, 0);
+  const fld = mk();
+  IMG = { fill, map, edge, fld, fctx: fld.getContext('2d'), fimg: fld.getContext('2d').createImageData(nx, ny), emin, emax };
+  IMG.u32 = new Uint32Array(IMG.fimg.data.buffer);
+}
+
+function fitCanvas(cv) {
+  const r = cv.getBoundingClientRect(), dpr = Math.min(2, window.devicePixelRatio || 1), w = Math.max(1, Math.round(r.width * dpr)), h = Math.max(1, Math.round(r.height * dpr));
+  if (cv.width !== w || cv.height !== h) { cv.width = w; cv.height = h; }
+  const g = cv.getContext('2d'); g.setTransform(dpr, 0, 0, dpr, 0, 0);
+  return { g, w: r.width, h: r.height };
+}
+
+let VIEW = null;   // where the grid sits on the canvas, for the hover read-out
+function draw() {
+  const cv = $('pg-field');
+  const { g, w, h } = fitCanvas(cv);
+  g.clearRect(0, 0, w, h);
+  if (!S || !IMG) return;
+  const G = S.G, nx = G.nx, ny = G.ny, W = G.W, P = G.P, d = G.d;
+  const pad = 26, sc = Math.min((w - 2 * pad) / nx, (h - 2 * pad - 6) / ny), bw = nx * sc, bh = ny * sc, x0 = Math.round((w - bw) / 2), y0 = Math.round((h - bh) / 2) - 3;
+  VIEW = { x0, y0, sc, bw, bh };
+  const X = i => x0 + i * sc, Y = j => y0 + bh - j * sc;
+  g.imageSmoothingEnabled = sc < 1;
+  const F = S.E.fields(), u32 = IMG.u32;
+  if (state.view === 'eps') g.drawImage(IMG.map, x0, y0, bw, bh);
+  else if (state.view === 'dft') {
+    const re = F.re, im = F.im; let mx = 0;
+    for (let j = P; j < ny - P; j++) for (let i = P; i < nx - P; i++) { const p = j * W + i, m = re[p] * re[p] + im[p] * im[p]; if (m > mx) mx = m; }
+    const k = mx > 0 ? 255 / Math.sqrt(mx) : 0;
+    for (let j = 0; j < ny; j++) { const rw = (ny - 1 - j) * nx, rs = j * W; for (let i = 0; i < nx; i++) { const p = rs + i; let v = Math.sqrt(re[p] * re[p] + im[p] * im[p]) * k; v = v > 255 ? 255 : v; u32[rw + i] = LUT_MAG[v | 0]; } }
+    IMG.fctx.putImageData(IMG.fimg, 0, 0); g.drawImage(IMG.fld, x0, y0, bw, bh); g.drawImage(IMG.edge, x0, y0, bw, bh);
+  } else {
+    g.drawImage(IMG.fill, x0, y0, bw, bh);
+    const Hz = F.hz; let mx = 0;
+    for (let j = P; j < ny - P; j++) for (let i = P; i < nx - P; i++) { const v = Math.abs(Hz[j * W + i]); if (v > mx) mx = v; }
+    if (!(mx < 1e30)) mx = 1e30;
+    S.ampPk = Math.max(S.ampPk, mx); S.amp = Math.max(mx, 0.985 * S.amp, 0.03 * S.ampPk);
+    const k = S.amp > 0 ? 255 / S.amp : 0;
+    for (let j = 0; j < ny; j++) { const rw = (ny - 1 - j) * nx, rs = j * W; for (let i = 0; i < nx; i++) { let v = Hz[rs + i] * k; v = v > 255 ? 255 : v < -255 ? -255 : v; u32[rw + i] = LUT_HZ[(v + 255.5) | 0]; } }
+    IMG.fctx.putImageData(IMG.fimg, 0, 0); g.drawImage(IMG.fld, x0, y0, bw, bh); g.drawImage(IMG.edge, x0, y0, bw, bh);
+  }
+  g.imageSmoothingEnabled = true;
+  // PML band
+  if (P) {
+    const pw = P * sc; g.fillStyle = 'rgba(4, 8, 18, 0.5)';
+    g.fillRect(x0, y0, bw, pw); g.fillRect(x0, y0 + bh - pw, bw, pw); g.fillRect(x0, y0 + pw, pw, bh - 2 * pw); g.fillRect(x0 + bw - pw, y0 + pw, pw, bh - 2 * pw);
+    g.strokeStyle = 'rgba(170, 205, 240, 0.4)'; g.setLineDash([3, 3]); g.strokeRect(x0 + pw + 0.5, y0 + pw + 0.5, bw - 2 * pw - 1, bh - 2 * pw - 1); g.setLineDash([]);
+  } else { g.strokeStyle = '#dce6f5'; g.lineWidth = 2; g.strokeRect(x0 + 1, y0 + 1, bw - 2, bh - 2); g.lineWidth = 1; }
+  g.font = '11px "IBM Plex Mono", monospace'; g.textBaseline = 'alphabetic';
+  const label = (t, x, y, col, al) => { g.textAlign = al || 'left'; g.lineWidth = 3; g.strokeStyle = 'rgba(10, 15, 28, 0.85)'; g.strokeText(t, x, y); g.fillStyle = col; g.fillText(t, x, y); g.lineWidth = 1; };
+  label(P ? 'PML' : 'metal walls (no PML)', x0 + 4, y0 - 6, 'rgba(200, 214, 235, 0.85)');
+  // the source (gold) and the ports (white, dashed)
+  const seg = (o, col, dash, lw) => {
+    g.strokeStyle = col; g.setLineDash(dash || []); g.lineWidth = lw || 1.5; g.beginPath();
+    if (o.normal === 'x') { const xx = X(o.k); g.moveTo(xx, Y(o.a)); g.lineTo(xx, Y(o.b)); } else { const yy = Y(o.k); g.moveTo(X(o.a), yy); g.lineTo(X(o.b), yy); }
+    g.stroke(); g.setLineDash([]); g.lineWidth = 1;
+  };
+  seg(G.src, '#f0b84a', null, 2.5);
+  const sl = G.src.normal === 'x' ? [X(G.src.k), Y(G.src.a) + 13] : [X(G.src.b) + 4, Y(G.src.k) + 4];
+  label('source', sl[0], sl[1], '#f0b84a', G.src.normal === 'x' ? 'center' : 'left');
+  G.ports.forEach(o => {
+    seg(o, 'rgba(255, 255, 255, 0.85)', [4, 3], 1.5);
+    if (o.normal === 'x') { const right = o.k > nx / 2; label(o.name, X(o.k) + (right ? -4 : 4), Y(o.b) - 4, '#ffffff', right ? 'right' : 'left'); }
+    else { const top = o.k > ny / 2; label(o.name, X(o.b) + 4, Y(o.k) + (top ? 12 : -4), '#ffffff', 'left'); }
+  });
+  // scale bar
+  const um = [0.5, 1, 2, 5, 10, 20, 50].find(v => v / d * sc > 50) || 50, px = um / d * sc, sx = x0 + bw - px - 6, sy = y0 + bh + 14;
+  g.strokeStyle = '#dce6f5'; g.lineWidth = 2; g.beginPath(); g.moveTo(sx, sy - 4); g.lineTo(sx + px, sy - 4); g.stroke(); g.lineWidth = 1;
+  label(um + ' µm', sx + px, sy + 8, '#dce6f5', 'right');
+  if (state.view === 'hz') label('H_z: red +, blue −', x0, y0 + bh + 18, 'rgba(200, 214, 235, 0.85)');
+  else if (state.view === 'dft') label('|H_z| at ' + (1000 * G.lc).toFixed(0) + ' nm (DFT of the run)', x0, y0 + bh + 18, 'rgba(200, 214, 235, 0.85)');
+  else label('index: ' + Math.sqrt(IMG.emin).toFixed(3) + ' (dark) to ' + Math.sqrt(IMG.emax).toFixed(3) + ' (light)', x0, y0 + bh + 18, 'rgba(200, 214, 235, 0.85)');
+  const tfs = S.n * G.dt * G.d / C_UM_FS;
+  cv.setAttribute('aria-label', (state.custom ? 'Custom scene' : presetById(state.preset).name) + ': ' + (state.view === 'eps' ? 'refractive index map' : state.view === 'dft' ? 'field magnitude at the centre wavelength' : 'the magnetic field H_z') + ' after ' + Math.round(tfs) + ' fs. Results are listed beside the picture.');
+}
+function drawEmpty() { const cv = $('pg-field'); const { g, w, h } = fitCanvas(cv); g.clearRect(0, 0, w, h); IMG = null; }
+
+// the hover read-out: position and index under the pointer
+function hover(ev) {
+  const el = $('pg-hover');
+  if (!S || !VIEW) { el.hidden = true; return; }
+  const r = $('pg-field').getBoundingClientRect(), G = S.G, cx = ev.clientX - r.left, cy = ev.clientY - r.top;
+  const i = (cx - VIEW.x0) / VIEW.sc, j = (VIEW.y0 + VIEW.bh - cy) / VIEW.sc;
+  if (i < 0 || j < 0 || i >= G.nx || j >= G.ny) { el.hidden = true; return; }
+  const x = (i - G.P) * G.d, y = (j - G.P) * G.d, n = Math.sqrt(G.epsAt(x, y));
+  el.textContent = 'x ' + minus(x.toFixed(2)) + ' µm · y ' + minus(y.toFixed(2)) + ' µm · n ' + n.toFixed(3) + (i < G.P || j < G.P || i > G.nx - G.P || j > G.ny - G.P ? ' · PML' : '');
+  el.hidden = false;
+}
+
+// ---------------------------------------------------------------- the spectrum
+function series() {
+  const sp = S && S.spec; if (!sp || !sp.ok) return [];
+  const out = [], tot = state.spec === 'total';
+  sp.ports.forEach(p => {
+    if (p.isSource) out.push({ name: 'reflected (' + p.name + ')', y: tot ? sp.Rtot : sp.R });
+    else if (tot) out.push({ name: p.name, y: p.Ttot });
+    else p.T.forEach((t, q) => out.push({ name: p.T.length > 1 ? p.name + ', mode ' + q : p.name, y: t }));
+  });
+  out.forEach((s, k) => { s.color = css('--s' + (k % 8 + 1)); });
+  return out;
+}
+let TIPX = -1;
+function drawSpec() {
+  const cv = $('pg-spec'), { g, w, h } = fitCanvas(cv);
+  g.clearRect(0, 0, w, h);
+  const ser = series(), legend = $('pg-legend'), note = $('pg-specnote');
+  legend.textContent = '';
+  const G = S && S.G, ink = css('--muted'), grid = css('--grid'), axis = css('--axis'), text = css('--text');
+  g.font = '11px "IBM Plex Mono", monospace';
+  // direct labels at the right end (up to four series) only where the whole name fits beside a wide enough plot
+  const lw = ser.length && ser.length <= 4 ? Math.max.apply(null, ser.map(s => g.measureText(s.name).width)) + 8 : 0;
+  const pl = state.db ? 40 : 34, pr = lw && w - 34 - lw >= 0.62 * w ? lw : 10, pt = 10, pb = 22, cw = w - pl - pr, ch = h - pt - pb;
+  if (!G) return;
+  const lam = G.lam, nf = G.nf;
+  const xmin = 1000 * G.lmin, xmax = 1000 * G.lmax;
+  if (G.cw) { note.textContent = 'CW source: one wavelength only, read the table below. Switch the source to a pulse for the whole spectrum.'; }
+  else note.textContent = S.spec ? (S.done ? (S.why === 'time' ? 'Stopped at the time limit before the field had decayed: sharp features may still be growing.' : 'Final: the field has decayed by ' + state.sim.decayDb + ' dB.') : 'Building up as the run goes: final once the field has decayed.')
+    : running || S.n ? 'The spectrum appears once the whole pulse has gone in.' : 'Press Run: one pulse gives the whole spectrum.';
+  let ymin = 0, ymax = 1.05;
+  const tf = v => state.db ? 10 * Math.log10(Math.max(1e-7, Math.abs(v))) : v;
+  if (state.db) {
+    ymax = 0; let lo = 0;
+    ser.forEach(s => { for (let f = 0; f < nf; f++) { const v = tf(s.y[f]); if (isFinite(v)) lo = Math.min(lo, v); } });
+    ymin = clamp(Math.floor(lo / 10) * 10, -60, -10); ymax = 2;
+  } else ser.forEach(s => { for (let f = 0; f < nf; f++) if (isFinite(s.y[f])) ymax = Math.max(ymax, Math.min(1.3, s.y[f] + 0.03)); });
+  const X = x => pl + (x - xmin) / (xmax - xmin) * cw, Y = y => pt + ch - (y - ymin) / (ymax - ymin) * ch;
+  // grid and axes
+  g.strokeStyle = grid; g.lineWidth = 1; g.fillStyle = ink; g.textAlign = 'right'; g.textBaseline = 'middle';
+  const yt = state.db ? [] : [0, 0.25, 0.5, 0.75, 1];
+  if (state.db) for (let v = 0; v >= ymin; v -= (ymin < -30 ? 20 : 10)) yt.push(v);
+  yt.forEach(v => { const yy = Math.round(Y(v)) + 0.5; g.beginPath(); g.moveTo(pl, yy); g.lineTo(pl + cw, yy); g.stroke(); g.fillText(state.db ? minus(v) : String(v), pl - 5, yy); });
+  g.strokeStyle = axis; g.beginPath(); g.moveTo(pl, Math.round(Y(state.db ? ymin : 0)) + 0.5); g.lineTo(pl + cw, Math.round(Y(state.db ? ymin : 0)) + 0.5); g.stroke();
+  g.textAlign = 'center'; g.textBaseline = 'top';
+  const span = xmax - xmin, step = span > 400 ? 200 : span > 200 ? 100 : span > 80 ? 25 : span > 30 ? 10 : 5, ticks = [];
+  for (let v = Math.ceil(xmin / step - 1e-9) * step; v <= xmax + 1e-9; v += step) ticks.push(v);
+  if (ticks.length > 2 && cw / (ticks.length - 1) < 44) for (let k = ticks.length - 2; k > 0; k -= 2) ticks.splice(k, 1);
+  ticks.forEach((v, k) => {
+    const last = k === ticks.length - 1, t = String(Math.round(v)) + (last ? ' nm' : '');
+    g.textAlign = last && X(v) + g.measureText(t).width / 2 > w - 2 ? 'right' : 'center';
+    g.fillText(t, g.textAlign === 'right' ? Math.min(w - 2, X(v) + g.measureText(String(Math.round(v))).width / 2) : X(v), pt + ch + 5);
+  });
+  if (G.cw || !ser.length) return;
+  // lines (2 px) with direct labels at the right end for up to four series
+  const ends = [];
+  ser.forEach(s => {
+    g.strokeStyle = s.color; g.lineWidth = 2; g.lineJoin = 'round'; g.beginPath();
+    let on = false;
+    for (let f = 0; f < nf; f++) { const v = tf(s.y[f]); if (!isFinite(v)) { on = false; continue; } const xx = X(1000 * lam[f]), yy = Y(clamp(v, ymin, ymax)); if (on) g.lineTo(xx, yy); else { g.moveTo(xx, yy); on = true; } }
+    g.stroke();
+    const v = tf(s.y[nf - 1]); if (isFinite(v)) ends.push({ y: Y(clamp(v, ymin, ymax)), s });
+  });
+  g.lineWidth = 1;
+  if (pr > 20) {
+    ends.sort((a, b) => a.y - b.y);
+    for (let k = 1; k < ends.length; k++) if (ends[k].y - ends[k - 1].y < 12) ends[k].y = ends[k - 1].y + 12;
+    g.textAlign = 'left'; g.textBaseline = 'middle'; g.fillStyle = text;
+    ends.forEach(e => { g.fillText(e.s.name, pl + cw + 5, clamp(e.y, pt + 4, pt + ch)); });
+  }
+  ser.forEach(s => {
+    const li = document.createElement('li'), k = document.createElement('span');
+    k.className = 'pg-key'; k.style.borderColor = s.color; li.appendChild(k); li.appendChild(document.createTextNode(s.name)); legend.appendChild(li);
+  });
+  // the crosshair and its read-out
+  if (TIPX >= 0 && TIPX < nf) {
+    const xx = Math.round(X(1000 * lam[TIPX])) + 0.5;
+    g.strokeStyle = axis; g.beginPath(); g.moveTo(xx, pt); g.lineTo(xx, pt + ch); g.stroke();
+    ser.forEach(s => { const v = tf(s.y[TIPX]); if (!isFinite(v)) return; g.fillStyle = s.color; g.strokeStyle = css('--panel'); g.lineWidth = 2; g.beginPath(); g.arc(xx, Y(clamp(v, ymin, ymax)), 4, 0, 2 * Math.PI); g.fill(); g.stroke(); });
+    g.lineWidth = 1;
+    const tip = $('pg-tip'); tip.textContent = '';
+    const hd = document.createElement('div'); hd.className = 'h'; hd.textContent = (1000 * lam[TIPX]).toFixed(1) + ' nm'; tip.appendChild(hd);
+    ser.forEach(s => {
+      const r = document.createElement('div'), k = document.createElement('span'), b = document.createElement('b'), nm = document.createElement('span');
+      r.className = 'r'; k.className = 'pg-key'; k.style.borderColor = s.color;
+      b.textContent = state.db ? fmtDb(s.y[TIPX]) + ' dB' : fmtPct(s.y[TIPX]); nm.textContent = s.name;
+      r.appendChild(k); r.appendChild(b); r.appendChild(nm); tip.appendChild(r);
+    });
+    tip.hidden = false;
+    const tw = tip.offsetWidth; tip.style.left = (xx + 12 + tw > w ? Math.max(0, xx - 12 - tw) : xx + 12) + 'px';
+  } else $('pg-tip').hidden = true;
+  S.chart = { pl, cw, xmin, xmax };
+}
+function specPointer(ev) {
+  if (!S || !S.chart || !S.spec || S.G.cw) return;
+  const r = $('pg-spec').getBoundingClientRect(), c = S.chart, x = ev.clientX - r.left, lamNm = c.xmin + (x - c.pl) / c.cw * (c.xmax - c.xmin), G = S.G;
+  if (x < c.pl - 10 || x > c.pl + c.cw + 10) { TIPX = -1; drawSpec(); return; }
+  let best = 0; for (let f = 1; f < G.nf; f++) if (Math.abs(1000 * G.lam[f] - lamNm) < Math.abs(1000 * G.lam[best] - lamNm)) best = f;
+  TIPX = best; drawSpec();
+}
+
+function fillTable() {
+  const tb = $('pg-table').tBodies[0]; tb.textContent = '';
+  const ref = $('pg-ref');
+  if (!S) return;
+  const G = S.G, fc = G.cw ? 0 : nearest(G, G.lc), sp = S.spec;
+  $('pg-l0').textContent = (1000 * G.lam[fc]).toFixed(1) + ' nm';
+  const ser = series(), tot = state.spec === 'total';
+  const rows = ser.length ? ser : (G.ports.map(o => ({ name: o.name, y: null, color: 'transparent' })));
+  rows.forEach(s => {
+    const tr = document.createElement('tr'), a = document.createElement('td'), b = document.createElement('td'), c = document.createElement('td'), k = document.createElement('span');
+    k.className = 'pg-key'; k.style.borderColor = s.color; a.appendChild(k); a.appendChild(document.createTextNode(s.name));
+    b.textContent = s.y ? fmtPct(s.y[fc]) : '–'; c.textContent = s.y ? fmtDb(s.y[fc]) : '–';
+    tr.appendChild(a); tr.appendChild(b); tr.appendChild(c); tb.appendChild(tr);
+  });
+  if (sp && sp.ok && !tot) {   // what the ports did not collect: radiated, or in modes not counted
+    let sum = 0; ser.forEach(s => { if (isFinite(s.y[fc])) sum += s.y[fc]; });
+    const tr = document.createElement('tr'), a = document.createElement('td'), b = document.createElement('td'), c = document.createElement('td');
+    a.textContent = 'elsewhere (radiated, other modes)'; b.textContent = fmtPct(Math.max(0, 1 - sum)); c.textContent = fmtDb(Math.max(0, 1 - sum));
+    tr.appendChild(a); tr.appendChild(b); tr.appendChild(c); tb.appendChild(tr);
+  }
+  // a reference result, where the preset has one
+  const pr = !state.custom && presetById(state.preset), rf = pr && pr.reference && pr.reference(Object.assign(defaultParams(pr), state.p), state.core, state.clad, G.lmin, G.lmax);
+  if (rf && !G.cw) {
+    const pi = G.ports.findIndex(o => o.name === rf.port), f = nearest(G, rf.lam);
+    let txt = rf.text;
+    if (sp && sp.ok && pi >= 0) txt += ' This run: ' + fmtPct(sp.ports[pi].Ttot[f]) + (S.done ? '.' : ' so far.');
+    ref.textContent = txt; ref.hidden = false;
+  } else ref.hidden = true;
+}
+function nearest(G, lam) { let b = 0; for (let f = 1; f < G.nf; f++) if (Math.abs(G.lam[f] - lam) < Math.abs(G.lam[b] - lam)) b = f; return b; }
+
+function downloadCsv() {
+  if (!S || !S.spec) { toast('Run the simulation first.'); return; }
+  const ser = series(), G = S.G, lines = ['wavelength_nm,' + ser.map(s => '"' + s.name.replace(/"/g, '') + '"').join(',')];
+  for (let f = 0; f < G.nf; f++) lines.push((1000 * G.lam[f]).toFixed(3) + ',' + ser.map(s => isFinite(s.y[f]) ? s.y[f].toPrecision(6) : '').join(','));
+  saveFile((state.custom ? 'custom' : state.preset) + '-spectra.csv', lines.join('\n') + '\n', 'text/csv');
+}
+
+// ---------------------------------------------------------------- the source mode, the grid, the checks
+function drawMode() {
+  const cv = $('pg-mode'), { g, w, h } = fitCanvas(cv);
+  g.clearRect(0, 0, w, h);
+  const info = $('pg-modeinfo'); info.textContent = '';
+  if (!S) return;
+  const G = S.G, s = G.src, md = s.mode, L = s.cut.L, d = G.d, pad = 8, pb = 18;
+  const nArr = []; for (let m = 0; m < L; m++) nArr.push(1 / Math.sqrt(s.cut.ey[m]));
+  const nmin = Math.min.apply(null, nArr), nmax = Math.max.apply(null, nArr);
+  const X = m => pad + (m + 0.5) / L * (w - 2 * pad), Yn = n => h - pb - (nmax > nmin ? (n - nmin) / (nmax - nmin) : 0) * (h - pb - pad) * 0.6, Yh = v => h - pb - (h - pb - pad) * (0.5 + 0.48 * v);
+  g.fillStyle = css('--panel-2'); g.beginPath(); g.moveTo(X(-0.5), h - pb);
+  for (let m = 0; m < L; m++) { g.lineTo(X(m - 0.5), Yn(nArr[m])); g.lineTo(X(m + 0.5), Yn(nArr[m])); }
+  g.lineTo(X(L - 0.5), h - pb); g.closePath(); g.fill();
+  g.strokeStyle = css('--axis'); g.stroke();
+  g.strokeStyle = css('--s1'); g.lineWidth = 2; g.beginPath();
+  for (let m = 0; m < L; m++) { const xx = X(m), yy = Yh(md.h[m]); if (m) g.lineTo(xx, yy); else g.moveTo(xx, yy); }
+  g.stroke(); g.lineWidth = 1;
+  g.fillStyle = css('--muted'); g.font = '11px "IBM Plex Mono", monospace'; g.textBaseline = 'top'; g.textAlign = 'left';
+  g.fillText('H_z across the source (' + (L * d).toFixed(2) + ' µm)', pad, h - pb + 4);
+  g.textAlign = 'right'; g.fillText('shaded: index', w - pad, pad);
+  const add = (k, v) => { const dt = document.createElement('dt'), dd = document.createElement('dd'); dt.textContent = k; dd.textContent = v; info.appendChild(dt); info.appendChild(dd); };
+  add('n_eff on this grid', md.guided ? md.neff.toFixed(4) : 'not guided');
+  add('n_g on this grid', md.guided && isFinite(S.ng) ? S.ng.toFixed(3) : '–');
+  add('guided wavelength', md.guided ? (1000 * G.lc / md.neff).toFixed(0) + ' nm' : '–');
+}
+
+function showGrid() {
+  const el = $('pg-grid'); el.textContent = '';
+  if (!S) return;
+  const G = S.G, add = (k, v) => { const dt = document.createElement('dt'), dd = document.createElement('dd'); dt.textContent = k; dd.textContent = v; el.appendChild(dt); el.appendChild(dd); };
+  add('cells (with PML)', G.nx + ' × ' + G.ny + ' = ' + (G.nx * G.ny).toLocaleString('en'));
+  add('Δx', (1000 * G.d).toFixed(1) + ' nm');
+  add('Δt', (G.dt * G.d / C_UM_FS).toFixed(4) + ' fs');
+  add('steps per period', G.stepsPerPeriod.toFixed(1));
+  add('cells per λ in the core', G.Ncpw.toFixed(1));
+  add('memory for the fields', fmtBytes(G.NN * 4 * 12));
+  add('grid built in', Math.round(G.buildMs) + ' ms');
+}
+function fmtBytes(b) { return b >= 1e9 ? (b / 1e9).toFixed(1) + ' GB' : b >= 1e6 ? (b / 1e6).toFixed(1) + ' MB' : (b / 1e3).toFixed(0) + ' kB'; }
+
+function showChecks() {
+  const ul = $('pg-checks'); ul.textContent = '';
+  if (!S) return;
+  const G = S.G, add = (cls, icon, label, txt) => {
+    const li = document.createElement('li'), i = document.createElement('span'), t = document.createElement('span');
+    li.className = cls; i.className = 'i'; i.textContent = icon; i.setAttribute('aria-hidden', 'true'); t.textContent = label + ': ' + txt; li.appendChild(i); li.appendChild(t); ul.appendChild(li);
+  };
+  const N = G.Ncpw;
+  if (N >= 14) add('ok', '✓', 'Grid', N.toFixed(0) + ' cells per wavelength in the core');
+  else if (N >= 10) add('warn', '!', 'Grid', 'only ' + N.toFixed(0) + ' cells per wavelength in the core: n_eff is off by about 1 %, enough to shift resonances');
+  else add('bad', '!', 'Grid', N.toFixed(0) + ' cells per wavelength is coarse: expect errors of several per cent');
+  if (!G.P) add('bad', '!', 'Edges', 'no PML: the walls reflect everything, nothing settles');
+  else if (G.P < 8) add('warn', '!', 'Edges', 'a thin PML (' + G.P + ' cells) reflects a little');
+  else add('ok', '✓', 'Edges', G.P + '-cell PML on every side');
+  if (G.src.mode.guided) add('ok', '✓', 'Source', 'launches a guided mode, n_eff ' + G.src.mode.neff.toFixed(3));
+  else add('bad', '!', 'Source', 'no guided mode across the source: check its position and span');
+  if (S.E.kind === 'cpu' && G.nx * G.ny > 1.5e6) add('warn', '!', 'Speed', 'a big grid for the CPU engine: this will be slow');
+  if (S.gpuWhy && state.sim.engine !== 'cpu') add('warn', '!', 'Engine', 'running on the CPU because ' + S.gpuWhy);
+  const so = G.ports[G.srcPort];
+  if (so && ((G.src.normal === 'x' && so.normal === 'x' && (so.k - G.src.k) * (G.src.dir) <= 0) || (G.src.normal === 'y' && so.normal === 'y' && (so.k - G.src.k) * G.src.dir <= 0)))
+    add('warn', '!', 'Ports', 'the source port should sit just downstream of the source, where the light starts out');
+}
+
+function showEngine() {
+  const el = $('pg-engine');
+  el.textContent = S ? (S.E.kind === 'gpu' ? 'WebGPU' + (S.E.info ? ' · ' + S.E.info : '') : 'CPU engine') : '';
+}
+
+function setStatus(msg) {
+  const el = $('pg-status'), bar = $('pg-bar');
+  if (msg) { el.textContent = msg; return; }
+  if (!S) return;
+  const G = S.G, tfs = S.n * G.dt * G.d / C_UM_FS, parts = [];
+  parts.push((tfs < 1000 ? tfs.toFixed(0) + ' fs' : (tfs / 1000).toFixed(2) + ' ps') + ' · ' + S.n.toLocaleString('en') + ' steps');
+  if (running && S.sps) parts.push(Math.round(S.sps).toLocaleString('en') + ' steps/s · ' + (S.sps * G.nx * G.ny / 1e6).toFixed(0) + ' Mcells/s');
+  let p = 0;
+  if (G.cw) { p = Math.min(1, S.n * G.dt / (G.ramp * 3)); parts.push(running ? 'CW: the field settles after a few tens of periods' : 'paused'); }
+  else {
+    const db = S.eMax > 0 && S.e > 0 ? -10 * Math.log10(S.e / S.eMax) : 0;
+    if (S.n * G.dt < G.tEnd) p = 0.2 * S.n * G.dt / G.tEnd; else p = 0.2 + 0.8 * clamp(db / state.sim.decayDb, 0, 1);
+    if (S.done) { p = 1; parts.push(S.why === 'time' ? 'stopped at the time limit (' + state.sim.maxPs + ' ps)' : 'done: energy down ' + state.sim.decayDb + ' dB'); }
+    else if (!running) parts.push(S.n ? 'paused' : 'ready: press Run');
+    else parts.push(S.n * G.dt < G.tEnd ? 'pulse going in' : 'energy down ' + db.toFixed(0) + ' of ' + state.sim.decayDb + ' dB');
+  }
+  bar.style.width = (100 * p).toFixed(1) + '%';
+  el.textContent = parts.join(' · ');
+}
+function showError(m) { setStatus('Error: ' + m); toast(m); }
+function setRunButton() { const b = $('pg-run'); b.textContent = running ? 'Pause' : (S && S.done ? 'Run again' : 'Run'); b.setAttribute('aria-pressed', running ? 'true' : 'false'); }
+let toastT = 0;
+function toast(m) { const el = $('pg-toast'); el.textContent = m; el.classList.add('on'); clearTimeout(toastT); toastT = setTimeout(() => el.classList.remove('on'), 2600); }
+
+// ---------------------------------------------------------------- controls
+function changed() {
+  clearTimeout(pending);
+  pending = setTimeout(() => { fillJson(); rebuild(running || state.auto); }, 220);
+  updateHash();
+}
+
+function buildPresetSelect() {
+  const sel = $('pg-preset'); sel.textContent = '';
+  PRESETS.forEach(p => { const o = document.createElement('option'); o.value = p.id; o.textContent = p.name; sel.appendChild(o); });
+  const oc = document.createElement('option'); oc.value = 'custom'; oc.textContent = 'Custom scene (JSON)'; sel.appendChild(oc);
+  sel.value = state.custom ? 'custom' : state.preset;
+  sel.addEventListener('change', () => {
+    if (sel.value === 'custom') { if (!state.custom) state.custom = geometryOf(makeScene(state)); $('pg-json-d').open = true; }
+    else {
+      state.custom = null; state.preset = sel.value; state.p = {};
+      const pr = presetById(state.preset), ps = pr.sim || {};   // a preset may ask for more wavelengths or a longer run
+      state.sim.points = ps.points || DEFAULT_SIM.points; state.sim.maxPs = ps.maxPs || DEFAULT_SIM.maxPs;
+    }
+    buildParams(); syncMaterials(); syncSim(); changed();
+  });
+}
+
+function decimals(step) { const s = String(step); return s.indexOf('.') < 0 ? 0 : s.length - s.indexOf('.') - 1; }
+function buildParams() {
+  const box = $('pg-params'); box.textContent = '';
+  if (state.custom) { $('pg-blurb').textContent = 'A scene of your own. Edit the structures, the source and the ports in the JSON panel and press Apply; the simulation settings below still apply.'; return; }
+  const pr = presetById(state.preset), vals = Object.assign(defaultParams(pr), state.p);
+  $('pg-blurb').textContent = pr.blurb;
+  pr.params.forEach(q => {
+    const f = document.createElement('div'); f.className = 'pg-field';
+    if (q.options) {
+      const lab = document.createElement('span'); lab.className = 'pg-lab'; lab.id = 'pg-pl-' + q.k; lab.textContent = q.label; f.appendChild(lab);
+      const sg = document.createElement('div'); sg.className = 'pg-seg'; sg.setAttribute('role', 'group'); sg.setAttribute('aria-labelledby', lab.id);
+      q.options.forEach((t, k) => {
+        const b = document.createElement('button'); b.type = 'button'; b.textContent = t; b.setAttribute('aria-pressed', vals[q.k] === k ? 'true' : 'false');
+        b.addEventListener('click', () => { state.p[q.k] = k; sg.querySelectorAll('button').forEach((x, m) => x.setAttribute('aria-pressed', m === k ? 'true' : 'false')); changed(); });
+        sg.appendChild(b);
+      });
+      f.appendChild(sg);
+    } else {
+      f.classList.add('pg-range');
+      const id = 'pg-p-' + q.k, lab = document.createElement('label'), out = document.createElement('output'), inp = document.createElement('input');
+      lab.htmlFor = id; lab.textContent = q.label + ' '; out.htmlFor = id;
+      const show = v => { out.textContent = (+v).toFixed(decimals(q.step)) + (q.unit ? ' ' + q.unit : ''); };
+      inp.type = 'range'; inp.id = id; inp.min = q.min; inp.max = q.max; inp.step = q.step; inp.value = vals[q.k];
+      show(vals[q.k]); lab.appendChild(out);
+      inp.addEventListener('input', () => { state.p[q.k] = +inp.value; show(inp.value); changed(); });
+      f.appendChild(lab); f.appendChild(inp);
+    }
+    box.appendChild(f);
+  });
+}
+
+function buildMaterials() {
+  ['core', 'clad'].forEach(kind => {
+    const sel = $('pg-' + kind + '-sel'), num = $('pg-' + kind);
+    sel.textContent = '';
+    MATERIALS[kind].forEach(m => { const o = document.createElement('option'); o.value = m[0]; o.textContent = m[1] + ' · ' + m[0]; sel.appendChild(o); });
+    const oc = document.createElement('option'); oc.value = 'custom'; oc.textContent = 'another index'; sel.appendChild(oc);
+    sel.addEventListener('change', () => { if (sel.value !== 'custom') { state[kind] = +sel.value; num.value = state[kind]; changed(); } else num.focus(); });
+    num.addEventListener('change', () => { const v = +num.value; if (!(v >= 1 && v <= 5)) { num.value = state[kind]; return; } state[kind] = v; syncMaterials(); changed(); });
+  });
+  syncMaterials();
+}
+function syncMaterials() {
+  ['core', 'clad'].forEach(kind => {
+    const sel = $('pg-' + kind + '-sel'), num = $('pg-' + kind), m = MATERIALS[kind].find(x => Math.abs(+x[0] - state[kind]) < 1e-9);
+    sel.value = m ? m[0] : 'custom'; num.value = state[kind];
+    sel.disabled = num.disabled = !!state.custom;
+  });
+}
+
+function seg(attr, get, set) {
+  document.querySelectorAll('[data-' + attr + ']').forEach(b => {
+    b.setAttribute('aria-pressed', String(b.dataset[attr]) === String(get()) ? 'true' : 'false');
+    if (!b._wired) { b._wired = true; b.addEventListener('click', () => { set(b.dataset[attr]); seg(attr, get, set); }); }
+  });
+}
+function syncSim() {
+  const s = state.sim;
+  $('pg-lmin').value = Math.round(1000 * s.lmin); $('pg-lmax').value = Math.round(1000 * s.lmax);
+  $('pg-points').value = String(s.points);
+  $('pg-N').value = s.N; $('pg-pml').value = s.pml; $('pg-courant').value = s.courant;
+  $('pg-decay').value = String(s.decayDb); $('pg-maxps').value = s.maxPs; $('pg-auto').checked = state.auto;
+  outputs();
+  seg('src', () => s.cw ? 'cw' : 'pulse', v => { s.cw = v === 'cw'; changed(); });
+  seg('eng', () => s.engine, v => { s.engine = v; changed(); });
+  seg('spd', () => state.speed, v => { state.speed = v; updateHash(); if (S) S.k = S.E.kind === 'gpu' ? 400 : 8; });
+}
+function outputs() {
+  const s = state.sim, G = S && S.G;
+  const nmax = state.custom ? (G ? G.nmax : state.core) : Math.max(state.core, state.clad), lc = (s.lmin + s.lmax) / 2;
+  $('pg-N-o').textContent = s.N + ' · Δx ' + (1000 * lc / (nmax * s.N)).toFixed(0) + ' nm';
+  $('pg-pml-o').textContent = s.pml + ' cells';
+  $('pg-courant-o').textContent = (+s.courant).toFixed(2);
+}
+function wireSim() {
+  const s = state.sim;
+  const num = (id, fn) => $(id).addEventListener('change', () => { fn(+$(id).value); syncSim(); changed(); });
+  num('pg-lmin', v => { if (v >= 400 && v <= 3000) s.lmin = v / 1000; if (s.lmin >= s.lmax) s.lmax = s.lmin + 0.01; });
+  num('pg-lmax', v => { if (v >= 400 && v <= 3000) s.lmax = v / 1000; if (s.lmax <= s.lmin) s.lmin = s.lmax - 0.01; });
+  num('pg-points', v => { s.points = v; });
+  num('pg-decay', v => { s.decayDb = v; });
+  num('pg-maxps', v => { if (v > 0) s.maxPs = Math.min(100, v); });
+  const rng = (id, fn) => $(id).addEventListener('input', () => { fn(+$(id).value); outputs(); changed(); });
+  rng('pg-N', v => { s.N = v; }); rng('pg-pml', v => { s.pml = v; }); rng('pg-courant', v => { s.courant = v; });
+  $('pg-auto').addEventListener('change', () => { state.auto = $('pg-auto').checked; updateHash(); });
+}
+
+// ---------------------------------------------------------------- the scene as JSON
+function geometryOf(sc) { return { size: sc.size, background: sc.background, structures: sc.structures, source: sc.source, ports: sc.ports }; }
+function fillJson() {
+  const ta = $('pg-json'); if (document.activeElement === ta) return;
+  try { ta.value = JSON.stringify(geometryOf(makeScene(state)), null, 1).replace(/\[\s+([-\d.e]+),\s+([-\d.e]+)\s+\]/g, '[$1, $2]'); } catch (e) { /* keep what is there */ }
+  $('pg-json-err').textContent = '';
+}
+function applyJson(text) {
+  const err = $('pg-json-err');
+  let o;
+  try { o = JSON.parse(text); } catch (e) { err.textContent = 'Not valid JSON: ' + e.message; return; }
+  if (!o || !Array.isArray(o.size) || !Array.isArray(o.structures) || !o.source || !Array.isArray(o.ports)) { err.textContent = 'The scene needs size, background, structures, source and ports.'; return; }
+  const geo = { size: o.size, background: +o.background || 1, structures: o.structures, source: o.source, ports: o.ports };
+  const s = state.sim;
+  if (o.wavelength) { if (o.wavelength.min) s.lmin = +o.wavelength.min; if (o.wavelength.max) s.lmax = +o.wavelength.max; if (o.wavelength.n) s.points = +o.wavelength.n; }
+  try { buildGrid(Object.assign({}, geo, { wavelength: { min: s.lmin, max: s.lmax, n: 3 }, grid: { cellsPerWavelength: Math.min(8, s.N) }, pml: s.pml, courant: s.courant })); }
+  catch (e) { err.textContent = e.message; return; }
+  err.textContent = '';
+  state.custom = geo; $('pg-preset').value = 'custom';
+  buildParams(); syncMaterials(); syncSim();
+  clearTimeout(pending); rebuild(true); updateHash();
+}
+
+// ---------------------------------------------------------------- sharing: the whole set-up in the link
+async function encodeState() {
+  const o = { v: 1, preset: state.preset, p: state.p, core: state.core, clad: state.clad, sim: state.sim, view: state.view, speed: state.speed, auto: state.auto };
+  if (state.custom) o.custom = state.custom;
+  const json = JSON.stringify(o);
+  try {
+    if (window.CompressionStream) {
+      const buf = await new Response(new Blob([json]).stream().pipeThrough(new CompressionStream('deflate-raw'))).arrayBuffer();
+      return 'z' + b64u(new Uint8Array(buf));
+    }
+  } catch (e) { /* fall back to plain */ }
+  return 'j' + b64u(new TextEncoder().encode(json));
+}
+async function decodeState(h) {
+  const kind = h[0], bytes = unb64u(h.slice(1));
+  let json;
+  if (kind === 'z') json = await new Response(new Blob([bytes]).stream().pipeThrough(new DecompressionStream('deflate-raw'))).text();
+  else if (kind === 'j') json = new TextDecoder().decode(bytes);
+  else return null;
+  return JSON.parse(json);
+}
+function b64u(u8) { let s = ''; for (let i = 0; i < u8.length; i++) s += String.fromCharCode(u8[i]); return btoa(s).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, ''); }
+function unb64u(s) { s = s.replace(/-/g, '+').replace(/_/g, '/'); while (s.length % 4) s += '='; const b = atob(s), u = new Uint8Array(b.length); for (let i = 0; i < b.length; i++) u[i] = b.charCodeAt(i); return u; }
+let hashT = 0;
+function updateHash() {
+  clearTimeout(hashT);
+  hashT = setTimeout(async () => { const h = await encodeState(); history.replaceState(null, '', '#' + h); }, 300);
+}
+async function readHash() {
+  const h = location.hash.slice(1);
+  if (!h) return;
+  try {
+    const o = await decodeState(h);
+    if (!o) return;
+    if (o.preset && PRESETS.some(p => p.id === o.preset)) state.preset = o.preset;
+    if (o.p && typeof o.p === 'object') Object.keys(o.p).forEach(k => { if (isFinite(+o.p[k])) state.p[k] = +o.p[k]; });
+    if (+o.core >= 1) state.core = +o.core; if (+o.clad >= 1) state.clad = +o.clad;
+    if (o.sim) Object.keys(DEFAULT_SIM).forEach(k => { if (o.sim[k] !== undefined) state.sim[k] = typeof DEFAULT_SIM[k] === 'number' ? +o.sim[k] : o.sim[k]; });
+    if (['hz', 'dft', 'eps'].includes(o.view)) state.view = o.view;
+    if (o.speed === 'slow') state.speed = 'slow';
+    if (o.auto === false) state.auto = false;
+    if (o.custom && Array.isArray(o.custom.structures)) state.custom = o.custom;
+  } catch (e) { toast('The link could not be read; starting from the default set-up.'); }
+}
+async function copyLink() {
+  const h = await encodeState(); history.replaceState(null, '', '#' + h);
+  try { await navigator.clipboard.writeText(location.href); toast('Link copied: it opens this exact set-up.'); }
+  catch (e) { toast('Copy the address bar: it holds this set-up.'); }
+}
+function saveFile(name, text, type) {
+  const a = document.createElement('a'), url = URL.createObjectURL(new Blob([text], { type }));
+  a.href = url; a.download = name; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(url), 1000);
+}
+
+// ---------------------------------------------------------------- theme
+function setThemeButton() {
+  const dark = document.documentElement.getAttribute('data-theme') === 'dark';
+  $('pg-theme').setAttribute('aria-label', dark ? 'Switch to light mode' : 'Switch to dark mode');
+}
+
+// ---------------------------------------------------------------- start-up
+async function init() {
+  await readHash();
+  buildPresetSelect(); buildParams(); buildMaterials(); wireSim(); syncSim(); fillJson();
+  seg('view', () => state.view, v => { state.view = v; updateHash(); if (S && v === 'dft' && !running && S.n) refreshFields(); else draw(); });
+  seg('spec', () => state.spec, v => { state.spec = v; TIPX = -1; drawSpec(); fillTable(); });
+  seg('db', () => state.db ? '1' : '0', v => { state.db = v === '1'; drawSpec(); });
+  $('pg-run').addEventListener('click', () => { if (running) pause(); else start(); });
+  $('pg-reset').addEventListener('click', () => { clearTimeout(pending); rebuild(false); });
+  $('pg-share').addEventListener('click', copyLink);
+  $('pg-csv').addEventListener('click', downloadCsv);
+  $('pg-theme').addEventListener('click', () => {
+    const t = document.documentElement.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+    document.documentElement.setAttribute('data-theme', t); try { localStorage.setItem('oph-theme', t); } catch (e) { /* private mode */ }
+    setThemeButton(); drawSpec(); fillTable(); drawMode();
+  });
+  setThemeButton();
+  $('pg-json-apply').addEventListener('click', () => applyJson($('pg-json').value));
+  $('pg-json-dl').addEventListener('click', () => saveFile((state.custom ? 'custom' : state.preset) + '-scene.json', $('pg-json').value, 'application/json'));
+  $('pg-json-file').addEventListener('change', ev => { const f = ev.target.files && ev.target.files[0]; if (!f) return; f.text().then(t => { $('pg-json').value = t; applyJson(t); }); ev.target.value = ''; });
+  $('pg-json-d').addEventListener('toggle', () => { if ($('pg-json-d').open) fillJson(); });
+  const fc = $('pg-field');
+  fc.addEventListener('pointermove', hover); fc.addEventListener('pointerleave', () => { $('pg-hover').hidden = true; });
+  const spc = $('pg-spec');
+  spc.addEventListener('pointermove', specPointer); spc.addEventListener('pointerleave', () => { TIPX = -1; drawSpec(); });
+  spc.addEventListener('focus', () => { if (S && S.spec && TIPX < 0) { TIPX = Math.floor(S.G.nf / 2); drawSpec(); } });
+  spc.addEventListener('blur', () => { TIPX = -1; drawSpec(); });
+  spc.addEventListener('keydown', ev => {
+    if (!S || !S.spec) return;
+    const nf = S.G.nf, st = ev.shiftKey ? 10 : 1;
+    if (ev.key === 'ArrowRight') TIPX = Math.min(nf - 1, (TIPX < 0 ? 0 : TIPX) + st); else if (ev.key === 'ArrowLeft') TIPX = Math.max(0, (TIPX < 0 ? nf - 1 : TIPX) - st); else return;
+    ev.preventDefault(); drawSpec();
+  });
+  const ro = new ResizeObserver(() => { draw(); drawSpec(); drawMode(); });
+  [$('pg-wrap'), $('pg-chart')].forEach(el => ro.observe(el));
+  document.addEventListener('keydown', ev => { if (ev.key === ' ' && ev.target === document.body) { ev.preventDefault(); if (running) pause(); else start(); } });
+  await rebuild(!RM);
+}
+async function refreshFields() { if (!S || !S.E || running) return; await S.E.run(new Float32Array(0), 0, 0, { hz: true, dft: true }); draw(); }
+
+init();

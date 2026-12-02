@@ -29,6 +29,7 @@
     <li><b>Turn off the PML.</b> The grid now ends in a metal wall: the wave comes back from the far end, the energy keeps climbing and the readings never settle. Turn it back on and vary its thickness: the guided wave’s far-end reflection is −49 dB with 4 cells, −74 dB with 6 and −90 dB with the default 12.</li>
     <li><b>Coarsen the grid.</b> In the straight guide, go from N = 12 to 6: n<sub>eff</sub> rises from 2.5115 to 2.5844, 3.7 % above the exact 2.492, so the wavelength in the guide shrinks from 617 to 600 nm (622 nm exact). In the bend at R = 1 µm the transmission moves from 88.4 % to 90.2 % (MEEP: 88.3 %). A ring resonance moves further: a pulse run puts it at 1585.8 nm with N = 12 and 1596.8 nm with N = 8.</li>
   </ol></div>
+  <p class="bd-caption">Want a bigger region, a device of your own or a whole spectrum from one run? Open the <a href="{{ '/playground/' | relative_url }}">Photonics Playground</a>: the same kind of solver, full screen, on your graphics card.</p>
   <div class="bd-check"><p class="bd-check-q"><span class="bd-check-h">Check yourself</span>You halve Δx (double N) to cut the grid error by four. For the same simulated time, how much more work is the 2D run?</p>
     <div class="bd-check-opts" role="group" aria-label="Answers">
       <button type="button" data-why="Only if Δt stayed the same, but the Courant limit ties Δt to Δx: halving Δx halves Δt, so the run also needs twice as many steps.">Four times: there are four times as many cells</button>

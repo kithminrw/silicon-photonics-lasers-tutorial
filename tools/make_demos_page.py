@@ -99,7 +99,10 @@ def main():
            f'All {total} demos of the tutorial on one page. Each runs in your browser with no installation, computes its '
            'pictures and numbers from a small model of the device, and reproduces the chapter\'s own numbers at its '
            'default settings. The link takes you to the demo inside its chapter, where the text explains what it shows.',
-           '{: .chapterlead }', '']
+           '{: .chapterlead }', '',
+           'To go beyond a demo, open the [Photonics Playground]({{ \'/playground/\' | relative_url }}): a full-screen 2D FDTD '
+           'solver on your graphics card, with bends, couplers, rings, MMIs, crossings, Bragg gratings, tapers and scenes of '
+           'your own, spectra from one pulse, and a link that shares the set-up.', '']
     for part, chs in parts:
         out += ['## ' + part.replace(' · ', ' · '), '']
         for title, perm, entries in chs:
