@@ -12,7 +12,8 @@ import { parseGds, flatten, layerTable, sceneFromLayers } from './pg-gds.js';
 import { TOOLS, scriptFor, colabUrl } from './pg-export.js';
 import { initEditor, editorDraw } from './pg-editor.js';
 import { initInv, redrawInv, invBusy } from './pg-invtab.js';
-import { initCirc, redrawCirc, circBusy } from './pg-circtab.js';
+import { initCirc, redrawCirc, circBusy, addActive } from './pg-circtab.js';
+import { initAct, redrawAct } from './pg-acttab.js';
 
 const $ = id => document.getElementById(id);
 const RM = !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
@@ -468,12 +469,12 @@ function changed() {
 }
 
 // ---------------------------------------------------------------- tabs: FDTD, 3D, Sweep, Mode solver, Python
-const TABS = ['fdtd', '3d', 'sweep', 'inv', 'circ', 'xsec', 'py'];
+const TABS = ['fdtd', '3d', 'sweep', 'inv', 'act', 'circ', 'xsec', 'py'];
 function currentTab() { const t = document.querySelector('.pg-tabs [aria-selected="true"]'); return t ? t.id.slice(5) : 'fdtd'; }
 function selectTab(id, focus) {
   TABS.forEach(t => { const b = $('pg-t-' + t), on = t === id; b.setAttribute('aria-selected', on ? 'true' : 'false'); b.tabIndex = on ? 0 : -1; $('pg-p-' + t).hidden = !on; });
   if (focus) $('pg-t-' + id).focus();
-  if (id === 'fdtd') { draw(); drawSpec(); } else if (id === '3d') redraw3D(); else if (id === 'inv') redrawInv(); else if (id === 'circ') redrawCirc(); else if (id === 'sweep') { refreshSweepControls(); drawSweep(); } else if (id === 'xsec') redrawPy();
+  if (id === 'fdtd') { draw(); drawSpec(); } else if (id === '3d') redraw3D(); else if (id === 'inv') redrawInv(); else if (id === 'circ') redrawCirc(); else if (id === 'act') redrawAct(); else if (id === 'sweep') { refreshSweepControls(); drawSweep(); } else if (id === 'xsec') redrawPy();
 }
 function wireTabs() {
   TABS.forEach((t, i) => {
@@ -773,6 +774,9 @@ async function init() {
   initInv(ctx);
   ctx.presetName = () => presetById(state.preset).name;
   initCirc(ctx);
+  // the Active devices tab hands a solved cross-section to the Circuits tab as a part
+  ctx.addActive = (data, L) => { selectTab('circ', true); addActive(data, L); };
+  initAct(ctx);
   seg('view', () => state.view, v => { state.view = v; updateHash(); if (S && v === 'dft' && !running && S.n) refreshFields(); else draw(); });
   seg('spec', () => state.spec, v => { state.spec = v; TIPX = -1; drawSpec(); fillTable(); });
   seg('db', () => state.db ? '1' : '0', v => { state.db = v === '1'; drawSpec(); });
@@ -783,7 +787,7 @@ async function init() {
   $('pg-theme').addEventListener('click', () => {
     const t = document.documentElement.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
     document.documentElement.setAttribute('data-theme', t); try { localStorage.setItem('oph-theme', t); } catch (e) { /* private mode */ }
-    setThemeButton(); drawSpec(); fillTable(); drawMode(); drawSweep(); redrawPy(); redraw3D(); redrawInv(); redrawCirc();
+    setThemeButton(); drawSpec(); fillTable(); drawMode(); drawSweep(); redrawPy(); redraw3D(); redrawInv(); redrawCirc(); redrawAct();
   });
   setThemeButton();
   $('pg-json-apply').addEventListener('click', () => applyJson($('pg-json').value));

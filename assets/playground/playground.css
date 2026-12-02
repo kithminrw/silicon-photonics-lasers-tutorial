@@ -242,3 +242,28 @@ details summary { cursor: pointer; font-weight: 600; color: var(--ink); font-siz
 .pg-goals { max-width: 560px; }
 .pg-goals input, .pg-goals select { font: 12px "IBM Plex Mono", monospace; padding: 2px 4px; min-height: 26px; background: var(--panel); color: var(--ink); border: 1px solid var(--line); border-radius: 4px; }
 .pg-goals input[type="number"] { width: 78px; }
+/* active devices: the cross-section picture, the bias slider; circuits: the drive slider and the eye */
+.pg-scope.pg-scope-x { height: 300px; }
+.pg-scope.pg-scope-e { height: 300px; }
+.pg-ctl[hidden], .pg-seg[hidden] { display: none; }
+#pg-ac-vwrap { display: flex; flex-direction: row; align-items: center; gap: 8px; margin-top: 8px; }
+#pg-ac-vwrap[hidden] { display: none; }
+#pg-ac-vwrap input[type="range"] { flex: 1 1 auto; min-width: 120px; }
+#pg-ac-vout { font: 12px "IBM Plex Mono", monospace; color: var(--ink); min-width: 4.5em; }
+.pg-ci-range { flex: 1 1 200px; min-width: 140px; max-width: 360px; }
+#pg-ac-na, #pg-ac-nd { width: 74px; }
+#pg-ey-table th { font-weight: 400; color: var(--muted); text-align: left; padding-right: 10px; }
+#pg-ey-table td { text-align: right; font-variant-numeric: tabular-nums; }
+@media (max-width: 720px) { .pg-scope.pg-scope-x, .pg-scope.pg-scope-e { height: 240px; } }
+/* circuits: the parts palette and the laser card */
+.pg-ci-pal { display: flex; flex-wrap: wrap; gap: 6px 6px; align-items: center; margin: 4px 0 10px; }
+.pg-ci-pal .pg-pal-g { font-size: 11.5px; color: var(--muted); margin: 0 2px 0 8px; }
+.pg-ci-pal .pg-pal-g:first-child { margin-left: 0; }
+.pg-chip { font: 12px "IBM Plex Sans", system-ui, sans-serif; padding: 3px 10px; min-height: 28px; border: 1px solid var(--line); border-radius: 14px; background: var(--panel); color: var(--ink); cursor: grab; }
+.pg-chip:hover { border-color: var(--accent, #2a7f7a); }
+.pg-chip:active { cursor: grabbing; }
+.pg-chip:focus-visible { outline: 2px solid var(--accent, #2a7f7a); outline-offset: 1px; }
+.pg-h4 { margin: 0 0 6px; font-size: 13px; font-weight: 600; color: var(--ink); }
+.pg-dl.pg-dl-2 { grid-template-columns: auto 1fr auto 1fr; margin-top: 10px; }
+@media (max-width: 720px) { .pg-dl.pg-dl-2 { grid-template-columns: auto 1fr; } }
+#pg-la-card[hidden] { display: none; }

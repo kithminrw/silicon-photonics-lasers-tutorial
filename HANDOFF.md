@@ -131,6 +131,55 @@
 > against their closed forms to 1e-12; ring FSR 9.16 nm against λ²/(n_g L) 9.14 nm; the MMI preset measured from
 > the FDTD tab is reciprocal to 0.001 and gives −3.15 dB to the upper port and −42.25 dB back, as the FDTD tab's
 > own run (−3.15 dB, −42.24 dB). Not in the share link yet: the circuit and the inverse-design set-up.
+> **Phase 5 (2 Dec 2026): active devices and lasers.** Mode solver (`pg-fde.js`): full-vector finite differences on a
+> Yee grid (β² E_t = P Q E_t), non-uniform grid with every material edge on a line, per-component cell averages
+> (harmonic across an interface), diagonal anisotropy; TE0 by inverse iteration on a banded LU (shift from the slab
+> index); mirror-symmetric guides solved on x ≥ 0 behind an electric wall. 500 × 220 nm strip: n_eff 2.4452, n_g 4.183
+> (femwell 2.4458, 4.184); rib 2.5674 (femwell 2.5679); about 0.3 s. Perturbation Δn_eff = ∫ Δε |E|² / (2 Re ∫ E × H*),
+> through the exact linearisation of the cell averages: Si index + 1e-3 against a re-solve 1.06547 vs 1.06556; the
+> geometric n_g from it equals a finite difference in λ (4.0515). With dn/dT Si 1.86e-4, SiO₂ 1.0e-5 the rib gives
+> 1.889e-4 /K and the strip 2.006e-4, the book's 1.89 and 2.0 (so those were the coefficients the book used).
+> `pg-active.js` (run in `pg-active-worker.js`): heat equation by cell-centred finite volumes (banded Cholesky; implicit
+> Euler with the step doubling every 6 steps from 1 ns); Poisson in the silicon with Boltzmann carriers whose
+> quasi-Fermi levels are their contacts' (Newton, log-damped, bias stepped by 0.25 V), Soref–Bennett at 1550 nm;
+> Laplace with x-cut LN's ε (27.9 across, 44.3 vertical) for Pockels. Checks against the chapters: plain TiN heater
+> P_π 25.5 mW, 10–90 % 17.6 µs, ΔT·L 4.10 K·mm, 13.7 K at 300 µm, crosstalk 37 / 8 % at 5 / 10 µm (Table 18.1:
+> 26.0 mW, 17 µs, 4.1, 13.7, 37 / 9). Trenched: G′ 3.976 vs 3.994, rise 1.81/10.2/23.0 µs vs 1.82/10.2/22.9.
+> **Book issue found:** Table 18.1's scikit-fem G′ is 2–6 % high because its mesh grows to 3 µm elements a few
+> micrometres from the waveguide. Re-running `figsrc/ch18_heater.py` with finer meshes (max element 3 → 0.3 µm) moves
+> plain TiN 6.37 → 6.245, undercut 1.107 → 1.050 and doped 5.40 → 5.262 W/(m·K), towards this solver's converged
+> 6.234 / 1.031 (so P_π 26.0 → ~25.6, 4.5 → ~4.3, 22.1 → ~21.6 mW). Not changed in the book yet. PN, 5e17 lateral:
+> V_bi 0.917 V, V_πL at 2 V 1.361 V·cm (book 1.37), 13.3 dB/cm (13), 0.188 fF/µm at 2 V (0.19). **Second book
+> issue:** `figsrc/ch19_pn.py` bins femwell's perturbation weights on mesh-element centroids into 20 nm bins, and
+> they scatter ±15 % from bin to bin (2.12 vs 2.78 at x = −0.07 µm, where this solver is smooth). The 2 V figures
+> survive (5e17 1.37 vs 1.36; 1e18 1.13 vs 1.11), but 2e17 at 2 V is 2.05 in the book against 1.89 here, and the
+> high-bias end of Figure 19.3 is off by up to 8 % (5e17 at 4 V: 1.73 vs 1.59). The depletion approximation with
+> this solver's own weights agrees with the Poisson solution to 1–3 %, so the scatter is the binning, not the
+> physics. Not changed in the book yet. TFLN (BOX 2 µm, vertical walls, one GS gap of 5 µm): Γ 0.524, 0.50 V/g at
+> the ridge centre, V_πL 4.90 V·cm one arm (the book assumes Γ = 0.5 → 5.1; its field picture with sloped walls and
+> GSG gives 0.56). The tab (`pg-acttab.js`): cross-section picture (temperature, carriers with the depletion gap,
+> field, or the mode), phase and second charts, numbers with the matching table's values, CSV, and "Use in the
+> Circuits tab". Circuits: `act` parts (Δn_eff table against the drive, or π P/P_π for heaters, and loss) with a drive
+> slider that re-solves live; a parts palette (drag onto the schematic or press); presets for a heater-tuned MZI
+> (FSR 12.34 nm) and ring (9.79 nm, half an FSR at P_π), a 3 mm push-pull Si MZM, a 7.2 µm PN ring modulator (Q_L
+> 9834, 19.6 pm/V) and a 1 cm TFLN MZM. Time domain (`simulate` in `pg-circuit.js`): waveguides and active sections
+> are delay lines (n_g L / c, linearly interpolated) with their exact phase at the laser line; the instant parts are
+> one precomputed matrix; drive through a single pole. Checks: with the drive held, six presets settle to the
+> frequency-domain answer to 6 digits; the Chapter 20 reference ring (Q_i 15 000, Q_L 8000, 50 pm/V, laser 109 pm
+> blue) gives edges of 5.69 ps / 42 % and 11.31 ps / 6 % (coupled-mode theory: 5.8 / 42 %, 11.4 / 6 %); Worked
+> Example 20.1's MZM 6.35 dB static, 6.17 dB with a 30 GHz drive, IL 6.29 dB (book 6.3, 6.1, 6.3). Lasers (`gain`,
+> `mirror`, `facet`, `dbr` parts; `laserAnalysis`): the rest of the circuit seen from the gain section's ports is a
+> 2 × 2 matrix E(λ); modes where an eigenvalue of J E times e^{−iφ_gain} is real and positive, threshold single-pass
+> gain 1/|μ|²; the mode needing the fewest carriers (parabolic gain 70 nm either side of 1550) lases; rate equations
+> of `figsrc/ch2x_lasers.py` (β 1e-4, ε 2e-17) for the L–I; the eigenvector gives each pin's share; side modes from
+> the multimode steady state. Worked Example 24.1 as a circuit: Γg_th 43.49 /cm, N_th 3.242e18, I_th 19.21 mA, 0.2096
+> W/A per facet, 6.40 mW at 50 mA, 38 nW per facet at 5 mA (book 43.5, 3.24e18, 19, 0.21, about 6.5, 39 nW). The
+> Vernier ECL (rings trimmed to 9.988 and 10.997 µm so both resonate at 1550 nm; FSRs 9.16 / 8.32 nm): lases at
+> 1549.98 nm, I_th 27.5 mA, SMSR 43 dB, and hops by about 9 nm every 4.0 mW on ring 2's strip heater (P_π 19.7 mW
+> from this solver; the book's 4.6 mW used the rib heater's 26 mW). The Bragg ECL hops by one 0.36 nm mode every
+> 20 mW of phase heater (P_π: a round trip passes it twice). Laser analysis 50–180 ms. Not done: the time domain
+> treats a gain section as passive (transparent), and share links still do not save circuits.
+
 
 > **Out of date in places.** These working notes were last written on 18 Nov 2026. On 19 Nov a new Part VII
 > (Design, Simulation and Layout, Ch 29–34) was added and the later chapters renumbered (Fabrication 35, Testing 36,

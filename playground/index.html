@@ -11,7 +11,7 @@ description: A full-screen 2D and 3D FDTD playground for integrated photonics th
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Photonics Playground · Open-Photonics</title>
-<meta name="description" content="Simulate bends, couplers, rings, MMIs, crossings, Bragg gratings and tapers with a live 2D FDTD solver, and in full 3D, in your browser; draw your own layouts, let inverse design shape a device, and wire devices into circuits.">
+<meta name="description" content="Simulate bends, couplers, rings, MMIs, crossings, Bragg gratings and tapers with a live 2D FDTD solver, and in full 3D, in your browser; draw your own layouts, let inverse design shape a device, solve heaters, PN junctions and Pockels electrodes, and wire it all into circuits: modulators with eye diagrams, and lasers.">
 <link rel="icon" href="../favicon.ico">
 <script>
   // the site's light/dark choice (shared with the tutorial pages), else the system setting
@@ -49,6 +49,7 @@ description: A full-screen 2D and 3D FDTD playground for integrated photonics th
       <button type="button" role="tab" id="pg-t-3d" aria-controls="pg-p-3d" aria-selected="false" tabindex="-1">3D</button>
       <button type="button" role="tab" id="pg-t-sweep" aria-controls="pg-p-sweep" aria-selected="false" tabindex="-1">Sweep</button>
       <button type="button" role="tab" id="pg-t-inv" aria-controls="pg-p-inv" aria-selected="false" tabindex="-1">Inverse design</button>
+      <button type="button" role="tab" id="pg-t-act" aria-controls="pg-p-act" aria-selected="false" tabindex="-1">Active devices</button>
       <button type="button" role="tab" id="pg-t-circ" aria-controls="pg-p-circ" aria-selected="false" tabindex="-1">Circuits</button>
       <button type="button" role="tab" id="pg-t-xsec" aria-controls="pg-p-xsec" aria-selected="false" tabindex="-1">Mode solver</button>
       <button type="button" role="tab" id="pg-t-py" aria-controls="pg-p-py" aria-selected="false" tabindex="-1">Python</button>
@@ -159,13 +160,60 @@ description: A full-screen 2D and 3D FDTD playground for integrated photonics th
       </div>
     </div>
 
+    <div class="pg-panel pg-scroll" id="pg-p-act" role="tabpanel" aria-labelledby="pg-t-act" hidden>
+      <p class="pg-note">A waveguide’s cross-section with something that changes its index: a heater (the heat equation, steady and after a step of power), a PN junction (Poisson’s equation for the carriers, then the Soref–Bennett relations) or Pockels electrodes on thin-film lithium niobate (the electric field in the anisotropic crystal). Each is weighted by the waveguide’s own mode, found by a full-vector mode solver, so the result is the change of n<sub>eff</sub>: the phase and loss against the drive, ready to use as a part in the Circuits tab. The models are those of Chapters 18 and 19.</p>
+      <div class="pg-ctl">
+        <div class="pg-field"><label for="pg-ac-eff">effect</label><select id="pg-ac-eff"><option value="heater">Heater (thermo-optic)</option><option value="pn">PN junction (carrier depletion)</option><option value="eo">Pockels electrodes (LiNbO₃)</option></select></div>
+        <div class="pg-field"><label for="pg-ac-pf">waveguide</label><select id="pg-ac-pf"></select></div>
+        <div class="pg-field pg-num"><label for="pg-ac-w">width (µm)</label><input id="pg-ac-w" type="number" min="0.25" max="3" step="0.01" value="0.5"></div>
+        <div class="pg-field pg-num"><label for="pg-ac-lam">λ (nm)</label><input id="pg-ac-lam" type="number" min="1200" max="2000" step="1" value="1550"></div>
+        <div class="pg-field pg-num"><label for="pg-ac-L">length (µm)</label><input id="pg-ac-L" type="number" min="1" max="100000" step="any" value="300"></div>
+      </div>
+      <div class="pg-ctl" id="pg-ac-heat">
+        <div class="pg-field"><label for="pg-ac-ht">heater</label><select id="pg-ac-ht"><option value="metal">TiN strip above</option><option value="doped">doped silicon (rib and slab)</option></select></div>
+        <div class="pg-field pg-num"><label for="pg-ac-hw">TiN width (µm)</label><input id="pg-ac-hw" type="number" min="0.5" max="6" step="0.1" value="2"></div>
+        <div class="pg-field pg-num"><label for="pg-ac-hh">above the silicon (µm)</label><input id="pg-ac-hh" type="number" min="0.3" max="3" step="0.01" value="1.68"></div>
+        <div class="pg-field"><label for="pg-ac-iso">isolation</label><select id="pg-ac-iso"><option value="none">none</option><option value="trench">deep trenches</option><option value="undercut">substrate undercut</option></select></div>
+        <div class="pg-field pg-num"><label for="pg-ac-td">trenches at (µm)</label><input id="pg-ac-td" type="number" min="1" max="10" step="0.1" value="3"></div>
+      </div>
+      <div class="pg-ctl" id="pg-ac-pn" hidden>
+        <div class="pg-field"><label for="pg-ac-js">junction</label><select id="pg-ac-js"><option value="lateral">lateral</option><option value="L">L-shaped (n under part of the rib)</option></select></div>
+        <div class="pg-field pg-num"><label for="pg-ac-na">acceptors (cm⁻³)</label><input id="pg-ac-na" type="text" inputmode="decimal" size="7" value="5e17"></div>
+        <div class="pg-field pg-num"><label for="pg-ac-nd">donors (cm⁻³)</label><input id="pg-ac-nd" type="text" inputmode="decimal" size="7" value="5e17"></div>
+        <div class="pg-field pg-num"><label for="pg-ac-xj">junction offset (nm)</label><input id="pg-ac-xj" type="number" min="-200" max="200" step="5" value="0"></div>
+        <div class="pg-field pg-num"><label for="pg-ac-xc">contacts at (µm)</label><input id="pg-ac-xc" type="number" min="0.5" max="3" step="0.05" value="1.2"></div>
+        <div class="pg-field pg-num"><label for="pg-ac-vm">up to (V reverse)</label><input id="pg-ac-vm" type="number" min="1" max="8" step="0.25" value="4"></div>
+      </div>
+      <div class="pg-ctl" id="pg-ac-eo" hidden>
+        <div class="pg-field pg-num"><label for="pg-ac-gap">electrode gap (µm)</label><input id="pg-ac-gap" type="number" min="2" max="15" step="0.1" value="5"></div>
+        <div class="pg-field pg-num"><label for="pg-ac-r33">r₃₃ (pm/V)</label><input id="pg-ac-r33" type="number" min="1" max="1000" step="0.1" value="30.9"></div>
+        <div class="pg-field"><label for="pg-ac-pp">arms</label><select id="pg-ac-pp"><option value="0">one arm</option><option value="1">push-pull (two arms, opposite fields)</option></select></div>
+      </div>
+      <div class="pg-btnrow"><button type="button" id="pg-ac-run" class="pg-btn pg-primary">Solve</button><button type="button" id="pg-ac-send" class="pg-btn" disabled>Use in the Circuits tab</button><button type="button" id="pg-ac-csv" class="pg-btn" disabled>CSV</button></div>
+      <p class="pg-status" id="pg-ac-status" aria-live="polite"></p>
+      <div class="pg-grid2">
+        <section class="pg-card"><div class="pg-card-h"><h3 id="pg-ac-map-h">Cross-section</h3>
+          <div class="pg-seg pg-small" role="group" aria-label="Picture"><button type="button" data-acm="effect" aria-pressed="true" id="pg-ac-m1">Effect</button><button type="button" data-acm="mode" aria-pressed="false">Mode</button></div></div>
+          <div class="pg-scope pg-scope-x"><canvas id="pg-ac-map" role="img" aria-label="Cross-section"></canvas><div class="pg-tip" id="pg-ac-mtip" hidden></div></div>
+          <div class="pg-field pg-inline" id="pg-ac-vwrap" hidden><label for="pg-ac-v">bias</label><input type="range" id="pg-ac-v" min="0" max="4" step="0.25" value="0"><output id="pg-ac-vout" for="pg-ac-v">0 V</output></div>
+          <p class="pg-note" id="pg-ac-map-note"></p></section>
+        <section class="pg-card"><h3>Numbers</h3><dl class="pg-dl" id="pg-ac-dl"></dl><p class="pg-note" id="pg-ac-cmp"></p></section>
+        <section class="pg-card"><h3 id="pg-ac-c1-h">Phase against the drive</h3>
+          <div class="pg-chart"><canvas id="pg-ac-c1" tabindex="0" aria-label="Phase against the drive. Use the arrow keys to read values."></canvas><div class="pg-tip" id="pg-ac-t1" hidden></div></div>
+          <ul class="pg-legend" id="pg-ac-l1"></ul></section>
+        <section class="pg-card"><div class="pg-card-h"><h3 id="pg-ac-c2-h">–</h3><div class="pg-seg pg-small" role="group" aria-label="Second chart" id="pg-ac-c2seg"></div></div>
+          <div class="pg-chart"><canvas id="pg-ac-c2" tabindex="0" aria-label="Second chart. Use the arrow keys to read values."></canvas><div class="pg-tip" id="pg-ac-t2" hidden></div></div>
+          <ul class="pg-legend" id="pg-ac-l2"></ul></section>
+      </div>
+    </div>
+
     <div class="pg-panel pg-scroll" id="pg-p-circ" role="tabpanel" aria-labelledby="pg-t-circ" hidden>
-      <p class="pg-note">Wire parts into a circuit and read its spectrum at once. Every part is an S-matrix: a waveguide (its length, effective and group index, loss), a directional coupler, a Y-branch, a phase shifter, a grating coupler, or the device in the FDTD tab, measured by one run from each of its ports. Drag a part to move it; drag from one port (a white dot) to another to join them; double-click a part to mirror it; Delete removes what is chosen. Ports left unjoined absorb; pins are the circuit’s inputs and outputs.</p>
+      <p class="pg-note">Wire parts into a circuit and read its spectrum at once. Every part is an S-matrix: waveguides, couplers, Y-branches, phase shifters, grating couplers, Bragg gratings, heaters, PN and Pockels phase shifters (from the Active devices tab), gain sections and mirrors for lasers, or the device in the FDTD tab, measured by one run from each of its ports. Drag parts in from the palette; drag a part to move it; drag from one port (a white dot) to another to join them; double-click a part to mirror it; Delete removes what is chosen. Ports left unjoined absorb; pins are the circuit’s inputs and outputs.</p>
       <div class="pg-ctl">
         <div class="pg-field"><label for="pg-ci-preset">circuit</label><select id="pg-ci-preset"></select></div>
-        <div class="pg-field"><label for="pg-ci-type">part</label><select id="pg-ci-type"></select></div>
-        <div class="pg-btnrow"><button type="button" id="pg-ci-add" class="pg-btn">Add the part</button><button type="button" id="pg-ci-fdtd" class="pg-btn">Add the FDTD device</button><button type="button" id="pg-ci-json" class="pg-btn">Netlist (JSON)</button></div>
+        <div class="pg-btnrow"><button type="button" id="pg-ci-fdtd" class="pg-btn">Add the FDTD device</button><button type="button" id="pg-ci-json" class="pg-btn">Netlist (JSON)</button></div>
       </div>
+      <div class="pg-ci-pal" id="pg-ci-pal" aria-label="Parts: drag one onto the schematic, or press it to add it"></div>
       <p class="pg-note" id="pg-ci-about"></p>
       <section class="pg-card"><h3>Schematic</h3>
         <div class="pg-scope pg-scope-c" id="pg-ci-wrap"><canvas id="pg-ci-cv" tabindex="0" role="img" aria-label="Circuit schematic" style="touch-action: none"></canvas></div>
@@ -186,6 +234,34 @@ description: A full-screen 2D and 3D FDTD playground for integrated photonics th
           <table class="pg-table" id="pg-ci-table"><caption class="pg-vh">Power into each pin: at the middle wavelength, the highest and the lowest across the range</caption>
             <thead><tr><th scope="col">into</th><th scope="col">at <span id="pg-ci-mid">–</span> nm</th><th scope="col">highest (nm)</th><th scope="col">lowest (nm)</th></tr></thead><tbody></tbody></table></section>
       </div>
+      <section class="pg-card" id="pg-la-card" hidden><div class="pg-card-h"><h3>Laser</h3><div class="pg-field pg-inline"><label for="pg-la-pin">output</label><select id="pg-la-pin"></select></div></div>
+        <p class="pg-note">The circuit has a gain section, so it can lase. Seen from that section, the rest of the circuit returns some of the light it sends out: each wavelength at which the returning light is back in phase is a cavity mode, needing a certain gain to make up its losses. The mode that needs the fewest carriers, under the curved gain spectrum, lases; above threshold the rate equations of Chapter 24 give its power, and the mode’s own field how much leaves through each pin. Change the current, the heaters or anything else and it is found again.</p>
+        <p class="pg-status" id="pg-la-status" aria-live="polite"></p>
+        <div class="pg-grid2">
+          <div><div class="pg-card-h"><h4 class="pg-h4" id="pg-la-mh">Cavity modes</h4><div class="pg-seg pg-small" role="group" aria-label="Modes chart"><button type="button" data-lav="th" aria-pressed="true">Threshold</button><button type="button" data-lav="sp" aria-pressed="false">Spectrum</button></div></div>
+            <div class="pg-chart"><canvas id="pg-la-modes" role="img" aria-label="Cavity modes"></canvas><div class="pg-tip" id="pg-la-mtip" hidden></div></div><p class="pg-note" id="pg-la-mnote"></p></div>
+          <div><h4 class="pg-h4">Output against current</h4>
+            <div class="pg-chart"><canvas id="pg-la-li" tabindex="0" aria-label="Output power against current. Use the arrow keys to read values."></canvas><div class="pg-tip" id="pg-la-ltip" hidden></div></div><ul class="pg-legend" id="pg-la-leg"></ul></div>
+        </div>
+        <dl class="pg-dl pg-dl-2" id="pg-la-dl"></dl></section>
+      <section class="pg-card"><h3>Eye diagram</h3>
+        <p class="pg-note">A CW laser into the chosen pin, and a data signal on an active part: the circuit is run in time, every waveguide a delay line and every other part acting at once, so a ring rings and a long modulator’s arms delay. The part’s own drive (above) is the bias; the signal swings around it through a single-pole drive bandwidth.</p>
+        <div class="pg-ctl">
+          <div class="pg-field"><label for="pg-ey-mod">modulate</label><select id="pg-ey-mod"></select></div>
+          <div class="pg-field"><label for="pg-ey-pp">push-pull</label><select id="pg-ey-pp"></select></div>
+          <div class="pg-field"><label for="pg-ey-fmt">format</label><select id="pg-ey-fmt"><option value="nrz">NRZ</option><option value="pam4">PAM4</option></select></div>
+          <div class="pg-field pg-num"><label for="pg-ey-rate">bit rate (Gb/s)</label><input id="pg-ey-rate" type="number" value="50" min="0.001" max="800" step="any"></div>
+          <div class="pg-field pg-num"><label for="pg-ey-sw">swing, peak to peak</label><input id="pg-ey-sw" type="number" value="2" step="any"></div>
+          <div class="pg-field pg-num"><label for="pg-ey-bw">drive bandwidth (GHz)</label><input id="pg-ey-bw" type="number" value="30" min="0" step="any"></div>
+          <div class="pg-field pg-num"><label for="pg-ey-lam">laser λ (nm)</label><input id="pg-ey-lam" type="number" value="1550" step="any"></div>
+          <div class="pg-field"><label for="pg-ey-to">output</label><select id="pg-ey-to"></select></div>
+          <div class="pg-btnrow"><button type="button" id="pg-ey-steep" class="pg-btn">Steepest point</button><button type="button" id="pg-ey-run" class="pg-btn pg-primary">Run the eye</button></div>
+        </div>
+        <p class="pg-status" id="pg-ey-status" aria-live="polite"></p>
+        <div class="pg-grid2">
+          <div class="pg-scope pg-scope-e"><canvas id="pg-ey-cv" role="img" aria-label="Eye diagram: not run yet"></canvas><div class="pg-tip" id="pg-ey-tip" hidden></div></div>
+          <table class="pg-table" id="pg-ey-table"><caption class="pg-vh">Numbers from the eye</caption><tbody></tbody></table>
+        </div></section>
     </div>
 
     <div class="pg-panel pg-scroll" id="pg-p-sweep" role="tabpanel" aria-labelledby="pg-t-sweep" hidden>
@@ -379,6 +455,7 @@ description: A full-screen 2D and 3D FDTD playground for integrated photonics th
       <p>With a layer stack, the 2D indices come from the stack by the effective-index method at every wavelength, and the FDTD follows that dispersion with a fitted Lorentz model, so group index and ring spacing come out close to the 3D values. The Mode solver tab solves the real 3D cross-section with femwell (it reproduces the book’s 2.446 and 4.18 for the 500 × 220 nm strip); the Python tab scripts all of it.</p>
       <p>The 3D tab runs the same device in a full-vector 3D FDTD on the layer stack, a few million cells at most, with a normalization run so that transmission and reflection are exact fractions; turn the device in 3D with the field glowing through it, and set the result beside the 2D model’s to see what the effective-index method misses.</p>
       <p>Edit layout draws and reshapes the device with the mouse. Inverse design shapes a region by the adjoint method (two runs a step, whatever the number of cells) and hands the result back as polygons or GDS. Circuits wires parts, or the device measured here, into rings, Mach–Zehnders and filters, solved at thousands of wavelengths at once.</p>
+      <p>Active devices solves a waveguide’s cross-section with a heater, a PN junction or Pockels electrodes (heat, carriers or field, weighted by the mode of a full-vector mode solver) and makes it a part for Circuits, where a slider tunes it, a time-domain run draws its eye diagram, and a gain section with mirrors makes a laser: Fabry–Pérot, Bragg-grating or Vernier-ring external cavity, with its lasing mode, threshold, L–I curve and side-mode suppression. The models are those of <a href="../part-5/ch18/">Chapters 18</a>–<a href="../part-5/ch20/">20</a>, <a href="../part-6/ch24/">24</a> and <a href="../part-6/ch26/">26</a>.</p>
       <p>How it works is in <a href="../part-8/ch33/">Chapter 33, How photonic simulators work</a>; the waveguides in <a href="../part-2/ch06/">Chapter 6</a>. For large 3D work use MEEP, Tidy3D or fdtdx (see <a href="../appendices/d/">Appendix D</a>).</p>
     </section>
   </aside>

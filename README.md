@@ -38,7 +38,13 @@ across the **Si, SiN, thin-film LiNbO₃ (TFLN), BaTiO₃ (BTO) and InP** platfo
   zoom, and sets the result beside the 2D model's. A layout editor draws and reshapes devices with the mouse; an
   inverse-design tab shapes a region by the adjoint method (a 2 × 2 µm bend to 93 %, a TE0-to-TE1 converter to 98 %,
   a 1310/1550 nm splitter to 94 % in under a minute on the GPU) and exports GDS; and a circuits tab wires compact
-  models, or the FDTD device's measured S-matrix, into rings, Mach–Zehnders and lattice filters.
+  models, or the FDTD device's measured S-matrix, into rings, Mach–Zehnders and lattice filters. An active-devices
+  tab solves a waveguide cross-section with a heater (heat equation, steady and in time), a PN junction (Poisson's
+  equation and Soref–Bennett) or Pockels electrodes on thin-film LiNbO₃, weighted by a full-vector mode solver
+  (femwell's 500 × 220 nm strip to 0.02 %), and turns it into a circuit part: drag heaters, PN and Pockels phase
+  shifters, gain sections and mirrors from a palette, tune them with sliders, run a modulator's eye diagram in the
+  time domain, or build a laser (Fabry–Pérot, Bragg or Vernier-ring external cavity) and get its lasing mode,
+  threshold, L–I curve and side-mode suppression from the rate equations of Chapter 24.
 - **Real devices in 3D.** Devices from open process design kits (SiEPIC EBeam, CORNERSTONE, Luxtelligence
   TFLN) extruded from their layouts with their PDK layer stacks, which you can rotate, slice by layer
   and stretch vertically, with credit to the people who designed them. Generic concept models of the
@@ -113,7 +119,9 @@ assets/playground/                    its code: pg-core.js (2D FDTD, dispersion,
                                       its WebGPU engine, its tab and the three.js view), pg-materials.js (Sellmeier library,
                                       slab solver, layer stacks), pg-presets.js (the devices), pg-editor.js (layout editor),
                                       pg-inverse.js / pg-invtab.js (adjoint inverse design), pg-circuit.js / pg-circtab.js
-                                      (circuits), pg-headless.js, pg-sweep.js, pg-chart.js, pg-py.js and pg-py-worker.js
+                                      (circuits, eye diagrams, lasers), pg-fde.js (full-vector mode solver), pg-active.js /
+                                      pg-active-worker.js / pg-acttab.js (heat, carrier and Pockels cross-sections and their
+                                      tab), pg-headless.js, pg-sweep.js, pg-chart.js, pg-py.js and pg-py-worker.js
                                       (Pyodide + femwell), pg-gds.js (GDSII import and export), pg-export.js, pg-app.js (the
                                       page), playground.css
 assets/playground/export/             Python converters from a playground scene to MEEP, beamz and Tidy3D
