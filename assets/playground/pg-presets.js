@@ -1,6 +1,7 @@
 // Photonics Playground: the devices. Each preset turns a few parameters (µm) and the two indices into a scene: the
 // structures, the mode source and the ports. Everything is 2D: the core index stands for the slab's effective index
 // (2.848 is the TE-like index of a 220 nm silicon slab, Chapter 6), so the numbers are a 2D model of the real chip.
+import { PLATFORMS, platformIndices, platformMaterials } from './pg-materials.js';
 
 const box = (x0, x1, y0, y1, n) => ({ type: 'box', center: [(x0 + x1) / 2, (y0 + y1) / 2], size: [x1 - x0, y1 - y0], n });
 const wgx = (x0, x1, y, w, n) => box(x0, x1, y - w / 2, y + w / 2, n);
@@ -41,7 +42,7 @@ export const PRESETS = [
     },
     reference(p, nc, nb, lo, hi) {
       const key = (Math.round(p.R * 4) / 4).toFixed(2);
-      if (Math.abs(p.w - 0.5) > 1e-9 || Math.abs(nc - 2.848) > 1e-6 || Math.abs(nb - 1.444) > 1e-6 || Math.abs(p.R - +key) > 1e-9 || !(lo <= 1.55 && hi >= 1.55) || !MEEP_BEND[key]) return null;
+      if (typeof nc !== 'number' || typeof nb !== 'number' || Math.abs(p.w - 0.5) > 1e-9 || Math.abs(nc - 2.848) > 1e-6 || Math.abs(nb - 1.444) > 1e-6 || Math.abs(p.R - +key) > 1e-9 || !(lo <= 1.55 && hi >= 1.55) || !MEEP_BEND[key]) return null;
       return { lam: 1.55, port: 'out', total: MEEP_BEND[key], text: 'Converged MEEP 2D run of this bend: ' + (100 * MEEP_BEND[key]).toFixed(1) + ' % of the power reaches the output at 1550 nm (all modes).' };
     }
   },
@@ -144,12 +145,32 @@ export function presetById(id) { return PRESETS.find(p => p.id === id) || PRESET
 
 export function defaultParams(pr) { const o = {}; pr.params.forEach(q => { o[q.k] = q.value; }); return o; }
 
-// the full scene: geometry from the preset (or a custom scene) plus the simulation settings
+export const DEFAULT_STACK = { id: 'soi', t: 0.22, slab: 0, disp: true };
+
+// the platform's layer stack with the user's thicknesses
+export function stackOf(st) {
+  const pf = Object.assign({}, PLATFORMS.find(p => p.id === st.id) || PLATFORMS[0]);
+  if (st.t > 0) pf.t = st.t;
+  if (st.slab >= 0) pf.slab = Math.min(st.slab, pf.t - 0.01);
+  return pf;
+}
+
+// the full scene: geometry from the preset (or a custom scene) plus the simulation settings. With a layer stack the core
+// and the region beside it are the stack's effective indices, tabulated over the band (dispersive) or at its centre.
 export function makeScene(state) {
   const s = state.sim;
   let geo;
   if (state.custom) geo = state.custom;
-  else { const pr = presetById(state.preset); geo = pr.build(Object.assign(defaultParams(pr), state.p), +state.core, +state.clad); }
+  else {
+    const pr = presetById(state.preset), p = Object.assign(defaultParams(pr), state.p);
+    if (state.mat === 'stack') {
+      const pf = stackOf(state.stack), lc = (s.lmin + s.lmax) / 2;
+      let materials;
+      if (state.stack.disp && !s.cw) materials = platformMaterials(pf, s.lmin, s.lmax, 11);
+      else { const r = platformIndices(pf, lc); materials = { core: { n: +r.core.toFixed(6) }, side: { n: +r.side.toFixed(6) } }; }
+      geo = Object.assign(pr.build(p, 'core', 'side'), { materials });
+    } else geo = pr.build(p, +state.core, +state.clad);
+  }
   return Object.assign({}, geo, {
     wavelength: { min: s.lmin, max: s.lmax, n: s.points },
     grid: { cellsPerWavelength: s.N }, pml: s.pml, courant: s.courant,

@@ -28,7 +28,9 @@ across the **Si, SiN, thin-film LiNbO₃ (TFLN), BaTiO₃ (BTO) and InP** platfo
   is a full-screen 2D FDTD solver that runs on the graphics card through WebGPU (or on the CPU): bends, directional
   couplers, rings, MMIs, Y-branches, crossings, Bragg gratings, tapers and scenes of your own written as JSON, with a
   one-way mode source, port monitors that split the power into the guide's modes, a whole spectrum from one pulse,
-  and the set-up shared as a link. It reproduces converged MEEP results for a 90° bend to 0.1 %.
+  and the set-up shared as a link. It reproduces converged MEEP results for a 90° bend to 0.1 %. Real layer stacks
+  (SOI strip and rib, SiN, thin-film LiNbO₃) set the 2D indices and their dispersion; parameter sweeps; the 3D
+  cross-section solved by femwell running in Python in the browser; and a Python tab that scripts it all.
 - **Real devices in 3D.** Devices from open process design kits (SiEPIC EBeam, CORNERSTONE, Luxtelligence
   TFLN) extruded from their layouts with their PDK layer stacks, which you can rotate, slice by layer
   and stretch vertically, with credit to the people who designed them. Generic concept models of the
@@ -98,8 +100,10 @@ devices-3d.md                         the 3D gallery (reads _data/devices3d.json
 references.md, _data/references.yml   the reference list; a citation's number is its position in the file
 _includes/demos/*.html                the interactive demos (plain JavaScript, no dependencies)
 playground/index.html                 the Photonics Playground: a full-screen page with its own layout
-assets/playground/                    its code: pg-core.js (2D FDTD, modes, monitors, CPU engine), pg-gpu.js (WebGPU
-                                      engine), pg-presets.js (the devices), pg-app.js (the page), playground.css
+assets/playground/                    its code: pg-core.js (2D FDTD, dispersion, modes, monitors, CPU engine), pg-gpu.js
+                                      (WebGPU engine), pg-materials.js (Sellmeier library, slab solver, layer stacks),
+                                      pg-presets.js (the devices), pg-headless.js, pg-sweep.js, pg-chart.js, pg-py.js and
+                                      pg-py-worker.js (Pyodide + femwell), pg-app.js (the page), playground.css
 assets/js/demos.js                    shared plotting and slider helpers for the demos
 assets/figs/                          figures (SVG)
 assets/models/*.glb                   3D models: open-PDK devices and the generic concept models

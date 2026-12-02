@@ -2,7 +2,11 @@
 // mode, the checks, and sharing a set-up as a link. The physics is in pg-core.js, the GPU engine in pg-gpu.js.
 import { buildGrid, CpuEngine, Analyzer, stepTable, hzEnergy, cutMode, C_UM_FS } from './pg-core.js';
 import { GpuEngine, MAX_STEPS } from './pg-gpu.js';
-import { PRESETS, MATERIALS, DEFAULT_SIM, presetById, defaultParams, makeScene } from './pg-presets.js';
+import { PRESETS, MATERIALS, DEFAULT_SIM, DEFAULT_STACK, presetById, defaultParams, makeScene, stackOf } from './pg-presets.js';
+import { PLATFORMS, platformIndices } from './pg-materials.js';
+import { initSweep, refreshSweepControls, draw as drawSweep, sweepBusy } from './pg-sweep.js';
+import { initPy, redrawPy } from './pg-py.js';
+import { spread } from './pg-chart.js';
 
 const $ = id => document.getElementById(id);
 const RM = !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
@@ -13,7 +17,7 @@ const fmtDb = v => !(v > 0) ? '–' : (10 * Math.log10(v)).toFixed(2).replace('-
 const minus = s => String(s).replace(/-/g, '−');
 
 // ---------------------------------------------------------------- state
-const state = { preset: 'bend', p: {}, core: 2.848, clad: 1.444, sim: Object.assign({}, DEFAULT_SIM), custom: null, view: 'hz', spec: 'mode', db: false, speed: 'fast', auto: true };
+const state = { preset: 'bend', p: {}, core: 2.848, clad: 1.444, mat: '2d', stack: Object.assign({}, DEFAULT_STACK), sim: Object.assign({}, DEFAULT_SIM), custom: null, view: 'hz', spec: 'mode', db: false, speed: 'fast', auto: true };
 let S = null, running = false, gen = 0, pending = 0, ui = {};
 
 // ---------------------------------------------------------------- the simulation
@@ -52,6 +56,7 @@ function groupIndex(G) {   // n_g of the source mode from beta(omega) on this gr
 
 function start() {
   if (!S) return;
+  if (sweepBusy()) { toast('A sweep is running: stop it first, or wait for it.'); return; }
   if (S.done) { rebuild(true); return; }
   running = true; setRunButton();
   requestAnimationFrame(tick);
@@ -126,16 +131,17 @@ const LUT_MAG = (() => {   // sequential, one hue: the scope's navy up through t
 function prepareImages() {
   const G = S.G, nx = G.nx, ny = G.ny, W = G.W;
   let emin = Infinity, emax = -Infinity;
-  for (let j = 0; j < ny; j++) for (let i = 0; i < nx; i++) { const e = 1 / G.eiy[j * W + i]; if (e < emin) emin = e; if (e > emax) emax = e; }
+  const EC = G.epsCY;   // eps at the centre wavelength on the Ey nodes
+  for (let j = 0; j < ny; j++) for (let i = 0; i < nx; i++) { const e = EC[j * W + i]; if (e < emin) emin = e; if (e > emax) emax = e; }
   const span = emax - emin || 1;
   const mk = () => { const c = document.createElement('canvas'); c.width = nx; c.height = ny; return c; };
   const fill = mk(), map = mk(), edge = mk();
   const fi = fill.getContext('2d').createImageData(nx, ny), mi = map.getContext('2d').createImageData(nx, ny), ei = edge.getContext('2d').createImageData(nx, ny);
   for (let j = 0; j < ny; j++) for (let i = 0; i < nx; i++) {
-    const p = j * W + i, f = (1 / G.eiy[p] - emin) / span, o = 4 * ((ny - 1 - j) * nx + i);
+    const p = j * W + i, f = (EC[p] - emin) / span, o = 4 * ((ny - 1 - j) * nx + i);
     fi.data[o] = 157; fi.data[o + 1] = 179; fi.data[o + 2] = 204; fi.data[o + 3] = Math.round(64 * f);
     const gv = Math.round(18 + 200 * f); mi.data[o] = gv; mi.data[o + 1] = Math.round(gv * 1.02); mi.data[o + 2] = Math.min(255, Math.round(gv * 1.1 + 10)); mi.data[o + 3] = 255;
-    const a = G.eiy[p], dx = i < nx - 1 ? Math.abs(a - G.eiy[p + 1]) : 0, dy = j < ny - 1 ? Math.abs(a - G.eiy[p + W]) : 0;
+    const a = EC[p], dx = i < nx - 1 ? Math.abs(a - EC[p + 1]) : 0, dy = j < ny - 1 ? Math.abs(a - EC[p + W]) : 0;
     if (Math.max(dx, dy) > 0.02 * a) { ei.data[o] = 220; ei.data[o + 1] = 232; ei.data[o + 2] = 248; ei.data[o + 3] = 150; }
   }
   fill.getContext('2d').putImageData(fi, 0, 0); map.getContext('2d').putImageData(mi, 0, 0); edge.getContext('2d').putImageData(ei, 0, 0);
@@ -292,10 +298,9 @@ function drawSpec() {
   });
   g.lineWidth = 1;
   if (pr > 20) {
-    ends.sort((a, b) => a.y - b.y);
-    for (let k = 1; k < ends.length; k++) if (ends[k].y - ends[k - 1].y < 12) ends[k].y = ends[k - 1].y + 12;
+    spread(ends, pt + 4, pt + ch, 12);
     g.textAlign = 'left'; g.textBaseline = 'middle'; g.fillStyle = text;
-    ends.forEach(e => { g.fillText(e.s.name, pl + cw + 5, clamp(e.y, pt + 4, pt + ch)); });
+    ends.forEach(e => { g.fillText(e.s.name, pl + cw + 5, e.y); });
   }
   ser.forEach(s => {
     const li = document.createElement('li'), k = document.createElement('span');
@@ -373,7 +378,7 @@ function drawMode() {
   const info = $('pg-modeinfo'); info.textContent = '';
   if (!S) return;
   const G = S.G, s = G.src, md = s.mode, L = s.cut.L, d = G.d, pad = 8, pb = 18;
-  const nArr = []; for (let m = 0; m < L; m++) nArr.push(1 / Math.sqrt(s.cut.ey[m]));
+  const nArr = []; for (let m = 0; m < L; m++) nArr.push(1 / Math.sqrt(md.ey[m]));
   const nmin = Math.min.apply(null, nArr), nmax = Math.max.apply(null, nArr);
   const X = m => pad + (m + 0.5) / L * (w - 2 * pad), Yn = n => h - pb - (nmax > nmin ? (n - nmin) / (nmax - nmin) : 0) * (h - pb - pad) * 0.6, Yh = v => h - pb - (h - pb - pad) * (0.5 + 0.48 * v);
   g.fillStyle = css('--panel-2'); g.beginPath(); g.moveTo(X(-0.5), h - pb);
@@ -401,7 +406,8 @@ function showGrid() {
   add('Δt', (G.dt * G.d / C_UM_FS).toFixed(4) + ' fs');
   add('steps per period', G.stepsPerPeriod.toFixed(1));
   add('cells per λ in the core', G.Ncpw.toFixed(1));
-  add('memory for the fields', fmtBytes(G.NN * 4 * 12));
+  add('memory for the fields', fmtBytes(G.NN * 4 * (G.disp ? 19 : 12)));
+  add('dispersion', G.disp ? 'Lorentz fit, error ≤ ' + G.disp.fitErr.toFixed(4) + ' in n' : 'none (constant indices)');
   add('grid built in', Math.round(G.buildMs) + ' ms');
 }
 function fmtBytes(b) { return b >= 1e9 ? (b / 1e9).toFixed(1) + ' GB' : b >= 1e6 ? (b / 1e6).toFixed(1) + ' MB' : (b / 1e3).toFixed(0) + ' kB'; }
@@ -420,6 +426,7 @@ function showChecks() {
   if (!G.P) add('bad', '!', 'Edges', 'no PML: the walls reflect everything, nothing settles');
   else if (G.P < 8) add('warn', '!', 'Edges', 'a thin PML (' + G.P + ' cells) reflects a little');
   else add('ok', '✓', 'Edges', G.P + '-cell PML on every side');
+  if (G.disp) add(G.disp.fitErr < 2e-3 ? 'ok' : 'warn', G.disp.fitErr < 2e-3 ? '✓' : '!', 'Dispersion', 'every material follows its n(λ) to within ' + G.disp.fitErr.toFixed(4) + (G.disp.fitErr < 2e-3 ? '' : ': narrow the band for a closer fit'));
   if (G.src.mode.guided) add('ok', '✓', 'Source', 'launches a guided mode, n_eff ' + G.src.mode.neff.toFixed(3));
   else add('bad', '!', 'Source', 'no guided mode across the source: check its position and span');
   if (S.E.kind === 'cpu' && G.nx * G.ny > 1.5e6) add('warn', '!', 'Speed', 'a big grid for the CPU engine: this will be slow');
@@ -461,8 +468,28 @@ function toast(m) { const el = $('pg-toast'); el.textContent = m; el.classList.a
 // ---------------------------------------------------------------- controls
 function changed() {
   clearTimeout(pending);
-  pending = setTimeout(() => { fillJson(); rebuild(running || state.auto); }, 220);
+  pending = setTimeout(() => { fillJson(); refreshSweepControls(); rebuild((running || state.auto) && !sweepBusy() && currentTab() === 'fdtd'); }, 220);
   updateHash();
+}
+
+// ---------------------------------------------------------------- tabs: FDTD, Sweep, Cross-section, Python
+const TABS = ['fdtd', 'sweep', 'xsec', 'py'];
+function currentTab() { const t = document.querySelector('.pg-tabs [aria-selected="true"]'); return t ? t.id.slice(5) : 'fdtd'; }
+function selectTab(id, focus) {
+  TABS.forEach(t => { const b = $('pg-t-' + t), on = t === id; b.setAttribute('aria-selected', on ? 'true' : 'false'); b.tabIndex = on ? 0 : -1; $('pg-p-' + t).hidden = !on; });
+  if (focus) $('pg-t-' + id).focus();
+  if (id === 'fdtd') { draw(); drawSpec(); } else if (id === 'sweep') { refreshSweepControls(); drawSweep(); } else if (id === 'xsec') redrawPy();
+}
+function wireTabs() {
+  TABS.forEach((t, i) => {
+    const b = $('pg-t-' + t);
+    b.addEventListener('click', () => selectTab(t));
+    b.addEventListener('keydown', ev => {
+      const k = ev.key === 'ArrowRight' ? 1 : ev.key === 'ArrowLeft' ? -1 : 0;
+      if (k) { ev.preventDefault(); selectTab(TABS[(i + k + TABS.length) % TABS.length], true); }
+      else if (ev.key === 'Home') { ev.preventDefault(); selectTab(TABS[0], true); } else if (ev.key === 'End') { ev.preventDefault(); selectTab(TABS[TABS.length - 1], true); }
+    });
+  });
 }
 
 function buildPresetSelect() {
@@ -521,6 +548,13 @@ function buildMaterials() {
     sel.addEventListener('change', () => { if (sel.value !== 'custom') { state[kind] = +sel.value; num.value = state[kind]; changed(); } else num.focus(); });
     num.addEventListener('change', () => { const v = +num.value; if (!(v >= 1 && v <= 5)) { num.value = state[kind]; return; } state[kind] = v; syncMaterials(); changed(); });
   });
+  // the layer stack
+  const pf = $('pg-pf');
+  PLATFORMS.forEach(p => { const o = document.createElement('option'); o.value = p.id; o.textContent = p.name; pf.appendChild(o); });
+  pf.addEventListener('change', () => { const p = PLATFORMS.find(x => x.id === pf.value); state.stack = { id: p.id, t: p.t, slab: p.slab, disp: state.stack.disp }; syncMaterials(); changed(); });
+  $('pg-pf-t').addEventListener('input', () => { state.stack.t = +$('pg-pf-t').value; if (state.stack.slab > state.stack.t - 0.01) state.stack.slab = Math.max(0, state.stack.t - 0.01); syncMaterials(); changed(); });
+  $('pg-pf-s').addEventListener('input', () => { state.stack.slab = Math.min(+$('pg-pf-s').value, state.stack.t - 0.01); syncMaterials(); changed(); });
+  $('pg-pf-d').addEventListener('change', () => { state.stack.disp = $('pg-pf-d').checked; syncMaterials(); changed(); });
   syncMaterials();
 }
 function syncMaterials() {
@@ -529,6 +563,18 @@ function syncMaterials() {
     sel.value = m ? m[0] : 'custom'; num.value = state[kind];
     sel.disabled = num.disabled = !!state.custom;
   });
+  seg('mat', () => state.mat, v => { state.mat = v; syncMaterials(); changed(); });
+  $('pg-mat-2d').hidden = state.mat === 'stack'; $('pg-mat-stack').hidden = state.mat !== 'stack';
+  document.querySelectorAll('[data-mat]').forEach(b => { b.disabled = !!state.custom; });
+  const st = state.stack, pf = stackOf(st);
+  $('pg-pf').value = st.id; $('pg-pf-t').value = pf.t; $('pg-pf-s').value = pf.slab; $('pg-pf-d').checked = !!st.disp;
+  $('pg-pf-t-o').textContent = Math.round(1000 * pf.t) + ' nm'; $('pg-pf-s-o').textContent = pf.slab > 0 ? Math.round(1000 * pf.slab) + ' nm' : 'none (strip)';
+  ['pg-pf', 'pg-pf-t', 'pg-pf-s', 'pg-pf-d'].forEach(id => { $(id).disabled = !!state.custom; });
+  // what the stack gives at the band centre, and how fast the core index falls with wavelength
+  const lc = (state.sim.lmin + state.sim.lmax) / 2, r = platformIndices(pf, lc), a = platformIndices(pf, lc - 0.01), b = platformIndices(pf, lc + 0.01);
+  $('pg-pf-info').textContent = isFinite(r.core)
+    ? 'At ' + Math.round(1000 * lc) + ' nm the core’s slab index is ' + r.core.toFixed(4) + ' and the region beside it ' + r.side.toFixed(4) + '; the core index falls by ' + Math.abs((b.core - a.core) / 0.02).toFixed(3) + ' per µm of wavelength. The 2D model takes these as its indices (the effective-index method, like varFDTD); TE-like only.'
+    : 'This stack guides no TE mode at ' + Math.round(1000 * lc) + ' nm: make the core thicker.';
 }
 
 function seg(attr, get, set) {
@@ -547,10 +593,13 @@ function syncSim() {
   seg('src', () => s.cw ? 'cw' : 'pulse', v => { s.cw = v === 'cw'; changed(); });
   seg('eng', () => s.engine, v => { s.engine = v; changed(); });
   seg('spd', () => state.speed, v => { state.speed = v; updateHash(); if (S) S.k = S.E.kind === 'gpu' ? 400 : 8; });
+  syncMaterials();
 }
 function outputs() {
   const s = state.sim, G = S && S.G;
-  const nmax = state.custom ? (G ? G.nmax : state.core) : Math.max(state.core, state.clad), lc = (s.lmin + s.lmax) / 2;
+  const lc = (s.lmin + s.lmax) / 2;
+  let nmax = state.custom ? (G ? G.nmax : state.core) : Math.max(state.core, state.clad);
+  if (!state.custom && state.mat === 'stack') { const r = platformIndices(stackOf(state.stack), lc); if (isFinite(r.core)) nmax = Math.max(r.core, r.side); }
   $('pg-N-o').textContent = s.N + ' · Δx ' + (1000 * lc / (nmax * s.N)).toFixed(0) + ' nm';
   $('pg-pml-o').textContent = s.pml + ' cells';
   $('pg-courant-o').textContent = (+s.courant).toFixed(2);
@@ -569,7 +618,7 @@ function wireSim() {
 }
 
 // ---------------------------------------------------------------- the scene as JSON
-function geometryOf(sc) { return { size: sc.size, background: sc.background, structures: sc.structures, source: sc.source, ports: sc.ports }; }
+function geometryOf(sc) { const g = { size: sc.size, background: sc.background, structures: sc.structures, source: sc.source, ports: sc.ports }; if (sc.materials) g.materials = sc.materials; return g; }
 function fillJson() {
   const ta = $('pg-json'); if (document.activeElement === ta) return;
   try { ta.value = JSON.stringify(geometryOf(makeScene(state)), null, 1).replace(/\[\s+([-\d.e]+),\s+([-\d.e]+)\s+\]/g, '[$1, $2]'); } catch (e) { /* keep what is there */ }
@@ -580,7 +629,8 @@ function applyJson(text) {
   let o;
   try { o = JSON.parse(text); } catch (e) { err.textContent = 'Not valid JSON: ' + e.message; return; }
   if (!o || !Array.isArray(o.size) || !Array.isArray(o.structures) || !o.source || !Array.isArray(o.ports)) { err.textContent = 'The scene needs size, background, structures, source and ports.'; return; }
-  const geo = { size: o.size, background: +o.background || 1, structures: o.structures, source: o.source, ports: o.ports };
+  const geo = { size: o.size, background: o.background == null ? 1 : o.background, structures: o.structures, source: o.source, ports: o.ports };
+  if (o.materials && typeof o.materials === 'object') geo.materials = o.materials;
   const s = state.sim;
   if (o.wavelength) { if (o.wavelength.min) s.lmin = +o.wavelength.min; if (o.wavelength.max) s.lmax = +o.wavelength.max; if (o.wavelength.n) s.points = +o.wavelength.n; }
   try { buildGrid(Object.assign({}, geo, { wavelength: { min: s.lmin, max: s.lmax, n: 3 }, grid: { cellsPerWavelength: Math.min(8, s.N) }, pml: s.pml, courant: s.courant })); }
@@ -593,7 +643,7 @@ function applyJson(text) {
 
 // ---------------------------------------------------------------- sharing: the whole set-up in the link
 async function encodeState() {
-  const o = { v: 1, preset: state.preset, p: state.p, core: state.core, clad: state.clad, sim: state.sim, view: state.view, speed: state.speed, auto: state.auto };
+  const o = { v: 1, preset: state.preset, p: state.p, core: state.core, clad: state.clad, mat: state.mat, stack: state.stack, sim: state.sim, view: state.view, speed: state.speed, auto: state.auto };
   if (state.custom) o.custom = state.custom;
   const json = JSON.stringify(o);
   try {
@@ -628,6 +678,8 @@ async function readHash() {
     if (o.preset && PRESETS.some(p => p.id === o.preset)) state.preset = o.preset;
     if (o.p && typeof o.p === 'object') Object.keys(o.p).forEach(k => { if (isFinite(+o.p[k])) state.p[k] = +o.p[k]; });
     if (+o.core >= 1) state.core = +o.core; if (+o.clad >= 1) state.clad = +o.clad;
+    if (o.mat === 'stack') state.mat = 'stack';
+    if (o.stack && PLATFORMS.some(p => p.id === o.stack.id)) state.stack = { id: o.stack.id, t: +o.stack.t || 0, slab: +o.stack.slab || 0, disp: o.stack.disp !== false };
     if (o.sim) Object.keys(DEFAULT_SIM).forEach(k => { if (o.sim[k] !== undefined) state.sim[k] = typeof DEFAULT_SIM[k] === 'number' ? +o.sim[k] : o.sim[k]; });
     if (['hz', 'dft', 'eps'].includes(o.view)) state.view = o.view;
     if (o.speed === 'slow') state.speed = 'slow';
@@ -654,7 +706,9 @@ function setThemeButton() {
 // ---------------------------------------------------------------- start-up
 async function init() {
   await readHash();
-  buildPresetSelect(); buildParams(); buildMaterials(); wireSim(); syncSim(); fillJson();
+  buildPresetSelect(); buildParams(); buildMaterials(); wireSim(); syncSim(); fillJson(); wireTabs();
+  const ctx = { state, makeScene, toast, saveFile, pauseMain: () => { if (running) pause(); } };
+  initSweep(ctx); initPy(ctx);
   seg('view', () => state.view, v => { state.view = v; updateHash(); if (S && v === 'dft' && !running && S.n) refreshFields(); else draw(); });
   seg('spec', () => state.spec, v => { state.spec = v; TIPX = -1; drawSpec(); fillTable(); });
   seg('db', () => state.db ? '1' : '0', v => { state.db = v === '1'; drawSpec(); });
@@ -665,7 +719,7 @@ async function init() {
   $('pg-theme').addEventListener('click', () => {
     const t = document.documentElement.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
     document.documentElement.setAttribute('data-theme', t); try { localStorage.setItem('oph-theme', t); } catch (e) { /* private mode */ }
-    setThemeButton(); drawSpec(); fillTable(); drawMode();
+    setThemeButton(); drawSpec(); fillTable(); drawMode(); drawSweep(); redrawPy();
   });
   setThemeButton();
   $('pg-json-apply').addEventListener('click', () => applyJson($('pg-json').value));
@@ -684,8 +738,8 @@ async function init() {
     if (ev.key === 'ArrowRight') TIPX = Math.min(nf - 1, (TIPX < 0 ? 0 : TIPX) + st); else if (ev.key === 'ArrowLeft') TIPX = Math.max(0, (TIPX < 0 ? nf - 1 : TIPX) - st); else return;
     ev.preventDefault(); drawSpec();
   });
-  const ro = new ResizeObserver(() => { draw(); drawSpec(); drawMode(); });
-  [$('pg-wrap'), $('pg-chart')].forEach(el => ro.observe(el));
+  const ro = new ResizeObserver(() => { const t = currentTab(); if (t === 'fdtd') draw(); drawSpec(); drawMode(); if (t === 'sweep') drawSweep(); if (t === 'xsec') redrawPy(); });
+  [$('pg-wrap'), $('pg-chart'), $('pg-sw-line'), $('pg-xs-field')].forEach(el => ro.observe(el));
   document.addEventListener('keydown', ev => { if (ev.key === ' ' && ev.target === document.body) { ev.preventDefault(); if (running) pause(); else start(); } });
   await rebuild(!RM);
 }

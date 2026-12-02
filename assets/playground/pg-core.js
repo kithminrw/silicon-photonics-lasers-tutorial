@@ -8,15 +8,16 @@
 // time step is the Courant number S. The 2D model is TE-like: E in the plane (Ex, Ey) and H_z normal to it, as for the
 // slab-flattened waveguides of Chapter 6. Yee layout (cell units): Hz at (i+½, j+½), Ex at (i+½, j), Ey at (i, j+½).
 
+import { materialFn } from './pg-materials.js';
+
 export const C_UM_FS = 0.299792458;   // light travels 0.2998 µm per fs
 const DEG = Math.PI / 180;
 const mod = (a, m) => ((a % m) + m) % m;
 
 // ---------------------------------------------------------------- structures
-// Each structure has a type, its refractive index n and its own parameters (µm, degrees). Later structures sit on top.
+// Each structure has a type, a material (n: a number, a name from scene.materials or the library, or an object; or
+// material: the same) and its own parameters (µm, degrees). Later structures sit on top.
 export function compileShape(s) {
-  const n = +s.n, eps = n * n;
-  if (!(n > 0)) throw new Error('every structure needs an index n > 0');
   let bb, inside;
   switch (s.type) {
     case 'box': {
@@ -93,11 +94,11 @@ export function compileShape(s) {
     }
     default: throw new Error('unknown structure type "' + s.type + '"');
   }
-  return { bb, inside, eps, n };
+  return { bb, inside };
 }
 
 // a coarse bucket grid over the domain, so a point only tests the structures near it
-function makeLookup(shapes, Lx, Ly, epsBg) {
+function makeLookup(shapes, Lx, Ly) {
   const nb = 48, bx = Math.max(Lx, 1e-6) / nb, by = Math.max(Ly, 1e-6) / nb, buckets = [];
   for (let k = 0; k < nb * nb; k++) buckets.push([]);
   shapes.forEach((s, idx) => {
@@ -105,12 +106,56 @@ function makeLookup(shapes, Lx, Ly, epsBg) {
     const j0 = Math.max(0, Math.floor(s.bb[1] / by)), j1 = Math.min(nb - 1, Math.floor(s.bb[3] / by));
     for (let j = j0; j <= j1; j++) for (let i = i0; i <= i1; i++) buckets[j * nb + i].push(idx);
   });
-  return (x, y) => {   // ε at (x, y) in µm, clamped into the domain (structures run on straight through the PML)
+  return (x, y) => {   // the material id at (x, y) in µm, clamped into the domain (structures run on through the PML)
     x = x < 0 ? 0 : x > Lx ? Lx : x; y = y < 0 ? 0 : y > Ly ? Ly : y;
     const i = Math.min(nb - 1, Math.floor(x / bx)), j = Math.min(nb - 1, Math.floor(y / by)), list = buckets[j * nb + i];
-    for (let k = list.length - 1; k >= 0; k--) { const s = shapes[list[k]]; if (x >= s.bb[0] && x <= s.bb[2] && y >= s.bb[1] && y <= s.bb[3] && s.inside(x, y)) return s.eps; }
-    return epsBg;
+    for (let k = list.length - 1; k >= 0; k--) { const s = shapes[list[k]]; if (x >= s.bb[0] && x <= s.bb[2] && y >= s.bb[1] && y <= s.bb[3] && s.inside(x, y)) return s.mid; }
+    return 0;
   };
+}
+
+// ---------------------------------------------------------------- dispersion
+// Every material is fitted over the band with one Lorentz pole shared by all of them (lossless):
+//   eps(w) = epsInf + dEps * w0^2 / (w0^2 - w~^2),   w~ = (2/dt) sin(w dt / 2),
+// which the ADE update below reproduces exactly on the grid. A shared pole lets mixed cells be smoothed: a cell's
+// epsInf and dEps follow from its smoothed eps at the two band edges.
+function fitMaterials(mats, lmin, lmax, d, dt) {
+  const K = 15, wt = l => { const w = 2 * Math.PI * d / l; return 2 / dt * Math.sin(w * dt / 2); };
+  const samp = [];
+  for (let k = 0; k < K; k++) { const l = lmin + (lmax - lmin) * k / (K - 1); samp.push({ l, w: wt(l) }); }
+  const target = mats.map(m => samp.map(s => { const n = m.fn(s.l); return n * n; }));
+  const fitAt = w0 => {
+    let worst = 0; const out = [];
+    for (let m = 0; m < mats.length; m++) {
+      const L = samp.map(s => w0 * w0 / (w0 * w0 - s.w * s.w)), e = target[m];
+      let sL = 0, sLL = 0, sE = 0, sLE = 0;
+      for (let k = 0; k < K; k++) { sL += L[k]; sLL += L[k] * L[k]; sE += e[k]; sLE += L[k] * e[k]; }
+      const det = K * sLL - sL * sL;
+      let b = det > 1e-30 ? (K * sLE - sL * sE) / det : 0, a;
+      if (!(b > 0)) b = 0;
+      a = (sE - b * sL) / K;
+      if (a < 1) return null;   // epsInf below 1 would break the time step
+      let err = 0; for (let k = 0; k < K; k++) err = Math.max(err, Math.abs(Math.sqrt(a + b * L[k]) - Math.sqrt(e[k])));
+      worst = Math.max(worst, err); out.push([a, b]);
+    }
+    return { worst, out };
+  };
+  const wmax = samp[0].w > samp[K - 1].w ? samp[0].w : samp[K - 1].w;
+  let best = null;
+  for (let q = 0; q <= 80; q++) {
+    const r = 1.03 * Math.pow(8 / 1.03, q / 80), f = fitAt(r * wmax);
+    if (f && (!best || f.worst < best.worst - 1e-9)) best = Object.assign(f, { w0: r * wmax });
+  }
+  if (!best) throw new Error('these materials cannot be fitted with a stable dispersion model over this band');
+  return best;
+}
+
+// 1/eps at node set: a per-node epsInf^-1 array and dEps array -> the 1/eps(w) array the mode solver needs
+function invAt(einf, dEps, G, om) {
+  if (!G.disp) return einf;
+  const w0 = G.disp.w0, wt = 2 / G.dt * Math.sin(om * G.dt / 2), L = w0 * w0 / (w0 * w0 - wt * wt), n = einf.length, out = new Float64Array(n);
+  for (let k = 0; k < n; k++) out[k] = 1 / (1 / einf[k] + dEps[k] * L);
+  return out;
 }
 
 // ---------------------------------------------------------------- the grid's own eigenmodes
@@ -142,26 +187,26 @@ export function colMode(ex, ey, n, wt2, kmode) {
 // 1/eps along a cut. x-normal at Ey column k (rows a..b-1): between-nodes are Ex at (k+½, j), Et nodes Ey at (k, j+½).
 // y-normal at Ex row k (columns a..b-1): between-nodes are Ey at (i, k+½), Et nodes Ex at (i+½, k).
 function cutEps(G, normal, k, a, b) {
-  const L = b - a, ex = new Float64Array(L + 1), ey = new Float64Array(L), W = G.W;
-  for (let m = 0; m <= L; m++) ex[m] = normal === 'x' ? G.eix[Math.min(a + m, G.ny) * W + k] : G.eiy[k * W + Math.min(a + m, G.nx)];
-  for (let m = 0; m < L; m++) ey[m] = normal === 'x' ? G.eiy[(a + m) * W + k] : G.eix[k * W + a + m];
-  return { ex, ey, L };
+  const L = b - a, W = G.W, ex = new Float64Array(L + 1), ey = new Float64Array(L), dx = new Float64Array(L + 1), dy = new Float64Array(L);
+  for (let m = 0; m <= L; m++) { const p = normal === 'x' ? Math.min(a + m, G.ny) * W + k : k * W + Math.min(a + m, G.nx); ex[m] = normal === 'x' ? G.eix[p] : G.eiy[p]; if (G.disp) dx[m] = normal === 'x' ? G.dex[p] : G.dey[p]; }
+  for (let m = 0; m < L; m++) { const p = normal === 'x' ? (a + m) * W + k : k * W + a + m; ey[m] = normal === 'x' ? G.eiy[p] : G.eix[p]; if (G.disp) dy[m] = normal === 'x' ? G.dey[p] : G.dex[p]; }
+  return { exInf: ex, eyInf: ey, exD: dx, eyD: dy, L, at: om => ({ ex: invAt(ex, dx, G, om), ey: invAt(ey, dy, G, om) }) };
 }
 
 // the mode of a cut at angular frequency om (cell units): Hz profile h (peak +1), Et~ = beta~ h / (w~ eps), n_eff
 export function cutMode(G, cut, om, kmode) {
-  const dt = G.dt, wt = 2 / dt * Math.sin(om * dt / 2), L = cut.L;
-  const r = colMode(cut.ex, cut.ey, L, wt * wt, kmode);
+  const dt = G.dt, wt = 2 / dt * Math.sin(om * dt / 2), L = cut.L, c = cut.at(om);
+  const r = colMode(c.ex, c.ey, L, wt * wt, kmode);
   const h = new Float64Array(L);
   let pk = 0;
-  for (let m = 0; m < L; m++) { h[m] = r.u[m] / Math.sqrt(cut.ey[m]); if (Math.abs(h[m]) > Math.abs(pk)) pk = h[m]; }
+  for (let m = 0; m < L; m++) { h[m] = r.u[m] / Math.sqrt(c.ey[m]); if (Math.abs(h[m]) > Math.abs(pk)) pk = h[m]; }
   for (let m = 0; m < L; m++) h[m] /= pk;
   const bt = Math.sqrt(Math.max(0, r.b2)), beta = 2 * Math.asin(Math.min(1, bt / 2));
   const e = new Float64Array(L);
-  for (let m = 0; m < L; m++) e[m] = bt * h[m] * cut.ey[m] / wt;
-  const nEdge = Math.max(1 / Math.sqrt(cut.ey[0]), 1 / Math.sqrt(cut.ey[L - 1]));
+  for (let m = 0; m < L; m++) e[m] = bt * h[m] * c.ey[m] / wt;
+  const nEdge = Math.max(1 / Math.sqrt(c.ey[0]), 1 / Math.sqrt(c.ey[L - 1]));
   const neff = beta / om;
-  return { h, e, bt, beta, neff, wt, guided: r.b2 > 0 && neff > nEdge * (1 + 1e-6), nEdge };
+  return { h, e, bt, beta, neff, wt, ey: c.ey, guided: r.b2 > 0 && neff > nEdge * (1 + 1e-6), nEdge };
 }
 
 // ---------------------------------------------------------------- building the grid from a scene
@@ -170,10 +215,18 @@ export function buildGrid(sc) {
   const wl = sc.wavelength, lmin = Math.min(wl.min, wl.max), lmax = Math.max(wl.min, wl.max), lc = 0.5 * (lmin + lmax);
   const cw = !!(sc.run && sc.run.cw);
   const nf = cw ? 1 : Math.max(2, Math.min(801, (wl.n | 0) || 101));
-  const nbg = +sc.background, epsBg = nbg * nbg;
-  if (!(nbg > 0)) throw new Error('the background index must be > 0');
-  const shapes = (sc.structures || []).map(compileShape);
-  let nmax = nbg; shapes.forEach(s => { nmax = Math.max(nmax, s.n); });
+  // materials: id 0 is the background, then one id per distinct material of the structures
+  const named = sc.materials || {}, mats = [], keyOf = m => typeof m === 'object' ? JSON.stringify(m) : String(m);
+  const matId = spec => {
+    const key = keyOf(spec); let k = mats.findIndex(m => m.key === key);
+    if (k < 0) { const fn = materialFn(spec, named), nc = fn(lc); if (!(nc >= 1 && nc < 10)) throw new Error('material ' + key + ' has n = ' + nc + ' at ' + lc + ' µm'); mats.push({ key, fn, nc }); k = mats.length - 1; }
+    return k;
+  };
+  matId(sc.background == null ? 1 : sc.background);
+  const shapes = (sc.structures || []).map(s => { const sh = compileShape(s), spec = s.material !== undefined ? s.material : s.n; if (spec === undefined) throw new Error('every structure needs n or material'); sh.mid = matId(spec); return sh; });
+  if (mats.length > 255) throw new Error('too many different materials (255 at most)');
+  const nbg = mats[0].nc;
+  let nmax = 0; mats.forEach(m => { nmax = Math.max(nmax, m.nc); });
   const Ncpw = +(sc.grid && sc.grid.cellsPerWavelength) || 16;
   const d = (sc.grid && +sc.grid.dx) || lc / (nmax * Ncpw);
   const P = Math.max(0, Math.round(sc.pml == null ? 12 : +sc.pml));
@@ -185,13 +238,24 @@ export function buildGrid(sc) {
   const S = Math.min(0.7, Math.max(0.05, +(sc.courant || 0.5))), dt = S;
   const Lxi = nxi * d, Lyi = nyi * d;   // the interior actually gridded
   const G = { sc, d, P, nx, ny, nxi, nyi, W, H, NN, dt, S, Lx: Lxi, Ly: Lyi, lmin, lmax, lc, nf, nmax, nbg, cw, Ncpw: lc / (nmax * d) };
-  const epsAt = makeLookup(shapes, Lxi, Lyi, epsBg);
-  G.epsAt = epsAt;
+  // dispersion: if any material changes over the band, fit them all with the shared Lorentz pole
+  let dispersive = false;
+  if (!cw) mats.forEach(m => { const a = m.fn(lmin), b = m.fn(lmax), c = m.fn(lc); if (Math.max(a, b, c) - Math.min(a, b, c) > 1e-6) dispersive = true; });
+  if (dispersive) {
+    const fit = fitMaterials(mats, lmin, lmax, d, dt);
+    mats.forEach((m, k) => { m.einf = fit.out[k][0]; m.deps = fit.out[k][1]; });
+    const w0 = fit.w0, w2 = w0 * w0 * dt * dt;
+    G.disp = { w0, c1: 2 - w2, c3: w2, fitErr: fit.worst };
+  } else { G.disp = null; mats.forEach(m => { m.einf = m.nc * m.nc; m.deps = 0; }); }
+  const wtOf = l => { const w = 2 * Math.PI * d / l; return 2 / dt * Math.sin(w * dt / 2); };
+  const Lf = l => G.disp ? G.disp.w0 * G.disp.w0 / (G.disp.w0 * G.disp.w0 - wtOf(l) ** 2) : 0;
+  const LA = Lf(lmax), LB = Lf(lmin), LC = Lf(lc);
+  mats.forEach(m => { m.epsA = m.einf + m.deps * LA; m.epsB = m.einf + m.deps * LB; m.epsC = m.einf + m.deps * LC; });
+  G.mats = mats; G.Lc = LC;
+  const idAt = makeLookup(shapes, Lxi, Lyi);
+  G.epsAt = (x, y) => mats[idAt(x, y)].epsC;
 
   // material ids on a lattice four times finer than the grid (interior painted, PML copied from the edge)
-  const mats = [epsBg];
-  const mid = shapes.map(s => { let k = mats.indexOf(s.eps); if (k < 0) { mats.push(s.eps); k = mats.length - 1; } return k; });
-  if (mats.length > 255) throw new Error('too many different materials (255 at most)');
   const LW = 4 * nx + 1, LH = 4 * ny + 1, lat = new Uint8Array(LW * LH), q = d / 4;
   const li0 = 4 * P, li1 = 4 * (nx - P), lj0 = 4 * P, lj1 = 4 * (ny - P);
   shapes.forEach((s, k) => {
@@ -199,38 +263,53 @@ export function buildGrid(sc) {
     const b0 = Math.max(lj0, Math.ceil(s.bb[1] / q + lj0)), b1 = Math.min(lj1, Math.floor(s.bb[3] / q + lj0));
     for (let lj = b0; lj <= b1; lj++) {
       const y = (lj - lj0) * q, row = lj * LW;
-      for (let li = a0; li <= a1; li++) if (s.inside((li - li0) * q, y)) lat[row + li] = mid[k];
+      for (let li = a0; li <= a1; li++) if (s.inside((li - li0) * q, y)) lat[row + li] = s.mid;
     }
+    void k;
   });
   if (P) for (let lj = 0; lj < LH; lj++) {
     const sj = Math.min(lj1, Math.max(lj0, lj)), row = lj * LW, srow = sj * LW;
     for (let li = 0; li < LW; li++) if (lj !== sj || li < li0 || li > li1) lat[row + li] = lat[srow + Math.min(li1, Math.max(li0, li))];
   }
-  // 1/eps at the Ex and Ey nodes: a pure cell takes its material; a mixed one is sampled 16 x 16 and the component sees
-  // <1/eps> along the interface normal and 1/<eps> along the interface (the anisotropic average MEEP uses)
-  const KF = 16, eix = new Float32Array(NN), eiy = new Float32Array(NN);
+  // 1/epsInf and dEps at the Ex and Ey nodes. A pure cell takes its material; a mixed one is sampled 16 x 16 and the
+  // component sees <1/eps> along the interface normal and 1/<eps> along it (the anisotropic average MEEP uses), at both
+  // band edges, from which the cell's own epsInf and dEps follow
+  const KF = 16, eix = new Float32Array(NN), eiy = new Float32Array(NN), dex = G.disp ? new Float32Array(NN) : null, dey = G.disp ? new Float32Array(NN) : null;
+  const res = [0, 0];
   const node = (cx, cy, comp) => {
     const lx = Math.round(4 * cx), ly = Math.round(4 * cy);
     const xa = Math.max(0, lx - 2), xb = Math.min(LW - 1, lx + 2), ya = Math.max(0, ly - 2), yb = Math.min(LH - 1, ly + 2);
     const m0 = lat[ya * LW + xa];
     let pure = true;
     for (let jj = ya; jj <= yb && pure; jj++) for (let ii = xa; ii <= xb; ii++) if (lat[jj * LW + ii] !== m0) { pure = false; break; }
-    if (pure) return 1 / mats[m0];
-    let ea = 0, ia = 0, mx = 0, my = 0;
+    if (pure) { res[0] = 1 / mats[m0].einf; res[1] = mats[m0].deps; return; }
+    let eaA = 0, iaA = 0, eaB = 0, iaB = 0, mx = 0, my = 0;
     for (let a = 0; a < KF; a++) {
       const ox = (a + 0.5) / KF - 0.5, x = (cx + ox - P) * d;
-      for (let b = 0; b < KF; b++) { const oy = (b + 0.5) / KF - 0.5, e = epsAt(x, (cy + oy - P) * d); ea += e; ia += 1 / e; mx += e * ox; my += e * oy; }
+      for (let b = 0; b < KF; b++) {
+        const oy = (b + 0.5) / KF - 0.5, m = mats[idAt(x, (cy + oy - P) * d)], e = m.epsA;
+        eaA += e; iaA += 1 / e; eaB += m.epsB; iaB += 1 / m.epsB; mx += e * ox; my += e * oy;
+      }
     }
-    const K2 = KF * KF; ea /= K2; ia /= K2;
-    const mm = mx * mx + my * my, nu = mm > 1e-12 * ea * ea ? (comp ? my * my : mx * mx) / mm : 0.5;
-    return nu * ia + (1 - nu) / ea;
+    const K2 = KF * KF; eaA /= K2; iaA /= K2; eaB /= K2; iaB /= K2;
+    const mm = mx * mx + my * my, nu = mm > 1e-12 * eaA * eaA ? (comp ? my * my : mx * mx) / mm : 0.5;
+    const epsA = 1 / (nu * iaA + (1 - nu) / eaA);
+    if (!G.disp) { res[0] = 1 / epsA; res[1] = 0; return; }
+    const epsB = 1 / (nu * iaB + (1 - nu) / eaB);
+    let de = (epsB - epsA) / (LB - LA), ei = epsA - de * LA;
+    if (!(de >= 0)) { de = 0; ei = epsA + (epsB - epsA) * (LC - LA) / (LB - LA); }
+    if (ei < 1) { ei = 1; de = Math.max(0, (epsA - 1) / LA); }
+    res[0] = 1 / ei; res[1] = de;
   };
   for (let j = 0; j < H; j++) for (let i = 0; i < W; i++) {
     const p = j * W + i;
-    eix[p] = i < nx ? node(i + 0.5, j, 0) : 1 / epsBg;
-    eiy[p] = j < ny ? node(i, j + 0.5, 1) : 1 / epsBg;
+    if (i < nx) { node(i + 0.5, j, 0); eix[p] = res[0]; if (dex) dex[p] = res[1]; } else eix[p] = 1 / mats[0].einf;
+    if (j < ny) { node(i, j + 0.5, 1); eiy[p] = res[0]; if (dey) dey[p] = res[1]; } else eiy[p] = 1 / mats[0].einf;
   }
-  G.eix = eix; G.eiy = eiy; G.mats = mats;
+  G.eix = eix; G.eiy = eiy; G.dex = dex; G.dey = dey;
+  // eps at the centre wavelength on the Ey nodes, for pictures
+  G.epsCY = new Float32Array(NN);
+  for (let p = 0; p < NN; p++) G.epsCY[p] = 1 / eiy[p] + (dey ? dey[p] * LC : 0);
 
   // split-field PML: the same damping rate s(depth) = smax (depth/P)^3 for E and H, so it is matched for any eps
   const smax = 0.8 * 4 / nbg;
@@ -282,8 +361,9 @@ function setupSource(G, src) {
   for (let m = 0; m < L; m++) {
     if (normal === 'x') { const row = (a + m) * W; hIdx[m] = row + (s > 0 ? k - 1 : k); eIdx[m] = row + k; }
     else { hIdx[m] = (s > 0 ? k - 1 : k) * W + a + m; eIdx[m] = k * W + a + m; }
-    hCoef[m] = dt * md.bt * md.h[m] * cut.ey[m] / md.wt;   // Hz gets dt * Et~_inc (same sign for all four directions)
-    eCoef[m] = cE * dt * cut.ey[m] * md.h[m];             // Et gets +- dt / eps * Hz_inc
+    hCoef[m] = dt * md.bt * md.h[m] * md.ey[m] / md.wt;   // Hz gets dt * Et~_inc (same sign for all four directions)
+    // Et gets +- dt / epsInf * Hz_inc: the correction goes into the curl term, whose coefficient is the node's own
+    eCoef[m] = cE * (normal === 'x' ? G.cey[eIdx[m]] : G.cex[eIdx[m]]) * md.h[m];
   }
   G.src = { normal, dir: s, center: c, span, a, b, k, comp: normal === 'x' ? 'Ey' : 'Ex', hIdx, eIdx, hCoef, eCoef, mode: md, cut,
     delay: (md.beta / 2) / G.om0, port: src.port };
@@ -347,6 +427,7 @@ export class CpuEngine {
     this.Ex = new Float32Array(NN); this.Ey = new Float32Array(NN); this.Hz = new Float32Array(NN);
     this.Hzx = new Float32Array(NN); this.Hzy = new Float32Array(NN);
     this.DR = new Float32Array(NN); this.DI = new Float32Array(NN);
+    if (G.disp) { this.Px = new Float32Array(NN); this.Py = new Float32Array(NN); this.Pxp = new Float32Array(NN); this.Pyp = new Float32Array(NN); }
   }
   // run k steps of the table; returns the records (2 floats per monitor cell per record step) and the fields
   async run(tab, k, nRec) {
@@ -355,6 +436,8 @@ export class CpuEngine {
     const oDB = W, oAE = 2 * W, oAH = 3 * W, oBH = 3 * W + H, oAEy = 3 * W + 2 * H;
     const src = G.src, hIdx = src.hIdx, hCoef = src.hCoef, eIdx = src.eIdx, eCoef = src.eCoef, srcEy = src.comp === 'Ey', ns = hIdx.length;
     const M = G.M, rec = new Float32Array(Math.max(1, nRec * M * 2)), monE = G.monE, monEy = G.monEy, monH1 = G.monH1, monH2 = G.monH2;
+    const disp = !!G.disp, dex = G.dex, dey = G.dey, eix = G.eix, eiy = G.eiy, Px = this.Px, Py = this.Py, Pxp = this.Pxp, Pyp = this.Pyp;
+    const c1 = disp ? G.disp.c1 : 0, c3 = disp ? G.disp.c3 : 0;
     let i, j, p, row, hx, hy;
     for (let s = 0; s < k; s++) {
       const o = 6 * s, sH = tab[o], sE = tab[o + 1];
@@ -372,12 +455,35 @@ export class CpuEngine {
       if (sH !== 0) for (let m = 0; m < ns; m++) { const q = hIdx[m], v = hCoef[m] * sH; Hz[q] += v; Hx[q] += v; }
       if (tab[o + 4]) { const c = tab[o + 2], sn = tab[o + 3]; for (j = 0; j < ny; j++) { row = j * W; for (i = 0; i < nx; i++) { p = row + i; const h = Hz[p]; DR[p] += h * c; DI[p] += h * sn; } } }
       // E to (n + 1) dt
-      for (j = 1; j < ny; j++) {
-        row = j * W; const ae = PM[oAEy + j];
-        if (ae === 1) { for (i = 0; i < nx; i++) { p = row + i; Ex[p] += cex[p] * (Hz[p] - Hz[p - W]); } }
-        else { for (i = 0; i < nx; i++) { p = row + i; Ex[p] = ae * Ex[p] + cex[p] * (Hz[p] - Hz[p - W]); } }
+      if (!disp) {
+        for (j = 1; j < ny; j++) {
+          row = j * W; const ae = PM[oAEy + j];
+          if (ae === 1) { for (i = 0; i < nx; i++) { p = row + i; Ex[p] += cex[p] * (Hz[p] - Hz[p - W]); } }
+          else { for (i = 0; i < nx; i++) { p = row + i; Ex[p] = ae * Ex[p] + cex[p] * (Hz[p] - Hz[p - W]); } }
+        }
+        for (j = 0; j < ny; j++) { row = j * W; for (i = 1; i < nx; i++) { p = row + i; Ey[p] = PM[oAE + i] * Ey[p] - cey[p] * (Hz[p] - Hz[p - 1]); } }
+      } else {
+        // Lorentz ADE: P(n+1) = c1 P(n) - P(n-1) + c3 dEps E(n). The PML damps D = epsInf E + P, (d/dt + s) D = curl H, so
+        // epsInf E(n+1) = a epsInf E(n) + b dt curl H - (P(n+1) - a P(n)), with a = exp(-s dt) (1 inside the PML-free region)
+        for (j = 1; j < ny; j++) {
+          row = j * W; const ae = PM[oAEy + j];
+          for (i = 0; i < nx; i++) {
+            p = row + i; const de = dex[p];
+            if (de === 0) { Ex[p] = ae * Ex[p] + cex[p] * (Hz[p] - Hz[p - W]); continue; }
+            const p0 = Px[p], pn = c1 * p0 - Pxp[p] + c3 * de * Ex[p];
+            Ex[p] = ae * Ex[p] + cex[p] * (Hz[p] - Hz[p - W]) - eix[p] * (pn - ae * p0); Pxp[p] = p0; Px[p] = pn;
+          }
+        }
+        for (j = 0; j < ny; j++) {
+          row = j * W;
+          for (i = 1; i < nx; i++) {
+            p = row + i; const de = dey[p], ae = PM[oAE + i];
+            if (de === 0) { Ey[p] = ae * Ey[p] - cey[p] * (Hz[p] - Hz[p - 1]); continue; }
+            const p0 = Py[p], pn = c1 * p0 - Pyp[p] + c3 * de * Ey[p];
+            Ey[p] = ae * Ey[p] - cey[p] * (Hz[p] - Hz[p - 1]) - eiy[p] * (pn - ae * p0); Pyp[p] = p0; Py[p] = pn;
+          }
+        }
       }
-      for (j = 0; j < ny; j++) { row = j * W; for (i = 1; i < nx; i++) { p = row + i; Ey[p] = PM[oAE + i] * Ey[p] - cey[p] * (Hz[p] - Hz[p - 1]); } }
       if (sE !== 0) { const F = srcEy ? Ey : Ex; for (let m = 0; m < ns; m++) F[eIdx[m]] += eCoef[m] * sE; }
       // records: Et at (n + 1) dt and Hz at (n + ½) dt, averaged across the monitor line
       const slot = tab[o + 5];

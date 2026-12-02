@@ -26,9 +26,22 @@
 > 0.2 µm), so it is the physics of abrupt teeth with E normal to them (most of the reflection goes into radiation), not
 > a bug. Defaults were retuned: MMI L 5.3 µm with 0.8 µm access guides (97 %), Y-branch arms 10 µm, Bragg 150 periods
 > of 0.304 µm. Without Jekyll, the page was tested with a small Python server that strips front matter. Links in: the
-> `fdtd` demo (Chapter 33), the demos page (`tools/make_demos_page.py`) and the README. Phase 2 ideas: femwell in the
-> browser (Pyodide; mesh in JS since gmsh has no WASM build), dispersive materials, sweeps, Python scripting; phase 3:
-> small 3D on WebGPU, GDS import, export to MEEP / Tidy3D / fdtdx / beamz scripts with "Open in Colab".
+> `fdtd` demo (Chapter 33), the demos page (`tools/make_demos_page.py`) and the README.
+> **Phase 2 (2 Dec 2026).** `pg-materials.js`: the Appendix B Sellmeier fits (Li Si, Malitson SiO₂, Luke SiN, Zelmon LN),
+> an analytic three-layer slab solver (220 nm SOI: TE0 2.8482, TM0 2.0536, TE1 cut-off 246 nm, as in Chapter 5) and five
+> platforms flattened by the effective-index method (a rib's sides take the slab's index; a strip's sides the cladding as
+> the core slab's mode sees it). Materials in a scene are now numbers, names in `scene.materials`, library names or
+> {lam, n} tables / {sellmeier}. Dispersion: one lossless Lorentz pole shared by all materials, fitted over the band
+> with the grid's own w~ (so the ADE reproduces the fit exactly) and epsInf >= 1 for stability; mixed cells get their
+> epsInf and dEps from the smoothed eps at the two band edges. The PML damps D = epsInf E + P (without the s P term it
+> reflected -14 dB; with it -90 dB). Checks: FDTD phase against the dispersive mode solver to 1e-6 at every λ; the
+> SOI 500 nm strip in 2D gets n_g 4.08 with dispersion against 3.19 without (femwell 3D: 4.18). New tabs: Sweep
+> (`pg-sweep.js`, `pg-headless.js` runs a scene to the end, `pg-chart.js` line chart and heat map), Cross-section
+> (`pg-py.js` + `pg-py-worker.js`: Pyodide 0.28.3 from jsDelivr in a module worker, scikit-fem and femwell from PyPI
+> with deps=False, a graded tensor mesh instead of gmsh; 500 × 220 nm at 1550 nm gives TE0 2.4458 / n_g 4.184 and TM0
+> 1.7705 / 3.740 in ~12 s, as in Chapter 6) and Python (`import playground as pg`: preset, scene, run on the page's GPU
+> engine, waveguide/xsec with femwell, n; plt.show() sends PNGs). Phase 3: small 3D on WebGPU, GDS import, export to
+> MEEP / Tidy3D / fdtdx / beamz scripts with "Open in Colab".
 
 > **Out of date in places.** These working notes were last written on 18 Nov 2026. On 19 Nov a new Part VII
 > (Design, Simulation and Layout, Ch 29–34) was added and the later chapters renumbered (Fabrication 35, Testing 36,

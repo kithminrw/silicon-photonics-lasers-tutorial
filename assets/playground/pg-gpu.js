@@ -3,11 +3,11 @@
 // two split parts, so one kernel serves the PML and the interior alike.
 
 const WGSL = /* wgsl */`
-struct Params { nx: u32, ny: u32, W: u32, N: u32, nMon: u32, H: u32, P: u32, nSrc: u32, dt: f32, p1: u32, p2: u32, p3: u32 };
+struct Params { nx: u32, ny: u32, W: u32, N: u32, nMon: u32, H: u32, P: u32, nSrc: u32, dt: f32, c1: f32, c3: f32, p3: u32 };
 struct Step { srcH: f32, srcE: f32, c: f32, s: f32, dft: u32, slot: u32, p0: u32, p1: u32 };
 @group(0) @binding(0) var<uniform> P: Params;
-@group(0) @binding(1) var<storage, read_write> F: array<f32>;   // Ex | Ey | Hz | Hzx | Hzy (the split parts only in the PML)
-@group(0) @binding(2) var<storage, read> CO: array<f32>;        // cex | cey
+@group(0) @binding(1) var<storage, read_write> F: array<f32>;   // Ex | Ey | Hz | Hzx | Hzy (split only in the PML) | Px | Py | Px old | Py old
+@group(0) @binding(2) var<storage, read> CO: array<f32>;        // cex | cey, and for dispersive scenes dEps at Ex | at Ey | 1/epsInf at Ex | at Ey
 @group(0) @binding(3) var<storage, read> PM: array<f32>;        // axh dbxh axe (W each) | ayh dbyh aye (H each)
 @group(0) @binding(4) var<storage, read> MO: array<u32>;        // per monitor cell: E index into F, two Hz nodes
 @group(0) @binding(5) var<storage, read_write> REC: array<f32>;
@@ -61,6 +61,26 @@ fn updE(@builtin(global_invocation_id) g: vec3<u32>) {
   if (i >= 1u) { F[N + p] = PM[2u * W + i] * F[N + p] - CO[N + p] * (hz - F[2u * N + p - 1u]); }
 }
 
+// dispersive materials: the Lorentz ADE, P(n+1) = c1 P(n) - P(n-1) + c3 dEps E(n); the PML damps D = epsInf E + P:
+// E(n+1) = a E(n) + c curl H - (P(n+1) - a P(n)) / epsInf
+@compute @workgroup_size(16, 16)
+fn updED(@builtin(global_invocation_id) g: vec3<u32>) {
+  let i = g.x; let j = g.y;
+  if (i >= P.nx || j >= P.ny) { return; }
+  let W = P.W; let N = P.N; let p = j * W + i;
+  let hz = F[2u * N + p];
+  if (j >= 1u) {
+    let de = CO[2u * N + p]; let ex = F[p]; let a = PM[3u * W + 2u * P.H + j]; var corr = 0.0;
+    if (de != 0.0) { let p0 = F[5u * N + p]; let pn = P.c1 * p0 - F[7u * N + p] + P.c3 * de * ex; corr = CO[4u * N + p] * (pn - a * p0); F[7u * N + p] = p0; F[5u * N + p] = pn; }
+    F[p] = a * ex + CO[p] * (hz - F[2u * N + p - W]) - corr;
+  }
+  if (i >= 1u) {
+    let de = CO[3u * N + p]; let ey = F[N + p]; let a = PM[2u * W + i]; var corr = 0.0;
+    if (de != 0.0) { let p0 = F[6u * N + p]; let pn = P.c1 * p0 - F[8u * N + p] + P.c3 * de * ey; corr = CO[5u * N + p] * (pn - a * p0); F[8u * N + p] = p0; F[6u * N + p] = pn; }
+    F[N + p] = a * ey - CO[N + p] * (hz - F[2u * N + p - 1u]) - corr;
+  }
+}
+
 @compute @workgroup_size(64)
 fn srcE(@builtin(global_invocation_id) g: vec3<u32>) {
   let m = g.x;
@@ -108,7 +128,7 @@ async function getDevice(need) {
 export class GpuEngine {
   static async create(G) {
     if (!navigator.gpu) throw new Error('WebGPU is not available in this browser');
-    const d = await getDevice(5 * G.NN * 4);
+    const d = await getDevice((G.disp ? 9 : 5) * G.NN * 4);
     const e = new GpuEngine();
     e.G = G; e.kind = 'gpu'; e.dev = d; e.device = d.device; e.info = d.info;
     e._init();
@@ -118,10 +138,11 @@ export class GpuEngine {
   _init() {
     const G = this.G, dev = this.device, NN = G.NN, M = Math.max(1, G.M), U = GPUBufferUsage;
     const buf = (size, usage) => dev.createBuffer({ size: Math.max(16, Math.ceil(size / 4) * 4), usage });
-    this.F = buf(5 * NN * 4, U.STORAGE | U.COPY_SRC | U.COPY_DST);
-    // coefficients cex, cey; the source as a list of nodes
-    const CO = new Float32Array(2 * NN);
+    this.F = buf((G.disp ? 9 : 5) * NN * 4, U.STORAGE | U.COPY_SRC | U.COPY_DST);
+    // coefficients cex, cey (and the dispersive strengths); the source as a list of nodes
+    const CO = new Float32Array((G.disp ? 6 : 2) * NN);
     CO.set(G.cex, 0); CO.set(G.cey, NN);
+    if (G.disp) { CO.set(G.dex, 2 * NN); CO.set(G.dey, 3 * NN); CO.set(G.eix, 4 * NN); CO.set(G.eiy, 5 * NN); }
     this.CO = buf(CO.byteLength, U.STORAGE | U.COPY_DST); dev.queue.writeBuffer(this.CO, 0, CO);
     const s = G.src, ns = s.hIdx.length, eo = s.comp === 'Ey' ? NN : 0, SRb = new ArrayBuffer(16 * ns), su = new Uint32Array(SRb), sf = new Float32Array(SRb);
     for (let m = 0; m < ns; m++) { su[4 * m] = s.hIdx[m]; sf[4 * m + 1] = s.hCoef[m]; su[4 * m + 2] = eo + s.eIdx[m]; sf[4 * m + 3] = s.eCoef[m]; }
@@ -136,7 +157,8 @@ export class GpuEngine {
     this.REC = buf(this.recBytes, U.STORAGE | U.COPY_SRC);
     this.DF = buf(2 * NN * 4, U.STORAGE | U.COPY_SRC);
     const parB = new ArrayBuffer(48), par = new Uint32Array(parB);
-    par.set([G.nx, G.ny, G.W, NN, G.M, G.H, G.P, ns]); new Float32Array(parB)[8] = G.dt;
+    par.set([G.nx, G.ny, G.W, NN, G.M, G.H, G.P, ns]);
+    const pf = new Float32Array(parB); pf[8] = G.dt; if (G.disp) { pf[9] = G.disp.c1; pf[10] = G.disp.c3; }
     this.PAR = buf(48, U.UNIFORM | U.COPY_DST); dev.queue.writeBuffer(this.PAR, 0, parB);
     this.STEP = buf(MAX_STEPS * STRIDE, U.UNIFORM | U.COPY_DST);
     this.recStage = buf(this.recBytes, U.MAP_READ | U.COPY_DST);
@@ -152,7 +174,7 @@ export class GpuEngine {
     const bgl1 = dev.createBindGroupLayout({ entries: [{ binding: 0, visibility: GPUShaderStage.COMPUTE, buffer: { type: 'uniform', hasDynamicOffset: true, minBindingSize: 32 } }] });
     const layout = dev.createPipelineLayout({ bindGroupLayouts: [bgl0, bgl1] });
     const pipe = (entryPoint) => dev.createComputePipeline({ layout, compute: { module: mod, entryPoint } });
-    this.pH = pipe('updH'); this.pE = pipe('updE'); this.pR = pipe('rec'); this.pSH = pipe('srcH'); this.pSE = pipe('srcE'); this.pD = pipe('dft');
+    this.pH = pipe('updH'); this.pE = pipe(G.disp ? 'updED' : 'updE'); this.pR = pipe('rec'); this.pSH = pipe('srcH'); this.pSE = pipe('srcE'); this.pD = pipe('dft');
     this.bg0 = dev.createBindGroup({ layout: bgl0, entries: [this.PAR, this.F, this.CO, this.PMb, this.MOb, this.REC, this.DF, this.SR].map((b, k) => ({ binding: k, resource: { buffer: b } })) });
     this.bg1 = dev.createBindGroup({ layout: bgl1, entries: [{ binding: 0, resource: { buffer: this.STEP, size: 32 } }] });
     this.gx = Math.ceil(G.nx / 16); this.gy = Math.ceil(G.ny / 16); this.gm = Math.ceil(Math.max(1, G.M) / 64); this.gs = Math.ceil(Math.max(1, ns) / 64);

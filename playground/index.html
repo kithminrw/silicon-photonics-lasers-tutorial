@@ -44,6 +44,13 @@ description: A full-screen 2D FDTD playground for integrated photonics that runs
 <main class="pg-main">
   <section class="pg-stage" aria-labelledby="pg-stage-h">
     <h2 id="pg-stage-h" class="pg-vh">Simulation</h2>
+    <div class="pg-tabs" role="tablist" aria-label="Tools">
+      <button type="button" role="tab" id="pg-t-fdtd" aria-controls="pg-p-fdtd" aria-selected="true">FDTD</button>
+      <button type="button" role="tab" id="pg-t-sweep" aria-controls="pg-p-sweep" aria-selected="false" tabindex="-1">Sweep</button>
+      <button type="button" role="tab" id="pg-t-xsec" aria-controls="pg-p-xsec" aria-selected="false" tabindex="-1">Cross-section (femwell)</button>
+      <button type="button" role="tab" id="pg-t-py" aria-controls="pg-p-py" aria-selected="false" tabindex="-1">Python</button>
+    </div>
+    <div class="pg-panel" id="pg-p-fdtd" role="tabpanel" aria-labelledby="pg-t-fdtd">
     <div class="pg-viewbar">
       <div class="pg-seg" role="group" aria-label="What the picture shows">
         <button type="button" data-view="hz" aria-pressed="true">H<sub>z</sub> now</button>
@@ -59,6 +66,60 @@ description: A full-screen 2D FDTD playground for integrated photonics that runs
     <div class="pg-statusbar">
       <div class="pg-progress" aria-hidden="true"><div id="pg-bar"></div></div>
       <p class="pg-status" id="pg-status" aria-live="polite"></p>
+    </div>
+    </div>
+
+    <div class="pg-panel pg-scroll" id="pg-p-sweep" role="tabpanel" aria-labelledby="pg-t-sweep" hidden>
+      <p class="pg-note">Run the current device again and again while one setting steps through a range: the power in every port at λ<sub>0</sub> against that setting, and a map of the whole spectrum. Everything else comes from the panels beside.</p>
+      <div class="pg-ctl">
+        <div class="pg-field"><label for="pg-sw-par">setting</label><select id="pg-sw-par"></select></div>
+        <div class="pg-field pg-num"><label for="pg-sw-from">from</label><input id="pg-sw-from" type="number" step="any"></div>
+        <div class="pg-field pg-num"><label for="pg-sw-to">to</label><input id="pg-sw-to" type="number" step="any"></div>
+        <div class="pg-field pg-num"><label for="pg-sw-n">runs</label><input id="pg-sw-n" type="number" min="2" max="41" step="1" value="9"></div>
+        <div class="pg-btnrow"><button type="button" id="pg-sw-run" class="pg-btn pg-primary">Run the sweep</button><button type="button" id="pg-sw-csv" class="pg-btn">CSV</button></div>
+      </div>
+      <p class="pg-status" id="pg-sw-status" aria-live="polite"></p>
+      <div class="pg-grid2">
+        <section class="pg-card"><h3 id="pg-sw-line-h">Power at λ<sub>0</sub></h3>
+          <div class="pg-chart"><canvas id="pg-sw-line" tabindex="0" aria-label="Power into each port at the centre wavelength against the swept setting. Use the arrow keys to read values."></canvas><div class="pg-tip" id="pg-sw-ltip" hidden></div></div>
+          <ul class="pg-legend" id="pg-sw-legend"></ul></section>
+        <section class="pg-card"><div class="pg-card-h"><h3>Spectrum map</h3><div class="pg-field pg-inline"><label for="pg-sw-port" class="pg-vh">map of</label><select id="pg-sw-port"></select></div></div>
+          <div class="pg-chart pg-tall"><canvas id="pg-sw-map" aria-label="Map of the chosen port's power against wavelength and the swept setting"></canvas><div class="pg-tip" id="pg-sw-mtip" hidden></div></div></section>
+      </div>
+    </div>
+
+    <div class="pg-panel pg-scroll" id="pg-p-xsec" role="tabpanel" aria-labelledby="pg-t-xsec" hidden>
+      <p class="pg-note">The real waveguide is 3D. Here its cross-section is solved by finite elements with <a href="https://github.com/HelgeGehring/femwell">femwell</a>, the open-source solver behind the book’s Chapter 6 numbers, running in Python inside your browser. The first solve downloads Python and its libraries (about 40 MB), which your browser then keeps.</p>
+      <div class="pg-ctl">
+        <div class="pg-field"><label for="pg-xs-pf">platform</label><select id="pg-xs-pf"></select></div>
+        <div class="pg-field pg-num"><label for="pg-xs-w">width (µm)</label><input id="pg-xs-w" type="number" min="0.1" max="5" step="0.01" value="0.5"></div>
+        <div class="pg-field pg-num"><label for="pg-xs-t">thickness (µm)</label><input id="pg-xs-t" type="number" min="0.05" max="2" step="0.005"></div>
+        <div class="pg-field pg-num"><label for="pg-xs-s">slab (µm)</label><input id="pg-xs-s" type="number" min="0" max="1" step="0.005"></div>
+        <div class="pg-field pg-num"><label for="pg-xs-l">λ (nm)</label><input id="pg-xs-l" type="number" min="400" max="3000" step="1" value="1550"></div>
+        <div class="pg-field pg-num"><label for="pg-xs-m">modes</label><input id="pg-xs-m" type="number" min="1" max="6" step="1" value="2"></div>
+        <div class="pg-btnrow"><button type="button" id="pg-xs-run" class="pg-btn pg-primary">Solve with femwell</button></div>
+      </div>
+      <p class="pg-status" id="pg-xs-status" aria-live="polite"></p>
+      <div class="pg-grid2">
+        <section class="pg-card"><h3>Modes</h3>
+          <table class="pg-table" id="pg-xs-table"><caption class="pg-vh">Modes of the cross-section</caption><thead><tr><th scope="col">mode</th><th scope="col">n<sub>eff</sub></th><th scope="col">TE share</th><th scope="col">n<sub>g</sub></th></tr></thead><tbody></tbody></table>
+          <p class="pg-note" id="pg-xs-cmp"></p></section>
+        <section class="pg-card"><h3 id="pg-xs-fh">Power flow of the mode</h3>
+          <div class="pg-chart pg-tall"><canvas id="pg-xs-field" aria-label="The chosen mode's power flow across the waveguide cross-section"></canvas></div></section>
+      </div>
+    </div>
+
+    <div class="pg-panel" id="pg-p-py" role="tabpanel" aria-labelledby="pg-t-py" hidden>
+      <div class="pg-ctl">
+        <div class="pg-field"><label for="pg-py-ex">start from an example</label><select id="pg-py-ex"></select></div>
+        <div class="pg-btnrow"><button type="button" id="pg-py-run" class="pg-btn pg-primary">Run (Ctrl+Enter)</button><button type="button" id="pg-py-restart" class="pg-btn">Restart Python</button></div>
+      </div>
+      <div class="pg-py">
+        <label for="pg-py-code" class="pg-vh">Python code</label>
+        <textarea id="pg-py-code" spellcheck="false"></textarea>
+        <div class="pg-py-out" id="pg-py-out" role="log" aria-live="polite" tabindex="0"></div>
+      </div>
+      <p class="pg-note">Python 3 with NumPy, SciPy, Matplotlib and femwell, running in your browser (Pyodide). <code>import playground as pg</code> gives you <code>pg.preset(...)</code>, <code>await pg.scene()</code>, <code>await pg.run(scene)</code> for the FDTD on your GPU, <code>pg.waveguide(...)</code> for femwell and <code>pg.n('Si', 1.55)</code> for the material library; <code>plt.show()</code> draws here and <code>help(pg)</code> lists it all.</p>
     </div>
   </section>
 
@@ -111,15 +172,26 @@ description: A full-screen 2D FDTD playground for integrated photonics that runs
     </section>
     <section class="pg-card">
       <h3>Materials</h3>
-      <div class="pg-field">
-        <label for="pg-core-sel">core</label>
-        <div class="pg-mat"><select id="pg-core-sel" aria-label="core material"></select><input id="pg-core" type="number" min="1" max="5" step="0.001" aria-label="core index"></div>
+      <div class="pg-field"><span class="pg-lab" id="pg-mat-l">indices from</span>
+        <div class="pg-seg" role="group" aria-labelledby="pg-mat-l"><button type="button" data-mat="2d" aria-pressed="true">2D indices</button><button type="button" data-mat="stack" aria-pressed="false">a layer stack (2.5D)</button></div></div>
+      <div id="pg-mat-2d">
+        <div class="pg-field">
+          <label for="pg-core-sel">core</label>
+          <div class="pg-mat"><select id="pg-core-sel" aria-label="core material"></select><input id="pg-core" type="number" min="1" max="5" step="0.001" aria-label="core index"></div>
+        </div>
+        <div class="pg-field">
+          <label for="pg-clad-sel">cladding</label>
+          <div class="pg-mat"><select id="pg-clad-sel" aria-label="cladding material"></select><input id="pg-clad" type="number" min="1" max="5" step="0.001" aria-label="cladding index"></div>
+        </div>
+        <p class="pg-note">In 2D the core stands for the slab’s effective index: 2.848 is the TE-like index of a 220 nm silicon slab in oxide (Chapter 6). Constant indices: no dispersion.</p>
       </div>
-      <div class="pg-field">
-        <label for="pg-clad-sel">cladding</label>
-        <div class="pg-mat"><select id="pg-clad-sel" aria-label="cladding material"></select><input id="pg-clad" type="number" min="1" max="5" step="0.001" aria-label="cladding index"></div>
+      <div id="pg-mat-stack" hidden>
+        <div class="pg-field"><label for="pg-pf">platform</label><select id="pg-pf"></select></div>
+        <div class="pg-field pg-range"><label for="pg-pf-t">core thickness <output id="pg-pf-t-o" for="pg-pf-t"></output></label><input id="pg-pf-t" type="range" min="0.1" max="1" step="0.005"></div>
+        <div class="pg-field pg-range"><label for="pg-pf-s">slab left beside a rib <output id="pg-pf-s-o" for="pg-pf-s"></output></label><input id="pg-pf-s" type="range" min="0" max="0.6" step="0.005"></div>
+        <label class="pg-check"><input type="checkbox" id="pg-pf-d"> dispersion over the band</label>
+        <p class="pg-note" id="pg-pf-info"></p>
       </div>
-      <p class="pg-note">In 2D the core stands for the slab’s effective index: 2.848 is the TE-like index of a 220 nm silicon slab in oxide (Chapter 6).</p>
     </section>
     <section class="pg-card">
       <h3>Simulation</h3>
@@ -162,6 +234,7 @@ description: A full-screen 2D FDTD playground for integrated photonics that runs
     <section class="pg-card pg-about">
       <h3>About</h3>
       <p>A 2D finite-difference time-domain (FDTD) solver: Maxwell’s equations stepped on a Yee grid with sub-pixel smoothing, a split-field PML, a one-way mode source and port monitors that split the power into the guide’s modes. It runs on your graphics card through WebGPU, or on the CPU, and nothing leaves your browser. It reproduces converged MEEP results for the bend to 0.1 %.</p>
+      <p>With a layer stack, the 2D indices come from the stack by the effective-index method at every wavelength, and the FDTD follows that dispersion with a fitted Lorentz model, so group index and ring spacing come out close to the 3D values. The Cross-section tab solves the real 3D cross-section with femwell (it reproduces the book’s 2.446 and 4.18 for the 500 × 220 nm strip); the Python tab scripts all of it.</p>
       <p>How it works is in <a href="../part-8/ch33/">Chapter 33, How photonic simulators work</a>; the waveguides in <a href="../part-2/ch06/">Chapter 6</a>. For full 3D work use MEEP, Tidy3D or fdtdx (see <a href="../appendices/d/">Appendix D</a>).</p>
     </section>
   </aside>
