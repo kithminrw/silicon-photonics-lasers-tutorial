@@ -36,12 +36,26 @@
 > epsInf and dEps from the smoothed eps at the two band edges. The PML damps D = epsInf E + P (without the s P term it
 > reflected -14 dB; with it -90 dB). Checks: FDTD phase against the dispersive mode solver to 1e-6 at every λ; the
 > SOI 500 nm strip in 2D gets n_g 4.08 with dispersion against 3.19 without (femwell 3D: 4.18). New tabs: Sweep
-> (`pg-sweep.js`, `pg-headless.js` runs a scene to the end, `pg-chart.js` line chart and heat map), Cross-section
+> (`pg-sweep.js`, `pg-headless.js` runs a scene to the end, `pg-chart.js` line chart and heat map), Mode solver (first called Cross-section)
 > (`pg-py.js` + `pg-py-worker.js`: Pyodide 0.28.3 from jsDelivr in a module worker, scikit-fem and femwell from PyPI
 > with deps=False, a graded tensor mesh instead of gmsh; 500 × 220 nm at 1550 nm gives TE0 2.4458 / n_g 4.184 and TM0
 > 1.7705 / 3.740 in ~12 s, as in Chapter 6) and Python (`import playground as pg`: preset, scene, run on the page's GPU
-> engine, waveguide/xsec with femwell, n; plt.show() sends PNGs). Phase 3: small 3D on WebGPU, GDS import, export to
-> MEEP / Tidy3D / fdtdx / beamz scripts with "Open in Colab".
+> engine, waveguide/xsec with femwell, n; plt.show() sends PNGs).
+> **Phase 3, first part (2 Dec 2026).** The femwell tab is now called Mode solver (the user's request). GDS import
+> (`pg-gds.js`): a GDSII reader that flattens SREF/AREF (mirror, magnification, rotation) and turns paths into polygons;
+> the chosen layer becomes polygon structures, and waveguide ends on the layout's bounding box become ports, extended
+> out to the region's edge. An end must have core 1.2 widths inwards and none just beside it along the box; without
+> that test an arm running along the box was taken for a port. SiEPIC's ebeam_y_1550 gives 48.1 / 48.6 % and
+> ebeam_bdc_te1550 50.7 / 47.7 % in the 2D model. Export (`pg-export.js`, `assets/playground/export/`): Python
+> converters pg_scene.py (scene -> boxes, disks, polygons), pg_meep.py (EVEN_Z eigenmode source = Hz in 2D, mode
+> coefficients and flux), pg_beamz.py (2D TE; its PML sits inside the region, so it is padded; flux sign calibrated at
+> the source port) and pg_tidy3d.py (z size 0; TE modes picked with ModeSortSpec(filter_key='TE_fraction') and two
+> spare modes, else Tidy3D takes the Ez mode, n_eff 2.616 instead of 2.504). Checked in a scratch venv: Tidy3D builds
+> every preset and its source mode matches the playground (2.504 vs 2.5029); beamz runs the bend at 94.28 % mode 0 /
+> 2.82 % mode 1 against the playground's 94.4 / 2.3; MEEP is conda-only and was not run here. A standalone script is
+> the two modules and the scene in one file; the Colab notebooks (`notebooks/playground_*.ipynb`, opened from GitHub)
+> fetch the converters from the site and take the scene from the clipboard. Next: a small 3D FDTD on WebGPU (and
+> fdtdx, which is 3D-native, as an export for it).
 
 > **Out of date in places.** These working notes were last written on 18 Nov 2026. On 19 Nov a new Part VII
 > (Design, Simulation and Layout, Ch 29–34) was added and the later chapters renumbered (Fabrication 35, Testing 36,

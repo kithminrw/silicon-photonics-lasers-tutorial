@@ -1,4 +1,4 @@
-// Photonics Playground: the page side of Python. Starts the Pyodide worker when first needed, runs the Cross-section
+// Photonics Playground: the page side of Python. Starts the Pyodide worker when first needed, runs the Mode solver
 // (femwell) tab and the Python tab, and answers the worker's requests: FDTD runs go through runHeadless on this page,
 // so Python gets the GPU engine.
 import { PLATFORMS, LIB, platformIndices, slab3 } from './pg-materials.js';
@@ -153,7 +153,7 @@ function restart() {
   finishExec(); out('Python was restarted.', 'sys');
 }
 
-// ---------------------------------------------------------------- the Cross-section tab
+// ---------------------------------------------------------------- the Mode solver tab (femwell cross-sections)
 function xsStatus(t) { const el = $('pg-xs-status'); if (el) el.textContent = t; }
 function fillPlatform() {
   const p = PLATFORMS.find(x => x.id === $('pg-xs-pf').value) || PLATFORMS[0];
@@ -241,7 +241,7 @@ export function initPy(context) {
     if ((ev.ctrlKey || ev.metaKey) && ev.key === 'Enter') { ev.preventDefault(); runCode(); }
     else if (ev.key === 'Tab' && !ev.shiftKey) { ev.preventDefault(); const ta = ev.target, s = ta.selectionStart; ta.setRangeText('    ', s, ta.selectionEnd, 'end'); }
   });
-  out('Python starts when you first run something here or solve a cross-section.', 'sys');
+  out('Python starts when you first run something here or use the Mode solver tab.', 'sys');
   const pf = $('pg-xs-pf');
   PLATFORMS.forEach(p => { const o = document.createElement('option'); o.value = p.id; o.textContent = p.name; pf.appendChild(o); });
   pf.addEventListener('change', fillPlatform); fillPlatform();

@@ -47,7 +47,7 @@ description: A full-screen 2D FDTD playground for integrated photonics that runs
     <div class="pg-tabs" role="tablist" aria-label="Tools">
       <button type="button" role="tab" id="pg-t-fdtd" aria-controls="pg-p-fdtd" aria-selected="true">FDTD</button>
       <button type="button" role="tab" id="pg-t-sweep" aria-controls="pg-p-sweep" aria-selected="false" tabindex="-1">Sweep</button>
-      <button type="button" role="tab" id="pg-t-xsec" aria-controls="pg-p-xsec" aria-selected="false" tabindex="-1">Cross-section (femwell)</button>
+      <button type="button" role="tab" id="pg-t-xsec" aria-controls="pg-p-xsec" aria-selected="false" tabindex="-1">Mode solver</button>
       <button type="button" role="tab" id="pg-t-py" aria-controls="pg-p-py" aria-selected="false" tabindex="-1">Python</button>
     </div>
     <div class="pg-panel" id="pg-p-fdtd" role="tabpanel" aria-labelledby="pg-t-fdtd">
@@ -231,10 +231,33 @@ description: A full-screen 2D FDTD playground for integrated photonics that runs
         <p class="pg-err" id="pg-json-err" role="alert"></p>
       </details>
     </section>
+    <section class="pg-card">
+      <h3>Import a GDS layout</h3>
+      <p class="pg-note">Load a layout (GDSII), pick the waveguide layer, and the playground builds a 2D scene from it: its polygons in the materials above, a port on every waveguide that leaves the layout, the source on the first. SiEPIC layouts use layer 1/0 for silicon.</p>
+      <label class="pg-btn pg-small pg-file">Choose a .gds file<input type="file" id="pg-gds-file" accept=".gds,.gdsii,.GDS"></label>
+      <div id="pg-gds" hidden>
+        <div class="pg-field"><label for="pg-gds-cell">cell</label><select id="pg-gds-cell"></select></div>
+        <div class="pg-field"><label for="pg-gds-layer">waveguide layer</label><select id="pg-gds-layer"></select></div>
+        <div class="pg-field"><label for="pg-gds-slab">slab layer (for ribs)</label><select id="pg-gds-slab"></select></div>
+        <button type="button" class="pg-btn pg-primary pg-small" id="pg-gds-build">Build the scene</button>
+      </div>
+      <p class="pg-note" id="pg-gds-info" aria-live="polite"></p>
+    </section>
+    <section class="pg-card">
+      <h3>Run it in MEEP, Tidy3D or beamz</h3>
+      <p class="pg-note">The same scene as a Python script for a full solver, or opened in a Colab notebook (the scene is copied to your clipboard: paste it into the notebook’s scene cell).</p>
+      <div class="pg-field"><label for="pg-exp-tool">solver</label>
+        <select id="pg-exp-tool"><option value="meep">MEEP (open source, conda)</option><option value="beamz">beamz (open source, JAX)</option><option value="tidy3d">Tidy3D (cloud, free account)</option></select></div>
+      <div class="pg-btnrow">
+        <button type="button" class="pg-btn pg-primary pg-small" id="pg-exp-py">Download the script</button>
+        <button type="button" class="pg-btn pg-small" id="pg-exp-colab">Open in Colab</button>
+      </div>
+      <p class="pg-note" id="pg-exp-info" aria-live="polite"></p>
+    </section>
     <section class="pg-card pg-about">
       <h3>About</h3>
       <p>A 2D finite-difference time-domain (FDTD) solver: Maxwell’s equations stepped on a Yee grid with sub-pixel smoothing, a split-field PML, a one-way mode source and port monitors that split the power into the guide’s modes. It runs on your graphics card through WebGPU, or on the CPU, and nothing leaves your browser. It reproduces converged MEEP results for the bend to 0.1 %.</p>
-      <p>With a layer stack, the 2D indices come from the stack by the effective-index method at every wavelength, and the FDTD follows that dispersion with a fitted Lorentz model, so group index and ring spacing come out close to the 3D values. The Cross-section tab solves the real 3D cross-section with femwell (it reproduces the book’s 2.446 and 4.18 for the 500 × 220 nm strip); the Python tab scripts all of it.</p>
+      <p>With a layer stack, the 2D indices come from the stack by the effective-index method at every wavelength, and the FDTD follows that dispersion with a fitted Lorentz model, so group index and ring spacing come out close to the 3D values. The Mode solver tab solves the real 3D cross-section with femwell (it reproduces the book’s 2.446 and 4.18 for the 500 × 220 nm strip); the Python tab scripts all of it.</p>
       <p>How it works is in <a href="../part-8/ch33/">Chapter 33, How photonic simulators work</a>; the waveguides in <a href="../part-2/ch06/">Chapter 6</a>. For full 3D work use MEEP, Tidy3D or fdtdx (see <a href="../appendices/d/">Appendix D</a>).</p>
     </section>
   </aside>

@@ -7,6 +7,8 @@ import { PLATFORMS, platformIndices } from './pg-materials.js';
 import { initSweep, refreshSweepControls, draw as drawSweep, sweepBusy } from './pg-sweep.js';
 import { initPy, redrawPy } from './pg-py.js';
 import { spread } from './pg-chart.js';
+import { parseGds, flatten, layerTable, sceneFromLayers } from './pg-gds.js';
+import { TOOLS, scriptFor, colabUrl } from './pg-export.js';
 
 const $ = id => document.getElementById(id);
 const RM = !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
@@ -472,7 +474,7 @@ function changed() {
   updateHash();
 }
 
-// ---------------------------------------------------------------- tabs: FDTD, Sweep, Cross-section, Python
+// ---------------------------------------------------------------- tabs: FDTD, Sweep, Mode solver, Python
 const TABS = ['fdtd', 'sweep', 'xsec', 'py'];
 function currentTab() { const t = document.querySelector('.pg-tabs [aria-selected="true"]'); return t ? t.id.slice(5) : 'fdtd'; }
 function selectTab(id, focus) {
@@ -641,6 +643,59 @@ function applyJson(text) {
   clearTimeout(pending); rebuild(true); updateHash();
 }
 
+// ---------------------------------------------------------------- GDS import
+let GDS = null;
+function gdsInfo(t) { $('pg-gds-info').textContent = t; }
+async function gdsLoad(file) {
+  try {
+    const lib = parseGds(await file.arrayBuffer());
+    GDS = { lib, name: file.name };
+    const cs = $('pg-gds-cell'); cs.textContent = '';
+    const names = lib.tops.concat([...lib.cells.keys()].filter(k => !lib.tops.includes(k)));
+    names.forEach(n => { const o = document.createElement('option'); o.value = n; o.textContent = n + (lib.tops.includes(n) ? ' (top)' : ''); cs.appendChild(o); });
+    gdsCell();
+    $('pg-gds').hidden = false;
+  } catch (e) { gdsInfo('Could not read ' + file.name + ': ' + e.message); $('pg-gds').hidden = true; }
+}
+function gdsCell() {
+  const flat = flatten(GDS.lib, $('pg-gds-cell').value), rows = layerTable(flat);
+  GDS.flat = flat;
+  const ls = $('pg-gds-layer'), ss = $('pg-gds-slab'); ls.textContent = ''; ss.textContent = '';
+  const none = document.createElement('option'); none.value = ''; none.textContent = 'none'; ss.appendChild(none);
+  rows.forEach(r => { const t = r.key + ': ' + r.count + ' polygon' + (r.count === 1 ? '' : 's') + ', ' + r.area.toFixed(1) + ' µm²'; [ls, ss].forEach(s => { const o = document.createElement('option'); o.value = r.key; o.textContent = t; s.appendChild(o); }); });
+  if (rows.some(r => r.key === '1/0')) ls.value = '1/0';
+  gdsInfo(GDS.name + ': ' + GDS.lib.cells.size + ' cell' + (GDS.lib.cells.size === 1 ? '' : 's') + ', ' + rows.length + ' layer' + (rows.length === 1 ? '' : 's') + ' in this one' + (flat.truncated ? ' (only the first 60,000 polygons were read)' : '') + '.');
+}
+function gdsBuild() {
+  try {
+    const stack = state.mat === 'stack', sc = makeScene(state);
+    const r = sceneFromLayers(GDS.flat, $('pg-gds-layer').value, {
+      core: stack ? 'core' : state.core, background: stack ? 'side' : state.clad, slab: stack ? 'side' : state.clad,
+      slabKey: $('pg-gds-slab').value || null, materials: stack ? sc.materials : null, margin: 2.0 });
+    state.custom = r.scene; $('pg-preset').value = 'custom';
+    buildParams(); syncMaterials(); syncSim(); fillJson();
+    clearTimeout(pending); rebuild(false); updateHash();
+    gdsInfo('Built a ' + r.bbox[0].toFixed(1) + ' × ' + r.bbox[1].toFixed(1) + ' µm scene with ' + r.ports + ' port' + (r.ports === 1 ? '' : 's') + ' and the source on the first. Press Run; check the ports in the JSON panel if they need adjusting.');
+  } catch (e) { gdsInfo('Could not build a scene: ' + e.message); }
+}
+
+// ---------------------------------------------------------------- export to full solvers
+async function exportScript() {
+  const tool = $('pg-exp-tool').value, title = state.custom ? 'custom scene' : presetById(state.preset).name;
+  try {
+    const py = await scriptFor(tool, makeScene(state), title);
+    saveFile(title.toLowerCase().replace(/[^a-z0-9]+/g, '-') + '-' + tool + '.py', py, 'text/x-python');
+    $('pg-exp-info').textContent = TOOLS[tool].install;
+  } catch (e) { $('pg-exp-info').textContent = 'Could not build the script: ' + e.message; }
+}
+async function exportColab() {
+  const tool = $('pg-exp-tool').value, json = JSON.stringify(makeScene(state));
+  let copied = false;
+  try { await navigator.clipboard.writeText(json); copied = true; } catch (e) { /* no clipboard: the notebook keeps its example */ }
+  window.open(colabUrl(tool), '_blank', 'noopener');
+  $('pg-exp-info').textContent = copied ? 'The scene is on your clipboard: paste it into the notebook’s scene cell. ' + TOOLS[tool].install : 'Copy the scene from the JSON panel into the notebook’s scene cell. ' + TOOLS[tool].install;
+}
+
 // ---------------------------------------------------------------- sharing: the whole set-up in the link
 async function encodeState() {
   const o = { v: 1, preset: state.preset, p: state.p, core: state.core, clad: state.clad, mat: state.mat, stack: state.stack, sim: state.sim, view: state.view, speed: state.speed, auto: state.auto };
@@ -726,6 +781,11 @@ async function init() {
   $('pg-json-dl').addEventListener('click', () => saveFile((state.custom ? 'custom' : state.preset) + '-scene.json', $('pg-json').value, 'application/json'));
   $('pg-json-file').addEventListener('change', ev => { const f = ev.target.files && ev.target.files[0]; if (!f) return; f.text().then(t => { $('pg-json').value = t; applyJson(t); }); ev.target.value = ''; });
   $('pg-json-d').addEventListener('toggle', () => { if ($('pg-json-d').open) fillJson(); });
+  $('pg-gds-file').addEventListener('change', ev => { const f = ev.target.files && ev.target.files[0]; if (f) gdsLoad(f); ev.target.value = ''; });
+  $('pg-gds-cell').addEventListener('change', gdsCell);
+  $('pg-gds-build').addEventListener('click', gdsBuild);
+  $('pg-exp-py').addEventListener('click', exportScript);
+  $('pg-exp-colab').addEventListener('click', exportColab);
   const fc = $('pg-field');
   fc.addEventListener('pointermove', hover); fc.addEventListener('pointerleave', () => { $('pg-hover').hidden = true; });
   const spc = $('pg-spec');

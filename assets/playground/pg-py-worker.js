@@ -135,7 +135,10 @@ def xsec(width=0.5, t=0.22, slab=0.0, lam=1.55, n_core=3.4764, n_box=1.444, n_cl
         if n <= n_lo + 1e-4: continue
         out['neff'].append(n); out['te'].append(float(m.te_fraction))
         b2, I = m.calculate_intensity()
-        out['fields'].append((b2.probes(pts) @ I).astype(float).tolist())
+        vals = np.empty(pts.shape[1])
+        for s in range(0, pts.shape[1], 4000):   # in chunks: the element finder needs memory per point and candidate
+            vals[s:s + 4000] = b2.probes(pts[:, s:s + 4000]) @ I
+        out['fields'].append(vals.tolist())
     out['raster'] = list(raster)
     if ng and k0 == 1 and out['neff']:
         d = 0.01

@@ -30,7 +30,9 @@ across the **Si, SiN, thin-film LiNbO₃ (TFLN), BaTiO₃ (BTO) and InP** platfo
   one-way mode source, port monitors that split the power into the guide's modes, a whole spectrum from one pulse,
   and the set-up shared as a link. It reproduces converged MEEP results for a 90° bend to 0.1 %. Real layer stacks
   (SOI strip and rib, SiN, thin-film LiNbO₃) set the 2D indices and their dispersion; parameter sweeps; the 3D
-  cross-section solved by femwell running in Python in the browser; and a Python tab that scripts it all.
+  cross-section solved by femwell running in Python in the browser; and a Python tab that scripts it all. GDS
+  layouts import straight into a scene (a SiEPIC Y-branch splits 48 % / 48 %), and any scene exports as a MEEP, beamz
+  or Tidy3D script or opens in a Colab notebook (`notebooks/`).
 - **Real devices in 3D.** Devices from open process design kits (SiEPIC EBeam, CORNERSTONE, Luxtelligence
   TFLN) extruded from their layouts with their PDK layer stacks, which you can rotate, slice by layer
   and stretch vertically, with credit to the people who designed them. Generic concept models of the
@@ -103,7 +105,10 @@ playground/index.html                 the Photonics Playground: a full-screen pa
 assets/playground/                    its code: pg-core.js (2D FDTD, dispersion, modes, monitors, CPU engine), pg-gpu.js
                                       (WebGPU engine), pg-materials.js (Sellmeier library, slab solver, layer stacks),
                                       pg-presets.js (the devices), pg-headless.js, pg-sweep.js, pg-chart.js, pg-py.js and
-                                      pg-py-worker.js (Pyodide + femwell), pg-app.js (the page), playground.css
+                                      pg-py-worker.js (Pyodide + femwell), pg-gds.js (GDSII import), pg-export.js,
+                                      pg-app.js (the page), playground.css
+assets/playground/export/             Python converters from a playground scene to MEEP, beamz and Tidy3D
+notebooks/                            Colab notebooks that run a playground scene in MEEP, beamz or Tidy3D
 assets/js/demos.js                    shared plotting and slider helpers for the demos
 assets/figs/                          figures (SVG)
 assets/models/*.glb                   3D models: open-PDK devices and the generic concept models
