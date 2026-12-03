@@ -21,7 +21,7 @@ LOSS_DB_CM = 3.0                      # propagation loss in the rings
 A_UM = math.exp(-(LOSS_DB_CM * 100 / 4.343) / 2 * 1e-6)   # field amplitude left after 1 um of ring
 L_CAV, NG_CAV = 2500.0, 3.9           # the whole laser cavity: about 2.5 mm, average group index 3.9
 DEMO_BAND = (1.5, 1.6)                # the demo looks for lasing modes from 1500 to 1600 nm
-P_PI = 26.0                           # mW for a pi phase shift with the TiN heater of Chapter 18 (Table 18.1)
+P_PI = 25.6                           # mW for a pi phase shift with the TiN heater of Chapter 18 (Table 18.1)
 
 
 # ---------------------------------------------------------------------------------------------------------

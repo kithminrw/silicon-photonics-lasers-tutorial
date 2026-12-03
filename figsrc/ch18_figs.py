@@ -7,7 +7,8 @@ captions use.
 Data: figsrc/ch18_heater.json only (scikit-fem heat-equation solutions of figsrc/ch18_heater.py: G', P_pi, the step
 response at 30 stored times with t10/t63/t90 from the full solution, and a 61 x 25 temperature map per case on
 x = -12..12 um, y = -4.5..2.3 um, normalised to the waveguide). The maps are drawn with bilinear interpolation; the
-crosstalk profile is the map interpolated to the waveguide's mid-height (y = 0.11 um). Geometry as in ch18_heater.py: rib
+crosstalk profile is the solution itself at the waveguide's mid-height (y = 0.11 um), stored every 0.1 um out to 12 um
+(older JSON without it: the map interpolated to that height, which reads about 1 point low at 5 um). Geometry as in ch18_heater.py: rib
 500 x 220 nm with a 90 nm slab, 2 um BOX, 2.3 um oxide cladding, TiN 2 um x 120 nm with its base 1.90 um above the BOX
 (1.68 um above the rib), trenches 3-12 um from the waveguide, undercut 24 um wide.
 The locking-loop panel uses the drop-port Lorentzian of the lock demo (_includes/demos/lock.html: 0.64 nm wide, peak 0.9).
@@ -36,8 +37,12 @@ def heatmap():
     cases = []
     for c in H["cases"]:
         v = np.array(c["map"]["v"]).reshape(m0["ny"], m0["nx"])
-        row = np.array([np.interp(0.11, y, v[:, i]) for i in range(len(x))])
-        prof = np.interp(px, x, row) / np.interp(0.0, x, row)
+        if "profile" in c:                                  # the solution at mid-height, every 0.1 um
+            P = c["profile"]; xp = np.linspace(*P["x"], P["n"]); vp = np.array(P["v"])
+            prof = np.interp(px, xp, vp) / vp[0]
+        else:
+            row = np.array([np.interp(0.11, y, v[:, i]) for i in range(len(x))])
+            prof = np.interp(px, x, row) / np.interp(0.0, x, row)
         cases.append(dict(heater=c["heater"], config=c["config"], map=v, profile=prof))
     return dict(x=x, y=y, px=px, cases=cases)
 
