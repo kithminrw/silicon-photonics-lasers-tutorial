@@ -148,14 +148,15 @@
 > **Book issue found:** Table 18.1's scikit-fem G′ is 2–6 % high because its mesh grows to 3 µm elements a few
 > micrometres from the waveguide. Re-running `figsrc/ch18_heater.py` with finer meshes (max element 3 → 0.3 µm) moves
 > plain TiN 6.37 → 6.245, undercut 1.107 → 1.050 and doped 5.40 → 5.262 W/(m·K), towards this solver's converged
-> 6.234 / 1.031 (so P_π 26.0 → ~25.6, 4.5 → ~4.3, 22.1 → ~21.6 mW). Not changed in the book yet. PN, 5e17 lateral:
+> 6.234 / 1.031 (so P_π 26.0 → ~25.6, 4.5 → ~4.3, 22.1 → ~21.6 mW). Fixed in the book on 3 Dec 2026 (25.6 / 4.3 / 21.6 mW; see Section 2). PN, 5e17 lateral:
 > V_bi 0.917 V, V_πL at 2 V 1.361 V·cm (book 1.37), 13.3 dB/cm (13), 0.188 fF/µm at 2 V (0.19). **Second book
 > issue:** `figsrc/ch19_pn.py` bins femwell's perturbation weights on mesh-element centroids into 20 nm bins, and
 > they scatter ±15 % from bin to bin (2.12 vs 2.78 at x = −0.07 µm, where this solver is smooth). The 2 V figures
 > survive (5e17 1.37 vs 1.36; 1e18 1.13 vs 1.11), but 2e17 at 2 V is 2.05 in the book against 1.89 here, and the
 > high-bias end of Figure 19.3 is off by up to 8 % (5e17 at 4 V: 1.73 vs 1.59). The depletion approximation with
 > this solver's own weights agrees with the Poisson solution to 1–3 %, so the scatter is the binning, not the
-> physics. Not changed in the book yet. TFLN (BOX 2 µm, vertical walls, one GS gap of 5 µm): Γ 0.524, 0.50 V/g at
+> physics. Binning fixed in the book on 3 Dec 2026 (exact per-element weights, Section 2), but the 2e17 gap stays:
+> smooth femwell weights still give 2.04 V·cm at 2 V, so this solver's weights are the next thing to check. TFLN (BOX 2 µm, vertical walls, one GS gap of 5 µm): Γ 0.524, 0.50 V/g at
 > the ridge centre, V_πL 4.90 V·cm one arm (the book assumes Γ = 0.5 → 5.1; its field picture with sloped walls and
 > GSG gives 0.56). The tab (`pg-acttab.js`): cross-section picture (temperature, carriers with the depletion gap,
 > field, or the mode), phase and second charts, numbers with the matching table's values, CSV, and "Use in the
