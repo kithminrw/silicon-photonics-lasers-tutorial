@@ -75,8 +75,8 @@ $$P_\pi = \frac{\lambda\,G'}{2\,\mathrm{d}n_\mathrm{eff}/\mathrm{d}T}$$
 A longer heater spreads the same power over more waveguide: the temperature rise falls as $$1/L$$ while the phase accumulates over $$L$$. Only the cross-section, through $$G'$$, sets $$P_\pi$$. The same network has a heat capacity $$C_\mathrm{th}$$, and the response to a step of power rises with a time constant of order $$\tau = R_\mathrm{th}C_\mathrm{th}$$ ([Figure 18.2](#fig-18-2)).
 
 <figure id="fig-18-2">
-  <img src="{{ '/assets/figs/ch18_circuit.svg' | relative_url }}" style="width:600px" alt="Left: the thermal equivalent circuit, a current source for the heater power feeding a node for the waveguide temperature rise, with a resistor R_th equal to one over G-prime L and a capacitor C_th both connected to ground, the substrate heat sink. Right: the normalised temperature rise of the waveguide after a power step for the plain TiN heater, from the heat equation, almost on top of a single RC exponential with the same 63 percent time, with the 10 and 90 percent points marked 17 microseconds apart">
-  <figcaption><span class="capnum">Figure 18.2.</span> <strong>A heater as an RC circuit.</strong> (a) Heat flows like current: the heater's power drives the waveguide's temperature rise through the thermal resistance \(R_\mathrm{th} = 1/G'L\) to the substrate, which stays at \(T_0\), and the heated volume stores heat in \(C_\mathrm{th}\). (b) The waveguide's temperature after a step of power, for the plain TiN heater of Table 18.1: the heat-equation solution at its stored time steps (dots) and a single RC pole with the same 63 % time, τ = 7.7 µs (dashed). The two almost coincide: the 10–90 % rise is 17 µs, close to a single pole's 2.2τ. Drawn by <code>figsrc/ch18_figs.py</code> from the scikit-fem solution of <code>figsrc/ch18_heater.py</code>.</figcaption>
+  <img src="{{ '/assets/figs/ch18_circuit.svg' | relative_url }}" style="width:600px" alt="Left: the thermal equivalent circuit, a current source for the heater power feeding a node for the waveguide temperature rise, with a resistor R_th equal to one over G-prime L and a capacitor C_th both connected to ground, the substrate heat sink. Right: the normalised temperature rise of the waveguide after a power step for the plain TiN heater, from the heat equation, almost on top of a single RC exponential with the same 63 percent time, with the 10 and 90 percent points marked 16 microseconds apart">
+  <figcaption><span class="capnum">Figure 18.2.</span> <strong>A heater as an RC circuit.</strong> (a) Heat flows like current: the heater's power drives the waveguide's temperature rise through the thermal resistance \(R_\mathrm{th} = 1/G'L\) to the substrate, which stays at \(T_0\), and the heated volume stores heat in \(C_\mathrm{th}\). (b) The waveguide's temperature after a step of power, for the plain TiN heater of Table 18.1: the heat-equation solution at its stored time steps (dots) and a single RC pole with the same 63 % time, τ = 7.5 µs (dashed). The two almost coincide: the 10–90 % rise is 16 µs, close to a single pole's 2.2τ. Drawn by <code>figsrc/ch18_figs.py</code> from the scikit-fem solution of <code>figsrc/ch18_heater.py</code>.</figcaption>
 </figure>
 
 To get numbers, the heat equation was solved over the cross-section of a 500 × 220 nm rib on a 2 µm BOX with scikit-fem, for a TiN heater 1.7 µm above the silicon and for heating in the doped rib and slab (<code>figsrc/ch18_heater.py</code>). [Table 18.1](#tab-18-1) collects the results.
@@ -84,11 +84,11 @@ To get numbers, the heat equation was solved over the cross-section of a 500 × 
 <div class="tbox tbox-example" markdown="1">
 <div class="tbox-title">Worked Example 18.1 · P<sub>π</sub> of a TiN heater</div>
 
-For the plain TiN heater, the solver gives a waveguide temperature rise of 0.158 K per mW/mm of heater, so $$G' = 6.35$$ W/(m·K). With $$\mathrm{d}n_\mathrm{eff}/\mathrm{d}T = 1.89 \times 10^{-4}$$ /K,
+For the plain TiN heater, the solver gives a waveguide temperature rise of 0.160 K per mW/mm of heater, so $$G' = 6.24$$ W/(m·K). With $$\mathrm{d}n_\mathrm{eff}/\mathrm{d}T = 1.89 \times 10^{-4}$$ /K,
 
-$$P_\pi = \frac{1.55\times10^{-6} \times 6.35}{2 \times 1.89\times10^{-4}} = 26\ \mathrm{mW}.$$
+$$P_\pi = \frac{1.55\times10^{-6} \times 6.24}{2 \times 1.89\times10^{-4}} = 25.6\ \mathrm{mW}.$$
 
-A π shift needs $$\Delta T\,L = \lambda/(2\,\mathrm{d}n_\mathrm{eff}/\mathrm{d}T) = 4.1$$ K·mm: 14 K over 300 µm, or 4 K over a millimetre, for the same 26 mW. The 10–90 % rise time is 17 µs.
+A π shift needs $$\Delta T\,L = \lambda/(2\,\mathrm{d}n_\mathrm{eff}/\mathrm{d}T) = 4.1$$ K·mm: 14 K over 300 µm, or 4 K over a millimetre, for the same 25.6 mW. The 10–90 % rise time is 16 µs.
 
 </div>
 
@@ -97,12 +97,12 @@ A π shift needs $$\Delta T\,L = \lambda/(2\,\mathrm{d}n_\mathrm{eff}/\mathrm{d}
 
 | Heater | Isolation | G' (W/m·K) | P<sub>π</sub> | 10–90 % rise | P<sub>π</sub> × rise |
 |---|---|---|---|---|---|
-| TiN, 1.7 µm above | none | 6.35 | 26.0 mW | 17 µs | 450 mW·µs |
-| TiN | deep trenches | 3.99 | 16.4 mW | 21 µs | 350 mW·µs |
-| TiN | substrate undercut | 1.11 | 4.5 mW | 180 µs | 810 mW·µs |
-| doped slab and rib | none | 5.40 | 22.1 mW | 14 µs | 310 mW·µs |
-| doped slab and rib | deep trenches | 3.81 | 15.6 mW | 19 µs | 290 mW·µs |
-| doped slab and rib | substrate undercut | 1.05 | 4.3 mW | 177 µs | 760 mW·µs |
+| TiN, 1.7 µm above | none | 6.24 | 25.6 mW | 16 µs | 420 mW·µs |
+| TiN | deep trenches | 3.98 | 16.3 mW | 20 µs | 320 mW·µs |
+| TiN | substrate undercut | 1.05 | 4.3 mW | 184 µs | 790 mW·µs |
+| doped slab and rib | none | 5.26 | 21.6 mW | 13 µs | 290 mW·µs |
+| doped slab and rib | deep trenches | 3.79 | 15.6 mW | 18 µs | 270 mW·µs |
+| doped slab and rib | substrate undercut | 0.99 | 4.1 mW | 181 µs | 730 mW·µs |
 
 These are idealised cross-sections, without the heater's ends, its metal leads or the openings that a real undercut needs, but they fall in the range reported for real devices: tens of milliwatts and microseconds for a plain heater, a few milliwatts and hundreds of microseconds when suspended {% include cite.html keys="chrostowski2015" %}.
 
@@ -115,23 +115,23 @@ These are idealised cross-sections, without the heater's ends, its metal leads o
 The plain heater wastes most of its power, which flows straight down through the BOX into the substrate ([Figure 18.3](#fig-18-3)). There are three ways to keep it near the waveguide:
 
 - **Deep trenches** through the cladding and the BOX on both sides stop heat spreading sideways in the oxide. In Table 18.1 they cut $$P_\pi$$ from 26 to 16 mW and slow the response only a little.
-- **Undercutting** the substrate beneath the waveguide removes the main heat path. The heat must then flow sideways through a thin oxide membrane, a far larger thermal resistance: $$P_\pi$$ falls six-fold, to 4.5 mW, but the response becomes ten times slower, because $$\tau = R_\mathrm{th}C_\mathrm{th}$$ grows with $$R_\mathrm{th}$$.
+- **Undercutting** the substrate beneath the waveguide removes the main heat path. The heat must then flow sideways through a thin oxide membrane, a far larger thermal resistance: $$P_\pi$$ falls six-fold, to 4.3 mW, but the response becomes ten times slower, because $$\tau = R_\mathrm{th}C_\mathrm{th}$$ grows with $$R_\mathrm{th}$$.
 - **Folding the waveguide** under one heater, in a spiral or several passes, uses the same heat several times; equivalently, it raises the phase per degree. It costs footprint, and the passes must not couple.
 
 <figure id="fig-18-3">
   <img src="{{ '/assets/figs/ch18_maps.svg' | relative_url }}" style="width:600px" alt="Three temperature maps of the TiN-heated cross-section, 24 micrometres wide, each at its own power for a pi shift with a 300 micrometre heater. Top, plain: the warm region is a narrow plume from the heater down through the oxide, with heat-flow lines going straight down to the substrate. Middle, with air trenches 3 micrometres either side: the warm region is confined between the trenches. Bottom, with the substrate etched away beneath a 24 micrometre membrane: the whole membrane is warm and the heat-flow lines run sideways">
-  <figcaption><span class="capnum">Figure 18.3.</span> <strong>Where the heat goes.</strong> Temperature rise in the three TiN cross-sections of Table 18.1, each at its own \(P_\pi\) for a 300 µm heater, so the waveguide is 13.7 K warmer in all three (contours at a quarter, half, one and one and a half times that). Blue lines follow the heat flow from the heater. (a) Plain: most of the heat goes straight down through the 2 µm BOX into the substrate. (b) Air trenches 3 µm from the waveguide stop it spreading sideways in the oxide. (c) With the substrate removed beneath a 24 µm membrane, the heat must flow sideways through thin oxide: 4.5 mW is enough, but the whole membrane warms, and with it any neighbour. To scale; the scikit-fem solutions of <code>figsrc/ch18_heater.py</code>, stored on a 0.4 × 0.28 µm grid and interpolated, so the heater's own peak is smoothed. Drawn by <code>figsrc/ch18_figs.py</code>.</figcaption>
+  <figcaption><span class="capnum">Figure 18.3.</span> <strong>Where the heat goes.</strong> Temperature rise in the three TiN cross-sections of Table 18.1, each at its own \(P_\pi\) for a 300 µm heater, so the waveguide is 13.7 K warmer in all three (contours at a quarter, half, one and one and a half times that). Blue lines follow the heat flow from the heater. (a) Plain: most of the heat goes straight down through the 2 µm BOX into the substrate. (b) Air trenches 3 µm from the waveguide stop it spreading sideways in the oxide. (c) With the substrate removed beneath a 24 µm membrane, the heat must flow sideways through thin oxide: 4.3 mW is enough, but the whole membrane warms, and with it any neighbour. To scale; the scikit-fem solutions of <code>figsrc/ch18_heater.py</code>, stored on a 0.4 × 0.28 µm grid and interpolated, so the heater's own peak is smoothed. Drawn by <code>figsrc/ch18_figs.py</code>.</figcaption>
 </figure>
 
 The product $$P_\pi\tau$$ improves only a little with trenches and gets worse with an undercut (last column of Table 18.1): isolation trades speed for power. For tuning rings and holding interferometers at their bias points, where the speed is set by the environment, slow and efficient wins. For switches, the microsecond response of a plain heater matters more.
 
 ## <span class="secnum">18.5</span>Crosstalk and stabilisation
 
-Heat does not stay where it is made. In the plain TiN cross-section a waveguide 10 µm away from the heater warms by 9 % as much as the heated one, and by 37 % at 5 µm. An undercut, which forces the heat sideways, raises the 10 µm figure to 29 % ([Figure 18.4](#fig-18-4)). Dense arrays of heaters therefore either space their devices out, cut trenches between them, or measure the crosstalk matrix and invert it in the controller.
+Heat does not stay where it is made. In the plain TiN cross-section a waveguide 10 µm away from the heater warms by 8 % as much as the heated one, and by 37 % at 5 µm. An undercut, which forces the heat sideways, raises the 10 µm figure to 32 % ([Figure 18.4](#fig-18-4)). Dense arrays of heaters therefore either space their devices out, cut trenches between them, or measure the crosstalk matrix and invert it in the controller.
 
 <figure id="fig-18-4">
-  <img src="{{ '/assets/figs/ch18_crosstalk.svg' | relative_url }}" style="width:460px" alt="Temperature rise of a neighbouring waveguide as a percentage of the heated one's, against distance from 0 to 12 micrometres, for TiN and doped-silicon heaters, plain and undercut. The plain curves fall to 37 percent at 5 micrometres and 9 percent at 10 micrometres for TiN; the undercut curves stay higher, 29 percent at 10 micrometres">
-  <figcaption><span class="capnum">Figure 18.4.</span> <strong>Thermal crosstalk.</strong> Temperature rise at the height of the waveguide, as a fraction of the heated waveguide's, against the distance to a neighbour, for the plain and undercut designs of Table 18.1. Plain TiN: 37 % at 5 µm and 9 % at 10 µm; with the undercut the heat spreads along the membrane, 29 % at 10 µm. Doped-silicon heaters (dashed) spread their heat a little less. The curves stop at 12 µm, the edge of the stored solution and of the undercut membrane; the trenched design is left out because its trenches fill the space beside the waveguide. Steady 2D solutions of <code>figsrc/ch18_heater.py</code>, interpolated from their 0.4 µm grid. Drawn by <code>figsrc/ch18_figs.py</code>.</figcaption>
+  <img src="{{ '/assets/figs/ch18_crosstalk.svg' | relative_url }}" style="width:460px" alt="Temperature rise of a neighbouring waveguide as a percentage of the heated one's, against distance from 0 to 12 micrometres, for TiN and doped-silicon heaters, plain and undercut. The plain curves fall to 37 percent at 5 micrometres and 8 percent at 10 micrometres for TiN; the undercut curves stay higher, 32 percent at 10 micrometres">
+  <figcaption><span class="capnum">Figure 18.4.</span> <strong>Thermal crosstalk.</strong> Temperature rise at the height of the waveguide, as a fraction of the heated waveguide's, against the distance to a neighbour, for the plain and undercut designs of Table 18.1. Plain TiN: 37 % at 5 µm and 8 % at 10 µm; with the undercut the heat spreads along the membrane, 32 % at 10 µm. Doped-silicon heaters (dashed) spread their heat a little less. The curves stop at 12 µm, the edge of the stored solution and of the undercut membrane; the trenched design is left out because its trenches fill the space beside the waveguide. Steady 2D solutions of <code>figsrc/ch18_heater.py</code>, sampled every 0.1 µm at the waveguide's mid-height. Drawn by <code>figsrc/ch18_figs.py</code>.</figcaption>
 </figure>
 
 A ring on a WDM channel must stay within a small fraction of its passband of its laser, whatever the room and the neighbouring heaters do. This needs a **feedback loop**: a monitor photodiode on the drop port (or a tap on the through port), and a controller that adjusts the heater. Because the optimum is a maximum, not a zero crossing, the classic controller **dithers** the heater power slightly at a known frequency; a lock-in detector then reads the sign of the slope, and an integrator climbs to the peak ([Figure 18.5](#fig-18-5)).
@@ -146,7 +146,7 @@ Two design rules follow from the physics. A heater can only heat, which moves a 
 <div class="tbox tbox-example" markdown="1">
 <div class="tbox-title">Worked Example 18.2 · The heater budget of the reference link</div>
 
-A 7.2 µm ring has an FSR of 13.7 nm (rib, $$n_g = 3.89$$). With $$2P_\pi = 52$$ mW for a full FSR, the tuning efficiency is $$13.7/52 \approx 0.26$$ nm/mW. To follow a 50 K range at 75 pm/K, 3.75 nm, plus up to ±1.6 nm of fabrication error (half a channel), a ring needs up to about 5.4 nm, or 20 mW. Eight rings (four modulators, four drop filters) then need up to 160 mW: at 200 Gb/s, 0.8 pJ/bit, a sixth of the link's 5 pJ/bit target ([Chapter 1]({% link chapters/01_why.md %})). Undercut heaters would cut it to about 0.14 pJ/bit; letting each ring lock to the nearest channel and reordering the channels electronically ([Chapter 14]({% link chapters/14_wdm.md %})) cuts the fabrication term. Worked Example 31.3 checks this budget against the wafer-to-wafer spread of [Chapter 39]({% link chapters/39_analysis.md %}): 20 mW per ring covers 99 % of dies only if each ring re-locks to the nearest channel as the chip warms ([Chapter 31]({% link chapters/31_design.md %}), Section 31.5).
+A 7.2 µm ring has an FSR of 13.7 nm (rib, $$n_g = 3.89$$). With $$2P_\pi = 51$$ mW for a full FSR, the tuning efficiency is $$13.7/51 \approx 0.27$$ nm/mW. To follow a 50 K range at 75 pm/K, 3.75 nm, plus up to ±1.6 nm of fabrication error (half a channel), a ring needs up to about 5.4 nm, or 20 mW. Eight rings (four modulators, four drop filters) then need up to 160 mW: at 200 Gb/s, 0.8 pJ/bit, a sixth of the link's 5 pJ/bit target ([Chapter 1]({% link chapters/01_why.md %})). Undercut heaters would cut it to about 0.13 pJ/bit; letting each ring lock to the nearest channel and reordering the channels electronically ([Chapter 14]({% link chapters/14_wdm.md %})) cuts the fabrication term. Worked Example 31.3 checks this budget against the wafer-to-wafer spread of [Chapter 39]({% link chapters/39_analysis.md %}): 20 mW per ring covers 99 % of dies only if each ring re-locks to the nearest channel as the chip warms ([Chapter 31]({% link chapters/31_design.md %}), Section 31.5).
 
 </div>
 
@@ -186,7 +186,7 @@ The trenched heater of Table 18.1, cut to a 30 µm length. Hide the cladding to 
 
 - Silicon's index rises by about 1.8 × 10⁻⁴ /K; a 500 × 220 nm strip's $$n_\mathrm{eff}$$ by 2.0 × 10⁻⁴ /K, so rings drift by about 75 pm/K.
 - $$P_\pi = \lambda G'/(2\,\mathrm{d}n_\mathrm{eff}/\mathrm{d}T)$$ does not depend on length: about 26 mW for a TiN heater on 220 nm SOI.
-- Trenches and undercuts lower $$P_\pi$$ (16 and 4.5 mW) but slow the response (to 180 µs with an undercut): isolation trades speed for power.
+- Trenches and undercuts lower $$P_\pi$$ (16 and 4.3 mW) but slow the response (to 184 µs with an undercut): isolation trades speed for power.
 - Doped-silicon heaters respond faster because the heat is made in the waveguide.
 - Heaters only heat: rings are designed blue of their lasers, and locked with dithered feedback loops whose power is a real part of the link's energy budget.
 

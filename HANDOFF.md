@@ -218,7 +218,7 @@ data analysis (Ch 32), platforms Si/SiN/BTO/InP/TFLN (Ch 4, plus platform sectio
 | Part II, Ch 5–8 | **written** (18 Nov 2026): slab theory with exact TE/TM solver numbers (220 nm: TE0 2.848, TM0 2.053, TE1 cut-off 245 nm, 1/γ 101 nm, Γ 0.81, n_g 3.70/3.96); strips from **femwell** (`figsrc/femwell_modes.py`, `ch06_sweep.py`): 500 × 220 TE0 2.446 / n_g 4.18, TM0 1.771 / 3.74, 1310 TE0 2.712 / 4.16, rib 500/220/90 TE0 2.568 / 3.89, TE1 guided from ~450 nm; loss (scaling, FCA, BOX leakage 7 dB/100 nm TE vs 3.6 TM, TPA); bends (caustic γx_r: Si 2 µm ≈ SiN 20 µm), tapers, crossings; new demos eim, cutback, bend |
 | Part III, Ch 9–14 | **written** (18 Nov 2026): supermodes from femwell (`figsrc/ch09_supermodes.py`): L_x 37.8 µm at 200 nm gap, ×2.4 per 100 nm, Δn ∝ λ^7.7, 3 dB coupler 16.4 µm + bends, drift 0.35 %/nm; dc and ring demos refitted to it; MMI (L_π 89.8 µm for 6 µm, σ = 1 for TE-like modes; corrected 18 Nov from 94.3 µm with σ = 0); MZI (cross-port ER formula, bar null when κ1²+κ2²=1); rings (Table 12.1: 10 µm ring, gaps 200/250/300 nm); Bragg (Λ 316.8 nm, κL, PDK κ up to 1.4e5 /m); WDM demux design for the reference link (R ≈ 7.2 µm, FSR 12.8 nm, Q_L ≈ 2400) |
 | Part IV, Ch 15–17 | **written** (Nov 2026): grating couplers (Λ ≈ 607 nm averaged-index / ~630 nm full sim for 8°; BOX directionality period 0.54 µm, thin-sheet model 29–71 %, 62 % at 2 µm; uniform overlap ≤ 80 % at 1/α = 1.46 w₀; Table 15.1 budget; 1 dB BW ≈ 42 nm model, SiEPIC wiki 4.1 dB / 30.6 nm for an apodised SWG design); edge couplers from **femwell** inverse-taper sweep (`figsrc/ch16_taper.py` → `ch16_taper.json`, moments and overlaps on quadrature points; TE mode spreads below ~140 nm, TM below ~100 nm); fibre arrays, Gaussian tolerances (±2.35 µm GC, ±0.60 µm lensed), epoxy, PWB, CPO, SiEPIC DFT rules |
-| Part V, Ch 18–21 | **written** (Nov 2026): femwell dn_eff/dT 2.0e-4 (strip, 74 pm/K) and 1.89e-4 (rib); heater cross-sections by **scikit-fem** (`figsrc/ch18_heater.py` → `ch18_heater.json`: TiN plain/trench/undercut P_pi 26/16.4/4.5 mW, 10–90 % 17/21/180 µs; doped 22/15.6/4.3 mW; undercut modelled as a continuous oxide membrane); PN depletion from femwell perturbation weights (`figsrc/ch19_pn.py` → `ch19_pn.json`; 5e17: VpiL 1.37 V·cm at 2 V, 13 dB/cm; 1e18: 1.13, 28); TFLN VpiL 2.6 V·cm push-pull (g 5 µm, Γ 0.5); Si TW MZM 3 mm: Vpi 4.7 V, ER 6.1 dB at 2 Vpp, IL 6.3 dB, 0.4 pJ/bit; ring modulator target (≥ 4 dB at 2 Vpp, ≤ 3 dB IL) needs ~50 pm/V and Q_L ≈ 8000 (24 GHz): tight; Ge PD 15×4 µm, 0.5 µm: 48 GHz; receiver −11.6 dBm at 1e-12 (ER 4 dB, 20 pA/√Hz), −14.7 dBm with KP4 |
+| Part V, Ch 18–21 | **written** (Nov 2026): femwell dn_eff/dT 2.0e-4 (strip, 74 pm/K) and 1.89e-4 (rib); heater cross-sections by **scikit-fem** (`figsrc/ch18_heater.py` → `ch18_heater.json`: TiN plain/trench/undercut P_pi 25.6/16.3/4.3 mW, 10–90 % 16/20/184 µs; doped 21.6/15.6/4.1 mW (corrected 3 Dec 2026, see below); undercut modelled as a continuous oxide membrane); PN depletion from femwell perturbation weights (`figsrc/ch19_pn.py` → `ch19_pn.json`; 5e17: VpiL 1.41 V·cm at 2 V, 13 dB/cm; 1e18: 1.09, 28); TFLN VpiL 2.6 V·cm push-pull (g 5 µm, Γ 0.5); Si TW MZM 3 mm: Vpi 4.7 V, ER 6.1 dB at 2 Vpp, IL 6.3 dB, 0.4 pJ/bit; ring modulator target (≥ 4 dB at 2 Vpp, ≤ 3 dB IL) needs ~50 pm/V and Q_L ≈ 8000 (24 GHz): tight; Ge PD 15×4 µm, 0.5 µm: 48 GHz; receiver −11.6 dBm at 1e-12 (ER 4 dB, 20 pA/√Hz), −14.7 dBm with KP4 |
 | Part VI, Ch 22–28 | **written** (Nov 2026): levels/Einstein/Er example; bulk gain model `figsrc/ch23_gain.py` (N_tr 1.3e18, dg/dN 4.7e-16 cm², 725 /cm at 2.7e18; laser demo's log fit gives 3.2e18); FP laser (I_th 19 mA, 0.21 W/A/facet, T0 60 K, τ_d 0.9 ns at 40 mA); dynamics at 50 mA (f_r 4.7 GHz, f3dB 7.2 GHz, K 314 ps → 28 GHz, Henry linewidth 2.1 MHz at 6.5 mW, α = 4); Vernier 10/11 µm Si rings FSR_V 92 nm, gearing 11; III–V/Si supermodes by femwell `figsrc/ch27_hybrid.py` (fundamental: MQW 52 % → 14 %, Si 1 % → 78 % from 0.4 → 1.5 µm, equal near 0.85 µm; partner mode erratic, drawn as points); SOA 1 mm: 13 dB, 8.7 dBm at −3 dB, NF 6.5 dB |
 | Part VII, Ch 29–32 | **written**: fab and variation (0.6/1.4 nm per nm); design flow and open PDKs; testing; analysis (Worked Example 32.1 uses illustrative fit numbers) |
 | Part VIII, Ch 33–34 | **written**: reference link closed in Table 33.1 (−2.7 dBm received, 5.9 dB margin after 3.0 dB penalties, dispersion included, 3.65 pJ/bit vs 5 target); sensors by femwell `figsrc/ch34_sensor.py` (strip in water: S 54 nm/RIU TE, 206 TM), OPA, FMCW worked example |
@@ -243,6 +243,51 @@ gainspec's density axis. Left as they are (readable, but a label sits on a drawn
 efficiency side view's "grating 20 µm" over the teeth, and legends crossing curves in a few plots. Slider moves cost 2–17 ms (ringfit's χ² grid is the slowest, 34 ms at
 worst); gainspec's Fermi table now takes 6 ms instead of 35 ms (substitution x = t², range −10 < η < 30;
 readouts unchanged except 632 → 631 /cm at 2.5 × 10¹⁸, 300 K).
+
+**Chapters 18–19 numerics corrected (3 Dec 2026).** Found while checking the Photonics Playground's heat and
+carrier solvers against the book.
+
+- **Ch 18 heaters (`figsrc/ch18_heater.py`).** The mesh grew to 3 µm a few micrometres from the waveguide, with
+  linear elements, so G′ came out 0.3–6 % high. The step response used implicit Euler (first order), which left
+  t63 and t90 2.6 % and 5 % high. Now: quadratic elements, 0.02 µm at the core and heater and nowhere larger than
+  0.3 µm (G′ agrees with a mesh twice as fine to 0.01 %), and BDF2 time steps (agree with four times as many steps
+  to 0.5 %). The JSON also stores the crosstalk profile at the waveguide's mid-height every 0.1 µm; the old profile,
+  interpolated from the coarse map, read about 1 point low at 5 µm. dn_eff/dT unchanged (1.889e-4 /K).
+  Table 18.1, old → new (TiN plain / trench / undercut; doped plain / trench / undercut):
+  - G′ (W/m·K): 6.35 / 3.99 / 1.11; 5.40 / 3.81 / 1.05 → 6.24 / 3.98 / 1.05; 5.26 / 3.79 / 0.99
+  - P_π (mW): 26.0 / 16.4 / 4.5; 22.1 / 15.6 / 4.3 → 25.6 / 16.3 / 4.3; 21.6 / 15.6 / 4.1
+  - 10–90 % rise (µs): 17 / 21 / 180; 14 / 19 / 177 → 16 / 20 / 184; 13 / 18 / 181
+  - P_π × rise (mW·µs): 450 / 350 / 810; 310 / 290 / 760 → 420 / 320 / 790; 290 / 270 / 730
+  - Also: 0.158 → 0.160 K per mW/mm (WE 18.1); τ 7.7 → 7.5 µs (Fig 18.2); crosstalk of plain TiN 37 / 9 → 37 / 8 %
+    at 5 / 10 µm, undercut 29 → 32 % at 10 µm (Section 18.5, Fig 18.4). Figures 18.2–18.4 redrawn.
+- **Knock-on.** 2P_π 52 → 51 mW and tuning 0.26 → 0.27 nm/mW: WE 18.2, Ch 26 (ring 2: 8.32 nm per 51 mW), Ch 29
+  (heater correction 1.2 → 1.1 mW), Ch 31 (99 % of dies: 61 → 59 mW per ring own channel, 27 → 26 mW nearest; means
+  32 → 31 mW; 0.25 → 0.24 pJ/bit; tuning axis 10–77 → 9–75 mW; Figures 31.2 and 31.7 redrawn), and the constants in
+  `figsrc/ch31_figs.py`, `ch29_figs.py` (unused there) and `ch20_rrm.py` (printout only). Undercut heater budget
+  0.14 → 0.13 pJ/bit (WE 18.2, Ch 40). Lab 11 (`P_PI` 26 → 25.6): Vernier period 52 → 51 mW, ring tuning
+  0.176 / 0.160 → 0.179 / 0.162 nm/mW, a hop every 5.23 → 5.15 mW, answers re-run, `assets/figs/lab11_expected.png`
+  redrawn. Demos: heater (data and try-it), lock (0.27 nm/mW, τ 8 → 7.5 µs, 11.2 mW), demux (51.2 mW per FSR;
+  70 °C: 44 / 178 mW own channel, 6.0–6.1 mW nearest). Quiz (`tools/make_quizzes.py` and `_data/quizzes.json`):
+  4.5 mW / 180 µs → 4.3 mW / 184 µs.
+- **Ch 19 PN weights (`figsrc/ch19_pn.py`).** The femwell weights were binned by element centroid, which scattered
+  them by ±15 %. Now each element's weight is integrated exactly and split exactly at the junction and depletion
+  edges. Checks run every time and are stored in the JSON: the weights reproduce femwell's own
+  `calculate_pertubated_neff`, and a direct solve with the perturbed permittivity agrees to 0.01–0.02 % (the text
+  said 0.2 %). Old → new: V_πL at 2 V 2.05 / 1.37 / 1.13 → 2.04 / 1.41 / 1.09 V·cm (2e17 / 5e17 / 1e18; Table 19.1,
+  WE 19.1); Δn_eff 0 → 2 V at 5e17 1.13 → 1.10 × 10⁻⁴; V_π of 3 mm 4.6 → 4.7 V; 1e18 loss–efficiency 31 → 30 dB·V;
+  Fig 19.3 caption 1.21 / 1.73 → 1.23 / 1.71 V·cm at 1 / 4 V (figure redrawn); Ch 20 WE 20.2 5.7 → 5.6 × 10⁻⁵ per
+  volt (still 18 pm/V); injection ring 172 → 173 µA, 155 → 156 µW. Demos: pn (weights and try-it), Pockels (the
+  silicon reference curve; "silicon's 1.37" → 1.41).
+- **Open: book vs playground for the PN shifter.** V_πL (V·cm) at 0.5 / 1 / 2 / 3 / 4 V, book (depletion
+  approximation) against playground (Poisson): 2e17 1.57 / 1.74 / 2.04 / 2.31 / 2.56 against 1.42 / 1.55 / 1.89 /
+  2.20 / 2.47; 5e17 1.12 / 1.23 / 1.41 / 1.57 / 1.71 against 1.12 / 1.23 / 1.36 / 1.45 / 1.59; 1e18 0.88 / 0.96 /
+  1.09 / 1.21 / 1.31 against 0.89 / 0.97 / 1.11 / 1.23 / 1.32. Within 2 % at 1e18 and at low bias for 5e17, but the
+  book is 8–12 % higher at 2e17 below 2 V and 8 % higher at 5e17 at 3–4 V. The book's weights check out against
+  femwell directly, so look at the playground's mode weights and its depletion edges first.
+- **Left as they are on purpose.** Ch 30 and `figsrc/ch30_figs.py` "P_π = 26 mW" (25.6 still rounds to 26); Table
+  19.2's ranges; the 3D stack labels (16 / 26 mW); the wafer Monte-Carlo demo's 0.18 nm/mW (Ch 26's 9.15 nm FSR
+  ring: 9.15 / 51.2 = 0.179); Lab 12's 20 mW. Figures 18.1, 18.5, 19.x junctions and 20.8 not redrawn: their
+  content does not change, and redrawing only adds matplotlib-version noise to the SVGs.
 
 ## 3. Decisions made
 

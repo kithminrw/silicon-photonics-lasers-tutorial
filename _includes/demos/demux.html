@@ -18,7 +18,7 @@
   <div class="bd-try"><p class="bd-try-h">Three things to try</p><ol>
     <li><b>Meet the −20 dB target.</b> Lower κ² to 13.0 %: the passband narrows to 0.57 nm (Q<sub>L</sub> 2710), the worst crosstalk reaches −20.1 dB and its pill turns green, while the drop losses hardly move (0.06 to 0.17 dB).</li>
     <li><b>Switch the heaters off.</b> At 20 °C every ring sits 2 nm blue of its channel, and each photodiode gets its own channel 15.7 to 16.0 dB down. Warm the chip: at 47 °C the drift (74 pm/K over 27 K) has carried every ring onto its channel; at 70 °C they are 1.7 nm red, and the drop loss is back up to 14.5 to 14.6 dB.</li>
-    <li><b>Lock at 70 °C.</b> Locked to their own channels, the rings must be heated almost a whole FSR to their next orders: 45 mW each, 180 mW in all. Locked to the nearest channels they need 6.1 mW each: ring 1 now drops λ<sub>2</sub>, ring 2 λ<sub>3</sub>, ring 3 λ<sub>4</sub>, and ring 4 drops λ<sub>1</sub> through its next order. Pick λ<sub>1</sub> to watch its light pass three rings and leave at the last.</li>
+    <li><b>Lock at 70 °C.</b> Locked to their own channels, the rings must be heated almost a whole FSR to their next orders: 44 mW each, 178 mW in all. Locked to the nearest channels they need 6.0 to 6.1 mW each: ring 1 now drops λ<sub>2</sub>, ring 2 λ<sub>3</sub>, ring 3 λ<sub>4</sub>, and ring 4 drops λ<sub>1</sub> through its next order. Pick λ<sub>1</sub> to watch its light pass three rings and leave at the last.</li>
   </ol></div>
   <div class="bd-check"><p class="bd-check-q"><span class="bd-check-h">Check yourself</span>Lowering κ² from 14.5 % to 13 % brings the crosstalk down to the −20 dB target. What does it cost?</p>
     <div class="bd-check-opts" role="group" aria-label="Answers">
@@ -37,9 +37,9 @@
   var C0 = 299792.458, NG = 4.18, NEFF = 2.446, FCH = [193.9, 193.5, 193.1, 192.7], LCH = FCH.map(function (f) { return C0 / f; });
   var LR = 1550 * 1550 / (NG * 12.8) * 1e-3, RR = LR / (2 * Math.PI);   // ring length 44.9 um, radius 7.15 um
   var TAU = NG * LR * 1e3 / C0, FSRF = 1 / TAU;   // round-trip group delay (1/THz) and FSR (THz): the phase is 2 pi TAU (nu - nu_res)
-  // Chapter 18: drift 74 pm/K for the strip; a heater moves a ring one FSR for 2 P_pi = 52 mW (plain TiN, Table 18.1), so 0.246 nm/mW here;
+  // Chapter 18: drift 74 pm/K for the strip; a heater moves a ring one FSR for 2 P_pi = 51.2 mW (plain TiN, Table 18.1), so 0.250 nm/mW here;
   // rings designed 2 nm blue of their channels at the coolest temperature (20 C); 20 mW per ring is the budget of Worked Example 18.2
-  var DRIFT = 0.074, P2PI = 52, BLUE = 2.0, PBUD = 20, MIS = [0.3, -0.2, 0.45, -0.35], LE = 2.3;
+  var DRIFT = 0.074, P2PI = 51.2, BLUE = 2.0, PBUD = 20, MIS = [0.3, -0.2, 0.45, -0.35], LE = 2.3;
   var COL = [BD.C.blue, BD.C.gold, BD.C.red, BD.C.green], SUB = ['₁', '₂', '₃', '₄'];
   var lock = 'own', probe = 1, mis = false, zoom = false, nfr = 0;
   var S = BD.bind(root, {
@@ -223,7 +223,7 @@
       c += '<b>Heaters off.</b> The rings sit ' + (onCh ? 'on their channels' : same ? Math.abs(off[0]).toFixed(2) + ' nm ' + (off[0] < 0 ? 'blue' : 'red') + ' of their channels' :
         off.map(function (v) { return (v > 0 ? '+' : '') + mns(v.toFixed(2)); }).join(', ') + ' nm from their channels') + ', where design (2 nm blue at 20 °C), fabrication and the 74 pm/K drift leave them. ';
     } else if (tn.k === 0) {
-      c += '<b>Locked' + (lock === 'near' ? ' (the nearest channel is each ring\'s own)' : ' to their own channels') + '.</b> Each heater pulls its ring red onto its channel, ' + mw() + ' at 0.246 nm/mW. ';
+      c += '<b>Locked' + (lock === 'near' ? ' (the nearest channel is each ring\'s own)' : ' to their own channels') + '.</b> Each heater pulls its ring red onto its channel, ' + mw() + ' at 0.250 nm/mW. ';
       if (Pmx > PBUD) c += 'A ring that sits red of its channel cannot be cooled back: it is heated almost a whole FSR, to its next order, far beyond the 20 mW per ring of Worked Example 18.2. Lock to the nearest channel instead. ';
     } else {
       c += '<b>Locked to the nearest channels.</b> Each ring is heated to the next channel to the red, ' + mw() + ', and the receiver relabels its outputs: ring 4 now drops ' + lamL(ch[3]) + ' through its next order, which works because the FSR is four channel spacings. ';
@@ -249,7 +249,7 @@
     } else c += w10 > 0 ? ': off their channels, the rings give a photodiode more of another channel than of its own. ' : '. ';
     var gp = gapFor(S.k2);
     c += 'κ² = ' + (100 * S.k2).toFixed(1) + ' % ' + (gp > 0.02 ? 'would need a ' + (1000 * gp).toFixed(0) + ' nm gap between a ring and a straight bus' : 'is more than a ring beside a straight bus can reach') + ', so such rings use racetrack or pulley couplers.';
-    c += ' <i>Exact add-drop rings (Chapter 12) cascaded on one bus, constant n<sub>g</sub> (so the FSR, 12.8 nm at 1550 nm, is 1597 GHz at every wavelength), uniform thermal drift, heaters 52 mW per FSR (Chapter 18); no backscatter or thermal crosstalk.</i>';
+    c += ' <i>Exact add-drop rings (Chapter 12) cascaded on one bus, constant n<sub>g</sub> (so the FSR, 12.8 nm at 1550 nm, is 1597 GHz at every wavelength), uniform thermal drift, heaters 51.2 mW per FSR (Chapter 18); no backscatter or thermal crosstalk.</i>';
     q('[data-o="cap"]').innerHTML = c;
   }
   BD.observe(root, draw);

@@ -1,6 +1,6 @@
 {% include demos/assets.html %}
 <div class="bd" id="bdLock" role="group" aria-label="Interactive demo: locking a ring resonator to a laser with a heater">
-  <div class="bd-head"><span>// try it · lock a drop ring to its laser (75 pm/K drift, heater 0.26 nm/mW, dither lock-in)</span>
+  <div class="bd-head"><span>// try it · lock a drop ring to its laser (75 pm/K drift, heater 0.27 nm/mW, dither lock-in)</span>
     <span class="bd-controls" style="margin:0"><button type="button" class="bd-toggle" data-act="loop" aria-pressed="true">loop on</button><button type="button" class="bd-btn" data-act="step">+10 K step</button><button type="button" class="bd-btn" data-act="reset">reset</button></span></div>
   <div class="bd-sliders">
     <label class="bd-sl"><span>ambient swing (peak) <b data-v="amb"></b></span><input type="range" data-k="amb" min="0" max="25" step="0.5" value="8" aria-label="ambient swing"></label>
@@ -17,7 +17,7 @@
   <div class="bd-try"><p class="bd-try-h">Three things to try</p><ol>
     <li><b>Open the loop.</b> Turn the loop off: the heater stops, the ring falls back 1.5 nm blue of the laser and wanders ±0.6 nm with the ±8 K room, and the dropped power falls by 10 to 16 dB.</li>
     <li><b>Overheat the room.</b> With the loop on, raise the ambient swing to 25 K, past the 20 K that a 1.5 nm offset covers at 75 pm/K: at each hot peak the ring sits red of the laser with the heater already off, and the lock is lost until the room cools.</li>
-    <li><b>Start too far blue.</b> Set the cold offset to −3 nm and press reset: so far from the peak the dither barely changes the photodiode signal, so the loop crawls, and once locked the heater would spend about 11.5 mW all the time.</li>
+    <li><b>Start too far blue.</b> Set the cold offset to −3 nm and press reset: so far from the peak the dither barely changes the photodiode signal, so the loop crawls, and once locked the heater would spend about 11.2 mW all the time.</li>
   </ol></div>
   <div class="bd-check"><p class="bd-check-q"><span class="bd-check-h">Check yourself</span>Why is each ring made blue of its laser, rather than exactly on it?</p>
     <div class="bd-check-opts" role="group" aria-label="Answers">
@@ -32,7 +32,7 @@
 (function () {
   var root = document.getElementById('bdLock'); if (!root || !window.BD) return;
   var q = function (s) { return root.querySelector(s); };
-  var DRIFT = 0.075, ETA = 0.262, FW = 0.64, PMAX = 20, TAU = 8e-6, DT = 2e-6, FD = 2e4, AD = 0.15, TLP = 2e-4, PER = 0.25;
+  var DRIFT = 0.075, ETA = 0.267, FW = 0.64, PMAX = 20, TAU = 7.5e-6, DT = 2e-6, FD = 2e4, AD = 0.15, TLP = 2e-4, PER = 0.25;
   var loop = true, t = 0, Th = 0, Pb = 0, lp = 0, step = 0, hist = [], timer = 0, visible = false;
   var S = BD.bind(root, { amb: { fmt: function (x) { return '± ' + x.toFixed(1) + ' K'; } }, off: { fmt: function (x) { return (x * 1000).toFixed(0) + ' pm'; } },
     gain: { fmt: function (x) { return x.toFixed(2) + ' ×'; } } }, function () { draw(); });
@@ -106,7 +106,7 @@
     else if (state === 'heater at maximum') c = '<b>Out of range:</b> the heater would need more than ' + PMAX + ' mW. A ring set too far blue wastes heater power all the time. ';
     else c = 'The loop is climbing the slope towards the peak. ';
     c += 'Heaters only heat, so the ring is designed blue of its laser by more than the hottest drift, and the heater pays for the difference: about ' + (Math.max(0, -S.off) / ETA).toFixed(1) + ' mW at the reference temperature here.';
-    c += ' <i>Ring drop response Lorentzian (FWHM 0.64 nm); heater as a first-order lag (τ = 8 µs, TiN, plain); time runs about 30 times slower than real.</i>';
+    c += ' <i>Ring drop response Lorentzian (FWHM 0.64 nm); heater as a first-order lag (τ = 7.5 µs, TiN, plain); time runs about 30 times slower than real.</i>';
     q('[data-o="cap"]').innerHTML = c;
   }
   function tick() { if (!visible) return; sim(500); draw(); }

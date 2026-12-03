@@ -257,7 +257,7 @@ Q = {
    ("Yes: twice the length halves P_π", F, "That is true of electro-optic V_π, not thermal P_π."),
    ("Yes: twice the length doubles P_π", F, "Length cancels out.")]),
  ("What do trenches and undercuts trade?", [
-   ("Lower power for slower response", T, "Isolation lowers P_π (to 4.5 mW with an undercut) but slows the response (to 180 µs)."),
+   ("Lower power for slower response", T, "Isolation lowers P_π (to 4.3 mW with an undercut) but slows the response (to 184 µs)."),
    ("Lower loss for higher power", F, "They concern thermal isolation, not optical loss."),
    ("Nothing: they only help", F, "Speed is the price.")]),
 ],

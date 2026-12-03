@@ -38,7 +38,7 @@ PASS_MIN = 0.4                   # nm: drop passband no narrower than a 50 Gb/s 
 SW, ST = 0.6, 1.4                # ring shift per nm of width and of thickness, nm/nm (Chapters 6, 37)
 DTDT = 0.075                     # nm/K (Chapter 1, 18)
 T_RANGE = 50.0                   # K, 20 to 70 C
-ETA = 0.26                       # nm/mW heater tuning efficiency (Worked Example 18.2)
+ETA = 0.267                      # nm/mW heater tuning efficiency: 13.65 nm FSR per 2 P_pi = 51.2 mW (Worked Example 18.2)
 BL = 2.5                         # um, effective coupling length added by the bends (Chapter 9)
 
 
@@ -182,7 +182,7 @@ def fig_flowdown():
     dev = [("ring length", f"L = {L_RING:.1f} µm (R = {L_RING/2/np.pi:.2f} µm)" + NL + f"for n$_g$ = {NG}", "Chapter 14"),
            ("coupler", f"200 nm gap, {lc_for(c):.1f} µm effective" + NL + "length (centre of window)", "Example 31.1"),
            ("junction", "lateral junction made" + NL + "L- or U-shaped", "Chapters 19, 20"),
-           ("heater", "TiN, 0.26 nm/mW; range set" + NL + "by the locking scheme", "Ch. 18, Example 31.3")]
+           ("heater", "TiN, 0.27 nm/mW; range set" + NL + "by the locking scheme", "Ch. 18, Example 31.3")]
     for i in range(4):
         card(xs[i], ys[2], bw, *comp[i])
         card(xs[i], ys[3], bw, *dev[i], fc="#F3F0FA")
@@ -559,7 +559,7 @@ def fig_tuning():
     a.set_xlim(2.5, 20); a.set_ylim(-2, 104)
     a.axhline(99, color=MUTED, lw=0.6, ls=":")
     sec = a.secondary_xaxis("top", functions=(lambda x: x / ETA, lambda p: p * ETA))
-    sec.set_xlabel("heater power at 0.26 nm/mW (mW)", fontsize=7); sec.tick_params(labelsize=6.5)
+    sec.set_xlabel("heater power at 0.27 nm/mW (mW)", fontsize=7); sec.tick_params(labelsize=6.5)
     finish(a, "heater tuning range (nm)", "dies on channel, 20–70 °C (%)")
     a.legend(fontsize=5.8, loc="lower right")
     fig.text(0.005, 0.985, "a", fontweight="bold", color=INK, fontsize=9.5, ha="left", va="top")

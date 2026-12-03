@@ -221,7 +221,7 @@ def fig_injection():
     print("Injection ring: core weight %.3f, N for a 1.5-linewidth blue shift %.2e cm^-3 (shift %.0f pm)" % (gam_core, N1, shift(N1) * 1e12))
     print("   core volume %.2e cm^3, hold current %.0f uA (%.0f uW at 0.9 V), Q_i %.0f -> %.0f, intrinsic loss %.1f -> %.1f cm^-1" %
           (vol, I_hold * 1e6, I_hold * 0.9 * 1e6, QI, QI1, alpha0, alpha0 + dalpha(N1)))
-    print("   thermal tuning for the same shift at 0.26 nm/mW: %.2f mW" % (shift(N1) * 1e9 / 0.26))
+    print("   thermal tuning for the same shift at 0.27 nm/mW: %.2f mW" % (shift(N1) * 1e9 / 0.27))
     s28 = 0.28e-9
     lo, hi = 1e15, 1e19
     for _ in range(80):
@@ -231,7 +231,7 @@ def fig_injection():
     N28 = math.sqrt(lo * hi)
     I28 = 1.602e-19 * N28 * vol / tau
     print("   0.28 nm by injection: N %.2e, %.0f uA, %.0f uW at 0.9 V; by heater %.2f mW; Q_i -> %.0f" %
-          (N28, I28 * 1e6, I28 * 0.9e6, 0.28 / 0.26, 2 * math.pi * NG / (LAM * 100 * (alpha0 + dalpha(N28)))))
+          (N28, I28 * 1e6, I28 * 0.9e6, 0.28 / 0.27, 2 * math.pi * NG / (LAM * 100 * (alpha0 + dalpha(N28)))))
     for tp in (40e-12,):
         print("   pre-emphasis pulse %.0f ps: pulse/hold current ratio %.1f; extra forward voltage for that ratio at n = 1.5: %.2f V" %
               (tp * 1e12, tau / tp, 1.5 * 0.02585 * math.log(tau / tp)))
