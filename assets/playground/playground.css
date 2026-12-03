@@ -194,6 +194,8 @@ details summary { cursor: pointer; font-weight: 600; color: var(--ink); font-siz
 .pg-table th { text-align: left; font-weight: 500; color: var(--muted); border-bottom: 1px solid var(--line); padding: 3px 4px; }
 .pg-table td { padding: 3px 4px; border-bottom: 1px solid var(--line); font-variant-numeric: tabular-nums; }
 .pg-table td:nth-child(n+2) { white-space: nowrap; }
+#pg-ey-table td, #pg-mc-table td { white-space: normal; }
+#pg-ey-table th, #pg-mc-table th { width: 42%; }
 .pg-table td:nth-child(n+2), .pg-table th:nth-child(n+2) { text-align: right; }
 .pg-table td:first-child { display: flex; align-items: center; gap: 6px; }
 .pg-ref { font-size: 12px; color: var(--text); background: var(--panel-2); border-left: 3px solid var(--accent); padding: 6px 8px; margin: 8px 0 0; }
@@ -243,9 +245,55 @@ details summary { cursor: pointer; font-weight: 600; color: var(--ink); font-siz
 .pg-goals input, .pg-goals select { font: 12px "IBM Plex Mono", monospace; padding: 2px 4px; min-height: 26px; background: var(--panel); color: var(--ink); border: 1px solid var(--line); border-radius: 4px; }
 .pg-goals input[type="number"] { width: 78px; }
 /* active devices: the cross-section picture, the bias slider; circuits: the drive slider and the eye */
-.pg-scope.pg-scope-x { height: 300px; }
+.pg-scope.pg-scope-x { height: clamp(320px, 52vh, 560px); }
 .pg-scope.pg-scope-e { height: 300px; }
-.pg-ctl[hidden], .pg-seg[hidden] { display: none; }
+.pg-grid2 > .pg-span2 { grid-column: 1 / -1; }
+/* the side columns can be hidden (the header's Controls and Results buttons) */
+.pg-main.pg-noctl { grid-template-columns: minmax(0, 1fr) 340px; grid-template-areas: "stage results"; }
+.pg-main.pg-nores { grid-template-columns: 300px minmax(0, 1fr); grid-template-areas: "controls stage"; }
+.pg-main.pg-noctl.pg-nores { grid-template-columns: minmax(0, 1fr); grid-template-areas: "stage"; }
+@media (max-width: 1100px) {
+  .pg-main.pg-noctl { grid-template-columns: minmax(0, 1fr); grid-template-areas: "stage" "results"; }
+  .pg-main.pg-nores { grid-template-columns: 280px minmax(0, 1fr); grid-template-areas: "controls stage"; grid-template-rows: minmax(0, 1fr); }
+  .pg-main.pg-noctl.pg-nores { grid-template-columns: minmax(0, 1fr); grid-template-areas: "stage"; grid-template-rows: minmax(0, 1fr); }
+}
+@media (min-width: 761px) { .pg-main.pg-noctl > .pg-controls, .pg-main.pg-nores > .pg-results { display: none; } }
+@media (max-width: 760px) { .pg-panelbtn { display: none; } }
+.pg-panelbtn[aria-pressed="false"] { opacity: 0.6; }
+.pg-panelbtn[hidden] { display: none; }
+/* a hint in a chart or picture that has nothing to show yet */
+.pg-chart[data-empty]::after, .pg-scope[data-empty]::after { content: attr(data-empty); position: absolute; inset: 0; display: flex; align-items: center; justify-content: center;
+  text-align: center; padding: 0 18px; color: var(--muted); font-size: 12.5px; line-height: 1.5; pointer-events: none; }
+/* inverse design: the picture beside its controls when there is room, else first */
+#pg-p-inv { container-type: inline-size; }
+.pg-inv-grid { display: flex; flex-direction: column; gap: 8px; }
+.pg-inv-grid > .pg-inv-main { order: -1; }
+.pg-inv-side { display: flex; flex-direction: column; gap: 8px; min-width: 0; }
+.pg-inv-main { display: flex; flex-direction: column; gap: 8px; min-width: 0; }
+@container (min-width: 820px) {
+  .pg-inv-grid { display: grid; grid-template-columns: minmax(300px, 420px) minmax(0, 1fr); align-items: start; gap: 12px; }
+  .pg-inv-grid > .pg-inv-main { order: 0; position: sticky; top: 0; z-index: 1; }
+}
+#pg-field.pg-zoomed { cursor: grab; }
+#pg-field.pg-panning { cursor: grabbing; }
+#pg-ac-map { cursor: zoom-in; }
+#pg-ac-map.pg-zoomed { cursor: grab; }
+#pg-ac-map.pg-panning { cursor: grabbing; }
+/* the Layout tab */
+.pg-scope.pg-scope-l { height: clamp(380px, 62vh, 760px); }
+.pg-ly-legend { display: flex; flex-wrap: wrap; gap: 6px; list-style: none; padding: 0; margin: 8px 0 4px; }
+.pg-ly-layer { display: inline-flex; align-items: center; gap: 6px; }
+.pg-ly-layer[aria-pressed="false"] { opacity: 0.45; }
+.pg-sw { display: inline-block; width: 11px; height: 11px; border-radius: 2px; }
+.pg-ly-table th { width: 32%; }
+.pg-ly-table td { white-space: normal; text-align: left; }
+.pg-ly-go { cursor: pointer; }
+.pg-ly-go:hover td, .pg-ly-go:focus td { color: var(--accent); }
+.pg-ly-follow { align-self: center; }
+/* tools that do not use the FDTD tab's side columns (Active devices, Circuits) take the whole width */
+.pg-main.pg-wide { grid-template-columns: minmax(0, 1fr); grid-template-areas: "stage"; grid-template-rows: minmax(0, 1fr); }
+.pg-main.pg-wide > .pg-side { display: none; }
+.pg-ctl[hidden], .pg-seg[hidden], .pg-field[hidden], .pg-grid2[hidden], .pg-btn[hidden], #pg-ey-chf[hidden] { display: none; }
 #pg-ac-vwrap { display: flex; flex-direction: row; align-items: center; gap: 8px; margin-top: 8px; }
 #pg-ac-vwrap[hidden] { display: none; }
 #pg-ac-vwrap input[type="range"] { flex: 1 1 auto; min-width: 120px; }

@@ -83,7 +83,14 @@ function seriesOf(res) {
 export function draw() {
   if (!ctx) return;
   const c = choices.find(x => x.id === $('pg-sw-par').value) || { label: 'setting' };
-  if (!runs.length) { lineChart($('pg-sw-line'), $('pg-sw-ltip'), $('pg-sw-legend'), null); heatMap($('pg-sw-map'), $('pg-sw-mtip'), null); return; }
+  const hint = (id, t) => { const el = $(id).parentElement; if (t) el.dataset.empty = t; else delete el.dataset.empty; };
+  if (!runs.length) {
+    lineChart($('pg-sw-line'), $('pg-sw-ltip'), $('pg-sw-legend'), null); heatMap($('pg-sw-map'), $('pg-sw-mtip'), null);
+    hint('pg-sw-line', busy ? 'The first run is under way…' : 'Choose a setting and its range above, then press Run the sweep: the power into every port at λ0 appears here, one point per run.');
+    hint('pg-sw-map', busy ? '' : 'Each run’s whole spectrum, stacked into a map of wavelength against the setting.');
+    return;
+  }
+  hint('pg-sw-line', ''); hint('pg-sw-map', '');
   const first = runs[0].res, G = first.G, fc = nearest(G.lam, G.lc), names = seriesOf(first).map(s => s.name);
   const db = ctx.state.db, tf = v => db ? 10 * Math.log10(Math.max(1e-7, Math.abs(v))) : v;
   const series = names.map((nm, k) => ({ name: nm, color: css('--s' + (k % 8 + 1)), y: runs.map(r => { const s = seriesOf(r.res).find(x => x.name === nm); return s ? tf(s.y[nearest(r.res.G.lam, r.res.G.lc)]) : null; }) }));

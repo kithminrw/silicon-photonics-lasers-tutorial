@@ -40,7 +40,7 @@ const TEMPLATES = [
       ports: [port('in', 1.0, 2.5, 'x', '-', 1.6), port('o1310', 6.0, 3.3, 'x', '+', 1.4), port('o1550', 6.0, 1.7, 'x', '+', 1.4)] },
     box: [1.5, 1.0, 5, 4], goals: [{ port: 'o1310', mode: 0, lam: 1.31, weight: 1 }, { port: 'o1550', mode: 0, lam: 1.55, weight: 1 }], symmetry: 'none', band: [1.25, 1.65],
     about: 'Send 1310 nm to the upper guide and 1550 nm to the lower one: the two bands of a datacom transceiver. (The 2D model keeps the indices constant across the band.)' }) },
-  { id: 'current', name: 'The device in the FDTD tab', build: null }
+  { id: 'current', name: 'The device in the 2D FDTD tab', build: null }
 ];
 
 // ---------------------------------------------------------------- the set-up

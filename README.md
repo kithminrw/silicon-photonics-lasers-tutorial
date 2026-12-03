@@ -7,7 +7,7 @@ across the **Si, SiN, thin-film LiNbO₃ (TFLN), BaTiO₃ (BTO) and InP** platfo
 
 **Read it online:** <https://www.kithminrw.com/silicon-photonics-lasers-tutorial/>
 
-> **Status: version 1.0 (November 2026), complete.** 41 chapters in ten parts, 57 interactive demos, 19 labs, a quiz at
+> **Status: version 1.0 (November 2026), complete.** 42 chapters in ten parts, 57 interactive demos, 19 labs, a quiz at
 > the end of every chapter, five appendices and 44 explorable 3D models. Corrections are very welcome (see [Contributing](#contributing)).
 
 ## What makes it different
@@ -44,7 +44,10 @@ across the **Si, SiN, thin-film LiNbO₃ (TFLN), BaTiO₃ (BTO) and InP** platfo
   (femwell's 500 × 220 nm strip to 0.02 %), and turns it into a circuit part: drag heaters, PN and Pockels phase
   shifters, gain sections and mirrors from a palette, tune them with sliders, run a modulator's eye diagram in the
   time domain, or build a laser (Fabry–Pérot, Bragg or Vernier-ring external cavity) and get its lasing mode,
-  threshold, L–I curve and side-mode suppression from the rate equations of Chapter 24.
+  threshold, L–I curve and side-mode suppression from the rate equations of Chapter 24, with its modulation response,
+  RIN, linewidth and chirp from Chapter 25. Add fibre and a photodiode to make a link and read its BER, sensitivity
+  and margin (the reference lane of Chapter 41 and a directly modulated laser over 25 km are presets), and run the
+  circuit over hundreds of dies with Chapter 31's process spread for its yield.
 - **Real devices in 3D.** Devices from open process design kits (SiEPIC EBeam, CORNERSTONE, Luxtelligence
   TFLN) extruded from their layouts with their PDK layer stacks, which you can rotate, slice by layer
   and stretch vertically, with credit to the people who designed them. Generic concept models of the
@@ -119,7 +122,9 @@ assets/playground/                    its code: pg-core.js (2D FDTD, dispersion,
                                       its WebGPU engine, its tab and the three.js view), pg-materials.js (Sellmeier library,
                                       slab solver, layer stacks), pg-presets.js (the devices), pg-editor.js (layout editor),
                                       pg-inverse.js / pg-invtab.js (adjoint inverse design), pg-circuit.js / pg-circtab.js
-                                      (circuits, eye diagrams, lasers), pg-fde.js (full-vector mode solver), pg-active.js /
+                                      (circuits, eye diagrams, lasers, links, yield; pg-yield.js and pg-yield-worker.js run
+                                      the dies off the main thread), pg-layout.js / pg-laytab.js (netlist to routed layout,
+                                      DRC and LVS, and their tab), pg-fde.js (mode solver), pg-active.js /
                                       pg-active-worker.js / pg-acttab.js (heat, carrier and Pockels cross-sections and their
                                       tab), pg-headless.js, pg-sweep.js, pg-chart.js, pg-py.js and pg-py-worker.js
                                       (Pyodide + femwell), pg-gds.js (GDSII import and export), pg-export.js, pg-app.js (the

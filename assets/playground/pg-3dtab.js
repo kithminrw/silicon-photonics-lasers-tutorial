@@ -381,7 +381,7 @@ function fillTable() {
     if (same) { let s2 = 0; two.sp.ports.forEach(x => { s2 += x.isSource ? two.sp.Rtot[f2] : x.Ttot[f2]; }); d.textContent = fmtPct(Math.max(0, 1 - s2)); }
     tr.appendChild(a); tr.appendChild(b); tr.appendChild(c); tr.appendChild(d); tb.appendChild(tr);
   }
-  $('pg-3d-cmp').textContent = same ? 'The last column is the FDTD tab’s 2D run of the same device (all the power, as in its "total" view): the gap is what the effective-index approximation misses.' : 'Run the same device in the FDTD tab to compare with the 2D model here.';
+  $('pg-3d-cmp').textContent = same ? 'The last column is the 2D FDTD tab’s run of the same device (all the power, as in its "total" view): the gap is what the effective-index approximation misses.' : 'Run the same device in the 2D FDTD tab to compare with the 2D model here.';
 }
 
 function showGrid() {

@@ -190,14 +190,15 @@ function table() {
   const pf = Object.assign({}, lastX.p, { t: lastX.t, slab: lastX.slab }), ix = platformIndices(pf, lastX.lam);
   const eim = slab3(ix.side, ix.core, ix.side, lastX.w, lastX.lam, 'TM', 0), fem = r.neff.find((n, i) => r.te[i] > 0.5);
   $('pg-xs-cmp').textContent = isFinite(eim) && fem
-    ? 'The 2D model of the FDTD tab (the effective-index method) puts this guide’s TE-like mode at n_eff = ' + eim.toFixed(4) + ', ' + Math.abs(100 * (eim / fem - 1)).toFixed(1) + ' % ' + (eim > fem ? 'above' : 'below') + ' femwell’s ' + fem.toFixed(4) + ': the price of flattening the guide to 2D.'
+    ? 'The model of the 2D FDTD tab (the effective-index method) puts this guide’s TE-like mode at n_eff = ' + eim.toFixed(4) + ', ' + Math.abs(100 * (eim / fem - 1)).toFixed(1) + ' % ' + (eim > fem ? 'above' : 'below') + ' femwell’s ' + fem.toFixed(4) + ': the price of flattening the guide to 2D.'
     : '';
 }
 function drawField() {
   const cv = $('pg-xs-field'), r = cv.getBoundingClientRect(), dpr = Math.min(2, window.devicePixelRatio || 1);
   cv.width = Math.round(r.width * dpr); cv.height = Math.round(r.height * dpr);
   const g = cv.getContext('2d'); g.setTransform(dpr, 0, 0, dpr, 0, 0); g.clearRect(0, 0, r.width, r.height);
-  if (!lastX || !lastX.r.fields.length) return;
+  if (!lastX || !lastX.r.fields.length) { cv.parentElement.dataset.empty = 'Press Solve with femwell: the chosen mode’s power flow across the waveguide appears here. The first solve loads Python and femwell into the page, which takes a little while.'; return; }
+  delete cv.parentElement.dataset.empty;
   const X = lastX, f = X.r.fields[X.sel], [nx, ny] = X.r.raster, [x0, x1, y0, y1] = X.r.extent;
   let mx = 0; for (let k = 0; k < f.length; k++) mx = Math.max(mx, f[k]);
   const dark = document.documentElement.getAttribute('data-theme') === 'dark';
@@ -230,6 +231,7 @@ function drawField() {
 
 export function initPy(context) {
   ctx = context;
+  $('pg-xs-cmp').textContent = 'Each mode’s effective index, its share of TE and its group index appear in the table once the cross-section is solved.';
   const ex = $('pg-py-ex');
   EXAMPLES.forEach((e, i) => { const o = document.createElement('option'); o.value = i; o.textContent = e.name; ex.appendChild(o); });
   let saved = null; try { saved = localStorage.getItem('pg-py-code'); } catch (e) { /* private mode */ }
@@ -247,4 +249,4 @@ export function initPy(context) {
   pf.addEventListener('change', fillPlatform); fillPlatform();
   $('pg-xs-run').addEventListener('click', solve);
 }
-export function redrawPy() { if (lastX) drawField(); }
+export function redrawPy() { drawField(); }

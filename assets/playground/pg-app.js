@@ -12,8 +12,9 @@ import { parseGds, flatten, layerTable, sceneFromLayers } from './pg-gds.js';
 import { TOOLS, scriptFor, colabUrl } from './pg-export.js';
 import { initEditor, editorDraw } from './pg-editor.js';
 import { initInv, redrawInv, invBusy } from './pg-invtab.js';
-import { initCirc, redrawCirc, circBusy, addActive } from './pg-circtab.js';
+import { initCirc, redrawCirc, circBusy, addActive, circShare, circRestore } from './pg-circtab.js';
 import { initAct, redrawAct } from './pg-acttab.js';
+import { initLay, redrawLay } from './pg-laytab.js';
 
 const $ = id => document.getElementById(id);
 const RM = !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
@@ -61,10 +62,12 @@ function groupIndex(G) {   // n_g of the source mode from beta(omega) on this gr
   return (b.beta - a.beta) / (2 * d);
 }
 
+let pausedByTab = false;   // the 2D FDTD run waits while another tab is open, and carries on when its tab is back
 function start() {
   if (!S) return;
+  if (currentTab() !== 'fdtd') { pausedByTab = true; setRunButton(); return; }
   if (sweepBusy()) { toast('A sweep is running: stop it first, or wait for it.'); return; }
-  if (busy3D()) { toast('A 3D run is going: stop it in the 3D tab first, or wait for it.'); return; }
+  if (busy3D()) { toast('A 3D run is going: stop it in the 3D FDTD tab first, or wait for it.'); return; }
   if (invBusy()) { toast('An inverse design is running: stop it in its tab first, or wait for it.'); return; }
   if (circBusy()) { toast('The Circuits tab is measuring the device: wait a moment.'); return; }
   if (S.done) { rebuild(true); return; }
@@ -151,13 +154,42 @@ function fitCanvas(cv) {
 }
 
 let VIEW = null;   // where the grid sits on the canvas, for the hover read-out
+// the 2D FDTD view's zoom: a scale over the fitted picture, and the point of the grid at the centre (fractions from
+// the left and the top). Scroll to zoom about the pointer, drag to pan, double-click (or Fit) to go back.
+const ZOOM = { s: 1, cx: 0.5, cy: 0.5 };
+function setZoom(s, cx, cy) {
+  ZOOM.s = Math.max(1, Math.min(40, s)); ZOOM.cx = ZOOM.s === 1 ? 0.5 : Math.max(0, Math.min(1, cx)); ZOOM.cy = ZOOM.s === 1 ? 0.5 : Math.max(0, Math.min(1, cy));
+  $('pg-field').classList.toggle('pg-zoomed', ZOOM.s > 1); $('pg-zoom-reset').hidden = ZOOM.s === 1; draw();
+}
+function wireZoom() {
+  const cv = $('pg-field'), wrap = $('pg-wrap'); let pan = null;
+  wrap.addEventListener('wheel', ev => {
+    if (!VIEW) return; ev.preventDefault();
+    const r = cv.getBoundingClientRect(), px = ev.clientX - r.left, py = ev.clientY - r.top, f = Math.exp(-ev.deltaY * (ev.deltaMode ? 0.05 : 0.0015));
+    const fx = (px - VIEW.x0) / VIEW.bw, fy = (py - VIEW.y0) / VIEW.bh, s2 = Math.max(1, Math.min(40, ZOOM.s * f)), k = s2 / ZOOM.s;
+    setZoom(s2, (r.width / 2 - px) / (VIEW.bw * k) + fx, (r.height / 2 - 3 - py) / (VIEW.bh * k) + fy);
+  }, { passive: false });
+  cv.addEventListener('pointerdown', ev => { if (ev.button !== 0 || ZOOM.s === 1) return; pan = { x: ev.clientX, y: ev.clientY, cx: ZOOM.cx, cy: ZOOM.cy }; cv.setPointerCapture(ev.pointerId); cv.classList.add('pg-panning'); });
+  cv.addEventListener('pointermove', ev => { if (!pan || !VIEW) return; setZoom(ZOOM.s, pan.cx - (ev.clientX - pan.x) / VIEW.bw, pan.cy - (ev.clientY - pan.y) / VIEW.bh); });
+  const end = () => { pan = null; cv.classList.remove('pg-panning'); };
+  cv.addEventListener('pointerup', end); cv.addEventListener('pointercancel', end);
+  cv.addEventListener('dblclick', () => setZoom(1, 0.5, 0.5));
+  $('pg-zoom-reset').addEventListener('click', () => setZoom(1, 0.5, 0.5));
+  $('pg-png').addEventListener('click', () => savePng(cv, (state.custom ? 'custom' : state.preset) + '-' + state.view));
+}
+// a canvas as a PNG, on the background it is shown on
+export function savePng(cv, name) {
+  const c = document.createElement('canvas'); c.width = cv.width; c.height = cv.height;
+  const g = c.getContext('2d'); g.fillStyle = getComputedStyle(cv.parentElement).backgroundColor || '#0f1726'; g.fillRect(0, 0, c.width, c.height); g.drawImage(cv, 0, 0);
+  c.toBlob(b => { if (b) saveFile(name.replace(/[^a-z0-9-]+/gi, '-') + '.png', b, 'image/png'); }, 'image/png');
+}
 function draw() {
   const cv = $('pg-field');
   const { g, w, h } = fitCanvas(cv);
   g.clearRect(0, 0, w, h);
   if (!S || !IMG) return;
   const G = S.G, nx = G.nx, ny = G.ny, W = G.W, P = G.P, d = G.d;
-  const pad = 26, sc = Math.min((w - 2 * pad) / nx, (h - 2 * pad - 6) / ny), bw = nx * sc, bh = ny * sc, x0 = Math.round((w - bw) / 2), y0 = Math.round((h - bh) / 2) - 3;
+  const pad = 26, sc = ZOOM.s * Math.min((w - 2 * pad) / nx, (h - 2 * pad - 6) / ny), bw = nx * sc, bh = ny * sc, x0 = Math.round(w / 2 - ZOOM.cx * bw), y0 = Math.round(h / 2 - ZOOM.cy * bh) - 3;
   VIEW = { x0, y0, sc, bw, bh };
   const X = i => x0 + i * sc, Y = j => y0 + bh - j * sc;
   g.imageSmoothingEnabled = sc < 1;
@@ -469,12 +501,17 @@ function changed() {
 }
 
 // ---------------------------------------------------------------- tabs: FDTD, 3D, Sweep, Mode solver, Python
-const TABS = ['fdtd', '3d', 'sweep', 'inv', 'act', 'circ', 'xsec', 'py'];
+const TABS = ['fdtd', '3d', 'sweep', 'inv', 'act', 'circ', 'lay', 'xsec', 'py'];
 function currentTab() { const t = document.querySelector('.pg-tabs [aria-selected="true"]'); return t ? t.id.slice(5) : 'fdtd'; }
 function selectTab(id, focus) {
   TABS.forEach(t => { const b = $('pg-t-' + t), on = t === id; b.setAttribute('aria-selected', on ? 'true' : 'false'); b.tabIndex = on ? 0 : -1; $('pg-p-' + t).hidden = !on; });
   if (focus) $('pg-t-' + id).focus();
-  if (id === 'fdtd') { draw(); drawSpec(); } else if (id === '3d') redraw3D(); else if (id === 'inv') redrawInv(); else if (id === 'circ') redrawCirc(); else if (id === 'act') redrawAct(); else if (id === 'sweep') { refreshSweepControls(); drawSweep(); } else if (id === 'xsec') redrawPy();
+  const wide = id === 'act' || id === 'circ' || id === 'lay';
+  document.querySelector('.pg-main').classList.toggle('pg-wide', wide);   // tools that do not use the FDTD side columns
+  $('pg-hide-ctl').hidden = $('pg-hide-res').hidden = wide;
+  if (id !== 'fdtd' && running) { pause(); pausedByTab = true; toast('The 2D FDTD run waits while you are on another tab; it carries on when you come back.'); }
+  else if (id === 'fdtd' && pausedByTab) { pausedByTab = false; if (S && !S.done && !running) start(); }
+  if (id === 'fdtd') { draw(); drawSpec(); } else if (id === '3d') redraw3D(); else if (id === 'inv') redrawInv(); else if (id === 'circ') redrawCirc(); else if (id === 'act') redrawAct(); else if (id === 'lay') redrawLay(); else if (id === 'sweep') { refreshSweepControls(); drawSweep(); } else if (id === 'xsec') redrawPy();
 }
 function wireTabs() {
   TABS.forEach((t, i) => {
@@ -694,6 +731,8 @@ async function exportColab() {
 async function encodeState() {
   const o = { v: 1, preset: state.preset, p: state.p, core: state.core, clad: state.clad, mat: state.mat, stack: state.stack, sim: state.sim, s3: state.s3, view: state.view, speed: state.speed, auto: state.auto };
   if (state.custom) o.custom = state.custom;
+  const tab = currentTab(); if (tab !== 'fdtd') o.tab = tab;
+  const ci = circShare(tab === 'circ'); if (ci) o.ci = ci;
   const json = JSON.stringify(o);
   try {
     if (window.CompressionStream) {
@@ -713,7 +752,7 @@ async function decodeState(h) {
 }
 function b64u(u8) { let s = ''; for (let i = 0; i < u8.length; i++) s += String.fromCharCode(u8[i]); return btoa(s).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, ''); }
 function unb64u(s) { s = s.replace(/-/g, '+').replace(/_/g, '/'); while (s.length % 4) s += '='; const b = atob(s), u = new Uint8Array(b.length); for (let i = 0; i < b.length; i++) u[i] = b.charCodeAt(i); return u; }
-let hashT = 0;
+let hashT = 0, hashCirc = null, hashTab = null;
 function updateHash() {
   clearTimeout(hashT);
   hashT = setTimeout(async () => { const h = await encodeState(); history.replaceState(null, '', '#' + h); }, 300);
@@ -735,6 +774,8 @@ async function readHash() {
     if (o.speed === 'slow') state.speed = 'slow';
     if (o.auto === false) state.auto = false;
     if (o.custom && Array.isArray(o.custom.structures)) state.custom = o.custom;
+    if (o.ci && typeof o.ci === 'object') hashCirc = o.ci;
+    if (TABS.includes(o.tab)) hashTab = o.tab;
   } catch (e) { toast('The link could not be read; starting from the default set-up.'); }
 }
 async function copyLink() {
@@ -757,7 +798,7 @@ function setThemeButton() {
 async function init() {
   await readHash();
   buildPresetSelect(); buildParams(); buildMaterials(); wireSim(); syncSim(); fillJson(); wireTabs();
-  const ctx = { state, makeScene, toast, saveFile, pauseMain: () => { if (running) pause(); },
+  const ctx = { state, makeScene, toast, saveFile, savePng, pauseMain: () => { if (running) pause(); pausedByTab = false; },
     stackChanged: () => { syncMaterials(); changed(); }, saveState: updateHash,
     last2D: () => S && S.spec && S.spec.ok && !S.G.cw ? { sc: S.sc, sp: S.spec, G: S.G } : null };
   initSweep(ctx); initPy(ctx); init3D(ctx);
@@ -777,17 +818,32 @@ async function init() {
   // the Active devices tab hands a solved cross-section to the Circuits tab as a part
   ctx.addActive = (data, L) => { selectTab('circ', true); addActive(data, L); };
   initAct(ctx);
+  initLay(ctx);
+  if (hashCirc) circRestore(hashCirc);   // a link that carries a circuit, or opens another tab
+  if (hashTab && hashTab !== 'fdtd') selectTab(hashTab);
   seg('view', () => state.view, v => { state.view = v; updateHash(); if (S && v === 'dft' && !running && S.n) refreshFields(); else draw(); });
   seg('spec', () => state.spec, v => { state.spec = v; TIPX = -1; drawSpec(); fillTable(); });
   seg('db', () => state.db ? '1' : '0', v => { state.db = v === '1'; drawSpec(); });
-  $('pg-run').addEventListener('click', () => { if (running) pause(); else start(); });
+  $('pg-run').addEventListener('click', () => { if (running) { pause(); return; } pausedByTab = false; if (currentTab() !== 'fdtd') selectTab('fdtd'); start(); });
+  // the side columns: shown or hidden, remembered
+  const panels = { ctl: true, res: true };
+  try { Object.assign(panels, JSON.parse(localStorage.getItem('oph-panels') || '{}')); } catch (e) { /* private mode */ }
+  const applyPanels = () => {
+    const m = document.querySelector('.pg-main'); m.classList.toggle('pg-noctl', !panels.ctl); m.classList.toggle('pg-nores', !panels.res);
+    $('pg-hide-ctl').setAttribute('aria-pressed', panels.ctl ? 'true' : 'false'); $('pg-hide-res').setAttribute('aria-pressed', panels.res ? 'true' : 'false');
+  };
+  [['pg-hide-ctl', 'ctl'], ['pg-hide-res', 'res']].forEach(([id, k]) => $(id).addEventListener('click', () => {
+    panels[k] = !panels[k]; applyPanels(); try { localStorage.setItem('oph-panels', JSON.stringify(panels)); } catch (e) { /* private mode */ }
+  }));
+  applyPanels();
+  wireZoom();
   $('pg-reset').addEventListener('click', () => { clearTimeout(pending); rebuild(false); });
   $('pg-share').addEventListener('click', copyLink);
   $('pg-csv').addEventListener('click', downloadCsv);
   $('pg-theme').addEventListener('click', () => {
     const t = document.documentElement.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
     document.documentElement.setAttribute('data-theme', t); try { localStorage.setItem('oph-theme', t); } catch (e) { /* private mode */ }
-    setThemeButton(); drawSpec(); fillTable(); drawMode(); drawSweep(); redrawPy(); redraw3D(); redrawInv(); redrawCirc(); redrawAct();
+    setThemeButton(); drawSpec(); fillTable(); drawMode(); drawSweep(); redrawPy(); redraw3D(); redrawInv(); redrawCirc(); redrawAct(); redrawLay();
   });
   setThemeButton();
   $('pg-json-apply').addEventListener('click', () => applyJson($('pg-json').value));

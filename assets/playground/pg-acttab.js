@@ -7,7 +7,10 @@ import { lineChart, LUT_MAG, LUT_HZ } from './pg-chart.js';
 
 const $ = id => document.getElementById(id);
 const css = name => getComputedStyle(document.documentElement).getPropertyValue(name).trim();
-let ctx = null, worker = null, busy = false, R = null, view = 'effect', c2view = null, hover = null, jobId = 0, started = false;
+let ctx = null, worker = null, busy = false, R = null, view = 'effect', zoom = 'all', c2view = null, hover = null, jobId = 0, started = false;
+// the mouse zoom over the picture: a scale and the centre of the window (µm); MAPV is the last drawn mapping
+const ZV = { s: 1, cx: 0, cy: 0 }; let MAPV = null, panAc = null;
+function resetZoom() { ZV.s = 1; const f = $('pg-ac-fit'); if (f) f.hidden = true; const cv = $('pg-ac-map'); if (cv) cv.classList.remove('pg-zoomed'); }
 const PFS = { heater: ['rib', 'strip', 'sin'], pn: ['rib'], eo: ['tfln'] }, LDEF = { heater: 300, pn: 3000, eo: 10000 };
 
 // ---------------------------------------------------------------- the set-up
@@ -43,7 +46,7 @@ function onMsg(ev) {
   if (d.progress) { $('pg-ac-status').textContent = d.progress + '…'; return; }
   busy = false; $('pg-ac-run').disabled = false;
   if (d.error) { $('pg-ac-status').textContent = 'The solve failed: ' + d.error; return; }
-  R = d.result; R.L = num('pg-ac-L', 1, 1e5, LDEF[R.kind === 'eo' ? 'eo' : R.kind]);
+  R = d.result; resetZoom(); R.L = num('pg-ac-L', 1, 1e5, LDEF[R.kind === 'eo' ? 'eo' : R.kind]);
   $('pg-ac-send').disabled = false; $('pg-ac-csv').disabled = false;
   $('pg-ac-status').textContent = 'Solved in ' + (R.ms / 1000).toFixed(1) + ' s: the mode (' + R.mode.unknowns.toLocaleString('en') + ' unknowns) and the ' + (R.kind === 'heater' ? 'heat equation on ' + R.grid[0] + ' × ' + R.grid[1] + ' cells, steady and in time' : R.kind === 'pn' ? 'carriers on ' + R.grid[0] + ' × ' + R.grid[1] + ' cells at ' + R.V.length + ' biases' : 'electric field on ' + R.grid[0] + ' × ' + R.grid[1] + ' cells') + '.';
   if (R.kind === 'pn') { const v = $('pg-ac-v'); v.max = R.V[R.V.length - 1]; v.value = Math.min(+v.value, +v.max); }
@@ -85,17 +88,28 @@ function picture() {
   const { g, w, h, dpr } = fit(cv); g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, w, h);
   const ink = 'rgba(220, 232, 248, 0.92)', dim = 'rgba(170, 200, 235, 0.7)';
   g.font = (11 * dpr) + 'px "IBM Plex Mono", monospace';
+  $('pg-ac-zseg').hidden = !(R && R.kind === 'heater' && view !== 'mode');
   if (!R) { g.fillStyle = dim; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(busy ? 'Solving…' : 'Press Solve.', w / 2, h / 2); return; }
   const s = R.spec, pf = XPF[s.platform], t = pf.t, sl = pf.slab, hw = s.w / 2, mode = view === 'mode';
   // the window, to scale
+  const pad = 26 * dpr, bw = w - 2 * pad, bh = h - 2 * pad;
   let win;
   if (mode) { const mx = R.kind === 'eo' ? 1.6 : 1.0; win = [-hw - mx, hw + mx, -0.7, t + 0.7]; }
+  else if (R.kind === 'heater' && zoom === 'near') {   // the guide, the heater and any trenches, without the far cladding and substrate
+    let hx = Math.max(hw, R.heaterBox ? Math.max(Math.abs(R.heaterBox[0]), Math.abs(R.heaterBox[1])) : 0);
+    R.rects.forEach(r => { if (r.mat === 'air' && r.x0 > 0 && r.x0 < 12) hx = Math.max(hx, r.x0 + 0.8); });
+    const y0 = Math.max(R.map.ys[0], -pf.box - 0.4), y1 = R.cladTop + 0.3;
+    hx = Math.min(12, Math.max(hx + 1.6, (y1 - y0) * bw / bh / 2)); win = [-hx, hx, y0, y1];   // as wide as the box allows
+  }
   else if (R.kind === 'heater') win = [-12, 12, R.map.ys[0], R.cladTop + 0.3];
   else if (R.kind === 'pn') win = [-0.9, 0.9, -0.22, t + 0.22];
   else win = [-R.gap / 2 - 3, R.gap / 2 + 3, -1.6, 2.3];
-  const pad = 26 * dpr, bw = w - 2 * pad, bh = h - 2 * pad, sc = Math.min(bw / (win[1] - win[0]), bh / (win[3] - win[2]));
+  const base = win.slice();
+  if (ZV.s > 1) { const W = (base[1] - base[0]) / ZV.s, H = (base[3] - base[2]) / ZV.s; win = [ZV.cx - W / 2, ZV.cx + W / 2, ZV.cy - H / 2, ZV.cy + H / 2]; }
+  const sc = Math.min(bw / (win[1] - win[0]), bh / (win[3] - win[2]));
   const ox = pad + (bw - sc * (win[1] - win[0])) / 2, oy = pad + (bh - sc * (win[3] - win[2])) / 2 + sc * (win[3] - win[2]);
   const X = x => ox + sc * (x - win[0]), Y = y => oy - sc * (y - win[2]), WX = px => win[0] + (px - ox) / sc, WY = py => win[2] + (oy - py) / sc;
+  MAPV = { win, base, sc, ox, oy, dpr, w, h };
   const px0 = Math.max(0, Math.floor(X(win[0]))), px1 = Math.min(w, Math.ceil(X(win[1]))), py0 = Math.max(0, Math.floor(Y(win[3]))), py1 = Math.min(h, Math.ceil(Y(win[2])));
   // colour per pixel from a field on cells (lines xs, ys) through f(i, j) -> packed RGBA or 0
   const paint = (xs, ys, f) => {
@@ -107,6 +121,20 @@ function picture() {
     g.putImageData(img, px0, py0);
   };
   const lut = (L, v) => L[Math.max(0, Math.min(L.length - 1, Math.round(v * (L.length - 1))))];
+  // the same for a value known at cell centres (cx, cy), interpolated between them so the cells do not show
+  const paintSmooth = (cx, cy, V, f) => {
+    const W2 = px1 - px0, H2 = py1 - py0, nx = cx.length, ny = cy.length; if (W2 < 1 || H2 < 1) return;
+    const img = g.createImageData(W2, H2), u = new Uint32Array(img.data.buffer);
+    const idx = (c, v) => { if (v <= c[0]) return [0, 0]; if (v >= c[c.length - 1]) return [c.length - 2, 1]; let lo = 0, hi = c.length - 1; while (hi - lo > 1) { const m = (lo + hi) >> 1; if (c[m] <= v) lo = m; else hi = m; } return [lo, (v - c[lo]) / (c[lo + 1] - c[lo])]; };
+    const ix = [], iy = [];
+    for (let p = 0; p < W2; p++) ix.push(idx(cx, WX(px0 + p + 0.5)));
+    for (let q = 0; q < H2; q++) iy.push(idx(cy, WY(py0 + q + 0.5)));
+    for (let q = 0; q < H2; q++) { const [j, b] = iy[q]; for (let p = 0; p < W2; p++) { const [i, a] = ix[p];
+      const v = (1 - a) * (1 - b) * V[j * nx + i] + a * (1 - b) * V[j * nx + i + 1] + (1 - a) * b * V[(j + 1) * nx + i] + a * b * V[(j + 1) * nx + i + 1];
+      u[q * W2 + p] = f(v); } }
+    g.putImageData(img, px0, py0);
+  };
+  g.save(); g.beginPath(); g.rect(X(win[0]), Y(win[3]), sc * (win[1] - win[0]), sc * (win[3] - win[2])); g.clip();   // lines stay inside the window
   let note = '';
   if (mode) {
     const P = R.mode.pic, xl = nodeLines(P.xs), yl = nodeLines(P.ys), nc = P.xs.length;
@@ -114,8 +142,8 @@ function picture() {
     note = 'The TE0 mode’s |E|² (square-root scale): n_eff ' + R.mode.neff.toFixed(4) + ', n_g ' + R.mode.ng.toFixed(3) + ', ' + (100 * R.mode.te).toFixed(1) + ' % of |E_t|² in E_x.';
   } else if (R.kind === 'heater') {
     const M = R.map, ncx = M.xs.length - 1, top = 1.6;
-    paint(M.xs, M.ys, (i, j) => lut(LUT_MAG, Math.min(1, M.v[j * ncx + i] / top)));
     const cx = [], cy = []; for (let i = 0; i < ncx; i++) cx.push((M.xs[i] + M.xs[i + 1]) / 2); for (let j = 0; j + 1 < M.ys.length; j++) cy.push((M.ys[j] + M.ys[j + 1]) / 2);
+    paintSmooth(cx, cy, M.v, v => lut(LUT_MAG, Math.min(1, v / top)));
     g.lineWidth = 1 * dpr;
     [[0.25, 'rgba(240, 184, 74, 0.55)'], [0.5, 'rgba(240, 184, 74, 0.7)'], [1, 'rgba(240, 184, 74, 0.95)']].forEach(([L, col]) => { g.strokeStyle = col; g.beginPath(); contour(cx, cy, M.v, L, (a, b) => { g.moveTo(X(a[0]), Y(a[1])); g.lineTo(X(b[0]), Y(b[1])); }); g.stroke(); });
     note = 'Temperature rise as a multiple of the waveguide’s (colour up to 1.6×; gold contours at ¼, ½ and 1). At P_π over ' + R.L + ' µm the waveguide is ' + (R.Ppi * 1e-3 * R.dTcore / (R.L * 1e-6)).toFixed(1) + ' K warmer.';
@@ -150,6 +178,7 @@ function picture() {
     [0.5, 0.1].forEach(L => contour(P.xs, P.ys, P.I, L, (a, b) => { g.moveTo(X(a[0]), Y(a[1])); g.lineTo(X(b[0]), Y(b[1])); }));
     g.stroke(); g.setLineDash([]);
   }
+  g.restore();
   // a scale bar
   const span = win[1] - win[0], bar = span > 10 ? 5 : span > 4 ? 1 : span > 1.5 ? 0.5 : 0.2;
   g.fillStyle = ink; g.textAlign = 'center'; g.textBaseline = 'top'; g.fillRect(X(win[0]) + 6 * dpr, h - pad + 8 * dpr, sc * bar, 2 * dpr);
@@ -272,8 +301,26 @@ export function initAct(context) {
   $('pg-ac-send').addEventListener('click', () => { if (R) ctx.addActive(R.part, R.L); });
   $('pg-ac-csv').addEventListener('click', csv);
   $('pg-ac-v').addEventListener('input', () => { $('pg-ac-vout').textContent = (+$('pg-ac-v').value).toFixed(2) + ' V'; picture(); });
-  document.querySelectorAll('[data-acm]').forEach(b => b.addEventListener('click', () => { view = b.dataset.acm; document.querySelectorAll('[data-acm]').forEach(x => x.setAttribute('aria-pressed', x === b ? 'true' : 'false')); redrawAct(); }));
+  document.querySelectorAll('[data-acm]').forEach(b => b.addEventListener('click', () => { view = b.dataset.acm; resetZoom(); document.querySelectorAll('[data-acm]').forEach(x => x.setAttribute('aria-pressed', x === b ? 'true' : 'false')); redrawAct(); }));
+  document.querySelectorAll('[data-acz]').forEach(b => b.addEventListener('click', () => { zoom = b.dataset.acz; resetZoom(); document.querySelectorAll('[data-acz]').forEach(x => x.setAttribute('aria-pressed', x === b ? 'true' : 'false')); picture(); }));
   const cv = $('pg-ac-map');
+  // scroll to zoom about the pointer, drag to pan, double-click to fit
+  cv.addEventListener('wheel', ev => {
+    if (!MAPV || !R) return; ev.preventDefault();
+    const r = cv.getBoundingClientRect(), M = MAPV, px = (ev.clientX - r.left) * M.dpr, py = (ev.clientY - r.top) * M.dpr;
+    const wx = M.win[0] + (px - M.ox) / M.sc, wy = M.win[2] + (M.oy - py) / M.sc;
+    const s2 = Math.max(1, Math.min(40, ZV.s * Math.exp(-ev.deltaY * (ev.deltaMode ? 0.05 : 0.0015)))); if (s2 === 1) { resetZoom(); picture(); return; }
+    const sc2 = M.sc * s2 / ZV.s, cxp = M.ox + M.sc * (M.win[1] - M.win[0]) / 2, cyp = M.oy - M.sc * (M.win[3] - M.win[2]) / 2;   // the box centre stays put
+    ZV.cx = wx - (px - cxp) / sc2; ZV.cy = wy + (py - cyp) / sc2; ZV.s = s2;
+    $('pg-ac-fit').hidden = false; cv.classList.add('pg-zoomed'); picture();
+  }, { passive: false });
+  cv.addEventListener('pointerdown', ev => { if (ev.button !== 0 || ZV.s === 1 || !MAPV) return; panAc = { x: ev.clientX, y: ev.clientY, cx: ZV.cx, cy: ZV.cy }; cv.setPointerCapture(ev.pointerId); cv.classList.add('pg-panning'); });
+  const endPan = () => { panAc = null; cv.classList.remove('pg-panning'); };
+  cv.addEventListener('pointerup', endPan); cv.addEventListener('pointercancel', endPan);
+  cv.addEventListener('dblclick', () => { resetZoom(); picture(); });
+  $('pg-ac-fit').addEventListener('click', () => { resetZoom(); picture(); });
+  $('pg-ac-png').addEventListener('click', () => { if (R) ctx.savePng(cv, 'cross-section-' + R.kind + '-' + view); });
+  cv.addEventListener('pointermove', ev => { if (panAc && MAPV) { const M = MAPV; ZV.cx = panAc.cx - (ev.clientX - panAc.x) * M.dpr / M.sc; ZV.cy = panAc.cy + (ev.clientY - panAc.y) * M.dpr / M.sc; } });
   cv.addEventListener('pointermove', ev => { const r = cv.getBoundingClientRect(); hover = [ev.clientX - r.left, ev.clientY - r.top]; picture(); });
   cv.addEventListener('pointerleave', () => { hover = null; picture(); });
   new ResizeObserver(() => { if (!$('pg-p-act').hidden) { picture(); charts(); } }).observe(cv.parentElement);
