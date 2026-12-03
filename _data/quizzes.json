@@ -2129,22 +2129,22 @@
    ]
   },
   {
-   "q": "Why is tuning mandatory for silicon rings?",
+   "q": "What does optical proximity correction do?",
    "options": [
     {
-     "t": "Rings have no resonances without heaters",
+     "t": "Corrects the thickness of the SOI film",
      "ok": false,
-     "why": "They resonate; just at the wrong wavelength."
+     "why": "The film comes with the wafer; proximity correction acts on the mask of a lithography step."
     },
     {
-     "t": "Tuning reduces loss",
+     "t": "Speeds up electron-beam writing",
      "ok": false,
-     "why": "It shifts wavelength."
+     "why": "It is a mask correction for projection lithography; electron-beam lithography corrects its own proximity effect through the dose."
     },
     {
-     "t": "Wafer-scale variation spreads resonances by several nanometres",
+     "t": "Changes the mask so that the printed shape follows the layout",
      "ok": true,
-     "why": "About 0.6 nm per nm of width and 1.4 nm per nm of thickness."
+     "why": "Serifs, notches, biased edges and hammerheads pre-distort the mask against the blur of projection lithography, restoring corners, gaps and tips."
     }
    ]
   },
@@ -2170,6 +2170,68 @@
   }
  ],
  "38": [
+  {
+   "q": "Why is tuning mandatory for silicon rings?",
+   "options": [
+    {
+     "t": "Wafer-scale variation spreads resonances by several nanometres",
+     "ok": true,
+     "why": "About 0.6 nm per nm of width and 1.4 nm per nm of thickness: a few nanometres of film and linewidth spread the resonances over about 12 nm."
+    },
+    {
+     "t": "Rings have no resonances without heaters",
+     "ok": false,
+     "why": "They resonate; just at the wrong wavelength."
+    },
+    {
+     "t": "Tuning reduces loss",
+     "ok": false,
+     "why": "It shifts wavelength."
+    }
+   ]
+  },
+  {
+   "q": "Two identical rings sit 50 µm apart on one die. What sets the difference between their resonances?",
+   "options": [
+    {
+     "t": "The thickness bowl of the wafer",
+     "ok": false,
+     "why": "The bowl changes over centimetres: two rings 50 µm apart see the same thickness."
+    },
+    {
+     "t": "The die-to-die scatter",
+     "ok": false,
+     "why": "Both rings are on the same die, so they share its offset."
+    },
+    {
+     "t": "The sidewall roughness, averaged around each ring",
+     "ok": true,
+     "why": "Close together, the smooth within-die field is the same under both rings; only the roughness differs, and it averages around each circumference to about 0.12 nm of resonance (Worked Example 38.2)."
+    }
+   ]
+  },
+  {
+   "q": "How does the phase error of a balanced MZI grow with its arm length when the arms run close together?",
+   "options": [
+    {
+     "t": "Not at all: a balanced MZI cancels every error",
+     "ok": false,
+     "why": "It cancels what both arms share, not what differs between them."
+    },
+    {
+     "t": "As the square root of the length",
+     "ok": true,
+     "why": "The roughness is independent from point to point along the arm, so its contributions add in quadrature and the error grows as the square root of L."
+    },
+    {
+     "t": "In proportion to the length",
+     "ok": false,
+     "why": "That is the smooth field's gradient term, which takes over when the arms are far apart: it grows as L times their separation."
+    }
+   ]
+  }
+ ],
+ "39": [
   {
    "q": "How are grating couplers de-embedded from a measurement?",
    "options": [
@@ -2231,7 +2293,7 @@
    ]
   }
  ],
- "39": [
+ "40": [
   {
    "q": "What gives the propagation loss in a cutback measurement?",
    "options": [
@@ -2293,7 +2355,7 @@
    ]
   }
  ],
- "40": [
+ "41": [
   {
    "q": "In a coherent receiver, why does the local oscillator help?",
    "options": [
@@ -2355,7 +2417,7 @@
    ]
   }
  ],
- "41": [
+ "42": [
   {
    "q": "What sets FMCW LiDAR's range resolution?",
    "options": [

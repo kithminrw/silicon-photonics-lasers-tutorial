@@ -17,21 +17,20 @@ A photonic chip is made with the same tools as a microprocessor, but its devices
 - describe SOI wafer manufacture and the main process steps: lithography, etch, cladding, doping, metals and germanium;
 - compare DUV lithography with electron-beam lithography;
 - describe SiN deposition, TFLN etching and III–V bonding;
-- turn width and thickness variations into wavelength shifts across a wafer;
-- apply design-for-manufacturing practices and choose a multi-project-wafer route.
+- choose a multi-project-wafer route for a first chip.
 
 </div>
 
 <div class="tbox tbox-insight" markdown="1">
 <div class="tbox-title">Design question</div>
 
-How do nanometre variations turn into nanometre wavelength shifts?
+Which process step sets which dimension of a device, and how well can it be held?
 
 </div>
 
 ## <span class="secnum">37.1</span>SOI wafers
 
-Silicon photonics starts from **silicon-on-insulator** wafers: a thin crystalline silicon film (220 nm for most photonics) on a buried oxide (2 µm or more) on a thick silicon handle. They are made by the **Smart Cut** process ([Figure 37.1](#fig-37-1)). A silicon wafer is oxidised and implanted with hydrogen to a depth just beyond the desired film thickness; it is bonded face down to a handle wafer; a heat treatment splits it along the implanted layer, leaving the thin film on the oxide; polishing and annealing finish the surface, and the rest of the donor wafer is reused. The film thickness is uniform to a few nanometres across a 200 or 300 mm wafer, and, as Section 37.6 shows, those few nanometres matter.
+Silicon photonics starts from **silicon-on-insulator** wafers: a thin crystalline silicon film (220 nm for most photonics) on a buried oxide (2 µm or more) on a thick silicon handle. They are made by the **Smart Cut** process ([Figure 37.1](#fig-37-1)). A silicon wafer is oxidised and implanted with hydrogen to a depth just beyond the desired film thickness; it is bonded face down to a handle wafer; a heat treatment splits it along the implanted layer, leaving the thin film on the oxide; polishing and annealing finish the surface, and the rest of the donor wafer is reused. The film thickness is uniform to a few nanometres across a 200 or 300 mm wafer, and, as [Chapter 38]({% link chapters/38_variation.md %}) shows, those few nanometres matter.
 
 <figure id="fig-37-1">
   <img src="{{ '/assets/figs/ch37_soi.svg' | relative_url }}" style="width:600px" alt="Left: an SOI wafer to scale, a thin 220 nm silicon film on a 2 micrometre buried oxide on a silicon handle that is shortened with a break. Right: six small sketches of the Smart Cut process: oxidise the donor wafer, implant hydrogen ions to form a dashed implanted layer, flip and bond face down onto the handle wafer, anneal so the donor splits along the implanted layer, polish and anneal the smooth film, and reuse the thinner donor.">
@@ -57,7 +56,7 @@ Lithography transfers the layout to the wafer ([Figure 37.2](#fig-37-2)):
 
 ## <span class="secnum">37.3</span>Etching and cladding
 
-Plasma etching transfers the resist pattern into the silicon. A **full etch** down to the buried oxide makes strip waveguides; a **partial etch** (often 70 nm for grating couplers and 130 nm or so for rib waveguides) makes the shallow features ([Figure 37.4](#fig-37-4)). The etch leaves sidewalls a few degrees off vertical and slightly rough. The roughness scatters light and sets most of the propagation loss of strips ([Chapter 7]({% link chapters/07_loss.md %})). Oxide cladding is then deposited and planarised. Some processes leave the waveguides air-clad, for sensing ([Chapter 41]({% link chapters/41_apps.md %})) or for tighter confinement.
+Plasma etching transfers the resist pattern into the silicon. A **full etch** down to the buried oxide makes strip waveguides; a **partial etch** (often 70 nm for grating couplers and 130 nm or so for rib waveguides) makes the shallow features ([Figure 37.4](#fig-37-4)). The etch leaves sidewalls a few degrees off vertical and slightly rough. The roughness scatters light and sets most of the propagation loss of strips ([Chapter 7]({% link chapters/07_loss.md %})). Oxide cladding is then deposited and planarised. Some processes leave the waveguides air-clad, for sensing ([Chapter 42]({% link chapters/42_apps.md %})) or for tighter confinement.
 
 <figure id="fig-37-4">
   <img src="{{ '/assets/figs/ch37_etch.svg' | relative_url }}" style="width:600px" alt="Three cross-sections to scale in oxide: a 500 by 220 nm silicon strip etched down to the buried oxide; a 500 nm rib 220 nm tall standing on a 90 nm slab after a 130 nm etch; and grating-coupler teeth 70 nm deep on a 150 nm slab with a period of about 0.61 µm.">
@@ -90,46 +89,7 @@ Active silicon photonics adds the CMOS front-end and back-end steps ([Figure 37.
 - **Thin-film lithium niobate** is bonded onto oxide by an ion-slicing process like Smart Cut, and etched by argon-ion milling, which leaves sloped sidewalls ([Chapter 4]({% link chapters/04_platforms.md %})).
 - **III–V materials** are bonded onto processed silicon wafers and patterned afterwards ([Chapter 27]({% link chapters/27_lasersonsi.md %})).
 
-## <span class="secnum">37.6</span>Process variation
-
-No two dies come out identical. Across a wafer, the SOI thickness varies smoothly, often as a bowl or a tilt; the lithography dose and focus vary from field to field; and etch rates vary with pattern density. Within a die, neighbouring structures differ by smaller, random amounts. [Chapter 6]({% link chapters/06_soi.md %}) computed the sensitivities with femwell for a 500 × 220 nm strip: $$\mathrm{d}n_\mathrm{eff}/\mathrm{d}W = 1.6\times10^{-3}$$ per nm and $$\mathrm{d}n_\mathrm{eff}/\mathrm{d}t = 3.7\times10^{-3}$$ per nm ([Figure 37.6](#fig-37-6)).
-
-<div class="tbox tbox-keyeq" markdown="1">
-<div class="tbox-title">Resonance shift from fabrication errors</div>
-
-$$\Delta\lambda = \frac{\lambda}{n_g}\left(\frac{\partial n_\mathrm{eff}}{\partial W}\,\Delta W + \frac{\partial n_\mathrm{eff}}{\partial t}\,\Delta t\right) \approx 0.6\ \frac{\mathrm{nm}}{\mathrm{nm}}\,\Delta W + 1.4\ \frac{\mathrm{nm}}{\mathrm{nm}}\,\Delta t$$
-
-</div>
-
-<div class="tbox tbox-example" markdown="1">
-<div class="tbox-title">Worked Example 37.1 · Ring resonances across a wafer</div>
-
-If the silicon thickness varies by 6 nm from the centre of a wafer to its edge, and the width by another 6 nm through the lithography dose, the ring resonances spread by up to $$1.4 \times 6 + 0.6 \times 6 \approx 12$$ nm where the two add, more than three channel spacings of the reference link. Random die-to-die width variation of 1.5 nm adds ±0.9 nm. Every ring must be tuned, and since heaters only red-shift ([Chapter 18]({% link chapters/18_thermal.md %})), the reddest die sets the design offset (it needs no heating) and the bluest die, a full spread away, sets the heater budget. The demo turns such maps into numbers.
-
-</div>
-
-<figure id="fig-37-6">
-  <img src="{{ '/assets/figs/ch37_sens.svg' | relative_url }}" style="width:600px" alt="(a) Colour map of the ring-resonance shift over width error and thickness error, each from minus 8 to plus 8 nm: red for red shifts, blue for blue shifts, with straight contour lines every 3.2 nm (one channel spacing) sloping down to the right, steeper in thickness than in width. A dot at plus 6 nm in both marks plus 12 nm; a small dashed ellipse at the origin marks a random width spread of sigma 1.5 nm. (b) Resonance shift per nm of width against waveguide width, falling from 1.06 at 400 nm to 0.60 at 500 nm and 0.09 at 1000 nm; a dot marks 1.37 nm per nm of thickness at 500 nm, and a dashed line the slab limit of 1.39 nm per nm of thickness.">
-  <figcaption><span class="capnum">Figure 37.6.</span> <strong>How width and thickness errors move a ring's resonance.</strong> (a) The shift \(0.6\,\Delta W + 1.4\,\Delta t\) of the key equation; contours every 3.2 nm, the reference link's channel spacing. The corner of Worked Example 37.1 (+6 nm in both) is 12 nm away, while the random width scatter (σ = 1.5 nm) alone stays within one channel. (b) The sensitivities against waveguide width, from the femwell width sweep of Chapter 6: widening the strip from 500 nm to 1 µm cuts the width sensitivity from 0.60 to 0.09 nm per nm, but the thickness sensitivity stays near 1.4 nm per nm (1.37 at 500 nm; 1.39 for a 220 nm slab, the limit of a very wide guide, from a slab mode solver). Wide waveguides tame width errors, never thickness errors. Drawn by <code>figsrc/ch37_figs.py</code>.</figcaption>
-</figure>
-
-**Try it.** Change the wafer-scale thickness and width variations and the random component, and generate new wafers; the map, the distribution and the bluest die's cross-section update.
-
-{% include demos/wafermc.html %}
-
-Interferometers suffer less: a balanced MZI sees the same error in both arms, so only the *difference* between the arms matters, a few tens of micrometres apart. Within-die variation is therefore what limits MZI lattices and the ring-to-ring matching of WDM filters, while wafer-scale variation is what tuning must absorb.
-
-## <span class="secnum">37.7</span>Design for manufacturing
-
-Designers reduce the impact of variation in several ways:
-
-- **Choose tolerant geometries.** Wider waveguides are less sensitive to width ([Figure 37.6](#fig-37-6)b); in the delay arms of an interferometer, wide multimode sections with narrow tapers at the bends cut width sensitivity several-fold. Rib waveguides are less sensitive than strips to sidewall roughness.
-- **Match what must match.** Place devices that must agree, such as the two arms of an MZI, close together and in the same orientation, with the same surroundings.
-- **Design for tuning.** Assume every resonant device will be tuned, and budget the heater power for the measured spread.
-- **Respect the density rules.** Foundries require minimum and maximum pattern densities (**fill**) for even etching and polishing; automatic fill must keep away from waveguides.
-- **Simulate corners.** Run the circuit simulation at the process corners (thick/wide, thin/narrow) and with Monte Carlo variation using the foundry's statistics.
-
-## <span class="secnum">37.8</span>Access
+## <span class="secnum">37.6</span>Access
 
 Few designers own a fab. Instead, **multi-project wafer** (MPW) runs share the cost of a wafer among many designs. Foundries and research institutes offer runs several times a year with a PDK ([Chapter 32]({% link chapters/32_flow.md %})), and turnarounds from a few weeks for electron-beam prototyping to several months for full active processes. The openEBL runs, built on open-source PDKs and tools, let students and researchers submit passive designs through GitHub and get back measurement data {% include cite.html keys="openebl" %}: the route of "your first chip".
 
@@ -155,10 +115,9 @@ Submit to an openEBL run (electron-beam lithography, 220 nm SOI, full etch). Exp
 <div class="tbox-title">Key takeaways</div>
 
 - SOI wafers come from Smart Cut; the film thickness varies by a few nanometres across a wafer.
-- DUV lithography gives throughput and repeatability; electron-beam lithography gives resolution and flexibility for prototypes.
-- Process steps: lithography, full and partial etch, cladding, implants, germanium epitaxy, contacts, heaters and metal.
-- A ring moves by about 0.6 nm per nm of width and 1.4 nm per nm of thickness: wafer-scale variation spreads resonances by several nanometres, so tuning is mandatory.
-- Design for manufacturing: tolerant geometries, matched layouts, tuning budgets, fill rules, corners; MPW runs and openEBL give access.
+- DUV lithography gives throughput and repeatability; electron-beam lithography gives resolution and flexibility for prototypes; proximity effects round corners and narrow gaps unless the mask is corrected.
+- Process steps: lithography, full and partial etch, cladding, implants, germanium epitaxy, contacts, heaters and metal; each sets some of a device's dimensions, and how well it holds them is the subject of [Chapter 38]({% link chapters/38_variation.md %}).
+- MPW runs and openEBL give access without owning a fab.
 
 </div>
 

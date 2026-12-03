@@ -18,5 +18,6 @@ How photonic chips are made and measured: fabrication and its variations, test s
 ## Chapters in this part
 
 - [37. Fabrication]({% link chapters/37_fab.md %})
-- [38. Testing Photonic Chips]({% link chapters/38_testing.md %})
-- [39. Data Analysis]({% link chapters/39_analysis.md %})
+- [38. Fabrication Variation]({% link chapters/38_variation.md %})
+- [39. Testing Photonic Chips]({% link chapters/39_testing.md %})
+- [40. Data Analysis]({% link chapters/40_analysis.md %})

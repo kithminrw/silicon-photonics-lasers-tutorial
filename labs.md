@@ -48,7 +48,7 @@ The nineteen labs follow three tracks. **Simulate** (Labs 1–6): mode solvers, 
 
 ## The openEBL cycle
 
-Labs 7–9 follow the SiEPIC openEBL workflow {% include cite.html keys="openebl" %}: designs in the SiEPIC EBeam PDK are submitted through a GitHub repository, checked automatically, fabricated by electron-beam lithography, measured on an automated probe station, and the data are shared through a link in the run's repository. The edX course *Silicon Photonics Design, Fabrication and Data Analysis* follows the same cycle {% include cite.html keys="phot1x" %}. [Chapter 32]({% link chapters/32_flow.md %}) covers the design flow and [Chapter 39]({% link chapters/39_analysis.md %}) the analysis.
+Labs 7–9 follow the SiEPIC openEBL workflow {% include cite.html keys="openebl" %}: designs in the SiEPIC EBeam PDK are submitted through a GitHub repository, checked automatically, fabricated by electron-beam lithography, measured on an automated probe station, and the data are shared through a link in the run's repository. The edX course *Silicon Photonics Design, Fabrication and Data Analysis* follows the same cycle {% include cite.html keys="phot1x" %}. [Chapter 32]({% link chapters/32_flow.md %}) covers the design flow and [Chapter 40]({% link chapters/40_analysis.md %}) the analysis.
 
 ## What you need
 

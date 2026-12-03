@@ -1,9 +1,9 @@
 # SPDX-License-Identifier: MIT
 # Copyright (c) 2026 the Open-Photonics authors
-"""Lab 9: make the simulated openEBL-style measurement files (Open-Photonics, Chapters 38 and 39).
+"""Lab 9: make the simulated openEBL-style measurement files (Open-Photonics, Chapters 39 and 40).
 
-The files imitate the sweep files an openEBL chip returns (Chapter 39, Section 39.1), with the imperfections
-of Chapter 38: the grating couplers' envelope, Fabry-Perot fringes between the couplers, 1 % power noise, a
+The files imitate the sweep files an openEBL chip returns (Chapter 40, Section 40.1), with the imperfections
+of Chapter 39: the grating couplers' envelope, Fabry-Perot fringes between the couplers, 1 % power noise, a
 detector floor and a little wavelength jitter. The devices are those of "your first chip": a loopback, an
 unbalanced MZI, three all-pass rings with the gaps of Table 12.1, and a cutback set.
 

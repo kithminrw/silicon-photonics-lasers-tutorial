@@ -183,7 +183,7 @@ def label_text(name, user=USER):
             chip.add_label(label_text(name), position=(in_xy[0] + lx, in_xy[1] + ly), layer=LAYER_TEXT)
 ```
 
-The label tells the automated prober what to do: align to this coupler (the "laser" fibre, [Chapter 38]({% link chapters/38_testing.md %})), sweep the TE laser around 1550 nm, and record the couplers of the same circuit as detectors. ubcpdk's own `add_fiber_array` writes labels with hyphens, `…device_<user>-<name>`; this lab uses the underscores of SiEPIC's examples. The extra arguments `move_label` and `move_device` exist to break the chip on purpose in Lab 8.
+The label tells the automated prober what to do: align to this coupler (the "laser" fibre, [Chapter 39]({% link chapters/39_testing.md %})), sweep the TE laser around 1550 nm, and record the couplers of the same circuit as detectors. ubcpdk's own `add_fiber_array` writes labels with hyphens, `…device_<user>-<name>`; this lab uses the underscores of SiEPIC's examples. The extra arguments `move_label` and `move_device` exist to break the chip on purpose in Lab 8.
 
 <div class="tbox tbox-specnote" markdown="1">
 <div class="tbox-title">Checkpoint E</div>

@@ -18,7 +18,7 @@ Models (all illustrative: typical in size, not the numbers of any product):
   * Receiver: the fourth-order Bessel-Thomson reference receiver at 0.75 x the bit rate of figsrc/ch2x_lasers.py;
     the eye opening is the inner opening at the best sampling instant of a periodic PRBS7 pattern, and the
     dispersion penalty is 10 log10(eye back-to-back / eye after the fibre), the eye-closure (ISI) penalty of a
-    thermal-noise-limited receiver (Chapter 40). It counts vertical closure only, not the loss of eye width.
+    thermal-noise-limited receiver (Chapter 41). It counts vertical closure only, not the loss of eye width.
 """
 import os, sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
@@ -297,10 +297,10 @@ def energy():
           f" photocurrent {iph1*1e3:.1f}/{iph0*1e3:.1f} mA at {EAM['Vb1']}/{EAM['Vb0']} V -> {pph*1e3:.1f} mW; absorbed {pabs*1e3:.1f} mW")
     print(f"     heat on the TEC {heat*1e3:.0f} mW; Ioffe COP_max (45 C chip, 75 C hot side, ZT 0.8) {cop:.2f} -> TEC >= {ptec*1e3:.0f} mW;"
           f" at 25 C case: none")
-    # silicon MZM: CW laser +10 dBm in the waveguide at 15 % wall plug (Ch 40); 2 Vpp into 50 ohm (Ch 20); bias heater
+    # silicon MZM: CW laser +10 dBm in the waveguide at 15 % wall plug (Ch 41); 2 Vpp into 50 ohm (Ch 20); bias heater
     plsi = 10e-3 / 0.15
     E["Si MZM"] = dict(laser=plsi, load=pterm, driver=pdrv - pterm, temp=26e-3 / 2)
-    # silicon ring: the same laser; 20 fJ/bit ring, 0.5 pJ/bit CMOS driver (Ch 40), heater up to 20 mW (Ch 18)
+    # silicon ring: the same laser; 20 fJ/bit ring, 0.5 pJ/bit CMOS driver (Ch 41), heater up to 20 mW (Ch 18)
     E["Si ring"] = dict(laser=plsi, load=20e-15 * BR_E, driver=0.5e-12 * BR_E, temp=20e-3)
     for k, v in E.items():
         tot = sum(v.values())

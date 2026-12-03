@@ -37,8 +37,8 @@ def fig_flow():
     bot = [("verification", "DRC, connectivity,\ndesign for test"),
            ("tape-out", "GDS file to the\nfoundry or openEBL"),
            ("fabrication", "foundry process\n(Chapter 37)"),
-           ("test", "probe station,\nspectra (Chapter 38)"),
-           ("analysis", "fits and statistics\n(Chapter 39)")]
+           ("test", "probe station,\nspectra (Chapter 39)"),
+           ("analysis", "fits and statistics\n(Chapter 40)")]
     for i, (t, sub) in enumerate(top):
         block(ax, xs[i], yt, bw, bh, t, fc=DESIGN_FC, fs=7.2, bold=True)
         label(ax, xs[i], yt + bh / 2 + 0.3, sub, fs=6.0, col=MUTED)

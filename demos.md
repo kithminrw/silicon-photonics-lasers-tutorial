@@ -177,27 +177,27 @@ To go beyond a demo, open the [Photonics Playground]({{ '/playground/' | relativ
 
 ## Part IX · Fabrication, Testing and Data Analysis
 
-### [37. Fabrication]({{ '/part-9/ch37/' | relative_url }})
+### [38. Fabrication Variation]({{ '/part-9/ch38/' | relative_url }})
 
-- [Wafer-map Monte Carlo]({{ '/part-9/ch37/' | relative_url }}#bdWafer): Thickness and width variation across a wafer, and the ring wavelengths and heater power it costs.
+- [Wafer-map Monte Carlo]({{ '/part-9/ch38/' | relative_url }}#bdWafer): Thickness and width variation across a wafer, and the ring wavelengths and heater power it costs.
 
-### [38. Testing Photonic Chips]({{ '/part-9/ch38/' | relative_url }})
+### [39. Testing Photonic Chips]({{ '/part-9/ch39/' | relative_url }})
 
-- [Virtual test bench]({{ '/part-9/ch38/' | relative_url }}#bdBench): Sweep a laser across a ring and measure it as in the lab, with real instrument limits.
+- [Virtual test bench]({{ '/part-9/ch39/' | relative_url }}#bdBench): Sweep a laser across a ring and measure it as in the lab, with real instrument limits.
 
-### [39. Data Analysis]({{ '/part-9/ch39/' | relative_url }})
+### [40. Data Analysis]({{ '/part-9/ch40/' | relative_url }})
 
-- [Ring-fit playground]({{ '/part-9/ch39/' | relative_url }}#bdRingFit): Fit ring spectra to extract loss and coupling, and meet the coupling ambiguity.
+- [Ring-fit playground]({{ '/part-9/ch40/' | relative_url }}#bdRingFit): Fit ring spectra to extract loss and coupling, and meet the coupling ambiguity.
 
 ## Part X · Systems and Applications
 
-### [40. Optical Links and Transceivers]({{ '/part-10/ch40/' | relative_url }})
+### [41. Optical Links and Transceivers]({{ '/part-10/ch41/' | relative_url }})
 
-- [Coherent transmission]({{ '/part-10/ch40/' | relative_url }}#bdCoh): Drive an IQ modulator, add noise, I–Q phase error and phase noise, and watch the QPSK or 16QAM constellation and its bit errors.
-- [Link budget]({{ '/part-10/ch40/' | relative_url }}#bdLink): Close the reference link's power budget with its penalties and margin.
+- [Coherent transmission]({{ '/part-10/ch41/' | relative_url }}#bdCoh): Drive an IQ modulator, add noise, I–Q phase error and phase noise, and watch the QPSK or 16QAM constellation and its bit errors.
+- [Link budget]({{ '/part-10/ch41/' | relative_url }}#bdLink): Close the reference link's power budget with its penalties and margin.
 
-### [41. Beyond Datacom: Sensing, LiDAR, Quantum and Computing]({{ '/part-10/ch41/' | relative_url }})
+### [42. Beyond Datacom: Sensing, LiDAR, Quantum and Computing]({{ '/part-10/ch42/' | relative_url }})
 
-- [Ring biosensor]({{ '/part-10/ch41/' | relative_url }}#bdBio): The shift of a ring resonance with the analyte's refractive index, and the limit of detection.
-- [Optical phased array]({{ '/part-10/ch41/' | relative_url }}#bdOpa): Steer a beam by setting the phases of an array of emitters.
-- [Programmable MZI mesh]({{ '/part-10/ch41/' | relative_url }}#bdMesh): Set a 4 × 4 to 8 × 8 mesh for a target matrix, add phase and splitter errors, and watch the fidelity fall.
+- [Ring biosensor]({{ '/part-10/ch42/' | relative_url }}#bdBio): The shift of a ring resonance with the analyte's refractive index, and the limit of detection.
+- [Optical phased array]({{ '/part-10/ch42/' | relative_url }}#bdOpa): Steer a beam by setting the phases of an array of emitters.
+- [Programmable MZI mesh]({{ '/part-10/ch42/' | relative_url }}#bdMesh): Set a 4 × 4 to 8 × 8 mesh for a target matrix, add phase and splitter errors, and watch the fidelity fall.

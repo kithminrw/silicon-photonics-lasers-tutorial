@@ -17,5 +17,5 @@ Everything together: optical links and transceivers, and the sensing, LiDAR, qua
 
 ## Chapters in this part
 
-- [40. Optical Links and Transceivers]({% link chapters/40_links.md %})
-- [41. Beyond Datacom: Sensing, LiDAR, Quantum and Computing]({% link chapters/41_apps.md %})
+- [41. Optical Links and Transceivers]({% link chapters/41_links.md %})
+- [42. Beyond Datacom: Sensing, LiDAR, Quantum and Computing]({% link chapters/42_apps.md %})

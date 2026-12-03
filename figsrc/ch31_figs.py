@@ -12,7 +12,7 @@ ch31_tuning       yield against heater range for three ways of locking the rings
 ch31_loop         separating width and thickness errors from two measured rings
 
 The femwell and MEEP results come from figsrc/ch31_sims.py (run in the photonics-labs Docker container), stored in
-figsrc/ch31_sims.json. The wafer model is that of Worked Example 37.1 and Figure 39.6.
+figsrc/ch31_sims.json. The wafer model is that of Worked Example 38.1 and Figure 40.6.
 """
 import json, os, sys, time
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
@@ -106,7 +106,7 @@ def fig_workflow():
             ("architecture and budgets", "blocks; loss, wavelength," + NL + "heater and energy budgets"),
             ("component targets", "FSR, coupling window, Q," + NL + "extinction, insertion loss"),
             ("device design", "cheapest model first: formula," + NL + "mode solver, EME, 2.5D FDTD")]
-    right = [("chip measured", "test and analysis" + NL + "(Chapters 38, 39)"),
+    right = [("chip measured", "test and analysis" + NL + "(Chapters 39, 40)"),
              ("layout verified", "DRC, connectivity, test" + NL + "structures (Chapters 35, 36)"),
              ("circuit verified", "compact models with their" + NL + "variation; circuit yield"),
              ("device verified", "full-wave check (3D FDTD);" + NL + "corners and Monte Carlo")]
@@ -347,7 +347,7 @@ NWAF = 177                       # wafers of 113 dies: 20 001 dies
 
 
 def wafer(nwaf, rng):
-    """The 113 dies of Figure 39.6's 200 mm wafer (15 mm pitch), on nwaf wafers, with the variations of Worked
+    """The 113 dies of Figure 40.6's 200 mm wafer (15 mm pitch), on nwaf wafers, with the variations of Worked
     Example 37.1: thickness and width bowls of 6 nm from centre to edge, small tilts, and a random die-to-die width
     of sigma 1.5 nm (fresh on every wafer)."""
     R, P = 100.0, 15.0

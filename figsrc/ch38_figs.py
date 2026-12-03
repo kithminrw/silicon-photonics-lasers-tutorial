@@ -1,403 +1,406 @@
-"""Figures of Chapter 38 (testing photonic chips).
+"""Figures of Chapter 38 (fabrication variation).
 
-    python -I -X utf8 figsrc/ch38_figs.py
+    python -I -X utf8 figsrc/ch38_figs.py [scales sens sensbars mismatch tolerant]
 
-ch38_setup     the passive test setup (block diagram with the chip in side view)
-ch38_dft       a design-for-test coupler row with the fibre array's footprint: loopback, device, cutback spiral
-ch38_probe     DC needles and a GSG probe on an active device, with the instruments
-ch38_liv       laser test: setup, L-I-V with the extracted parameters, threshold against temperature (synthetic)
-ch38_rf        high-speed tests: frequency domain (lightwave component analyser) and time domain (eye, BER)
-ch38_lensedfa  a lensed fibre array at a row of edge couplers, and one channel's spot against its tolerance
+ch38_scales    the scales of variation: a synthetic 200 mm wafer, one die of it, and how far apart two devices can be
+               before their widths differ by how much (wafer bowl, die to die, within the die, sidewall roughness)
+ch38_sens      resonance shift over the width-thickness plane; sensitivity against width (femwell, Chapter 6 sweep),
+               slab limit for thickness (was Figure 37.6)
+ch38_sensbars  how much a resonance moves per nanometre for four guides, and the sidewall angle (femwell,
+               figsrc/ch38_sims.py)
+ch38_mismatch  the phase error between the arms of an MZI against their length and separation, and the mismatch of
+               two rings against their distance (formulas checked by Monte Carlo on generated random fields)
+ch38_tolerant  a conventional and a width-tolerant MZI with the same free spectral range, under width and thickness
+               errors (femwell sensitivities)
 """
-import os, sys
+import os, sys, json, math
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from figstyle import *
 from geomstyle import *
-from matplotlib.lines import Line2D
+from scipy.special import erf
 
-INSTR = "#F3F6FB"
-LH = [Line2D([], [], color=OPT, lw=1.4, label="optical (fibre)"), Line2D([], [], color=ELEC, lw=1.0, label="electrical")]
+HERE = os.path.dirname(os.path.abspath(__file__))
+SIMS = os.path.join(HERE, "ch38_sims.json")
+LAM = 1.55                                   # µm
 
-
-def legend_paths(ax, loc="lower left", bbox=None, extra=(), ncol=1):
-    kw = dict(loc=loc, fontsize=6.3, frameon=False, handlelength=1.8, ncol=ncol)
-    if bbox: kw["bbox_to_anchor"] = bbox
-    ax.legend(handles=LH + list(extra), **kw)
-
-
-def paddles(ax, x, y, r=0.13, n=3, dx=0.32):
-    for k in range(n):
-        xc = x + (k - (n - 1) / 2) * dx
-        ax.add_patch(Ellipse((xc, y), 2 * r * 0.75, 2 * r * 1.6, fc="white", ec=INK, lw=0.8, zorder=4))
+# ------------------------------------------------------------------ the variation model of Section 38.2 (illustrative)
+R_W, PITCH = 100.0, 15.0                     # 200 mm wafer, 15 mm dies (as Worked Example 38.1 and Figure 40.6)
+SIG_DIE = 1.5                                # nm, die to die (random, one value per die)
+SIG_LOC, ELL = 0.5, 1.0                      # nm and mm: smooth variation within a die, Gaussian correlation length
+SIG_EDGE, ELL_S = 2.0, 0.05                  # nm and µm: sidewall roughness of each edge (Chapter 7's few nm, tens of nm)
+SIG_S = math.sqrt(2) * SIG_EDGE              # the width is the difference of two independent edges
+S_W = 1.58e-3                                # dn_eff/dW per nm, 500 x 220 nm strip (Chapter 31)
 
 
-def owire(ax, pts, arrow_end=True):
-    wire(ax, pts, col=OPT, lw=1.3, arrow_end=arrow_end, ms=7)
+def bowl(x, y):
+    """Wafer-scale width error (nm) of Worked Example 38.1's wafers: a dose bowl of 6 nm centre to edge and a tilt."""
+    r = np.hypot(x, y) / R_W
+    return -3.0 + 6.0 * r ** 2 + 0.6 * y / R_W
 
 
-def ewire(ax, pts, arrow_end=True, ls="-"):
-    wire(ax, pts, col=ELEC, lw=0.9, arrow_end=arrow_end, ms=6, ls=ls)
+def die_index(x, y):
+    return np.floor(x / PITCH + 0.5).astype(int), np.floor(y / PITCH + 0.5).astype(int)
 
 
-# ------------------------------------------------------------------ Figure 38.1
-def fig_setup():
-    fig, ax = geom_axes(figsize=(6.3, 3.1), xlim=(0, 10.6), ylim=(0, 5.2), equal=False)
-    yo = 4.15
-    block(ax, 0.95, yo, 1.6, 0.8, "tunable laser\n1500–1600 nm", fc=INSTR, fs=6.8)
-    ax.add_patch(Circle((2.25, yo), 0.07, fc=OPT, ec="none", zorder=5))
-    owire(ax, [(1.75, yo), (2.25, yo)], arrow_end=False)
-    owire(ax, [(2.25, yo), (2.25, 3.03)])
-    block(ax, 2.25, 2.75, 1.25, 0.55, "reference\ndetector", fc=INSTR, fs=6.4)
-    label(ax, 2.36, 3.6, "tap", fs=6.2, ha="left", col=OPT)
-    owire(ax, [(2.25, yo), (3.05, yo)], arrow_end=False)
-    block(ax, 3.75, yo, 1.4, 0.8, "", fc=INSTR)
-    paddles(ax, 3.75, yo + 0.1)
-    label(ax, 3.75, yo - 0.27, "polarisation ctrl", fs=6.2)
-    # fibre array over the chip (side view)
-    xa, ya = 6.0, 3.05
-    ax.plot([4.45, 5.25, 5.82], [yo, yo, ya + 0.75], color=OPT, lw=1.3, zorder=3)
-    label(ax, 4.85, yo + 0.12, "PM fibre", fs=6.2, col=OPT, va="bottom")
-    poly(ax, [(xa - 0.38, ya), (xa + 0.38, ya), (xa + 0.48, ya + 0.75), (xa - 0.28, ya + 0.75)], "glass", ec=MUTED, lw=0.6, z=4)
-    ax.plot([xa - 0.14, xa - 0.04], [ya + 0.75, ya + 0.02], color=OPT, lw=1.0, zorder=5)
-    ax.plot([xa + 0.14, xa + 0.24], [ya + 0.75, ya + 0.02], color=OPT, lw=1.0, zorder=5)
-    ax.plot([xa + 0.24, 6.6, 7.4], [ya + 0.75, yo, yo], color=OPT, lw=1.3, zorder=3)
-    callout(ax, (xa - 0.33, ya + 0.35), (4.9, 3.3), "fibre array", fs=6.3, ha="right")
-    box(ax, 5.1, 2.55, 1.8, 0.42, "si", z=3)
-    box(ax, 5.1, 2.97, 1.8, 0.05, "ox", z=3)
-    for k in range(4):
-        box(ax, 5.75 + 0.14 * k, 2.97, 0.07, 0.04, "#6F86A3", z=4)
-    label(ax, 6.0, 2.76, "chip", fs=6.3)
-    box(ax, 4.9, 2.25, 2.2, 0.3, "metal", z=3)
-    label(ax, 6.0, 2.4, "temperature-controlled stage", fs=5.9)
-    box(ax, 4.75, 1.85, 2.5, 0.4, "al", z=2)
-    label(ax, 6.0, 2.05, "motorised XYZ stages", fs=5.9)
-    block(ax, 8.6, yo, 1.9, 0.8, "power meters /\nphotodetectors", fc=INSTR, fs=6.6)
-    arrow(ax, (7.4, yo), (7.64, yo), col=OPT, lw=1.3)
-    block(ax, 8.6, 2.6, 1.9, 0.55, "temperature\ncontroller", fc=INSTR, fs=6.4)
-    ewire(ax, [(7.65, 2.6), (7.25, 2.6), (7.25, 2.4), (7.1, 2.4)], arrow_end=False)
-    # computer and control lines
-    block(ax, 5.425, 0.55, 9.45, 0.6, "computer: sweep, alignment, temperature, data", fc="#E9EEF6", fs=6.8)   # wide enough that every control line lands on it
-    yc = 0.85
-    for x, y in ((0.95, yo - 0.4), (2.25, 2.475), (6.0, 1.85), (8.6, 2.325)):
-        ax.plot([x, x], [yc, y], color=ELEC, lw=0.9, zorder=1)
-    ax.plot([9.9, 9.9, 9.55], [yc, yo, yo], color=ELEC, lw=0.9, zorder=1)
-    ax.plot([0.95, 0.95, 8.6, 8.6], [yo + 0.4, 4.95, 4.95, yo + 0.4], color=ELEC, lw=0.8, ls=(0, (3, 2)), zorder=1)
-    label(ax, 4.7, 5.02, "trigger: the detectors sample in step with the wavelength sweep", fs=6.2, col=ELEC, va="bottom")
-    legend_paths(ax, loc="lower left", bbox=(0.235, 0.17), extra=[Line2D([], [], color=ELEC, lw=0.8, ls=(0, (3, 2)), label="trigger")])   # in the free space, clear of the lines
-    note(ax, "not to scale")
-    save(fig, "ch38_setup")
+def gauss_field(nx, ny, h, ell, sigma, rng):
+    """A stationary Gaussian random field with covariance sigma² exp(-r²/2ell²) on an nx x ny grid of spacing h,
+    by filtering white noise (periodic; callers pad the grid by several ell)."""
+    kx = 2 * np.pi * np.fft.fftfreq(nx, h); ky = 2 * np.pi * np.fft.fftfreq(ny, h)
+    K2 = kx[:, None] ** 2 + ky[None, :] ** 2
+    amp = np.sqrt(2 * np.pi * ell ** 2 / h ** 2) * np.exp(-K2 * ell ** 2 / 4)       # sqrt of the spectrum, per grid cell
+    w = rng.standard_normal((nx, ny))
+    f = np.real(np.fft.ifft2(np.fft.fft2(w) * amp))
+    return sigma * f / np.sqrt(np.mean(amp ** 2))
 
 
-# ------------------------------------------------------------------ Figure 38.2
-def fig_dft():
-    P, CLAD, MFD = 127.0, 125.0, 10.4          # array pitch, fibre cladding diameter, SMF-28 mode field diameter at 1550 nm (um)
-    R_RING, GAP, ENL = 10.0, 0.25, 3.0          # ring of Table 12.1, drawn enlarged ENL times
-    fig, ax = geom_axes(figsize=(6.3, 3.25), xlim=(-95, 705), ylim=(-150, 262))
-    xs = [k * P for k in range(6)]
-    wl = dict(color=MAT["si"], lw=1.3, zorder=3, solid_capstyle="butt")
-
-    def gc(x):   # grating below, waveguide leaving upwards from (x, 0)
-        ax.add_patch(Polygon([[x - 0.25, 0], [x - 6, -22], [x + 6, -22], [x + 0.25, 0]], fc=MAT["si"], ec="none", alpha=0.6, zorder=3))
-        for k in range(10):
-            yy = -23 - 1.26 * k
-            ax.plot([x - 6 - 0.1 * k, x + 6 + 0.1 * k], [yy, yy], color=MAT["si"], lw=0.8, zorder=3)
-    for x in xs:
-        gc(x)
-        ax.add_patch(Circle((x, -28), CLAD / 2, fc=MAT["glass"], ec=MUTED, lw=0.5, alpha=0.5, zorder=2))
-        ax.add_patch(Circle((x, -28), MFD / 2, fc=MAT["core"], ec=AMBER, lw=0.5, zorder=4))
-    t = np.linspace(np.pi, 0, 80)
-    # loopback: couplers 1 and 2
-    yl = 30.0
-    ax.plot(np.r_[xs[0], xs[0] + P / 2 + P / 2 * np.cos(t), xs[1]], np.r_[0, yl + P / 2 * np.sin(t), 0], **wl)
-    label(ax, P / 2, yl + P / 2 + 14, "loopback", fs=FS, bold=True)
-    # device: a ring next to the bus between couplers 3 and 4
-    yd = 150.0
-    ax.plot(np.r_[xs[2], xs[2] + P / 2 + P / 2 * np.cos(t), xs[3]], np.r_[0, yd + P / 2 * np.sin(t), 0], **wl)
-    rr = ENL * R_RING
-    ax.add_patch(Circle((xs[2] - ENL * GAP - rr - 0.0, 85), rr, fc="none", ec=MAT["si"], lw=1.3, zorder=3))
-    label(ax, 2.5 * P, yd + P / 2 + 14, "device under test", fs=FS, bold=True)
-    label(ax, xs[2] - ENL * GAP - rr, 85 + rr + 12, "ring (×3)", fs=FS_SMALL, col=MUTED)
-    # cutback spiral between couplers 5 and 6
-    cx, cy, r0, pitch, turns = 4.5 * P, 175.0, 14.0, 7.0, 4
-    th = np.linspace(0, turns * 2 * np.pi, 900)
-    r = r0 + pitch * th / (2 * np.pi)
-    sx, sy = cx + r * np.cos(th), cy + r * np.sin(th)
-    ax.plot(sx, sy, **wl); ax.plot(2 * cx - sx, 2 * cy - sy, **wl)
-    ax.plot([sx[0], 2 * cx - sx[0]], [sy[0], 2 * cy - sy[0]], **wl)
-    re = r[-1]
-    ax.plot([xs[5], xs[5], cx + re], [0, cy, cy], **wl)
-    ax.plot([xs[4], xs[4], cx - re], [0, cy, cy], **wl)
-    label(ax, cx, cy + re + 14, "cutback spiral", fs=FS, bold=True)
-    # machine-readable labels, vertical beside each input coupler
-    for x, code in ((xs[0], "opt_in_TE_1550_loopback"), (xs[2], "opt_in_TE_1550_ring250"), (xs[4], "opt_in_TE_1550_spiral1")):
-        ax.text(x + (-9 if code.endswith("loopback") else 9), 8, code, fontsize=5.5, color=VIOLET, va="bottom", ha="center", rotation=90, family="monospace")
-    # dimensions and notes
-    dim(ax, (xs[0], -112), (xs[1], -112), "", col=INK)
-    label(ax, P / 2, -124, "127 µm", fs=FS_SMALL, va="top")
-    callout(ax, (xs[3] + 40, -28 - 40), (xs[3] + 20, -132), "fibre claddings (125 µm) and mode fields (10.4 µm)\nof the fibre array, over the couplers", fs=FS_SMALL, ha="left")
-    scalebar(ax, -80, 225, 100, "100 µm")
-    note(ax, "to scale except the ring (×3); waveguides drawn as lines", loc="upper right")
-    print(f"DFT: pitch {P} um, cladding {CLAD} um ({P - CLAD:.0f} um between fibres), MFD {MFD} um; spiral outer radius {re:.0f} um")
-    save(fig, "ch38_dft")
+def I2(L, ell):
+    """∫∫ exp(-(z - z')²/2ell²) dz dz' over [0, L]²."""
+    return L * math.sqrt(2 * math.pi) * ell * erf(L / (math.sqrt(2) * ell)) - 2 * ell ** 2 * (1 - math.exp(-L ** 2 / (2 * ell ** 2)))
 
 
-# ------------------------------------------------------------------ Figure 38.3
-def fig_probe():
-    fig, ax = geom_axes(figsize=(6.3, 3.0), xlim=(0, 10.6), ylim=(0, 5.0), equal=False)
-    # chip
-    box(ax, 2.3, 0.55, 5.6, 3.55, "#E7EDF5", ec=MUTED, lw=0.6, z=1)
-    label(ax, 2.4, 0.7, "chip (top view)", fs=6.2, col=MUTED, ha="left")
-    # couplers and bus
-    for y in (3.2, 1.6):
-        poly(ax, [(2.95, y - 0.02), (2.6, y - 0.16), (2.6, y + 0.16), (2.95, y + 0.02)], "si", z=3)
-    wl = dict(color=MAT["si"], lw=1.6, zorder=3)
-    t = np.linspace(np.pi / 2, -np.pi / 2, 60)
-    ax.plot(np.r_[2.95, 5.3, 5.3 + 0.8 * np.cos(t), 5.3, 2.95], np.r_[3.2, 3.2, 2.4 + 0.8 * np.sin(t), 1.6, 1.6], **wl)
-    # ring modulator: PN junction (p outside, n inside) and a heater arc on top
-    xr, yr, rr = 4.3, 2.63, 0.45
-    ax.add_patch(Circle((xr, yr), rr + 0.06, fc=MAT["pdop"], ec="none", zorder=2))
-    ax.add_patch(Circle((xr, yr), rr - 0.06, fc=MAT["ndop"], ec="none", zorder=2))
-    ax.add_patch(Circle((xr, yr), rr, fc="none", ec=MAT["si"], lw=1.6, zorder=3))
-    ax.add_patch(Circle((xr, yr), rr - 0.17, fc="#E7EDF5", ec="none", zorder=2))
-    ax.add_patch(Wedge((xr, yr), rr + 0.03, 120, 240, width=0.06, fc=MAT["tin"], ec="none", zorder=4))
-    # metal: heater (left arc) to two DC pads at the top, junction to G-S-G pads at the right
-    def pad(x, y, s=0.42, txt=""):
-        box(ax, x - s / 2, y - s / 2, s, s, "metal", z=3)
-        if txt: label(ax, x, y, txt, fs=6.3, bold=True)
-    ca, sa = np.cos(np.radians(120)) * rr, np.sin(np.radians(120)) * rr
-    pads_dc = [(3.45, 3.65), (xr + ca, 3.65)]
-    for (x, y) in pads_dc: pad(x, y)
-    mt = dict(color=MAT["metal"], lw=1.2, zorder=2)
-    ax.plot([xr + ca, xr + ca], [yr + sa, 3.44], **mt)
-    ax.plot([xr + ca, 3.45, 3.45], [yr - sa, yr - sa, 3.44], **mt)
-    gsg = [(7.25, yr + 0.65, "G"), (7.25, yr, "S"), (7.25, yr - 0.65, "G")]
-    for (x, y, s) in gsg: pad(x, y, 0.48, s)
-    ax.plot([xr, 7.0], [yr, yr], **mt)                                                   # n (inside) to S
-    ax.plot([xr + 0.2, xr + 0.2, 6.6, 6.6], [yr - rr - 0.06, 1.25, 1.25, yr + 0.65], **mt)  # p (outside) to both G
-    for y in (yr + 0.65, yr - 0.65): ax.plot([6.6, 7.0], [y, y], **mt)
-    ax.plot([xr], [yr], "o", ms=2.5, color=MAT["metal"], zorder=4)
-    label(ax, 4.62, 2.02, "ring: PN junction,\nheater on the left", fs=6.0, va="top", ha="left")
-    # fibre array over the couplers
-    box(ax, 1.65, 1.2, 1.1, 2.4, "glass", ec=MUTED, lw=0.6, z=4, alpha=0.85)
-    for y in (3.2, 1.6):
-        ax.add_patch(Circle((2.68, y), 0.06, fc=MAT["core"], ec=AMBER, lw=0.5, zorder=5))
-    label(ax, 2.2, 2.4, "fibre\narray", fs=6.0)
-    block(ax, 0.75, 3.2, 1.2, 0.5, "laser", fc=INSTR, fs=6.4)
-    block(ax, 0.75, 1.6, 1.2, 0.5, "detector", fc=INSTR, fs=6.4)
-    owire(ax, [(1.35, 3.2), (1.65, 3.2)]); owire(ax, [(1.65, 1.6), (1.36, 1.6)])
-    # DC needles from the top
-    for (x, y) in pads_dc:
-        poly(ax, [(x - 0.03, y + 0.05), (x + 0.03, y + 0.05), (x + 0.45, 4.65), (x + 0.33, 4.65)], "#7E8794", z=6)
-    block(ax, 6.0, 4.62, 1.9, 0.48, "source-measure unit", fc=INSTR, fs=6.4)
-    ewire(ax, [(3.84, 4.66), (5.05, 4.66)], arrow_end=False)
-    ewire(ax, [(5.33, 4.66), (5.05, 4.66)], arrow_end=False)
-    label(ax, 3.2, 4.4, "DC needles", fs=6.3, ha="right")
-    # GSG probe from the right
-    poly(ax, [(7.3, 3.4), (7.3, 1.86), (8.3, 2.13), (9.0, 2.38), (9.0, 2.88), (8.3, 3.13)], "#9AA3B0", z=6, alpha=0.95)
-    for (x, y, s) in gsg:
-        ax.plot([7.4, 7.65], [y, y], color=INK, lw=1.0, zorder=7)
-    label(ax, 8.3, 2.63, "GSG\nprobe", fs=6.2, z=8)
-    block(ax, 9.75, 3.75, 1.5, 0.48, "bias tee", fc=INSTR, fs=6.4)
-    block(ax, 9.75, 4.6, 1.5, 0.45, "DC bias", fc=INSTR, fs=6.4)
-    block(ax, 9.75, 1.0, 1.5, 0.65, "network\nanalyser", fc=INSTR, fs=6.4)
-    ewire(ax, [(9.0, 2.63), (9.75, 2.63), (9.75, 3.51)], arrow_end=False)
-    ewire(ax, [(9.75, 4.38), (9.75, 3.99)], arrow_end=False)
-    ewire(ax, [(10.3, 3.51), (10.3, 1.33)], arrow_end=False)
-    label(ax, 10.38, 2.45, "RF", fs=6.0, ha="left", col=ELEC)
-    label(ax, 6.0, 0.25, "heater: IV and tuning against power   ·   junction: IV, shift against bias, and S$_{21}$ through the GSG probe", fs=6.2, col=INK)
-    note(ax, "not to scale", loc="upper left")
-    save(fig, "ch38_probe")
+def sig_phase(L, d, s=S_W, lam=LAM):
+    """σ of the phase difference (rad) between two straight parallel arms of length L (µm), d (µm) apart, from the
+    roughness (independent in each arm) and the smooth within-die field (correlated between the arms)."""
+    k = 2 * np.pi / lam * s                                 # rad per µm per nm of width
+    v_short = 2 * k ** 2 * SIG_S ** 2 * I2(L, ELL_S)
+    ellu = ELL * 1000.0
+    v_smooth = 2 * k ** 2 * SIG_LOC ** 2 * I2(L, ellu) * (1 - math.exp(-d ** 2 / (2 * ellu ** 2)))
+    return math.sqrt(v_short), math.sqrt(v_smooth), math.sqrt(v_short + v_smooth)
 
 
-# ------------------------------------------------------------------ Figure 38.4
-ITH25, ETA, V0, RS, T0 = 19.0, 0.21, 0.85, 5.0, 60.0     # Chapter 24 FP laser: mA, W/A per facet, V, ohm, K
+# ------------------------------------------------------------------ Figure 38.1: the scales of variation
+def fig_scales():
+    rng = np.random.default_rng(38)
+    h = 0.25                                                 # mm
+    n = int(2 * R_W / h) + 1
+    xs = np.linspace(-R_W, R_W, n); X, Y = np.meshgrid(xs, xs, indexing="ij")
+    inside = np.hypot(X, Y) <= R_W - 2.0
+    ix, iy = die_index(X, Y)
+    ids = sorted(set(zip(ix[inside].ravel(), iy[inside].ravel())))
+    offs = {k: SIG_DIE * rng.standard_normal() for k in ids}
+    D = np.vectorize(lambda a, b: offs.get((a, b), 0.0))(ix, iy)
+    loc = gauss_field(n, n, h, ELL, SIG_LOC, rng)
+    Wm = np.where(inside, bowl(X, Y) + D + loc, np.nan)
+    print(f"scales: {len(ids)} die sites on the map; width error over the wafer {np.nanmin(Wm):+.2f} to {np.nanmax(Wm):+.2f} nm, "
+          f"sd {np.nanstd(Wm):.2f} nm; within-die field sd {loc.std():.3f} nm (target {SIG_LOC})")
+
+    # mismatch of two 100 µm long devices against their separation, averaged over random places on the wafer
+    Ldev = 100.0
+    s_avg = SIG_S * math.sqrt(I2(Ldev, ELL_S)) / Ldev
+    dd = np.logspace(0, np.log10(150e3), 60)                  # µm
+    comp = {"bowl": [], "die": [], "loc": [], "rough": []}
+    m = 40000
+    for d in dd:
+        p = rng.uniform(-R_W, R_W, (m, 2)); p = p[np.hypot(p[:, 0], p[:, 1]) < R_W - 2]
+        th = rng.uniform(0, 2 * np.pi, len(p)); q = p + (d / 1000.0) * np.c_[np.cos(th), np.sin(th)]
+        ok = np.hypot(q[:, 0], q[:, 1]) < R_W - 2; p, q = p[ok], q[ok]
+        comp["bowl"].append(np.mean((bowl(*p.T) - bowl(*q.T)) ** 2))
+        comp["die"].append(2 * SIG_DIE ** 2 if d / 1000.0 >= PITCH else 0.0)     # one die below the pitch, two above
+        comp["loc"].append(2 * SIG_LOC ** 2 * (1 - math.exp(-(d / 1000.0) ** 2 / (2 * ELL ** 2))))
+        comp["rough"].append(2 * s_avg ** 2)
+    tot = np.sqrt(sum(np.array(v) for v in comp.values()))
+    for d0 in (10, 100, 1000, 3000, 10e3, 30e3, 100e3):
+        i = np.argmin(abs(dd - d0)); print(f"  {dd[i]/1000:7.3f} mm: rms width difference {tot[i]:.3f} nm (rough {math.sqrt(comp['rough'][i]):.3f}, "
+                                            f"local {math.sqrt(comp['loc'][i]):.3f}, die {math.sqrt(comp['die'][i]):.3f}, bowl {math.sqrt(comp['bowl'][i]):.3f})")
+    print(f"  roughness averaged over {Ldev:.0f} µm: sd {s_avg:.3f} nm per device")
+
+    fig = plt.figure(figsize=(6.3, 2.55))
+    vm = 6.0
+    ax = fig.add_axes([0.0, 0.10, 0.27, 0.80])
+    im = ax.imshow(Wm.T, origin="lower", extent=[-R_W, R_W, -R_W, R_W], cmap=SIGNED_CMAP, vmin=-vm, vmax=vm, interpolation="nearest", rasterized=True)
+    ax.add_patch(Circle((0, 0), R_W - 2, fc="none", ec=INK, lw=0.7))
+    ex = sorted(ids, key=lambda k: (k[0] - 1) ** 2 + (k[1] - 1) ** 2)[0]
+    x0, y0 = ex[0] * PITCH - PITCH / 2, ex[1] * PITCH - PITCH / 2
+    ax.add_patch(Rectangle((x0, y0), PITCH, PITCH, fc="none", ec=INK, lw=0.9))
+    ax.set_xlim(-R_W - 2, R_W + 2); ax.set_ylim(-R_W - 2, R_W + 2); ax.set_aspect("equal"); ax.axis("off")
+    tag(ax, "a")
+    cax = fig.add_axes([0.035, 0.035, 0.20, 0.03]); cb = fig.colorbar(im, cax=cax, orientation="horizontal")
+    cb.set_ticks([-6, -3, 0, 3, 6]); cb.ax.tick_params(labelsize=6.3, length=2, pad=1); cb.outline.set_linewidth(0.5)
+    cax.set_title("width error (nm)", fontsize=6.5, pad=2, color=INK)
+
+    ax2 = fig.add_axes([0.285, 0.18, 0.21, 0.72])
+    nx = int(round(PITCH / h))
+    i0, j0 = np.argmin(abs(xs - x0)), np.argmin(abs(xs - y0))
+    sub = Wm[i0:i0 + nx, j0:j0 + nx]
+    mu = np.nanmean(sub)
+    im2 = ax2.imshow((sub - mu).T, origin="lower", extent=[0, PITCH, 0, PITCH], cmap=SIGNED_CMAP, vmin=-1.5, vmax=1.5, interpolation="bilinear", rasterized=True)
+    ax2.set_xticks([0, 5, 10, 15]); ax2.set_yticks([0, 5, 10, 15]); ax2.grid(False)
+    ax2.tick_params(labelsize=6.5)
+    ax2.set_xlabel("the outlined die (mm)", fontsize=7, labelpad=1)
+    print(f"  the outlined die: mean width error {mu:+.2f} nm, within it sd {np.nanstd(sub):.3f} nm, range {np.nanmax(sub)-np.nanmin(sub):.2f} nm")
+    cb2 = fig.colorbar(im2, ax=ax2, fraction=0.06, pad=0.03, ticks=[-1.5, 0, 1.5]); cb2.ax.tick_params(labelsize=6.3)
+    tag(ax2, "b")
+
+    ax3 = fig.add_axes([0.64, 0.18, 0.35, 0.72])
+    lab = {"rough": ("roughness (100 µm devices)", MUTED, ":"), "loc": ("within the die", C3, "--"),
+           "die": ("die to die", C2, "--"), "bowl": ("wafer bowl and tilt", C4, "--")}
+    for k, (t, c, ls) in lab.items():
+        v = np.sqrt(np.array(comp[k])); v[v <= 0] = np.nan
+        ax3.plot(dd / 1000, v, color=c, lw=1.1, ls=ls)
+    ax3.plot(dd / 1000, tot, color=C1, lw=2.0)
+    ax3.set_xscale("log"); ax3.set_yscale("log"); ax3.set_xlim(1e-3, 150); ax3.set_ylim(0.05, 10)
+    ax3.set_xticks([1e-3, 1e-2, 1e-1, 1, 10, 100]); ax3.set_xticklabels(["1 µm", "10 µm", "0.1", "1", "10", "100"])
+    finish(ax3, xlabel="separation of the two devices (mm)", ylabel="rms width difference (nm)")
+    ax3.text(0.0013, 0.125, "roughness", fontsize=6.3, color=MUTED, va="top")
+    ax3.text(4.5, 0.6, "within\nthe die", fontsize=6.3, color=C3, ha="center", va="top")
+    ax3.text(13, 2.25, "die to die", fontsize=6.3, color=C2, ha="right", va="bottom")
+    ax3.text(70, 0.55, "wafer\nbowl", fontsize=6.3, color=C4, ha="center", va="top")
+    ax3.text(0.08, 0.27, "total", fontsize=6.8, color=C1, fontweight="bold")
+    ax3.axvline(PITCH, color=MUTED, lw=0.6, ls=(0, (1, 2)))
+    ax3.text(PITCH / 1.15, 0.058, "one die", fontsize=6.0, color=MUTED, va="bottom", ha="right")
+    ax3.text(PITCH * 1.15, 0.058, "two dies", fontsize=6.0, color=MUTED, va="bottom", ha="left")
+    tag(ax3, "c")
+    save(fig, "ch38_scales")
+    return dict(s_avg=s_avg)
 
 
-def laser_liv(I, T, rng):
-    """Synthetic L-I-V of the Chapter 24 laser at heat-sink temperature T (no self-heating). I in mA."""
-    ith = ITH25 * np.exp((T - 25) / T0)
-    s = 0.35
-    P = ETA * s * np.log1p(np.exp((I - ith) / s)) + 2e-4 * I                     # mW (W/A x mA), soft knee + spontaneous emission
-    nvt, I0 = 2 * 0.02585, ith / np.exp(V0 / (2 * 0.02585))               # diode reaching V0 at threshold
-    Vj = np.minimum(nvt * np.log1p(I / I0), V0 + 0 * I)                           # junction voltage clamps above threshold
-    V = Vj + RS * I * 1e-3
-    return P + rng.normal(0, 0.012, I.size), V + rng.normal(0, 0.002, I.size), ith
+# ------------------------------------------------------------------ Figure 38.2 (was Figure 37.6)
+def n_si(l):        # silicon, wavelength in um (same Sellmeier as femwell_modes.py)
+    l1 = 1.1071
+    return np.sqrt(11.6858 + 0.939816 / l ** 2 + 0.00810461 * l1 ** 2 / (l ** 2 - l1 ** 2))
 
 
-def fig_liv():
-    rng = np.random.default_rng(31)
-    I = np.arange(0, 80.01, 0.5)
-    fig = plt.figure(figsize=(6.3, 4.0))
-    # (a) setup
-    ax = fig.add_axes([0.0, 0.62, 1.0, 0.38]); frameless(ax, (0, 10.6), (0, 2.0), equal=False)
-    panel(ax, "a", 0.0, 1.0)
-    block(ax, 1.0, 1.05, 1.5, 0.7, "current source,\nvoltage sense", fc=INSTR, fs=6.3)
-    block(ax, 2.75, 1.05, 1.1, 0.7, "laser\non TEC", fc="#FBF3E6", fs=6.3)
-    ewire(ax, [(1.75, 1.05), (2.2, 1.05)])
-    block(ax, 4.25, 1.05, 1.0, 0.7, "lens,\nfibre", fc=INSTR, fs=6.3)
-    owire(ax, [(3.3, 1.05), (3.75, 1.05)])
-    block(ax, 5.55, 1.05, 0.95, 0.7, "isolator", fc=INSTR, fs=6.3)
-    owire(ax, [(4.75, 1.05), (5.08, 1.05)])
-    ax.add_patch(Circle((6.45, 1.05), 0.1, fc=OPT, ec="none", zorder=5))
-    owire(ax, [(6.03, 1.05), (6.45, 1.05)], arrow_end=False)
-    outs = [(1.78, "power meter: L–I"), (1.3, "optical spectrum analyser: spectrum, SMSR"),
-            (0.82, "fast photodiode + electrical spectrum analyser: RIN"), (0.34, "delayed self-heterodyne: linewidth")]
-    for y, t_ in outs:
-        owire(ax, [(6.45, 1.05), (6.9, y), (7.15, y)])
-        ax.text(7.2, y, t_, fontsize=6.3, va="center", color=INK)
-    label(ax, 6.45, 1.36, "split", fs=5.8, col=OPT)
-    # (b) L-I-V at 25 C with the extraction
-    b = fig.add_axes([0.08, 0.08, 0.38, 0.45])
-    P, V, ith = laser_liv(I, 25.0, rng)
-    sel = (I > 1.3 * ith) & (I < 3.5 * ith)
-    k, c0 = np.polyfit(I[sel], P[sel], 1)
-    ith_fit = -c0 / k
-    kv, cv = np.polyfit(I[sel] * 1e-3, V[sel], 1)
-    print(f"LIV 25 C: true Ith {ith:.1f} mA; fitted Ith {ith_fit:.2f} mA, slope {k:.3f} W/A, Rs {kv:.2f} ohm, V(0) {cv:.3f} V")
-    b.plot(I, P, ".", ms=2.2, color=C1, label="output power")
-    xx = np.linspace(ith_fit, 80, 10)
-    b.plot(xx, k * xx + c0, color=C1, lw=0.8, ls="--")
-    b.set_xlim(0, 80); b.set_ylim(0, 14)
-    finish(b, xlabel="current (mA)", ylabel="power per facet (mW)")
-    b2 = b.twinx()
-    b2.plot(I, V, ".", ms=2.2, color=C2)
-    b2.plot(I, kv * I * 1e-3 + cv, color=C2, lw=0.8, ls="--")
-    b2.set_ylim(0, 1.8); b2.set_ylabel("voltage (V)", color=C2); b2.tick_params(axis="y", colors=C2); b2.grid(False)
-    b2.spines["right"].set_visible(True); b2.spines["right"].set_color(C2)
-    b.annotate(f"$I_\\mathrm{{th}}$ = {ith_fit:.1f} mA", xy=(ith_fit, 0.1), xytext=(2, 3.4), fontsize=6.5, color=C1,
-               arrowprops=dict(arrowstyle="-", color=C1, lw=0.6))
-    b.text(52, 5.2, f"slope {k:.2f} W/A", fontsize=6.5, color=C1, ha="left")
-    b.text(36, 12.3, f"dV/dI = {kv:.1f} Ω", fontsize=6.5, color=C2, ha="left")
-    tag(b, "b")
-    # (c) L-I at four temperatures, threshold against temperature
-    c = fig.add_axes([0.6, 0.08, 0.38, 0.45])
-    temps = [25, 45, 65, 85]; cols = [C1, C3, C2, C4]; iths = []
-    for T, col in zip(temps, cols):
-        Pt, Vt, ith_t = laser_liv(I, T, rng)
-        sel = (I > 1.3 * ith_t) & (I < min(80, 3.5 * ith_t))
-        kt, ct = np.polyfit(I[sel], Pt[sel], 1); iths.append(-ct / kt)
-        c.plot(I, Pt, color=col, lw=1.1); c.text(81, Pt[-1], f"{T} °C", fontsize=6.3, color=col, va="center", ha="left", clip_on=False)
-    c.set_xlim(0, 80); c.set_ylim(0, 14)
-    finish(c, xlabel="current (mA)", ylabel="power per facet (mW)")
-    c.text(4, 13.3, "heat-sink temperature:", fontsize=6.3, color=INK, va="center") if False else None
-    tag(c, "c")
-    iths = np.array(iths); slope, icpt = np.polyfit(temps, np.log(iths), 1)
-    print("thresholds (fitted):", np.round(iths, 2), f"-> T0 = {1/slope:.1f} K")
-    ins = fig.add_axes([0.645, 0.335, 0.13, 0.15])
-    ins.semilogy(temps, iths, "o", ms=3, color=INK)
-    tt = np.linspace(20, 90, 20); ins.semilogy(tt, np.exp(icpt + slope * tt), color=MUTED, lw=0.8)
-    ins.set_xticks([25, 85]); ins.set_yticks([20, 50]); ins.set_yticklabels(["20", "50"]); ins.minorticks_off()
-    ins.tick_params(labelsize=5.5, length=2, pad=1); ins.grid(False)
-    ins.set_xlabel("T (°C)", fontsize=5.5, labelpad=0); ins.set_ylabel("$I_\\mathrm{th}$ (mA)", fontsize=5.5, labelpad=0)
-    ins.set_title(f"$T_0$ = {1/slope:.0f} K", fontsize=6, pad=2, color=INK)
-    save(fig, "ch38_liv")
+def n_sio2(l):      # silica (Malitson), as in femwell_modes.py
+    return np.sqrt(1 + 0.6961663 * l ** 2 / (l ** 2 - 0.0684043 ** 2) + 0.4079426 * l ** 2 / (l ** 2 - 0.1162414 ** 2)
+                   + 0.8974794 * l ** 2 / (l ** 2 - 9.896161 ** 2))
 
 
-# ------------------------------------------------------------------ Figure 38.5
-def fig_rf():
-    fig, ax = geom_axes(figsize=(6.3, 3.6), xlim=(0, 10.6), ylim=(0, 6.2), equal=False)
-    # (a) frequency domain
-    panel(ax, "a", 0.0, 1.0)
-    ax.text(0.3, 6.08, "frequency domain: electro-optic S$_{21}$ and the 3 dB bandwidth", fontsize=7, va="top", color=INK)
-    ya = 4.35
-    block(ax, 1.0, ya + 0.75, 1.3, 0.5, "CW laser", fc=INSTR, fs=6.4)
-    block(ax, 4.0, ya, 1.6, 0.8, "modulator\n(device)", fc="#FBF3E6", fs=6.6)
-    owire(ax, [(1.65, ya + 0.75), (2.7, ya + 0.75), (2.7, ya + 0.2), (3.2, ya + 0.2)])
-    block(ax, 2.2, ya - 0.55, 1.2, 0.5, "bias tee", fc=INSTR, fs=6.3); label(ax, 1.55, ya - 0.2, "+ DC bias", fs=5.8, col=ELEC, ha="left")
-    ewire(ax, [(2.8, ya - 0.55), (3.5, ya - 0.55), (3.5, ya - 0.4)])
-    label(ax, 3.62, ya - 0.47, "GSG", fs=5.8, ha="left", col=ELEC)
-    owire(ax, [(4.8, ya), (6.55, ya)])
-    ax.add_patch(FancyBboxPatch((6.35, ya - 1.25), 3.95, 1.75, boxstyle="round,pad=0,rounding_size=0.08", fc="none", ec=MUTED, lw=0.8, ls=(0, (3, 2))))
-    label(ax, 8.33, ya + 0.38, "lightwave component analyser", fs=6.2, col=MUTED)
-    block(ax, 7.35, ya, 1.6, 0.6, "calibrated\nphotoreceiver", fc=INSTR, fs=6.3)
-    block(ax, 9.3, ya - 0.55, 1.6, 0.9, "network analyser\nport 1 → port 2", fc=INSTR, fs=6.3)
-    ewire(ax, [(8.15, ya), (9.3, ya), (9.3, ya - 0.1)])
-    ewire(ax, [(8.5, ya - 0.55), (7.0, ya - 0.55), (7.0, ya - 0.95), (1.0, ya - 0.95), (1.0, ya - 0.55), (1.6, ya - 0.55)])
-    label(ax, 4.0, ya - 0.83, "RF drive, swept 0 → tens of GHz", fs=6.0, col=ELEC, va="bottom")
-    # (b) time domain
-    panel(ax, "b", 0.0, 0.45)
-    ax.text(0.3, 2.75, "time domain: eye diagram and bit-error ratio", fontsize=7, va="top", color=INK)
-    yb = 1.45
-    block(ax, 0.95, yb, 1.5, 0.75, "pattern\ngenerator", fc=INSTR, fs=6.4)
-    block(ax, 2.55, yb, 1.1, 0.6, "driver", fc=INSTR, fs=6.4)
-    ewire(ax, [(1.7, yb), (2.0, yb)])
-    block(ax, 3.8, yb, 1.0, 0.6, "bias tee", fc=INSTR, fs=6.2)
-    ewire(ax, [(3.1, yb), (3.3, yb)])
-    block(ax, 5.1, yb, 1.2, 0.75, "modulator\n(device)", fc="#FBF3E6", fs=6.4)
-    ewire(ax, [(4.3, yb), (4.5, yb)])
-    block(ax, 5.1, yb + 0.95, 1.1, 0.42, "CW laser", fc=INSTR, fs=6.2)
-    owire(ax, [(5.1, yb + 0.74), (5.1, yb + 0.375)])
-    block(ax, 6.65, yb, 1.1, 0.6, "attenuator", fc=INSTR, fs=6.2)
-    owire(ax, [(5.7, yb), (6.1, yb)])
-    ax.add_patch(Circle((7.5, yb), 0.07, fc=OPT, ec="none", zorder=5))
-    owire(ax, [(7.2, yb), (7.5, yb)], arrow_end=False)
-    block(ax, 9.2, yb + 0.6, 2.0, 0.55, "sampling oscilloscope: eye", fc=INSTR, fs=6.2)
-    block(ax, 8.5, yb - 0.6, 0.9, 0.5, "receiver", fc=INSTR, fs=6.2)
-    block(ax, 9.75, yb - 0.6, 1.1, 0.5, "error\ndetector: BER", fc=INSTR, fs=6.0)
-    owire(ax, [(7.5, yb), (7.8, yb + 0.6), (8.2, yb + 0.6)])
-    owire(ax, [(7.5, yb), (7.8, yb - 0.6), (8.05, yb - 0.6)])
-    ewire(ax, [(8.95, yb - 0.6), (9.2, yb - 0.6)])
-    ax.plot([0.95, 0.95, 10.5, 10.5, 10.2], [yb - 0.375, 0.35, 0.35, yb + 0.6, yb + 0.6], color=ELEC, lw=0.8, ls=(0, (3, 2)), zorder=1)
-    ax.plot([10.5, 10.3], [yb - 0.6, yb - 0.6], color=ELEC, lw=0.8, ls=(0, (3, 2)), zorder=1)
-    label(ax, 5.2, 0.43, "clock and pattern reference", fs=6.0, col=ELEC, va="bottom")
-    legend_paths(ax, loc="lower left", bbox=(0.0, 0.44), ncol=2)
-    note(ax, "not to scale")
-    save(fig, "ch38_rf")
+def slab_te0(t_um, lam_um):
+    """TE0 effective index of a symmetric Si slab in SiO2 (bisection on the even-mode equation, first branch)."""
+    n1, n2, k0 = n_si(lam_um), n_sio2(lam_um), 2 * np.pi / lam_um
+    f = lambda n: np.tan(k0 * np.sqrt(n1 ** 2 - n ** 2) * t_um / 2) - np.sqrt(n ** 2 - n2 ** 2) / np.sqrt(n1 ** 2 - n ** 2)
+    lo = max(n2, np.sqrt(max(n1 ** 2 - (np.pi / (k0 * t_um)) ** 2, n2 ** 2))) + 1e-9
+    hi = n1 - 1e-9
+    for _ in range(200):
+        m = (lo + hi) / 2
+        if f(m) > 0: lo = m          # f falls from +inf to -inf as n rises
+        else: hi = m
+    return (lo + hi) / 2
 
 
-# ==================================================================== Figure 38.6: a lensed fibre array at edge couplers
-def fig_lensedfa():
-    """Top view, to scale, of four lensed fibres on a 127 um pitch facing four edge couplers at a facet, and a zoom on
-    one channel's spot against the 1 dB tolerance circle of 2.5 um modes (Table 38.1)."""
-    import math
-    P, WD, RT, LC = 127.0, 12.0, 7.0, 90.0          # pitch, working distance, tip radius, cone length (um)
-    fig = plt.figure(figsize=(6.3, 2.9))
-    ax = fig.add_axes([0.0, 0.0, 0.62, 1.0]); frameless(ax, (-170, 330), (-95, 505))
-    ys = [i * P for i in range(4)]
-    box(ax, -170, -95, 170, 600, "ox")
-    for y in ys:
-        wg_taper(ax, -170, -60, y, 4.0, 4.0, "si"); wg_taper(ax, -60, 0, y, 4.0, 1.2, "si")
-    ax.plot([-160, -160], [ys[0], ys[3]], color=MUTED, lw=0.7, ls=(0, (3, 2)))
-    for y in (ys[0], ys[3]):
-        ax.plot([-170, -160], [y, y], color=MUTED, lw=0.7, ls=(0, (3, 2)))
-    label(ax, -152, (ys[1] + ys[2]) / 2, "loopback joins\nthe outer pair", fs=FS_SMALL, ha="left")
-    ax.plot([0, 0], [-95, 505], color=INK, lw=0.9)
-    label(ax, -85, 485, "chip", fs=FS)
-    for y in ys:
-        xt = WD                                                   # apex of the lensed tip
-        th = np.linspace(np.pi / 2, 3 * np.pi / 2, 30)
-        tip = np.c_[xt + RT + RT * np.cos(th), y + RT * np.sin(th)]
-        body = [(xt + RT, y - RT), (xt + RT + LC, y - 62.5), (330, y - 62.5), (330, y + 62.5), (xt + RT + LC, y + 62.5), (xt + RT, y + RT)]
-        poly(ax, np.vstack([body, tip[::-1]]), "glass", ec=MUTED, lw=0.5, z=3)
-        box(ax, xt + RT + LC * 0.6, y - 4.1, 330 - xt - RT - LC * 0.6, 8.2, "core", z=4)
-        poly(ax, [(0, y - 1.25), (xt, y - RT * 0.8), (xt, y + RT * 0.8), (0, y + 1.25)], AMBER, alpha=0.7, z=5)
-    dim(ax, (240, ys[0]), (240, ys[1]), "127 µm", bg="white")
-    label(ax, 30, ys[3] + 88, f"working distance ≈ {WD:.0f} µm", fs=FS_SMALL, ha="left")
-    arrow(ax, (28, ys[3] + 80), (WD + 1, ys[3] + 10), col=INK, lw=0.6, ms=5)
-    label(ax, 255, 485, "lensed fibre array", fs=FS)
-    callout(ax, (-30, ys[2]), (-150, ys[2] + 52), "edge coupler\n(inverse taper)", ha="left")    # two lines: stays on the chip side of the facet
-    scalebar(ax, -155, -82, 100, "100 µm")          # on the chip side, clear of the fibre bodies
-    panel(ax, "a", 0.0, 1.0)
-    # (b) one channel's spot on its coupler, to scale in micrometres
-    b = fig.add_axes([0.64, 0.08, 0.35, 0.84]); frameless(b, (-3.2, 3.2), (-3.2, 3.6))
-    w = 1.25
-    b.add_patch(Circle((0, 0), w, fc=MAT["si"], ec=BLUE, lw=1.0, alpha=0.5, zorder=2))
-    b.add_patch(Circle((0, 0), 0.60, fc="none", ec=RED, lw=1.0, ls=(0, (3, 2)), zorder=4))
-    d = (0.45, 0.25)
-    b.add_patch(Circle(d, w, fc="none", ec=AMBER, lw=1.2, zorder=5))
-    arrow(b, (0, 0), d, col=INK, lw=0.8, ms=6)
-    label(b, 0, 3.2, "one channel at the facet", fs=FS)
-    callout(b, (-w * 0.71, -w * 0.71), (-3.1, -2.4), "coupler mode, 2.5 µm", ha="left", col=BLUE)
-    callout(b, (d[0] + w * 0.75, d[1] + w * 0.6), (0.9, 2.5), "fibre spot", ha="left", col=AMBER)
-    callout(b, (0.42, -0.43), (0.7, -1.9), "1 dB circle, ±0.60 µm", ha="left", col=RED)
-    scalebar(b, 1.7, -2.95, 1.0, "1 µm")
-    panel(b, "b", 0.0, 1.0)
-    save(fig, "ch38_lensedfa")
-    print(f"Fig 36.6: pitch {P} um, working distance {WD} um, tip radius {RT} um; 1 dB offset of 2.5 um modes "
-          f"{math.sqrt(0.115 * 2 * w * w):.2f} um; drawn offset {math.hypot(*d):.2f} um")
+def fig_sens():
+    LAM_NM, NG = 1550.0, 4.18
+    DW, DT = 0.6, 1.4                        # nm/nm, the chapter's rounded values (Chapter 6 femwell numbers)
+    print(f"check: 1550 x 1.6e-3 / 4.18 = {LAM_NM*1.6e-3/NG:.3f} nm/nm (width); 1550 x 3.7e-3 / 4.18 = {LAM_NM*3.7e-3/NG:.3f} (thickness)")
+    print(f"worked example: 1.4 x 6 + 0.6 x 6 = {DT*6 + DW*6:.1f} nm; random 1.5 nm width -> +-{DW*1.5:.1f} nm; channel spacing 1549.32 - 1546.12 = {1549.32-1546.12:.2f} nm")
+    s6 = json.load(open(os.path.join(HERE, "ch06_sweep.json")))          # femwell: Chapter 6 width sweep at 220 nm
+    w6 = np.array(s6["widths"]) * 1000; n6 = np.array([r[0][0] for r in s6["neff1550"]]); g6 = np.array(s6["ng_te1550"])
+    sel = w6 >= 400
+    dn6 = np.gradient(n6, w6)
+    sw = LAM_NM * dn6 / g6                                               # nm of shift per nm of width
+    n0 = slab_te0(0.22, 1.55); dndt = (slab_te0(0.225, 1.55) - slab_te0(0.215, 1.55)) / 10.0
+    ngs = n0 - 1.55 * (slab_te0(0.22, 1.56) - slab_te0(0.22, 1.54)) / 0.02
+    st_slab = LAM_NM * dndt / ngs
+    print(f"slab 220 nm: n_eff {n0:.3f}, n_g {ngs:.2f}, dn/dt {dndt:.2e} per nm -> {st_slab:.2f} nm per nm of thickness")
+    for i in np.where(sel)[0]:
+        print(f"  W {w6[i]:5.0f} nm: n_g {g6[i]:.3f}, dn/dW {dn6[i]:.2e} -> {sw[i]:.3f} nm per nm of width")
+
+    fig = plt.figure(figsize=(6.3, 2.75))
+    ax = fig.add_axes([0.08, 0.15, 0.38, 0.75])
+    g = np.linspace(-8, 8, 321); X, Y = np.meshgrid(g, g)
+    Z = DW * X + DT * Y
+    m = ax.pcolormesh(X, Y, Z, cmap=SIGNED_CMAP, vmin=-16, vmax=16, shading="auto", rasterized=True)   # red = red shift
+    cs = ax.contour(X, Y, Z, levels=[-9.6, -6.4, -3.2, 3.2, 6.4, 9.6], colors=INK, linewidths=0.5, linestyles="solid")
+    ax.contour(X, Y, Z, levels=[0], colors=INK, linewidths=0.9)
+    ax.clabel(cs, fmt=lambda v: f"{v:+.1f}", fontsize=6.2, inline_spacing=2)
+    ax.plot([6], [6], "o", ms=5, mfc="white", mec=INK, mew=1.0)
+    ax.annotate(f"+{DT*6 + DW*6:.0f} nm", xy=(6, 6), xytext=(1.6, 7.0), fontsize=7, color=INK,
+                arrowprops=dict(arrowstyle="-", color=INK, lw=0.6))
+    ax.add_patch(Ellipse((0, 0), 2 * 1.5, 0.35, fc="none", ec=INK, lw=0.8, ls=(0, (2, 1.5))))
+    ax.annotate("random width, σ = 1.5 nm", xy=(-1.5, 0.1), xytext=(-7.6, 1.6), fontsize=6.3, color=INK,
+                bbox=dict(boxstyle="square,pad=0.1", fc="white", ec="none", alpha=0.8),
+                arrowprops=dict(arrowstyle="-", color=INK, lw=0.6))
+    ax.set_xlim(-8, 8); ax.set_ylim(-8, 8); ax.set_aspect("equal"); ax.grid(False)
+    ax.set_xticks([-8, -4, 0, 4, 8]); ax.set_yticks([-8, -4, 0, 4, 8])
+    finish(ax, xlabel="width error ΔW (nm)", ylabel="thickness error Δt (nm)")
+    cb = fig.colorbar(m, ax=ax, fraction=0.05, pad=0.03); cb.set_label("resonance shift (nm)", fontsize=7.5)
+    cb.ax.tick_params(labelsize=7)
+    tag(ax, "a")
+    ax2 = fig.add_axes([0.64, 0.15, 0.34, 0.75])
+    ax2.plot(w6[sel], sw[sel], color=C2, marker="s", ms=3.5, label="per nm of width")
+    ax2.plot([500], [LAM_NM * 3.7e-3 / NG], "o", ms=5, color=C1, label="per nm of thickness")
+    ax2.axhline(st_slab, color=C1, lw=0.9, ls="--")
+    ax2.text(1000, st_slab + 0.05, "thickness: wide-guide (slab) limit", fontsize=6.4, color=C1, ha="right", va="bottom")
+    ax2.set_xlim(380, 1020); ax2.set_ylim(0, 1.75)
+    finish(ax2, xlabel="waveguide width (nm)", ylabel="resonance shift (nm per nm)")
+    ax2.legend(loc="center right", fontsize=6.6, bbox_to_anchor=(1.0, 0.55))
+    tag(ax2, "b")
+    save(fig, "ch38_sens")
+
+
+# ------------------------------------------------------------------ Figure 38.3: sensitivities of four guides
+def gc_numbers():
+    """Centre wavelength of the Chapter 15 grating coupler (220 nm film, 70 nm etch, 50 % fill, 8° in air) and how
+    it moves with the film thickness and the etch depth: λ/Λ = n_avg(λ) - sin θ, so dλ/dx = λ ∂n_avg/∂x / (n_g,avg - sin θ)."""
+    lam, s8 = 1.55, math.sin(math.radians(8))
+    def navg(t, e, l): return 0.5 * (slab_te0(t, l) + slab_te0(t - e, l))
+    n = navg(0.22, 0.07, lam); ng_ = n - lam * (navg(0.22, 0.07, lam + 0.01) - navg(0.22, 0.07, lam - 0.01)) / 0.02
+    dt = (navg(0.225, 0.07, lam) - navg(0.215, 0.07, lam)) / 10
+    de = (navg(0.22, 0.075, lam) - navg(0.22, 0.065, lam)) / 10
+    k = 1000 * lam / (ng_ - s8)
+    out = dict(n=n, ng=ng_, t=k * dt, e=k * de)
+    print(f"grating coupler: n_avg {n:.3f}, n_g,avg {ng_:.3f}; centre moves {out['t']:+.2f} nm per nm of film, {out['e']:+.2f} nm per nm of etch depth")
+    return out
+
+
+def fig_sensbars():
+    S = json.load(open(SIMS))["guides"]
+    order = [("strip500", "Si strip\n500 × 220 nm"), ("strip1000", "Si strip\n1000 × 220 nm"),
+             ("rib500", "Si rib 500 nm,\n90 nm slab"), ("sin1200", "SiN strip\n1200 × 400 nm")]
+    for k, _ in order:
+        g = S[k]; print(f"{k}: n_eff {g['neff']:.4f} n_g {g['ng']:.3f}  dn/dW {g['dW']:.2e} dn/dt {g['dt']:.2e}" + (f" dn/de {g['de']:.2e}" if 'de' in g else "")
+                        + f"  -> {g['shift_W']:.3f} / {g['shift_t']:.3f}" + (f" / {g['shift_e']:.3f}" if 'shift_e' in g else "") + " nm per nm")
+    gc = gc_numbers()
+    fig = plt.figure(figsize=(6.3, 2.7))
+    ax = fig.add_axes([0.17, 0.17, 0.42, 0.75])
+    ys = np.arange(len(order))[::-1] * 1.0; bh = 0.26
+    for j, (key, c, lab) in enumerate([("shift_W", C1, "width"), ("shift_t", C2, "thickness"), ("shift_e", C3, "etch depth")]):
+        for i, (k, _) in enumerate(order):
+            v = S[k].get(key)
+            if v is None: continue
+            y = ys[i] + (1 - j) * bh
+            ax.barh(y, v, height=bh * 0.86, color=c, label=lab if i == 0 or (key == "shift_e" and k == "rib500") else None)
+            ax.text(v + (0.03 if v >= 0 else -0.03), y, f"{v:.2f}".replace("-", "−"), va="center", ha="left" if v >= 0 else "right", fontsize=6.4, color=INK)
+    ax.set_yticks(ys); ax.set_yticklabels([t for _, t in order], fontsize=6.8)
+    ax.set_xlim(-1.0, 2.1); ax.axvline(0, color=INK, lw=0.8); ax.grid(axis="y", visible=False)
+    h_, l_ = ax.get_legend_handles_labels(); seen = {}
+    for hh, ll in zip(h_, l_): seen.setdefault(ll, hh)
+    ax.legend(seen.values(), [f"per nm of {k}" for k in seen.keys()], loc="lower right", fontsize=6.5)
+    finish(ax, xlabel="resonance shift (nm per nm)")
+    tag(ax, "a")
+    g = S["strip500"]
+    ax2 = fig.add_axes([0.72, 0.17, 0.27, 0.75])
+    a = np.array(g["angles"]); nb = np.array(g["n_bottom"]); nm = np.array(g["n_mid"])
+    ax2.plot(a, (nb - nb[0]) * 1e3, "o-", color=C4, ms=4, label="bottom width held")
+    ax2.plot(a, (nm - nm[0]) * 1e3, "s-", color=C1, ms=3.5, label="mid-height width held")
+    # what a width change of the mid-height width alone would give
+    dwm = 220 * (1 / np.tan(np.radians(a)))
+    ax2.plot(a, -g["dW"] * dwm * 1e3, color=MUTED, lw=0.9, ls="--", label="width change at mid-height")
+    ax2.set_xlim(91, 83); ax2.set_xticks([90, 87, 84])
+    finish(ax2, xlabel="sidewall angle (°)", ylabel=r"$\Delta n_\mathrm{eff}$ ($\times 10^{-3}$)")
+    ax2.legend(loc="lower left", fontsize=6.2)
+    tag(ax2, "b")
+    per_deg = (nb[-1] - nb[0]) / (a[0] - a[-1])
+    print(f"sidewall: {per_deg:.2e} per degree with the bottom width held ({1550*per_deg/g['ng']:.2f} nm of resonance per degree); "
+          f"mid-height held: {(nm[-1]-nm[0])/(a[0]-a[-1]):.1e} per degree")
+    save(fig, "ch38_sensbars")
+    return gc
+
+
+# ------------------------------------------------------------------ Figure 38.4: mismatch between neighbours
+def mc_phase(L, d, trials, rng):
+    """Monte Carlo of the two terms of sig_phase: the roughness along each arm (1D Gaussian-correlated noise, 10 nm
+    steps) and the smooth within-die field (2D, generated on a grid around both arms)."""
+    k = 2 * np.pi / LAM * S_W
+    # roughness: two independent arms
+    out_s = []
+    if L <= 1000:
+        hz = 0.01; nz = int(L / hz); pad = int(10 * ELL_S / hz)
+        for _ in range(trials):
+            ph = []
+            for arm in range(2):
+                w = rng.standard_normal(nz + pad)
+                kz = 2 * np.pi * np.fft.fftfreq(nz + pad, hz)
+                f = np.real(np.fft.ifft(np.fft.fft(w) * np.exp(-kz ** 2 * ELL_S ** 2 / 4)))
+                f *= SIG_S / f.std()
+                ph.append(k * f[:nz].sum() * hz)
+            out_s.append(ph[0] - ph[1])
+    # smooth field along the two arms: the Gaussian covariance is separable, so the field under the second arm is
+    # ρ times that under the first plus an independent process with the same covariance along z, ρ = exp(-d²/2ℓ²)
+    ellu = ELL * 1000.0; h = min(ellu / 20, L / 20); n = int(round(L / h)); pad = int(8 * ellu / h)
+    kz = 2 * np.pi * np.fft.fftfreq(n + pad, h); filt = np.exp(-kz ** 2 * ellu ** 2 / 4)
+    nrm = math.sqrt(np.sum(filt ** 2) / (n + pad)); rho = math.exp(-d ** 2 / (2 * ellu ** 2))
+    out_l = []
+    for _ in range(trials):
+        f1, g = (SIG_LOC * np.real(np.fft.ifft(np.fft.fft(rng.standard_normal(n + pad)) * filt))[:n] / nrm for _ in range(2))
+        f2 = rho * f1 + math.sqrt(1 - rho ** 2) * g
+        out_l.append(k * h * (f1.sum() - f2.sum()))
+    return (np.std(out_s) if out_s else np.nan), np.std(out_l)
+
+
+def fig_mismatch():
+    rng = np.random.default_rng(380)
+    Ls = np.logspace(1, 4, 60)
+    fig = plt.figure(figsize=(6.3, 2.7))
+    ax = fig.add_axes([0.09, 0.17, 0.40, 0.75])
+    cols = {10: C3, 100: C2, 1000: C4}
+    for d, c in cols.items():
+        ax.plot(Ls / 1000, [sig_phase(L, d)[2] for L in Ls], color=c, lw=1.7, label=f"arms {d:g} µm apart" if d < 1000 else "arms 1 mm apart")
+    ax.plot(Ls / 1000, [sig_phase(L, 0)[0] for L in Ls], color=MUTED, lw=1.2, ls=":", label="roughness alone")
+    checks = []
+    for L in (100, 1000, 10000):
+        for d in (10, 100, 1000):
+            ss, sl = mc_phase(L, d, 1500 if L <= 1000 else 3000, rng)
+            a_s, a_l, a_t = sig_phase(L, d)
+            tot = math.sqrt((ss if np.isfinite(ss) else a_s) ** 2 + sl ** 2)
+            checks.append((L, d, ss, a_s, sl, a_l))
+            ax.plot(L / 1000, tot, "o", ms=4, mfc="white", mec=cols[d], mew=1.1, zorder=5)
+    for L, d, ss, a_s, sl, a_l in checks:
+        print(f"  MZI L {L:6.0f} µm, d {d:5.0f} µm: roughness MC {ss:.4f} vs {a_s:.4f} rad; smooth MC {sl:.4f} vs {a_l:.4f} rad")
+    ax.set_xscale("log"); ax.set_yscale("log"); ax.set_xlim(0.01, 10); ax.set_ylim(0.01, 10)
+    ax.axhline(math.pi, color=INK, lw=0.6, ls=(0, (2, 2)))
+    ax.text(0.012, math.pi * 1.12, "π: the output swings fully", fontsize=6.2, color=INK)
+    ax.legend(loc="lower right", fontsize=6.3)
+    finish(ax, xlabel="arm length (mm)", ylabel="σ of the phase difference (rad)")
+    tag(ax, "a")
+
+    # two rings of radius R, d apart: their resonance difference
+    ax2 = fig.add_axes([0.62, 0.17, 0.37, 0.75])
+    dd = np.logspace(0, 4, 80)
+    for R, c, ls in ((5.0, C1, "-"), (20.0, C5, "-")):
+        Lc = 2 * np.pi * R
+        s_avg = SIG_S * math.sqrt(I2(Lc, ELL_S)) / Lc
+        ellu = ELL * 1000.0
+        tot = [LAM * 1000 * S_W / 4.18 * math.sqrt(2 * s_avg ** 2 + 2 * SIG_LOC ** 2 * (1 - math.exp(-d ** 2 / (2 * ellu ** 2)))) for d in dd]
+        ax2.plot(dd / 1000, tot, color=c, lw=1.7, ls=ls)
+        ax2.text(1.2e-3, tot[0] * 1.06, f"rings of R = {R:g} µm", fontsize=6.4, color=c, va="bottom")
+        print(f"  rings R {R} µm: roughness averages to {s_avg:.3f} nm per ring; resonance mismatch {tot[0]:.3f} nm close by, "
+              f"{tot[np.argmin(abs(dd-100))]:.3f} at 100 µm, {tot[np.argmin(abs(dd-1000))]:.3f} at 1 mm, {tot[-1]:.3f} at 10 mm")
+    ax2.text(0.9, 0.5, "the within-die field\ndecorrelates (ℓ = 1 mm)", fontsize=6.2, color=INK, ha="right", va="bottom")
+    ax2.text(1.2e-3, 0.205, "close together only the roughness differs,\naveraged around each ring", fontsize=6.2, color=INK, va="bottom")
+    ax2.set_xscale("log"); ax2.set_xlim(1e-3, 10); ax2.set_ylim(0, 0.65)
+    ax2.set_xticks([1e-3, 1e-2, 1e-1, 1, 10]); ax2.set_xticklabels(["1 µm", "10 µm", "0.1", "1", "10"])
+    finish(ax2, xlabel="distance between the rings (mm)", ylabel="σ of the resonance difference (nm)")
+    tag(ax2, "b")
+    save(fig, "ch38_mismatch")
+
+
+# ------------------------------------------------------------------ Figure 38.5: a width-tolerant MZI
+def fig_tolerant():
+    S = json.load(open(SIMS))["guides"]; A, B = S["strip500"], S["strip1000"]
+    FSR = 10.0; D = (LAM * 1000) ** 2 / FSR / 1000          # µm of group-delay difference (λ²/FSR)
+    # conventional: both arms 500 nm; tolerant: arm A 500 nm, arm B 1000 nm, s_A L_A = s_B L_B
+    dL = D / A["ng"]
+    LA = D / (B["ng"] * A["dW"] / B["dW"] - A["ng"]); LB = LA * A["dW"] / B["dW"]
+    shift = lambda sA, sB, la, lb: LAM * 1000 * (sB * lb - sA * la) / D            # nm of fringe per nm of error
+    conv = dict(W=shift(A["dW"], A["dW"], 0.0, dL), t=shift(A["dt"], A["dt"], 0.0, dL))
+    tol = dict(W=shift(A["dW"], B["dW"], LA, LB), t=shift(A["dt"], B["dt"], LA, LB))
+    print(f"MZI, FSR {FSR} nm (group-delay difference {D:.1f} µm): conventional ΔL {dL:.1f} µm: fringes move {conv['W']:.3f} nm per nm of width, {conv['t']:.3f} per nm of thickness")
+    print(f"  tolerant: arm A {LA:.1f} µm of 500 nm, arm B {LB:.1f} µm of 1000 nm: {tol['W']:.4f} nm per nm of width, {tol['t']:.3f} per nm of thickness")
+    lam = np.linspace(1.540, 1.560, 2001)
+    def spectrum(la, lb, ga, gb, dW=0.0, dt=0.0):
+        na = ga["neff"] - (ga["ng"] - ga["neff"]) * (lam - LAM) / LAM + ga["dW"] * dW + ga["dt"] * dt
+        nb = gb["neff"] - (gb["ng"] - gb["neff"]) * (lam - LAM) / LAM + gb["dW"] * dW + gb["dt"] * dt
+        ph = 2 * np.pi / lam * (nb * lb - na * la)
+        return ph
+    fig = plt.figure(figsize=(6.3, 2.75))
+    cases = [(0, 0, C1, "-", "as designed"), (5, 0, C2, "--", "width +5 nm"), (0, 2, C4, ":", "thickness +2 nm")]
+    for i, (la, lb, ga, gb, title) in enumerate([(0.0, dL, A, A, f"(a) conventional: arm lengths differ by {dL:.1f} µm"),
+                                                  (LA, LB, A, B, f"(b) width-tolerant: {LA:.1f} µm of 500 nm against {LB:.1f} µm of 1 µm")]):
+        ax = fig.add_axes([0.07 + 0.475 * i, 0.27, 0.42, 0.62])
+        ph0 = spectrum(la, lb, ga, gb)[1000]                    # trim the nominal so that a peak sits at 1550 nm
+        for dW, dt, c, ls, lab in cases:
+            ph = spectrum(la, lb, ga, gb, dW, dt) - ph0
+            ax.plot(lam * 1000, np.cos(ph / 2) ** 2, color=c, lw=1.5, ls=ls, label=lab)
+        ax.set_xlim(1540, 1560); ax.set_ylim(0, 1.05); ax.set_xticks([1540, 1545, 1550, 1555, 1560])
+        ax.set_title(title, fontsize=7.2, loc="left", color=INK)
+        finish(ax, xlabel="wavelength (nm)", ylabel="transmission" if i == 0 else None)
+        if i == 0: ax.legend(loc="upper left", fontsize=6.5, ncol=3, bbox_to_anchor=(0.0, -0.2), frameon=False)
+    save(fig, "ch38_tolerant")
+    return dict(dL=dL, LA=LA, LB=LB, conv=conv, tol=tol)
 
 
 if __name__ == "__main__":
-    which = sys.argv[1:] or ["setup", "dft", "probe", "liv", "rf", "lensedfa"]
+    which = sys.argv[1:] or ["scales", "sens", "sensbars", "mismatch", "tolerant"]
     for k in which:
         globals()["fig_" + k]()

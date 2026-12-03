@@ -78,7 +78,7 @@ Photonic integrated circuits (PICs) are now in several markets, each pulling the
 
 - **Data-centre transceivers and AI clusters.** Pluggable modules convert electrical lanes to light over hundreds of metres to a few kilometres of fibre at 400 Gb/s, 800 Gb/s and beyond. Clusters of AI accelerators need far more bandwidth between chips than copper can deliver at acceptable power, which is driving optics into the package (co-packaged optics, Chapter 17).
 - **Coherent telecom.** Long-haul and metro links encode data in the amplitude and phase of light in two polarisations and recover it with a local oscillator and digital signal processing. They need low-loss IQ modulators and narrow-linewidth tunable lasers (Chapters 20 and 26).
-- **LiDAR and free-space beam steering.** Frequency-modulated continuous-wave (FMCW) LiDAR measures distance and velocity from the beat between transmitted and received light; optical phased arrays steer the beam without moving parts (Chapter 41).
+- **LiDAR and free-space beam steering.** Frequency-modulated continuous-wave (FMCW) LiDAR measures distance and velocity from the beat between transmitted and received light; optical phased arrays steer the beam without moving parts (Chapter 42).
 - **Sensing.** The evanescent field of a waveguide resonator responds to molecules binding at its surface, giving label-free biosensors; the same idea detects gases and measures rotation and strain.
 - **Quantum photonics.** Photon-pair sources, large interferometer meshes and single-photon detectors on a chip are a route to quantum communication and computing.
 - **Photonic computing.** Meshes of interferometers perform matrix multiplication at the speed of light, with the electronics around them as the bottleneck.
@@ -97,7 +97,7 @@ Silicon has five weaknesses, and each one shapes the rest of this tutorial:
 2. **No linear electro-optic effect.** Silicon's crystal is centrosymmetric, so it has no Pockels effect. Its modulators move free carriers instead, which costs loss and limits linearity (Chapter 19).
 3. **Two-photon absorption.** At 1550 nm the photon energy is 0.80 eV, and two photons together exceed silicon's 1.12 eV bandgap, so high intensities are absorbed (Chapter 7).
 4. **Temperature sensitivity.** Silicon's index changes by about 1.8 × 10⁻⁴ per kelvin, so a silicon ring resonator drifts by about 75 pm/K and needs active control (Chapter 18).
-5. **Sensitivity to fabrication.** The strong confinement that makes devices small also makes them sensitive to nanometre changes in width and thickness (Chapter 37).
+5. **Sensitivity to fabrication.** The strong confinement that makes devices small also makes them sensitive to nanometre changes in width and thickness (Chapter 38).
 
 These weaknesses are why other materials have joined silicon: silicon nitride for low loss and wide transparency, thin-film lithium niobate and barium titanate for fast, efficient modulation, and indium phosphide and other III–V semiconductors for gain. [Chapter 4]({% link chapters/04_platforms.md %}) compares them.
 
@@ -169,7 +169,7 @@ The fibre couplers usually dominate a short link's budget: two grating couplers 
 
 ## <span class="secnum">1.6</span>The two running examples
 
-**Your first chip.** The labs build a passive chip in 220 nm SOI at 1550 nm, with grating couplers on a 127 µm pitch for a fibre array, of the kind fabricated in the SiEPIC openEBL runs {% include cite.html keys="openebl" %}. It carries the classic test structures: waveguide cut-backs to measure loss, Mach–Zehnder interferometers to measure the group index, ring resonators and Bragg gratings. You lay it out with open tools ([Chapter 32]({% link chapters/32_flow.md %})), and [Chapter 39]({% link chapters/39_analysis.md %}) analyses measured data from chips like it, so that the tutorial covers a whole design–fabrication–test cycle.
+**Your first chip.** The labs build a passive chip in 220 nm SOI at 1550 nm, with grating couplers on a 127 µm pitch for a fibre array, of the kind fabricated in the SiEPIC openEBL runs {% include cite.html keys="openebl" %}. It carries the classic test structures: waveguide cut-backs to measure loss, Mach–Zehnder interferometers to measure the group index, ring resonators and Bragg gratings. You lay it out with open tools ([Chapter 32]({% link chapters/32_flow.md %})), and [Chapter 40]({% link chapters/40_analysis.md %}) analyses measured data from chips like it, so that the tutorial covers a whole design–fabrication–test cycle.
 
 **The reference link.** The system thread of the tutorial is a four-wavelength WDM link ([Figure 1.4](#fig-1-4)): four lasers, four ring modulators on one bus, a grating coupler into 2 km of single-mode fibre, and on the receiving chip four drop rings that separate the wavelengths onto germanium photodiodes. Ring modulators double as the multiplexer, which keeps the transmitter compact; the price is that every ring must be held on its wavelength by a heater and a control loop. [Table 1.3](#tab-1-3) lists its draft targets, and the chapter that sets or meets each.
 
@@ -178,7 +178,7 @@ The fibre couplers usually dominate a short link's budget: two grating couplers 
   <figcaption><span class="capnum">Figure 1.4.</span> <strong>The reference link.</strong> Four wavelengths on the 400 GHz ITU grid near 1550 nm, each carrying 50 Gb/s NRZ, share one waveguide and one fibre. On the receiver, four drop rings demultiplex the channels onto germanium photodiodes and transimpedance amplifiers.</figcaption>
 </figure>
 
-**Table 1.3. Draft targets of the reference link.** Set here, checked block by block, and closed in Chapter 40.
+**Table 1.3. Draft targets of the reference link.** Set here, checked block by block, and closed in Chapter 41.
 {: .tabcaption #tab-1-3 }
 
 | Quantity | Draft target | Set or met in |
@@ -193,8 +193,8 @@ The fibre couplers usually dominate a short link's budget: two grating couplers 
 | Demultiplexer | crosstalk from neighbouring channels ≤ −20 dB; drop loss ≤ 1 dB | Ch 12, 14 |
 | Receiver | sensitivity ≤ −12 dBm average power at 50 Gb/s | Ch 21 |
 | Temperature | rings held on their channels from 20 to 70 °C | Ch 18 |
-| Link margin | ≥ 3 dB after all penalties | Ch 40 |
-| Energy | ≤ 5 pJ/bit for the whole link, including laser wall-plug power, drivers, receivers and heaters | Ch 40 |
+| Link margin | ≥ 3 dB after all penalties | Ch 41 |
+| Energy | ≤ 5 pJ/bit for the whole link, including laser wall-plug power, drivers, receivers and heaters | Ch 41 |
 
 The 400 GHz spacing (about 3.2 nm) is wide enough that ring filters whose free spectral range spans four channel spacings (12.8 nm), more than the 9.6 nm from the first channel to the last, separate them cleanly, and it leaves room for the thermal drift that the heaters must correct. At about 75 pm/K, a 50 K temperature change moves a silicon ring by 3.75 nm, more than one channel spacing: thermal control is not optional. [Figure 1.5](#fig-1-5) places the four channels in the C band.
 

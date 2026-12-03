@@ -490,16 +490,30 @@ Q = {
    ("By Smart Cut", T, "Hydrogen implantation, bonding and splitting."),
    ("By growing silicon on glass", F, "Not the standard process."),
    ("By oxidising silicon fully", F, "That leaves no film.")]),
- ("Why is tuning mandatory for silicon rings?", [
-   ("Wafer-scale variation spreads resonances by several nanometres", T, "About 0.6 nm per nm of width and 1.4 nm per nm of thickness."),
-   ("Rings have no resonances without heaters", F, "They resonate; just at the wrong wavelength."),
-   ("Tuning reduces loss", F, "It shifts wavelength.")]),
+ ("What does optical proximity correction do?", [
+   ("Changes the mask so that the printed shape follows the layout", T, "Serifs, notches, biased edges and hammerheads pre-distort the mask against the blur of projection lithography, restoring corners, gaps and tips."),
+   ("Corrects the thickness of the SOI film", F, "The film comes with the wafer; proximity correction acts on the mask of a lithography step."),
+   ("Speeds up electron-beam writing", F, "It is a mask correction for projection lithography; electron-beam lithography corrects its own proximity effect through the dose.")]),
  ("What does electron-beam lithography offer over DUV?", [
    ("Resolution and flexibility for prototypes", T, "DUV gives throughput and repeatability."),
    ("Higher throughput", F, "EBL is slow."),
    ("Lower resolution", F, "It resolves finer features.")]),
 ],
 38: [
+ ("Why is tuning mandatory for silicon rings?", [
+   ("Wafer-scale variation spreads resonances by several nanometres", T, "About 0.6 nm per nm of width and 1.4 nm per nm of thickness: a few nanometres of film and linewidth spread the resonances over about 12 nm."),
+   ("Rings have no resonances without heaters", F, "They resonate; just at the wrong wavelength."),
+   ("Tuning reduces loss", F, "It shifts wavelength.")]),
+ ("Two identical rings sit 50 µm apart on one die. What sets the difference between their resonances?", [
+   ("The sidewall roughness, averaged around each ring", T, "Close together, the smooth within-die field is the same under both rings; only the roughness differs, and it averages around each circumference to about 0.12 nm of resonance (Worked Example 38.2)."),
+   ("The thickness bowl of the wafer", F, "The bowl changes over centimetres: two rings 50 µm apart see the same thickness."),
+   ("The die-to-die scatter", F, "Both rings are on the same die, so they share its offset.")]),
+ ("How does the phase error of a balanced MZI grow with its arm length when the arms run close together?", [
+   ("As the square root of the length", T, "The roughness is independent from point to point along the arm, so its contributions add in quadrature and the error grows as the square root of L."),
+   ("In proportion to the length", F, "That is the smooth field's gradient term, which takes over when the arms are far apart: it grows as L times their separation."),
+   ("Not at all: a balanced MZI cancels every error", F, "It cancels what both arms share, not what differs between them.")]),
+],
+39: [
  ("How are grating couplers de-embedded from a measurement?", [
    ("With a loopback or a fitted envelope", T, "Relative quantities are more robust than absolute losses."),
    ("They cannot be", F, "Loopbacks remove them."),
@@ -513,7 +527,7 @@ Q = {
    ("They are polarisation-independent", F, "They are not."),
    ("They have the lowest loss", F, "Edge couplers can lose less.")]),
 ],
-39: [
+40: [
  ("What gives the propagation loss in a cutback measurement?", [
    ("The slope of insertion loss against length", T, "Its error bar shrinks with the spread of lengths."),
    ("The intercept", F, "The intercept is the coupler loss."),
@@ -527,7 +541,7 @@ Q = {
    ("A longer sweep", F, "The ambiguity remains."),
    ("Nothing", F, "Several gaps resolve it.")]),
 ],
-40: [
+41: [
  ("In a coherent receiver, why does the local oscillator help?", [
    ("The beat current grows as √(P_S P_LO), lifting the signal above the TIA noise", T, "About 30 dB more electrical signal for −20 dBm signal and +10 dBm LO."),
    ("It adds power to the fibre", F, "It is local to the receiver."),
@@ -541,7 +555,7 @@ Q = {
    ("−3 dB", F, "It closes."),
    ("50 dB", F, "Far too optimistic.")]),
 ],
-41: [
+42: [
  ("What sets FMCW LiDAR's range resolution?", [
    ("The chirp bandwidth: c/(2B)", T, "A wider sweep resolves smaller distances."),
    ("The laser power", F, "Power sets reach, not resolution."),

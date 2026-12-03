@@ -154,7 +154,7 @@ Loss is small per millimetre and the fibre couplers are large and variable, so m
 <div class="tbox tbox-insight" markdown="1">
 <div class="tbox-title">What this means for your design</div>
 
-On your first chip, the cutback set is the reference everything else is measured against: put at least four lengths spanning a centimetre or more between identical couplers, and add a ring or two as an independent check. [Chapter 39]({% link chapters/39_analysis.md %}) fits real openEBL data this way.
+On your first chip, the cutback set is the reference everything else is measured against: put at least four lengths spanning a centimetre or more between identical couplers, and add a ring or two as an independent check. [Chapter 40]({% link chapters/40_analysis.md %}) fits real openEBL data this way.
 
 </div>
 
@@ -183,7 +183,7 @@ up to a factor of order one that depends on the coupling, with $$V_\mathrm{eff}$
 
 </div>
 
-Such sources serve the rest of the tutorial. A microcomb is a dense-WDM light source with lines locked together (Section 26.7 of [Chapter 26]({% link chapters/26_tunable.md %})), and a broadband source for LiDAR and spectroscopy. Below threshold, four-wave mixing makes pairs of single photons, the source of many integrated quantum-photonic circuits ([Chapter 41]({% link chapters/41_apps.md %})).
+Such sources serve the rest of the tutorial. A microcomb is a dense-WDM light source with lines locked together (Section 26.7 of [Chapter 26]({% link chapters/26_tunable.md %})), and a broadband source for LiDAR and spectroscopy. Below threshold, four-wave mixing makes pairs of single photons, the source of many integrated quantum-photonic circuits ([Chapter 42]({% link chapters/42_apps.md %})).
 
 ## Reading
 

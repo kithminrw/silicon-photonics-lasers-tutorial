@@ -39,7 +39,7 @@ A photonic design moves through the same stages as an electronic one, with diffe
 4. **Circuit simulation**: the devices connected, and the circuit's response computed from the compact models (Section 32.6).
 5. **Layout**: the geometry drawn on the foundry's layers, from PDK cells and routed waveguides (Sections 32.3–32.4; [Chapter 35]({% link chapters/35_layout.md %})).
 6. **Verification**: design-rule checks, connectivity checks and design-for-test rules (Section 32.7; [Chapter 36]({% link chapters/36_verification.md %})).
-7. **Tape-out**: the GDS file sent to the foundry (Section 32.8), then fabrication ([Chapter 37]({% link chapters/37_fab.md %})), testing ([Chapter 38]({% link chapters/38_testing.md %})) and analysis ([Chapter 39]({% link chapters/39_analysis.md %})), whose results update the compact models.
+7. **Tape-out**: the GDS file sent to the foundry (Section 32.8), then fabrication ([Chapter 37]({% link chapters/37_fab.md %})), testing ([Chapter 39]({% link chapters/39_testing.md %})) and analysis ([Chapter 40]({% link chapters/40_analysis.md %})), whose results update the compact models.
 
 <figure id="fig-32-1">
   <img src="{{ '/assets/figs/ch32_flow.svg' | relative_url }}" style="width:600px" alt="Block diagram of the design flow as a loop. Top row, left to right: concept and specification, component simulation, compact models, circuit simulation, layout, each with its tools. Down to the bottom row, right to left: verification, tape-out, fabrication, test, analysis. A red arrow returns from analysis to compact models, labelled measured effective and group index, loss and coupling update the models; a dashed arrow from circuit simulation back to component simulation is labelled iterate until the circuit meets the spec.">
@@ -113,7 +113,7 @@ Before tape-out, a design passes four kinds of check, each covered in depth in [
 
 ## <span class="secnum">32.8</span>Tape-out through openEBL
 
-The openEBL runs accept designs through GitHub: a designer adds a GDS file to the run's repository by pull request, automated checks run DRC and the design-for-test rules on it, and the merged designs are combined and fabricated. The chips are measured on an automated probe station and the data come back through a link in the same repository {% include cite.html keys="openebl" %}. The open designs and data of past runs are a rich source for learning, and for [Chapter 39]({% link chapters/39_analysis.md %}). [Lab 8]({% link labs/lab08_submit.md %}) runs the checks on the first chip and prepares the submission.
+The openEBL runs accept designs through GitHub: a designer adds a GDS file to the run's repository by pull request, automated checks run DRC and the design-for-test rules on it, and the merged designs are combined and fabricated. The chips are measured on an automated probe station and the data come back through a link in the same repository {% include cite.html keys="openebl" %}. The open designs and data of past runs are a rich source for learning, and for [Chapter 40]({% link chapters/40_analysis.md %}). [Lab 8]({% link labs/lab08_submit.md %}) runs the checks on the first chip and prepares the submission.
 
 <div class="tbox tbox-specnote" markdown="1">
 <div class="tbox-title">Your first chip</div>
@@ -129,7 +129,7 @@ Draw the chip in KLayout with SiEPIC-Tools (or generate it with gdsfactory and u
 <div class="tbox tbox-takeaways" markdown="1">
 <div class="tbox-title">Key takeaways</div>
 
-- Flow: concept → component simulation → compact models → circuit simulation → layout → verification → tape-out → test → back to the models; Chapters 31–39 take each stage in depth.
+- Flow: concept → component simulation → compact models → circuit simulation → layout → verification → tape-out → test → back to the models; Chapters 31–40 take each stage in depth.
 - A PDK holds the layers, validated cells, compact models, rules and layer stack; open PDKs (SiEPIC EBeam, CORNERSTONE, Luxtelligence) make public designs possible.
 - KLayout with SiEPIC-Tools for interactive layout; gdsfactory for layout as code, which can be versioned, swept and rerun.
 - Mode solvers, EME and FDTD trade speed for generality; circuits are simulated from S-matrix compact models and a netlist (SAX, SiEPIC-Tools).

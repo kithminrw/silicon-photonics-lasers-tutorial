@@ -7,7 +7,6 @@ ch37_litho     lithography and etch as a strip of cross-sections (schematic)
 ch37_opc       blur of a projected image: drawn layout, printed shape, and optical proximity correction (simple model)
 ch37_etch      full, rib and shallow etch to scale
 ch37_stack     front-end and back-end stack of an active SOI process (to scale; back-end thicknesses illustrative)
-ch37_sens      resonance shift over the width-thickness plane; sensitivity against width (femwell, Chapter 6 sweep), slab limit for thickness
 """
 import os, sys, json
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
@@ -385,83 +384,7 @@ def fig_stack():
     save(fig, "ch37_stack")
 
 
-# ------------------------------------------------------------------ Figure 37.6 (sensitivity)
-def n_si(l):        # silicon, wavelength in um (same Sellmeier as femwell_modes.py)
-    l1 = 1.1071
-    return np.sqrt(11.6858 + 0.939816 / l ** 2 + 0.00810461 * l1 ** 2 / (l ** 2 - l1 ** 2))
-
-
-def n_sio2(l):      # silica (Malitson), as in femwell_modes.py
-    return np.sqrt(1 + 0.6961663 * l ** 2 / (l ** 2 - 0.0684043 ** 2) + 0.4079426 * l ** 2 / (l ** 2 - 0.1162414 ** 2)
-                   + 0.8974794 * l ** 2 / (l ** 2 - 9.896161 ** 2))
-
-
-def slab_te0(t_um, lam_um):
-    """TE0 effective index of a symmetric Si slab in SiO2 (bisection on the even-mode equation, first branch)."""
-    n1, n2, k0 = n_si(lam_um), n_sio2(lam_um), 2 * np.pi / lam_um
-    f = lambda n: np.tan(k0 * np.sqrt(n1 ** 2 - n ** 2) * t_um / 2) - np.sqrt(n ** 2 - n2 ** 2) / np.sqrt(n1 ** 2 - n ** 2)
-    lo = max(n2, np.sqrt(max(n1 ** 2 - (np.pi / (k0 * t_um)) ** 2, n2 ** 2))) + 1e-9
-    hi = n1 - 1e-9
-    for _ in range(200):
-        m = (lo + hi) / 2
-        if f(m) > 0: lo = m          # f falls from +inf to -inf as n rises
-        else: hi = m
-    return (lo + hi) / 2
-
-
-def fig_sens():
-    LAM, NG = 1550.0, 4.18
-    DW, DT = 0.6, 1.4                        # nm/nm, the chapter's rounded values (Chapter 6 femwell numbers)
-    print(f"check: 1550 x 1.6e-3 / 4.18 = {LAM*1.6e-3/NG:.3f} nm/nm (width); 1550 x 3.7e-3 / 4.18 = {LAM*3.7e-3/NG:.3f} (thickness)")
-    print(f"worked example: 1.4 x 6 + 0.6 x 6 = {DT*6 + DW*6:.1f} nm; random 1.5 nm width -> +-{DW*1.5:.1f} nm; channel spacing 1549.32 - 1546.12 = {1549.32-1546.12:.2f} nm")
-    s6 = json.load(open(os.path.join(HERE, "ch06_sweep.json")))          # femwell: Chapter 6 width sweep at 220 nm
-    w6 = np.array(s6["widths"]) * 1000; n6 = np.array([r[0][0] for r in s6["neff1550"]]); g6 = np.array(s6["ng_te1550"])
-    sel = w6 >= 400
-    dn6 = np.gradient(n6, w6)
-    sw = LAM * dn6 / g6                                                  # nm of shift per nm of width
-    # wide-waveguide limit of the thickness sensitivity: the 220 nm slab (NumPy model)
-    n0 = slab_te0(0.22, 1.55); dndt = (slab_te0(0.225, 1.55) - slab_te0(0.215, 1.55)) / 10.0
-    ngs = n0 - 1.55 * (slab_te0(0.22, 1.56) - slab_te0(0.22, 1.54)) / 0.02
-    st_slab = LAM * dndt / ngs
-    print(f"slab 220 nm: n_eff {n0:.3f}, n_g {ngs:.2f}, dn/dt {dndt:.2e} per nm -> {st_slab:.2f} nm per nm of thickness")
-    for i in np.where(sel)[0]:
-        print(f"  W {w6[i]:5.0f} nm: n_g {g6[i]:.3f}, dn/dW {dn6[i]:.2e} -> {sw[i]:.3f} nm per nm of width")
-
-    fig = plt.figure(figsize=(6.3, 2.75))
-    ax = fig.add_axes([0.08, 0.15, 0.38, 0.75])
-    g = np.linspace(-8, 8, 321); X, Y = np.meshgrid(g, g)
-    Z = DW * X + DT * Y
-    m = ax.pcolormesh(X, Y, Z, cmap=SIGNED_CMAP, vmin=-16, vmax=16, shading="auto", rasterized=True)   # red = red shift
-    cs = ax.contour(X, Y, Z, levels=[-9.6, -6.4, -3.2, 3.2, 6.4, 9.6], colors=INK, linewidths=0.5, linestyles="solid")
-    ax.contour(X, Y, Z, levels=[0], colors=INK, linewidths=0.9)
-    ax.clabel(cs, fmt=lambda v: f"{v:+.1f}", fontsize=6.2, inline_spacing=2)
-    ax.plot([6], [6], "o", ms=5, mfc="white", mec=INK, mew=1.0)
-    ax.annotate(f"+{DT*6 + DW*6:.0f} nm", xy=(6, 6), xytext=(1.6, 7.0), fontsize=7, color=INK,
-                arrowprops=dict(arrowstyle="-", color=INK, lw=0.6))
-    ax.add_patch(Ellipse((0, 0), 2 * 1.5, 0.35, fc="none", ec=INK, lw=0.8, ls=(0, (2, 1.5))))
-    ax.annotate("random width, σ = 1.5 nm", xy=(-1.5, 0.1), xytext=(-7.6, 1.6), fontsize=6.3, color=INK,
-                bbox=dict(boxstyle="square,pad=0.1", fc="white", ec="none", alpha=0.8),
-                arrowprops=dict(arrowstyle="-", color=INK, lw=0.6))
-    ax.set_xlim(-8, 8); ax.set_ylim(-8, 8); ax.set_aspect("equal"); ax.grid(False)
-    ax.set_xticks([-8, -4, 0, 4, 8]); ax.set_yticks([-8, -4, 0, 4, 8])
-    finish(ax, xlabel="width error ΔW (nm)", ylabel="thickness error Δt (nm)")
-    cb = fig.colorbar(m, ax=ax, fraction=0.05, pad=0.03); cb.set_label("resonance shift (nm)", fontsize=7.5)
-    cb.ax.tick_params(labelsize=7)
-    tag(ax, "a")
-    ax2 = fig.add_axes([0.64, 0.15, 0.34, 0.75])
-    ax2.plot(w6[sel], sw[sel], color=C2, marker="s", ms=3.5, label="per nm of width")
-    ax2.plot([500], [LAM * 3.7e-3 / NG], "o", ms=5, color=C1, label="per nm of thickness")
-    ax2.axhline(st_slab, color=C1, lw=0.9, ls="--")
-    ax2.text(1000, st_slab + 0.05, "thickness: wide-guide (slab) limit", fontsize=6.4, color=C1, ha="right", va="bottom")
-    ax2.set_xlim(380, 1020); ax2.set_ylim(0, 1.75)
-    finish(ax2, xlabel="waveguide width (nm)", ylabel="resonance shift (nm per nm)")
-    ax2.legend(loc="center right", fontsize=6.6, bbox_to_anchor=(1.0, 0.55))
-    tag(ax2, "b")
-    save(fig, "ch37_sens")
-
-
-
 if __name__ == "__main__":
-    which = sys.argv[1:] or ["soi", "litho", "opc", "etch", "stack", "sens"]
+    which = sys.argv[1:] or ["soi", "litho", "opc", "etch", "stack"]
     for k in which:
         globals()["fig_" + k]()

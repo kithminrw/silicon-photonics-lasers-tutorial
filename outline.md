@@ -328,25 +328,31 @@ How photonic chips are made and measured: fabrication and its variations, test s
 
 ### [37. Fabrication]({% link chapters/37_fab.md %})
 
-*How do nanometre variations turn into nanometre wavelength shifts?*
+*Which process step sets which dimension of a device, and how well can it be held?*
 
-37.1 SOI wafers · 37.2 Lithography · 37.3 Etching and cladding · 37.4 Doping, metals and germanium · 37.5 Other platforms · 37.6 Process variation · 37.7 Design for manufacturing · 37.8 Access
+37.1 SOI wafers · 37.2 Lithography · 37.3 Etching and cladding · 37.4 Doping, metals and germanium · 37.5 Other platforms · 37.6 Access
+
+### [38. Fabrication Variation]({% link chapters/38_variation.md %})
+
+*Which variations must a design survive, and which can it be made blind to?*
+
+38.1 Where variation comes from · 38.2 Scales and correlations · 38.3 How devices feel it · 38.4 Mismatch: devices side by side · 38.5 Measuring the variation · 38.6 Designing for variation
 
 Demos: Wafer-map Monte Carlo
 
-### [38. Testing Photonic Chips]({% link chapters/38_testing.md %})
+### [39. Testing Photonic Chips]({% link chapters/39_testing.md %})
 
 *How do you trust a measured spectrum?*
 
-38.1 The passive test setup · 38.2 Automated testing and design for test · 38.3 Calibration and de-embedding · 38.4 Testing active devices · 38.5 Testing lasers · 38.6 High-speed testing · 38.7 Wafer-scale testing · 38.8 Testing edge couplers: lensed fibre arrays
+39.1 The passive test setup · 39.2 Automated testing and design for test · 39.3 Calibration and de-embedding · 39.4 Testing active devices · 39.5 Testing lasers · 39.6 High-speed testing · 39.7 Wafer-scale testing · 39.8 Testing edge couplers: lensed fibre arrays
 
 Demos: Virtual test bench
 
-### [39. Data Analysis]({% link chapters/39_analysis.md %})
+### [40. Data Analysis]({% link chapters/40_analysis.md %})
 
 *How do you extract physical parameters, with error bars, from measured spectra?*
 
-39.1 Data formats and open datasets · 39.2 Calibrating out the grating couplers · 39.3 Propagation loss by cutback · 39.4 Group index from interferometers and rings · 39.5 Fitting ring resonances · 39.6 Bragg-grating parameters · 39.7 Statistics across a wafer · 39.8 Back to compact models
+40.1 Data formats and open datasets · 40.2 Calibrating out the grating couplers · 40.3 Propagation loss by cutback · 40.4 Group index from interferometers and rings · 40.5 Fitting ring resonances · 40.6 Bragg-grating parameters · 40.7 Statistics across a wafer · 40.8 Back to compact models
 
 Demos: Ring-fit playground
 
@@ -354,19 +360,19 @@ Demos: Ring-fit playground
 
 Everything together: optical links and transceivers, and the sensing, LiDAR, quantum and computing systems built from the same blocks.
 
-### [40. Optical Links and Transceivers]({% link chapters/40_links.md %})
+### [41. Optical Links and Transceivers]({% link chapters/41_links.md %})
 
 *Does the reference link close, and what does each block contribute?*
 
-40.1 Link architectures · 40.2 Power budget and penalties · 40.3 WDM transceivers · 40.4 Coherent transceivers · 40.5 Energy per bit · 40.6 Co-packaged optics · 40.7 The reference link, block by block · 40.8 NRZ or PAM4 · 40.9 Drivers and equalisation · 40.10 Clocking, jitter and the timing budget · 40.11 Optimising for energy
+41.1 Link architectures · 41.2 Power budget and penalties · 41.3 WDM transceivers · 41.4 Coherent transceivers · 41.5 Energy per bit · 41.6 Co-packaged optics · 41.7 The reference link, block by block · 41.8 NRZ or PAM4 · 41.9 Drivers and equalisation · 41.10 Clocking, jitter and the timing budget · 41.11 Optimising for energy
 
 Demos: Link budget · Coherent transmission
 
-### [41. Beyond Datacom: Sensing, LiDAR, Quantum and Computing]({% link chapters/41_apps.md %})
+### [42. Beyond Datacom: Sensing, LiDAR, Quantum and Computing]({% link chapters/42_apps.md %})
 
 *What changes when the chip is a sensor, a beam steerer or a processor instead of a transceiver?*
 
-41.1 Biosensing with evanescent fields · 41.2 LiDAR and optical phased arrays · 41.3 Quantum photonics · 41.4 Photonic computing · 41.5 Microwave photonics and frequency combs · 41.6 On-chip spectrometers · 41.7 Optical gyroscopes · 41.8 Visible and mid-infrared photonics
+42.1 Biosensing with evanescent fields · 42.2 LiDAR and optical phased arrays · 42.3 Quantum photonics · 42.4 Photonic computing · 42.5 Microwave photonics and frequency combs · 42.6 On-chip spectrometers · 42.7 Optical gyroscopes · 42.8 Visible and mid-infrared photonics
 
 Demos: Ring biosensor · Optical phased array · Programmable MZI mesh
 
