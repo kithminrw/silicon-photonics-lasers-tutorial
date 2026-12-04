@@ -50,12 +50,12 @@ description: A full-screen 2D and 3D FDTD playground for integrated photonics th
       <button type="button" role="tab" id="pg-t-fdtd" aria-controls="pg-p-fdtd" aria-selected="true">2D FDTD</button>
       <button type="button" role="tab" id="pg-t-3d" aria-controls="pg-p-3d" aria-selected="false" tabindex="-1">3D FDTD</button>
       <button type="button" role="tab" id="pg-t-sweep" aria-controls="pg-p-sweep" aria-selected="false" tabindex="-1">Sweep</button>
+      <button type="button" role="tab" id="pg-t-xsec" aria-controls="pg-p-xsec" aria-selected="false" tabindex="-1">Mode solver</button>
+      <button type="button" role="tab" id="pg-t-py" aria-controls="pg-p-py" aria-selected="false" tabindex="-1">Python</button>
       <button type="button" role="tab" id="pg-t-inv" aria-controls="pg-p-inv" aria-selected="false" tabindex="-1">Inverse design</button>
       <button type="button" role="tab" id="pg-t-act" aria-controls="pg-p-act" aria-selected="false" tabindex="-1">Active devices</button>
       <button type="button" role="tab" id="pg-t-circ" aria-controls="pg-p-circ" aria-selected="false" tabindex="-1">Circuits</button>
       <button type="button" role="tab" id="pg-t-lay" aria-controls="pg-p-lay" aria-selected="false" tabindex="-1">Layout</button>
-      <button type="button" role="tab" id="pg-t-xsec" aria-controls="pg-p-xsec" aria-selected="false" tabindex="-1">Mode solver</button>
-      <button type="button" role="tab" id="pg-t-py" aria-controls="pg-p-py" aria-selected="false" tabindex="-1">Python</button>
     </div>
     <div class="pg-panel" id="pg-p-fdtd" role="tabpanel" aria-labelledby="pg-t-fdtd">
     <div class="pg-viewbar">
@@ -309,7 +309,7 @@ description: A full-screen 2D and 3D FDTD playground for integrated photonics th
     </div>
 
     <div class="pg-panel pg-scroll" id="pg-p-lay" role="tabpanel" aria-labelledby="pg-t-lay" hidden>
-      <p class="pg-note">The circuit of the Circuits tab drawn as a chip, as <a href="../part-8/ch35/">Chapter 35</a> draws one: every part a cell on the SiEPIC EBeam layers (silicon on 1/0, heaters on 11/0, routing metal on 12/0, each cell’s outline on 68/0 and its pins on 1/10), every ring found in the netlist drawn as a racetrack whose length is the circuit’s loop, and every waveguide part drawn as a route of Euler bends between the ports it joins, lengthened by a meander to the netlist’s length. Where two arms run between the same parts, one is lengthened so that the drawn difference is the circuit’s. Then the checks of <a href="../part-8/ch36/">Chapter 36</a>: the design rules, and the layout against the schematic. Drag a cell to move it (its routes follow, unless you untick that), R turns it, M mirrors it, the arrow keys nudge it by 50 nm; scroll to zoom, drag the background to pan.</p>
+      <p class="pg-note">The circuit of the Circuits tab drawn as a chip, as <a href="../part-8/ch35/">Chapter 35</a> draws one: every part a cell on the SiEPIC EBeam layers (silicon on 1/0, heaters on 11/0, routing metal on 12/0, each cell’s outline on 68/0 and its pins on 1/10), every ring found in the netlist drawn as a racetrack whose length is the circuit’s loop, and every waveguide part drawn as a route of Euler bends between the ports it joins, lengthened by a meander to the netlist’s length. Where two arms run between the same parts, one is lengthened so that the drawn difference is the circuit’s. Then the checks of <a href="../part-8/ch36/">Chapter 36</a>: the design rules, and the layout against the schematic. Drag a cell to move it (its routes follow, unless you untick that), R turns it, M mirrors it, the arrow keys nudge it by 50 nm; scroll to zoom, drag the background to pan. Beside the drawing, the layer list shows or hides each layer, and the cross-section shows the chip along the line X–X′: press Draw X–X′ (or X on the drawing) and drag across it.</p>
       <div class="pg-ctl">
         <div class="pg-btnrow"><button type="button" id="pg-ly-build" class="pg-btn pg-primary">Draw from the circuit</button><button type="button" id="pg-ly-compact" class="pg-btn" title="Place the parts as close as the waveguides' lengths allow">Compact</button><button type="button" id="pg-ly-gds" class="pg-btn">GDS</button><button type="button" id="pg-ly-png" class="pg-btn">PNG</button><button type="button" id="pg-ly-fit" class="pg-btn">Fit</button></div>
         <label class="pg-ed-f pg-ly-follow"><input type="checkbox" id="pg-ly-follow" checked> routes follow a moved cell</label>
@@ -326,9 +326,19 @@ description: A full-screen 2D and 3D FDTD playground for integrated photonics th
       </div>
       <p class="pg-status" id="pg-ly-status" aria-live="polite"></p>
       <section class="pg-card"><div class="pg-card-h"><h3>Layout</h3></div>
-        <div class="pg-scope pg-scope-l" id="pg-ly-wrap"><canvas id="pg-ly-cv" tabindex="0" role="img" aria-label="Layout of the circuit" style="touch-action: none"></canvas><div class="pg-tip" id="pg-ly-tip" hidden></div></div>
-        <ul class="pg-legend pg-ly-legend" id="pg-ly-legend" aria-label="Layers: press one to show or hide it"></ul>
-        <div class="pg-ed-props" id="pg-ly-sel"></div></section>
+        <div class="pg-ly-body">
+          <div class="pg-ly-main">
+            <div class="pg-scope pg-scope-l" id="pg-ly-wrap"><canvas id="pg-ly-cv" tabindex="0" role="img" aria-label="Layout of the circuit" style="touch-action: none"></canvas><div class="pg-tip" id="pg-ly-tip" hidden></div></div>
+            <div class="pg-ed-props" id="pg-ly-sel"></div>
+          </div>
+          <aside class="pg-ly-side" aria-label="Layers and cross-section">
+            <div class="pg-card-h"><h4>Layers</h4><button type="button" class="pg-btn pg-small-btn" id="pg-ly-all">show all</button></div>
+            <ul class="pg-ly-layers" id="pg-ly-legend" aria-label="Layers: press one to show or hide it"></ul>
+            <div class="pg-card-h"><h4>Cross-section X–X′</h4><div class="pg-btnrow"><button type="button" class="pg-btn pg-small-btn" id="pg-ly-cut" aria-pressed="false" title="Then drag across the layout (or press X on it); Shift keeps the line straight">Draw X–X′</button><button type="button" class="pg-btn pg-small-btn" id="pg-ly-xpng" title="Save the cross-section as a PNG">PNG</button></div></div>
+            <div class="pg-ly-xswrap" id="pg-ly-xswrap"><canvas id="pg-ly-xs" role="img" aria-label="Cross-section along the line X–X′" style="touch-action: none"></canvas><div class="pg-tip" id="pg-ly-xtip" hidden></div></div>
+            <p class="pg-note" id="pg-ly-xsnote"></p>
+          </aside>
+        </div></section>
       <div class="pg-grid2">
         <section class="pg-card"><h3>Design rules (DRC)</h3>
           <table class="pg-table pg-ly-table" id="pg-ly-drc"><caption class="pg-vh">Design-rule markers</caption><tbody></tbody></table>

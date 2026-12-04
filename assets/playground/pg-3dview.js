@@ -178,7 +178,7 @@ export class View3D {
     const loop = (pts, col, op) => { const g = new T.BufferGeometry().setFromPoints(pts.map(p => new T.Vector3(...p))); const l = new T.LineLoop(g, new T.LineBasicMaterial({ color: col, transparent: true, opacity: op, depthWrite: false })); l.renderOrder = 9; G.add(l); return l; };
     const quad = (pts, col, op) => { const g = new T.BufferGeometry(); g.setAttribute('position', new T.BufferAttribute(new Float32Array([...pts[0], ...pts[1], ...pts[2], ...pts[0], ...pts[2], ...pts[3]]), 3));
       const me = new T.Mesh(g, new T.MeshBasicMaterial({ color: col, transparent: true, opacity: op, depthWrite: false, side: T.DoubleSide })); me.renderOrder = 5; G.add(me); };
-    this.labels = [];
+    this.labels = []; this.lab.replaceChildren();   // the last device's labels go with it
     if (m.src) {
       const r = rect(m.src); quad(r, COL.src, 0.16); loop(r, COL.src, 0.95);
       const ctr = new T.Vector3((r[0][0] + r[2][0]) / 2, (r[0][1] + r[2][1]) / 2, t / 2), dir = m.src.normal === 'y' ? new T.Vector3(0, m.src.dir === '-' ? -1 : 1, 0) : new T.Vector3(m.src.dir === '-' ? -1 : 1, 0, 0);

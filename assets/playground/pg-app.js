@@ -501,7 +501,7 @@ function changed() {
 }
 
 // ---------------------------------------------------------------- tabs: FDTD, 3D, Sweep, Mode solver, Python
-const TABS = ['fdtd', '3d', 'sweep', 'inv', 'act', 'circ', 'lay', 'xsec', 'py'];
+const TABS = ['fdtd', '3d', 'sweep', 'xsec', 'py', 'inv', 'act', 'circ', 'lay'];
 function currentTab() { const t = document.querySelector('.pg-tabs [aria-selected="true"]'); return t ? t.id.slice(5) : 'fdtd'; }
 function selectTab(id, focus) {
   TABS.forEach(t => { const b = $('pg-t-' + t), on = t === id; b.setAttribute('aria-selected', on ? 'true' : 'false'); b.tabIndex = on ? 0 : -1; $('pg-p-' + t).hidden = !on; });
@@ -836,6 +836,24 @@ async function init() {
     panels[k] = !panels[k]; applyPanels(); try { localStorage.setItem('oph-panels', JSON.stringify(panels)); } catch (e) { /* private mode */ }
   }));
   applyPanels();
+  // the side columns' cards fold up under their headings: what a run needs starts open (the device, its materials,
+  // the simulation settings, the spectrum, the table at λ0 and the grid checks), the rest folded; choices are kept
+  const FOLD_OPEN = new Set(['device', 'materials', 'simulation', 'spectrum', 'at', 'gridandchecks']);
+  let folds = {}; try { folds = JSON.parse(localStorage.getItem('oph-folds') || '{}'); } catch (e) { /* private mode */ }
+  document.querySelectorAll('.pg-side.pg-controls > section.pg-card, .pg-side.pg-results > section.pg-card').forEach(sec => {
+    const head = sec.querySelector(':scope > h3, :scope > .pg-card-h'), h3 = head && (head.tagName === 'H3' ? head : head.querySelector('h3'));
+    if (!h3) return;
+    const key = h3.textContent.toLowerCase().replace(/[^a-z]+/g, '').slice(0, 24) || 'card';
+    const b = document.createElement('button'), ic = document.createElement('span');
+    b.type = 'button'; b.className = 'pg-fold'; ic.className = 'pg-fold-ic'; ic.setAttribute('aria-hidden', 'true');
+    b.appendChild(ic); while (h3.firstChild) b.appendChild(h3.firstChild); h3.appendChild(b); head.classList.add('pg-card-top');
+    const set = open => { sec.classList.toggle('pg-folded', !open); b.setAttribute('aria-expanded', open ? 'true' : 'false'); };
+    set(key in folds ? !!folds[key] : FOLD_OPEN.has(key));
+    b.addEventListener('click', () => {
+      const open = sec.classList.contains('pg-folded'); set(open); folds[key] = open;
+      try { localStorage.setItem('oph-folds', JSON.stringify(folds)); } catch (e) { /* private mode */ }
+    });
+  });
   wireZoom();
   $('pg-reset').addEventListener('click', () => { clearTimeout(pending); rebuild(false); });
   $('pg-share').addEventListener('click', copyLink);
@@ -868,7 +886,7 @@ async function init() {
     ev.preventDefault(); drawSpec();
   });
   const ro = new ResizeObserver(() => { const t = currentTab(); if (t === 'fdtd') draw(); drawSpec(); drawMode(); if (t === 'sweep') drawSweep(); if (t === 'xsec') redrawPy(); });
-  [$('pg-wrap'), $('pg-chart'), $('pg-sw-line'), $('pg-xs-field')].forEach(el => ro.observe(el));
+  [$('pg-wrap'), $('pg-chart'), $('pg-sw-line'), $('pg-xs-field'), document.querySelector('.pg-chart.pg-mode')].forEach(el => el && ro.observe(el));
   document.addEventListener('keydown', ev => { if (ev.key === ' ' && ev.target === document.body) { ev.preventDefault(); if (running) pause(); else start(); } });
   await rebuild(!RM);
 }

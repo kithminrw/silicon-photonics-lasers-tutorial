@@ -10,6 +10,8 @@ const $ = id => document.getElementById(id);
 const css = name => getComputedStyle(document.documentElement).getPropertyValue(name).trim();
 let ctx = null, LAY = null, lastKey = '', lastBare = '', scale = null, VW = null, sel = null, drag = null, pan = null, hover = null, mark = null, rafQ = false;
 const hidden = new Set(['pinrec']);
+// the cut X–X′ (two points on the chip, µm): until one is drawn, a vertical line through the middle of the layout
+let cut = null, cutAuto = true, cutMode = false, cutDrag = false, xsHover = null;
 
 function num(id, d) { const v = parseFloat($(id).value); return isFinite(v) ? v : d; }
 function readOpts() {
@@ -32,6 +34,7 @@ function build(how) {
   catch (e) { LAY = null; $('pg-ly-status').textContent = 'The layout could not be drawn: ' + e.message; draw(); return; }
   lastKey = JSON.stringify({ c: net.comps, w: net.wires, o });
   if (fresh || !VW) fitView();
+  if (cutAuto || !cut) defaultCut();
   draw(); report();
 }
 function stale() { const net = currentNet(); return JSON.stringify({ c: net.comps, w: net.wires, o: readOpts() }) !== lastKey; }
@@ -80,6 +83,16 @@ function draw() {
   // DRC and LVS markers
   const marks = LAY.drc.concat(LAY.lvs.openPins, LAY.lvs.widthBad, LAY.lvs.overlaps);
   marks.forEach(m => { const x = X(m.x), y = Y(m.y); g.strokeStyle = '#ff5f5f'; g.lineWidth = 2; g.beginPath(); g.arc(x, y, m === mark ? 12 : 8, 0, 2 * Math.PI); g.stroke(); g.lineWidth = 1; });
+  // the cut X–X′, and where the cross-section's pointer is along it
+  if (cut) {
+    const a = [X(cut.a[0]), Y(cut.a[1])], b = [X(cut.b[0]), Y(cut.b[1])], amb = '#f0b84a';
+    g.strokeStyle = amb; g.lineWidth = 1.5; g.setLineDash([7, 4]); g.beginPath(); g.moveTo(...a); g.lineTo(...b); g.stroke(); g.setLineDash([]); g.lineWidth = 1;
+    const ux = b[0] - a[0], uy = b[1] - a[1], ul = Math.hypot(ux, uy) || 1, ox = -uy / ul * 10, oy = ux / ul * 10;
+    g.fillStyle = amb; g.font = 'bold 12px "IBM Plex Mono", monospace'; g.textAlign = 'center'; g.textBaseline = 'middle';
+    g.fillText('X', a[0] - ux / ul * 10 + ox * 0.4, a[1] - uy / ul * 10 + oy * 0.4); g.fillText('X′', b[0] + ux / ul * 12 + ox * 0.4, b[1] + uy / ul * 12 + oy * 0.4);
+    g.font = '11px "IBM Plex Mono", monospace';
+    if (xsHover != null) { const t = xsHover / cutLen(); g.beginPath(); g.arc(a[0] + ux * t, a[1] + uy * t, 4.5, 0, 2 * Math.PI); g.fill(); }
+  }
   // a scale bar
   const target = 100 / VW.s, mag = Math.pow(10, Math.floor(Math.log10(target))), bar = [1, 2, 5, 10].map(k => k * mag).find(v => v >= target * 0.6) || mag;
   g.fillStyle = ink; g.fillRect(14, h - 18, bar * VW.s, 2); g.textAlign = 'left'; g.textBaseline = 'bottom'; g.fillText((bar >= 1 ? +bar.toPrecision(3) + ' µm' : (bar * 1000).toFixed(0) + ' nm'), 14, h - 22);
@@ -91,7 +104,106 @@ function draw() {
     tip.hidden = false; tip.style.left = Math.max(0, Math.min(w - 300, hover[0] + 12)) + 'px'; tip.style.top = Math.max(0, hover[1] - 28) + 'px';
   } else tip.hidden = true;
   cv.setAttribute('aria-label', 'Layout of the circuit: ' + LAY.items.length + ' cells, ' + LAY.routes.length + ' routes; ' + LAY.drc.length + ' design-rule markers. The tables below list the checks.');
+  drawXs();
 }
+
+// ---------------------------------------------------------------- the cross-section along X–X′
+// The stack it draws: the book's 220 nm silicon on 2 µm of buried oxide (Chapter 37) with oxide over it, the heater
+// metal 1.68 µm above the silicon as in Chapter 18's heaters, the routing metal on the oxide (over the heater where they
+// overlap), implants in the silicon, germanium on it and bonded III–V above it at typical heights. Illustrative only:
+// a foundry's stack has its own numbers.
+const STACK = { box: 2, si: 0.22, clad: 1.9, heater: 0.2, metal: 0.5, ge: [0.22, 0.72], iii: [0.32, 1.82] };
+const cutLen = () => cut ? Math.hypot(cut.b[0] - cut.a[0], cut.b[1] - cut.a[1]) : 0;
+function defaultCut() {
+  if (!LAY) { cut = null; return; }
+  const b = LAY.bbox, x = Math.round((b[0] + b[2]) / 2 * 20) / 20, m = 0.1 * (b[3] - b[1]) + 2;
+  cut = { a: [x, b[1] - m], b: [x, b[3] + m] }; cutAuto = true;
+}
+// where segment A→B crosses a polygon's edges, as fractions along it; and whether a point is inside (even–odd)
+function crossings(pts, A, B, out) {
+  const dx = B[0] - A[0], dy = B[1] - A[1];
+  for (let i = 0; i < pts.length; i++) {
+    const p = pts[i], q = pts[(i + 1) % pts.length], ex = q[0] - p[0], ey = q[1] - p[1], den = dx * ey - dy * ex;
+    if (Math.abs(den) < 1e-12) continue;
+    const t = ((p[0] - A[0]) * ey - (p[1] - A[1]) * ex) / den, u = ((p[0] - A[0]) * dy - (p[1] - A[1]) * dx) / den;
+    if (t > 0 && t < 1 && u >= 0 && u < 1) out.push(t);
+  }
+  return out;
+}
+function inside(pts, x, y) { let c = false; for (let i = 0, j = pts.length - 1; i < pts.length; j = i++) { const a = pts[i], b = pts[j]; if ((a[1] > y) !== (b[1] > y) && x < (b[0] - a[0]) * (y - a[1]) / (b[1] - a[1]) + a[0]) c = !c; } return c; }
+function merge(iv) { iv.sort((p, q) => p[0] - q[0]); const out = []; iv.forEach(v => { const l = out[out.length - 1]; if (l && v[0] <= l[1] + 1e-6) l[1] = Math.max(l[1], v[1]); else out.push(v.slice()); }); return out; }
+// the stretches of the cut (µm from X) that lie on a layer
+function spans(layer) {
+  const A = cut.a, B = cut.b, Lc = cutLen(), iv = [];
+  LAY.shapes.forEach(s => {
+    if (s.layer !== layer) return;
+    const ts = crossings(s.pts, A, B, s.hole ? crossings(s.hole, A, B, []) : []).sort((p, q) => p - q);
+    let start = inside(s.pts, A[0], A[1]) !== (s.hole ? inside(s.hole, A[0], A[1]) : false) ? 0 : null;
+    ts.forEach(t => { if (start == null) start = t; else { iv.push([start * Lc, t * Lc]); start = null; } });
+    if (start != null) iv.push([start * Lc, Lc]);
+  });
+  return merge(iv);
+}
+function clip(iv, by) { const out = []; iv.forEach(([a, b]) => by.forEach(([c, d]) => { const lo = Math.max(a, c), hi = Math.min(b, d); if (hi > lo) out.push([lo, hi]); })); return out; }
+function minus(iv, by) { let cur = iv.map(v => v.slice()); by.forEach(([c, d]) => { const nx = []; cur.forEach(([a, b]) => { if (d <= a || c >= b) nx.push([a, b]); else { if (c > a) nx.push([a, c]); if (d < b) nx.push([d, b]); } }); cur = nx; }); return cur; }
+let XS = null;   // what the last cross-section drew, for its read-out
+function drawXs() {
+  const cv = $('pg-ly-xs'); if (!cv || $('pg-p-lay').hidden) return;
+  const { g, w, h } = fit(cv); g.clearRect(0, 0, w, h);
+  const dim = 'rgba(170, 200, 235, 0.75)', ink = 'rgba(225, 234, 246, 0.95)', note = $('pg-ly-xsnote');
+  g.font = '11px "IBM Plex Mono", monospace';
+  if (!LAY || !cut || cutLen() < 0.05) { g.fillStyle = dim; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText('Draw X–X′ across the layout', w / 2, h / 2); note.textContent = ''; XS = null; return; }
+  const Lc = cutLen(), m = { l: 36, r: 12, t: 18, b: 30 }, z0 = -STACK.box - 0.45, z1 = STACK.clad + STACK.heater + STACK.metal + 0.35;
+  const X = s => m.l + s / Lc * (w - m.l - m.r), Z = z => m.t + (z1 - z) / (z1 - z0) * (h - m.t - m.b);
+  const band = (s0, s1, za, zb, col, al) => { g.globalAlpha = al; g.fillStyle = col; g.fillRect(X(s0), Z(zb), Math.max(1, X(s1) - X(s0)), Z(za) - Z(zb)); g.globalAlpha = 1; };
+  const S = {}; ['si', 'pdop', 'ndop', 'ge', 'iii', 'heater', 'metal'].forEach(k => { S[k] = hidden.has(k) ? [] : spans(k); });
+  const si = spans('si');   // implants and germanium sit in and on the silicon whether or not it is shown
+  // substrate, buried oxide, oxide over the silicon
+  band(0, Lc, z0, -STACK.box, '#6b7380', 0.6);
+  band(0, Lc, -STACK.box, STACK.clad, '#9fc3ea', 0.14);
+  g.fillStyle = 'rgba(170, 200, 235, 0.55)'; g.font = '10px "IBM Plex Sans", system-ui, sans-serif'; g.textAlign = 'left'; g.textBaseline = 'middle';
+  g.fillText('oxide', m.l + 4, Z(STACK.clad * 0.62)); g.fillText('buried oxide', m.l + 4, Z(-STACK.box * 0.55)); g.fillText('silicon handle', m.l + 4, Z(-STACK.box - 0.22));
+  S.si.forEach(([a, b]) => band(a, b, 0, STACK.si, LAYERS.si.col, 0.95));
+  ['pdop', 'ndop'].forEach(k => clip(S[k], si).forEach(([a, b]) => band(a, b, 0, STACK.si, LAYERS[k].col, 0.7)));
+  clip(S.ge, si).forEach(([a, b]) => band(a, b, STACK.ge[0], STACK.ge[1], LAYERS.ge.col, 0.9));
+  S.iii.forEach(([a, b]) => band(a, b, STACK.iii[0], STACK.iii[1], LAYERS.iii.col, 0.75));
+  S.heater.forEach(([a, b]) => band(a, b, STACK.clad, STACK.clad + STACK.heater, LAYERS.heater.col, 0.95));
+  const onHeat = clip(S.metal, spans('heater'));
+  minus(S.metal, onHeat).forEach(([a, b]) => band(a, b, STACK.clad, STACK.clad + STACK.metal, LAYERS.metal.col, 0.9));
+  onHeat.forEach(([a, b]) => band(a, b, STACK.clad + STACK.heater, STACK.clad + STACK.heater + STACK.metal, LAYERS.metal.col, 0.9));
+  // the silicon's widths, where there is room to write them
+  g.fillStyle = ink; g.textAlign = 'center'; g.textBaseline = 'bottom'; g.font = '10px "IBM Plex Mono", monospace';
+  let lastX = -1e9; S.si.forEach(([a, b]) => { const xm = (X(a) + X(b)) / 2, t = (b - a).toFixed(b - a < 10 ? 2 : 1); if (xm - lastX > 34) { g.fillText(t, xm, Z(STACK.si) - 3); lastX = xm; } });
+  // axes: height on the left, distance along the cut below
+  g.font = '10px "IBM Plex Mono", monospace'; g.fillStyle = dim; g.strokeStyle = 'rgba(170, 200, 235, 0.35)'; g.textBaseline = 'middle'; g.textAlign = 'right';
+  [-2, 0, 2].forEach(z => { g.beginPath(); g.moveTo(m.l - 4, Z(z)); g.lineTo(m.l, Z(z)); g.stroke(); g.fillText(String(z), m.l - 6, Z(z)); });
+  g.save(); g.translate(10, (m.t + h - m.b) / 2); g.rotate(-Math.PI / 2); g.textAlign = 'center'; g.fillText('height (µm)', 0, 0); g.restore();
+  const tg = Lc / 4, mag = Math.pow(10, Math.floor(Math.log10(tg))), step = [1, 2, 5, 10].map(k => k * mag).find(v => v >= tg * 0.8) || mag;
+  g.textAlign = 'center'; g.textBaseline = 'top';
+  for (let s = 0; s <= Lc + 1e-9; s += step) { g.beginPath(); g.moveTo(X(s), h - m.b); g.lineTo(X(s), h - m.b + 4); g.stroke(); g.fillText(+s.toPrecision(4) + '', X(s), h - m.b + 5); }
+  g.fillText('along X–X′ (µm)', (m.l + w - m.r) / 2, h - 13);
+  g.fillStyle = '#f0b84a'; g.font = 'bold 12px "IBM Plex Mono", monospace'; g.textBaseline = 'top'; g.textAlign = 'left'; g.fillText('X', m.l, 2); g.textAlign = 'right'; g.fillText('X′', w - m.r, 2);
+  if (xsHover != null) { g.strokeStyle = '#f0b84a'; g.setLineDash([3, 3]); g.beginPath(); g.moveTo(X(xsHover), m.t); g.lineTo(X(xsHover), h - m.b); g.stroke(); g.setLineDash([]); }
+  XS = { S, si, Lc, X, m, w };
+  const f = v => v.toFixed(2);
+  note.textContent = 'From (' + f(cut.a[0]) + ', ' + f(cut.a[1]) + ') to (' + f(cut.b[0]) + ', ' + f(cut.b[1]) + ') µm, ' + Lc.toFixed(2) + ' µm long, across ' + si.length + ' silicon feature' + (si.length === 1 ? '' : 's') + '. The stack is illustrative: 220 nm silicon on 2 µm of buried oxide (Chapter 37), the heater 1.68 µm above it (Chapter 18), the routing metal on the oxide; heights are stretched against lengths.';
+  cv.setAttribute('aria-label', 'Cross-section along X–X′, ' + Lc.toFixed(1) + ' µm: ' + si.length + ' silicon feature' + (si.length === 1 ? '' : 's') + (S.heater.length ? ', heater metal' : '') + (S.metal.length ? ', routing metal' : '') + '.');
+}
+function xsPointer(ev) {
+  const tip = $('pg-ly-xtip');
+  if (ev.type === 'pointerleave' || !XS) { xsHover = null; tip.hidden = true; draw(); return; }
+  const r = $('pg-ly-xs').getBoundingClientRect(), px = ev.clientX - r.left, s = (px - XS.m.l) / (XS.w - XS.m.l - XS.m.r) * XS.Lc;
+  if (s < 0 || s > XS.Lc) { xsHover = null; tip.hidden = true; draw(); return; }
+  xsHover = s;
+  const at = iv => iv.find(([a, b]) => s >= a && s <= b), sv = at(XS.si), parts = ['s = ' + s.toFixed(2) + ' µm'];
+  if (sv) parts.push('silicon ' + (sv[1] - sv[0]).toFixed(3) + ' µm across');
+  else { const L = XS.si.filter(v => v[1] < s).pop(), R = XS.si.find(v => v[0] > s); if (L && R) parts.push('gap ' + (R[0] - L[1]).toFixed(3) + ' µm'); }
+  [['pdop', 'P implant'], ['ndop', 'N implant'], ['ge', 'Ge'], ['iii', 'III–V'], ['heater', 'heater'], ['metal', 'routing metal']].forEach(([k, n]) => { if (at(XS.S[k])) parts.push(n); });
+  tip.textContent = parts.join(' · '); tip.hidden = false;
+  tip.style.left = Math.max(0, Math.min(XS.w - 230, px + 10)) + 'px'; tip.style.top = '4px';
+  draw();
+}
+function setCutMode(on) { cutMode = on; $('pg-ly-cut').setAttribute('aria-pressed', on ? 'true' : 'false'); $('pg-ly-wrap').classList.toggle('pg-cutting', on); }
 function itemAt(x, y) { for (let k = LAY.items.length - 1; k >= 0; k--) { const b = LAY.items[k].bbox; if (b && x >= b[0] - 0.5 && x <= b[2] + 0.5 && y >= b[1] - 0.5 && y <= b[3] + 0.5) return LAY.items[k]; } return null; }
 function routeAt(x, y) { let best = null, bd = 4 / VW.s; LAY.routes.forEach(r => r.line.forEach(q => { const d = Math.hypot(q[0] - x, q[1] - y); if (d < bd) { bd = d; best = r; } })); return best; }
 
@@ -150,7 +262,14 @@ function selPanel() {
 function pointer(ev) {
   const cv = $('pg-ly-cv'), r = cv.getBoundingClientRect(), px = ev.clientX - r.left, py = ev.clientY - r.top;
   if (!LAY || !VW) return;
-  const wx = (px - VW.ox) / VW.s, wy = (VW.oy - py) / VW.s;
+  const wx = (px - VW.ox) / VW.s, wy = (VW.oy - py) / VW.s, grid = v => Math.round(v * 20) / 20;
+  // drawing the cut: press, drag, let go (Shift keeps it horizontal or vertical)
+  if (cutMode && ev.type === 'pointerdown') { cv.focus({ preventScroll: true }); cutDrag = true; cutAuto = false; cut = { a: [grid(wx), grid(wy)], b: [grid(wx), grid(wy)] }; cv.setPointerCapture(ev.pointerId); draw(); return; }
+  if (cutDrag) {
+    if (ev.type === 'pointermove') { let x = grid(wx), y = grid(wy); if (ev.shiftKey) { if (Math.abs(x - cut.a[0]) > Math.abs(y - cut.a[1])) y = cut.a[1]; else x = cut.a[0]; } cut.b = [x, y]; hover = [px, py]; draw(); }
+    else if (ev.type !== 'pointerleave') { cutDrag = false; if (cutLen() < 0.05) defaultCut(); setCutMode(false); draw(); }
+    return;
+  }
   if (ev.type === 'pointerdown') {
     cv.focus({ preventScroll: true }); mark = null;
     const it = itemAt(wx, wy);
@@ -164,6 +283,8 @@ function pointer(ev) {
   } else { drag = null; pan = null; }
 }
 function key(ev) {
+  if ((ev.key === 'x' || ev.key === 'X') && !ev.ctrlKey && !ev.metaKey && !ev.altKey) { ev.preventDefault(); setCutMode(!cutMode); return; }
+  if (ev.key === 'Escape' && cutMode) { setCutMode(false); return; }
   const it = LAY && sel && LAY.items.find(q => q.id === sel); if (!it) return;
   const step = ev.shiftKey ? 1 : 0.05, how = $('pg-ly-follow').checked ? null : 'frozen';
   const mv = { ArrowLeft: [-step, 0], ArrowRight: [step, 0], ArrowUp: [0, step], ArrowDown: [0, -step] }[ev.key];
@@ -172,11 +293,17 @@ function key(ev) {
   else if (ev.key === 'm' || ev.key === 'M') { ev.preventDefault(); turn(it.id, 0, true); }
   else if (ev.key === 'Escape') { sel = null; selPanel(); draw(); }
 }
+// the layers, each with what it is for; pressing one shows or hides it in the drawing and the cross-section
+const ABOUT = { si: 'silicon that stays; the rest is etched to the oxide', heater: 'heater metal', metal: 'routing metal and pads', pdop: 'p-type implant', ndop: 'n-type implant',
+  ge: 'germanium, for photodiodes', iii: 'bonded III–V, for gain', devrec: 'each cell’s outline, for the checks', pinrec: 'each pin, for the checks', floor: 'the chip’s outline' };
 function legend() {
   const ul = $('pg-ly-legend'); ul.textContent = '';
   ['si', 'heater', 'metal', 'pdop', 'ndop', 'ge', 'iii', 'devrec', 'pinrec', 'floor'].forEach(k => {
-    const li = document.createElement('li'), b = document.createElement('button'); b.type = 'button'; b.className = 'pg-chip pg-ly-layer'; b.setAttribute('aria-pressed', hidden.has(k) ? 'false' : 'true');
-    const sw = document.createElement('span'); sw.className = 'pg-sw'; sw.style.background = LAYERS[k].col; b.appendChild(sw); b.appendChild(document.createTextNode(LAYERS[k].name));
+    const li = document.createElement('li'), b = document.createElement('button'); b.type = 'button'; b.className = 'pg-ly-layer'; b.setAttribute('aria-pressed', hidden.has(k) ? 'false' : 'true');
+    const tick = document.createElement('span'); tick.className = 'pg-ly-tick'; tick.setAttribute('aria-hidden', 'true');
+    const sw = document.createElement('span'); sw.className = 'pg-sw'; sw.style.background = LAYERS[k].col;
+    const tx = document.createElement('span'); tx.textContent = LAYERS[k].name; const sm = document.createElement('small'); sm.textContent = ABOUT[k]; tx.appendChild(sm);
+    b.append(tick, sw, tx);
     b.addEventListener('click', () => { if (hidden.has(k)) hidden.delete(k); else hidden.add(k); b.setAttribute('aria-pressed', hidden.has(k) ? 'false' : 'true'); draw(); });
     li.appendChild(b); ul.appendChild(li);
   });
@@ -209,4 +336,11 @@ export function initLay(context) {
     VW.ox = px - (px - VW.ox) * f; VW.oy = py - (py - VW.oy) * f; VW.s *= f; draw();
   }, { passive: false });
   new ResizeObserver(() => { if (!$('pg-p-lay').hidden) draw(); }).observe($('pg-ly-wrap'));
+  // the side column: all layers back on, the cut tool, the cross-section's read-out and picture
+  $('pg-ly-all').addEventListener('click', () => { hidden.clear(); legend(); draw(); });
+  $('pg-ly-cut').addEventListener('click', () => { setCutMode(!cutMode); $('pg-ly-cv').focus({ preventScroll: true }); });
+  $('pg-ly-xpng').addEventListener('click', () => { if (LAY && cut) ctx.savePng($('pg-ly-xs'), 'cross-section-' + (circuitName() || 'circuit')); });
+  const xs = $('pg-ly-xs');
+  ['pointermove', 'pointerdown', 'pointerleave'].forEach(t => xs.addEventListener(t, xsPointer));
+  new ResizeObserver(() => { if (!$('pg-p-lay').hidden) drawXs(); }).observe($('pg-ly-xswrap'));
 }

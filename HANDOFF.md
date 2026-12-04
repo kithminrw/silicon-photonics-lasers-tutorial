@@ -201,10 +201,9 @@
 > the symbol errors); the sensitivity by attenuating until 10⁻¹² (and 2.4 × 10⁻⁴, KP4). Worked Example 21.2: −11.68 /
 > −11.57 dBm thermal / with shot and dark, KP4 −14.67, perfect extinction −15.29 (book −11.7, −11.6, −14.7, −15.3).
 > Dispersion penalty by the book's method (an α = 0 EAM between −3 and −13 dB behind 56.3 GHz, the 0.75 × Bessel):
-> 10 Gb/s reaches 1 dB at 997 ps/nm (book 994). **Open:** 50 Gb/s at 34 ps/nm gives 0.72 dB against the book's 0.47;
-> 25 Gb/s at the same B²·DL (136 ps/nm) gives 0.54 here, so the EAM's fixed pole is part of it, but the gap is not
-> explained. Worked Example 25.4's link (`dmlink`, 20 / 60 mA at 10 Gb/s, 25 km, raised-cosine edges): penalty 1.26 dB
-> at 425 ps/nm (book 1.4), extinction back to back 5.46 dB (5.1). The reference lane of Table 41.1 (`reflink`: the
+> 10 Gb/s reaches 1 dB at 997 ps/nm (book 995). 50 Gb/s at 34 ps/nm: 0.71 dB (book 0.71; fixed on 3 Dec, see below).
+> Worked Example 25.4's link (`dmlink`, 20 / 60 mA at 10 Gb/s, 25 km, raised-cosine edges): penalty 1.27 dB
+> at 425 ps/nm (book 1.35), extinction back to back 5.46 dB (5.1). The reference lane of Table 41.1 (`reflink`: the
 > Chapter 20 ring, 50 pm/V, Q_i 15 000, Q_L 8000, laser 109 pm blue, +10 dBm, 0.8 dB of other rings, two 3 dB
 > grating couplers, 2 km, 1.5 dB demux, 20 pA/√Hz): received −2.39 dBm (Table 41.1: −2.7 with a 3 dB ring), ER
 > 3.6 dB at 2 V_pp, sensitivity −9.37 dBm, margin 6.97 dB, dispersion 0.53 dB. With the Active devices tab's L-shaped
@@ -234,7 +233,7 @@
 > schematic and the eye); Inverse design puts its picture beside the controls when the panel is 820 px or wider (a
 > container query) and first otherwise; Sweep and Mode solver show what to do while empty (`data-empty`); the yield
 > card's dies run in `pg-yield-worker.js` (the engine moved to `pg-yield.js`; same dies, same numbers), with the page
-> kept for a fallback. Not done: the 50 Gb/s penalty above.
+> kept for a fallback.
 > Later still on 3 Dec, a **Layout tab** (Chapters 35–36): `pg-layout.js` is the engine (no DOM), `pg-laytab.js` the tab.
 > `buildLayout(net, opt, pos)` turns the Circuits netlist into cells on the SiEPIC EBeam layers (Si 1/0, M1_heater
 > 11/0, M2_router 12/0, DevRec 68/0, PinRec 1/10, Text 10/0, FloorPlan 99/0; P, N, Ge and III–V on generic 20/0, 21/0,
@@ -253,6 +252,35 @@
 > and share links. GDS goes through `writeGds` (cell PLAYGROUND). Checked on all 16 presets: DRC clear, rings and arm
 > ΔL as in the circuit (MZI 50, lattice 20/40, tmzi 50, MZM and switch 0). The only length LVS flags is the ECL's
 > `lp` (circuit 40 µm, drawn 90.55 µm: no route between those ports is that short with 10 µm bends), which is correct.
+> **The 50 Gb/s dispersion penalty (3 Dec).** The book said 0.47 dB for 34 ps/nm at 50 Gb/s; the playground gave 0.72.
+> Two faults in the book's `figsrc/ch25_tx.py`: the 50 Gb/s number was the 25 Gb/s run at 136 ps/nm (same B²·DL),
+> which ignores that the EAM's 56 GHz RC pole does not scale with the bit rate (and 0.47 was stale even for that run);
+> and `eye()` searched the sampling instant over one bit only, while the pole and the Bessel receiver delay the eye's
+> centre by 1.05–1.12 bits at 25–50 Gb/s, so it cut off the top of the eye (that is also why the result jumped about
+> with the samples per bit). `eye()` now searches two bits; a direct 50 Gb/s run gives 0.71 dB behind the EAM and
+> 0.48 dB for an ideal transmitter, the same at 64 to 512 samples a bit, and the playground agrees (0.710). The fix
+> moved Chapter 25's 25 Gb/s numbers: 1 dB reach 40 / 103 / 156 / 240 ps/nm (was 34 / 105 / 157 / 230), 978 ps/nm
+> scaled (982), DML 1 dB at −79 / +40 ps/nm (−56 / +34), O band 10 km at 1264.5 nm 0.44 dB (0.66), the 10 Gb/s DML
+> within 1 dB to at least −600 ps/nm (was −549); 10 Gb/s chirp-free 995 (994). Figure 25.9 redrawn. The playground's
+> penalty (`dispersionPenalty` in `pg-circuit.js`, exported) now reads the eye between samples (linear interpolation,
+> 1/32 sample) over every symbol of the periodic record. Lab 12's `eye_opening` (`labs/lab12_link.py`) had the same
+> one-bit window and now searches two bits too. Its eye peaks at sample 30 of 32 without a ring, so 0.57 dB at
+> 34 ps/nm, the reaches and Figure L12.1 are unchanged (the plotted curves agree exactly); the drop ring's delay had
+> pushed the eye past the window, so its filtering penalty is 0.65 dB, not 1.13 (0.38 with a perfect transmitter, not
+> 0.96), the 40.2 GHz ring of answer 5 costs 2.1 dB, not 4.0, and the eye closes at 98 ps/nm, not 97 (answer 3).
+> Also on 3 Dec: Active devices' three cards under the cross-section share the whole width (a 0.8 : 1 : 1 grid at
+> 1000 px and wider); the 3D FDTD view removes the last device's labels when it draws a new one (`replaceChildren`,
+> `pg-3dview.js`); the Layout tab has a side column with the layer list (what each layer is for, a toggle each, show
+> all) and a cross-section along a cut X–X′ (Draw X–X′ or X, then drag; Shift keeps it straight; by default a vertical
+> cut through the middle): the silicon, implants, Ge, III–V, heater and routing metal crossed, on an illustrative stack
+> (220 nm Si on 2 µm BOX, heater 1.68 µm above the silicon, routing metal on the oxide), widths written over the
+> silicon, a read-out with widths and gaps under the pointer, PNG. The LVS table's text now wraps (a `.pg-table`
+> rule had kept it on one line). The side columns' cards fold under their headings (`pg-app.js` turns each card's
+> h3 into a button with a triangle like the Scene-as-JSON details; `.pg-folded` hides the rest): Device, Materials,
+> Simulation, Spectrum, At λ0 and Grid and checks start open, Source mode, Import GDS, Run it in MEEP and About
+> folded; choices are kept in localStorage `oph-folds`. Tabs now run 2D FDTD, 3D FDTD, Sweep, Mode solver, Python,
+> Inverse design, Active devices, Circuits, Layout (`TABS` in `pg-app.js` sets the arrow-key order). Below 1100 px
+> the 2D FDTD picture used to run over the results on short screens; the stage now scrolls and the results take 40vh.
 
 
 > **Out of date in places.** These working notes were last written on 18 Nov 2026. On 19 Nov a new Part VII
