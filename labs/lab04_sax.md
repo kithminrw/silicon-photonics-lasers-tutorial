@@ -28,6 +28,8 @@ Write compact models for a waveguide, a coupler and a ring, connect them into ci
 - The script <a href="{{ '/labs/lab04_sax.py' | relative_url }}" download><code>lab04_sax.py</code></a>.
 - About two hours, including the exercises.
 
+{% include lab-playground.html n=4 %}
+
 Run it from a terminal in the folder where you saved it:
 
 ```

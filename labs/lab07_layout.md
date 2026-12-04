@@ -30,6 +30,8 @@ Write the first chip of this tutorial as Python code, with gdsfactory and the Si
 - The script <a href="{{ '/labs/lab07_layout.py' | relative_url }}" download><code>lab07_layout.py</code></a>.
 - About two hours, including the exercises.
 
+{% include lab-playground.html n=7 local="gdsfactory and KLayout" tab="Layout" what="draws a circuit from its Circuits tab as a chip on the SiEPIC EBeam layers, checks it and writes GDS" %}
+
 Run it from a terminal in the folder where you saved it:
 
 ```

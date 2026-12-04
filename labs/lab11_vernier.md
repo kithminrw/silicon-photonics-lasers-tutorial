@@ -28,6 +28,8 @@ Model the two-ring filter of a silicon external-cavity laser, let the gain pick 
 - The script <a href="{{ '/labs/lab11_vernier.py' | relative_url }}" download><code>lab11_vernier.py</code></a>.
 - About two hours, including the exercises.
 
+{% include lab-playground.html n=11 %}
+
 Run it from a terminal in the folder where you saved it:
 
 ```

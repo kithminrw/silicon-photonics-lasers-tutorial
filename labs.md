@@ -16,7 +16,7 @@ Labs
 Learning by doing, with free tools only: simulate the devices, lay out and submit a chip, and analyse openEBL-style measurements.
 {: .part-blurb }
 
-<p>The labs are designed and listed below. Each lab has its own page and a script you can download from it.</p>
+<p>The labs are designed and listed below. Each lab has its own page and a script you can download from it. Fifteen of them also run in your browser, with nothing to install: the button on the lab's page opens its script in the Python tab of the <a href="{{ '/playground/' | relative_url }}">Photonics Playground</a>. Labs 2, 6, 7 and 8 need gmsh, MEEP, gdsfactory or KLayout, which run only on a computer.</p>
 
 The nineteen labs follow three tracks. **Simulate** (Labs 1–6): mode solvers, coupled-mode and FDTD simulations, circuit models and grating couplers. **Make** (Labs 7–9): lay out a passive chip in the SiEPIC EBeam PDK, verify and submit it to an openEBL run, and analyse the measured data that comes back. **Lasers and links** (Labs 10–12): rate-equation models, a Vernier tunable laser and the budget of the reference link. Labs 13–19 cross the tracks: the Fabry–Pérot cavity measured through its fringes, coupling light into chips, the heat that limits a laser, driving a ring modulator, an optical amplifier's gain, saturation and noise, a STOP analysis of a laser package, and a life test turned into a lifetime. Every tool is free and open source; the interactive demos in the chapters are a quick way to explore the same models before running a lab.
 

@@ -27,6 +27,8 @@ Integrate an SOA's saturating gain along its length, compute its noise figure an
 - The script <a href="{{ '/labs/lab17_soa.py' | relative_url }}" download><code>lab17_soa.py</code></a>.
 - About an hour.
 
+{% include lab-playground.html n=17 %}
+
 Run `python lab17_soa.py`. The amplifier is that of Worked Example 28.1: $$\Gamma g_0$$ = 35 cm⁻¹, $$\alpha_i$$ = 5 cm⁻¹, $$P_\mathrm{sat}$$ = 12 mW, $$n_{sp}$$ = 2 and a 200 ps gain recovery.
 
 ## <span class="secnum">L17.1</span>Gain and saturation

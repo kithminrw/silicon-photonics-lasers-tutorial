@@ -28,6 +28,8 @@ Take the raw sweeps of a test chip, divide out the grating couplers, read the gr
 - The script <a href="{{ '/labs/lab09_analysis.py' | relative_url }}" download><code>lab09_analysis.py</code></a> and the data: either the ten CSV files listed below, saved in a folder `data/` beside the script, or the generator <a href="{{ '/labs/lab09_make_data.py' | relative_url }}" download><code>lab09_make_data.py</code></a>, which writes the same files there.
 - About two hours, including the exercises.
 
+{% include lab-playground.html n=9 %}
+
 Run them from a terminal in the folder where you saved them:
 
 ```

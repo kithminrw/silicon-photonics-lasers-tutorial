@@ -391,15 +391,16 @@ description: A full-screen 2D and 3D FDTD playground for integrated photonics th
 
     <div class="pg-panel" id="pg-p-py" role="tabpanel" aria-labelledby="pg-t-py" hidden>
       <div class="pg-ctl">
-        <div class="pg-field"><label for="pg-py-ex">start from an example</label><select id="pg-py-ex"></select></div>
+        <div class="pg-field"><label for="pg-py-ex">start from an example or a lab</label><select id="pg-py-ex"></select></div>
         <div class="pg-btnrow"><button type="button" id="pg-py-run" class="pg-btn pg-primary">Run (Ctrl+Enter)</button><button type="button" id="pg-py-restart" class="pg-btn">Restart Python</button></div>
       </div>
+      <p class="pg-note pg-py-lab" id="pg-py-lab" hidden></p>
       <div class="pg-py">
         <label for="pg-py-code" class="pg-vh">Python code</label>
         <textarea id="pg-py-code" spellcheck="false"></textarea>
         <div class="pg-py-out" id="pg-py-out" role="log" aria-live="polite" tabindex="0"></div>
       </div>
-      <p class="pg-note">Python 3 with NumPy, SciPy, Matplotlib and femwell, running in your browser (Pyodide). <code>import playground as pg</code> gives you <code>pg.preset(...)</code>, <code>await pg.scene()</code>, <code>await pg.run(scene)</code> for the FDTD on your GPU, <code>pg.waveguide(...)</code> for femwell and <code>pg.n('Si', 1.55)</code> for the material library; <code>plt.show()</code> draws here and <code>help(pg)</code> lists it all.</p>
+      <p class="pg-note">Python 3 with NumPy, SciPy, Matplotlib and femwell, running in your browser (Pyodide). <code>import playground as pg</code> gives you <code>pg.preset(...)</code>, <code>await pg.scene()</code>, <code>await pg.run(scene)</code> for the FDTD on your GPU, <code>pg.waveguide(...)</code> for femwell and <code>pg.n('Si', 1.55)</code> for the material library; <code>plt.show()</code> draws here and <code>help(pg)</code> lists it all. The menu also opens the Hands-On Labs’ own scripts, which run here as they would on your computer.</p>
     </div>
   </section>
 

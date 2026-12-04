@@ -281,6 +281,16 @@
 > folded; choices are kept in localStorage `oph-folds`. Tabs now run 2D FDTD, 3D FDTD, Sweep, Mode solver, Python,
 > Inverse design, Active devices, Circuits, Layout (`TABS` in `pg-app.js` sets the arrow-key order). Below 1100 px
 > the 2D FDTD picture used to run over the results on short screens; the stage now scrolls and the results take 40vh.
+> **The labs in the playground (3 Dec).** Each lab page has a box (`_includes/lab-playground.html`, placed before its
+> "Run it from a terminal" line) with a button to `playground/?lab=N`, which opens the Python tab with the lab's own
+> script (fetched from `labs/`, the published copy) in the editor; the tab's menu lists the labs too (`pg-labs.js`).
+> A lab runs as `python labNN_x.py` would (`labRun` in `pg-py-worker.js`): in /home/pyodide/labs with `__file__`,
+> `sys.argv` and its own namespace, Lab 9's ten CSV files fetched into data/ beside it; a figure saved to a file is also
+> drawn on the page (Figure.savefig is wrapped; plt.show() skips a figure already sent). All fifteen runnable labs
+> (1, 3–5, 9–19) run in Chrome in 1–6 s after Python has loaded, with the same printout as on a computer (Lab 9
+> checked line by line). Labs 2 (gmsh), 6 (MEEP), 7 and 8 (gdsfactory, KLayout) cannot: their box says so and
+> `?lab=N` opens the nearest tab (Mode solver, 2D FDTD, Layout) with a note. If a lab script starts importing a
+> package Pyodide lacks, its button will fail: check `pg-labs.js` when adding labs.
 
 
 > **Out of date in places.** These working notes were last written on 18 Nov 2026. On 19 Nov a new Part VII

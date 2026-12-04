@@ -29,6 +29,8 @@ Check the chip of Lab 7 the way openEBL's GitHub Actions will, first with a shor
 - For the submission itself (Section L8.8): a GitHub account, and a place in an openEBL run (see below).
 - About two hours, including the exercises.
 
+{% include lab-playground.html n=8 local="KLayout" tab="Layout" what="runs design-rule and layout-versus-schematic checks on a chip drawn from a circuit" %}
+
 Run it from a terminal in the folder where you saved both scripts:
 
 ```

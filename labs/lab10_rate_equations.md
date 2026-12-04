@@ -28,6 +28,8 @@ Solve the rate equations of the Chapter 24 laser with your own Runge–Kutta int
 - The script <a href="{{ '/labs/lab10_rate_equations.py' | relative_url }}" download><code>lab10_rate_equations.py</code></a>.
 - About two hours, including the exercises.
 
+{% include lab-playground.html n=10 %}
+
 Run it from a terminal in the folder where you saved it:
 
 ```

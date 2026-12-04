@@ -43,14 +43,27 @@ matplotlib.use('Agg')
 import matplotlib.pyplot as plt
 import pg_js as _js
 
+def _send(fig):
+    buf = io.BytesIO()
+    _savefig(fig, buf, format='png', dpi=110, bbox_inches='tight')
+    _js.image(base64.b64encode(buf.getvalue()).decode())
+
 def _show(*args, **kw):
     for num in plt.get_fignums():
         fig = plt.figure(num)
-        buf = io.BytesIO()
-        fig.savefig(buf, format='png', dpi=110, bbox_inches='tight')
-        _js.image(base64.b64encode(buf.getvalue()).decode())
+        if not getattr(fig, '_pg_sent', False): _send(fig)
     plt.close('all')
 plt.show = _show
+
+# a figure saved to a file (as the labs' scripts do) is also drawn on the page, once
+from matplotlib.figure import Figure as _Figure
+_savefig = _Figure.savefig
+def _savefig_and_show(self, fname, *args, **kw):
+    r = _savefig(self, fname, *args, **kw)
+    if isinstance(fname, (str, os.PathLike)):
+        _send(self); self._pg_sent = True
+    return r
+_Figure.savefig = _savefig_and_show
 
 pg = types.ModuleType('playground')
 pg.__doc__ = """The Photonics Playground from Python.
@@ -187,13 +200,37 @@ async function femwell() {
   return p;
 }
 
+// a lab's script runs as if from its own folder (/home/pyodide/labs): its data files in data/ beside it (fetched once
+// from the site), the working folder there for the files it saves, __file__ and sys.argv set, and its own namespace,
+// so that `if __name__ == "__main__"` runs it as `python labNN_x.py` would
+const LABDIR = '/home/pyodide/labs';
+const fetched = new Set();
+async function labRun(p, m) {
+  const fs = p.FS, mk = d => { try { fs.mkdir(d); } catch (e) { /* there already */ } };
+  mk(LABDIR); mk(LABDIR + '/data');
+  for (const name of m.lab.data || []) {
+    if (fetched.has(name)) continue;
+    status('Fetching data/' + name + '…');
+    const r = await fetch(m.lab.base + 'data/' + name); if (!r.ok) throw new Error('could not fetch data/' + name + ' (' + r.status + ')');
+    fs.writeFile(LABDIR + '/data/' + name, new Uint8Array(await r.arrayBuffer())); fetched.add(name);
+  }
+  const path = LABDIR + '/' + m.lab.file;
+  fs.writeFile(path, m.code);
+  const g = p.globals.get('dict')();
+  g.set('__name__', '__main__'); g.set('__file__', path);
+  p.globals.set('__labpath', path);
+  await p.runPythonAsync("import os, sys\nos.chdir(os.path.dirname(__labpath))\nsys.argv = [__labpath]");
+  status('Running ' + m.lab.file + '…');
+  try { await p.runPythonAsync(m.code, { globals: g, filename: path }); } finally { g.destroy(); }
+}
+
 self.onmessage = async ev => {
   const m = ev.data;
   if (m.type === 'reply') { const w = waiting.get(m.id); if (w) { waiting.delete(m.id); if (m.error) w.rej(new Error(m.error)); else w.res(m.result); } return; }
   try {
     if (m.type === 'exec') {
-      const p = /\bxsec\b|\bwaveguide\b|femwell|skfem/.test(m.code) ? await femwell() : await start();
-      await p.runPythonAsync(m.code);
+      const p = !m.lab && /\bxsec\b|\bwaveguide\b|femwell|skfem/.test(m.code) ? await femwell() : await start();
+      if (m.lab) await labRun(p, m); else await p.runPythonAsync(m.code);
       await p.runPythonAsync('_show()');
       post({ type: 'done', id: m.id });
     } else if (m.type === 'xsec') {

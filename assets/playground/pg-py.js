@@ -3,10 +3,11 @@
 // so Python gets the GPU engine.
 import { PLATFORMS, LIB, platformIndices, slab3 } from './pg-materials.js';
 import { runHeadless, plainResult } from './pg-headless.js';
+import { LABS, labPage, LAB_BASE } from './pg-labs.js';
 
 const $ = id => document.getElementById(id);
 const css = name => getComputedStyle(document.documentElement).getPropertyValue(name).trim();
-let ctx = null, worker = null, nextId = 1, execDone = null, xsecWait = new Map(), lastX = null, shown = 0;
+let ctx = null, worker = null, nextId = 1, execDone = null, xsecWait = new Map(), lastX = null, shown = 0, curLab = null;
 
 function getWorker() {
   if (worker) return worker;
@@ -141,11 +142,43 @@ function img(b64) {
 function finishExec() { const b = $('pg-py-run'); b.disabled = false; b.textContent = 'Run (Ctrl+Enter)'; if (execDone) { execDone(); execDone = null; } }
 function runCode() {
   const b = $('pg-py-run'); if (b.disabled) return;
-  const code = $('pg-py-code').value;
-  try { localStorage.setItem('pg-py-code', code); } catch (e) { /* private mode */ }
-  out('▶ run', 'sys');
+  const code = $('pg-py-code').value, lab = curLab && LABS.find(l => l.n === curLab);
+  try { localStorage.setItem('pg-py-code', code); localStorage.setItem('pg-py-lab', lab ? String(lab.n) : ''); } catch (e) { /* private mode */ }
+  out('▶ run' + (lab ? ' ' + lab.file : ''), 'sys');
   b.disabled = true; b.textContent = 'Running…';
-  new Promise(res => { execDone = res; getWorker().postMessage({ type: 'exec', id: nextId++, code }); });
+  const msg = { type: 'exec', id: nextId++, code };
+  if (lab) msg.lab = { file: lab.file, data: lab.data || [], base: LAB_BASE };
+  new Promise(res => { execDone = res; getWorker().postMessage(msg); });
+}
+
+// ---------------------------------------------------------------- the Hands-On Labs in the Python tab
+// a lab's own script opens in the editor; Run runs it as from its folder, so it prints its checkpoints and its figure
+// appears in the output (pg-py-worker.js). Labs that need tools without a browser build point to the nearest tab.
+function labNote(lab) {
+  const el = $('pg-py-lab'); el.textContent = '';
+  if (!lab) { el.hidden = true; return; }
+  el.hidden = false;
+  const a = (href, text, dl) => { const x = document.createElement('a'); x.href = href; x.textContent = text; if (dl) x.setAttribute('download', ''); return x; };
+  el.append('Lab ' + lab.n + ' · ' + lab.title + ': the lab’s own script, run here as ', Object.assign(document.createElement('code'), { textContent: lab.file }),
+    lab.data ? ' with its data files in data/ beside it' : '', '. Press Run: it prints each checkpoint, and its figure appears below. Read along on the ',
+    a(labPage(lab.n), 'lab page'), ', or ', a(LAB_BASE + lab.file, 'download the script', true), ' to run it on your computer.');
+}
+function setLab(n) { curLab = n; labNote(n ? LABS.find(l => l.n === n) : null); }
+export async function openLab(n) {
+  const lab = LABS.find(l => l.n === +n);
+  if (!lab) { out('There is no Lab ' + n + '.', 'err'); return false; }
+  if (!lab.file) {
+    out('Lab ' + lab.n + ' (' + lab.title + ') needs ' + lab.local + ', so it runs on your computer, not in the browser; the ' + lab.tabName + ' tab comes closest here.', 'sys');
+    return false;
+  }
+  try {
+    const r = await fetch(LAB_BASE + lab.file); if (!r.ok) throw new Error(r.status + ' ' + r.statusText);
+    $('pg-py-code').value = await r.text(); $('pg-py-code').scrollTop = 0;
+  } catch (e) { out('Could not load ' + lab.file + ': ' + e.message, 'err'); return false; }
+  setLab(lab.n); $('pg-py-ex').value = 'lab:' + lab.n;
+  try { localStorage.setItem('pg-py-code', $('pg-py-code').value); localStorage.setItem('pg-py-lab', String(lab.n)); } catch (e) { /* private mode */ }
+  out('Loaded Lab ' + lab.n + ', ' + lab.file + '. Press Run (the first run starts Python, which takes a little while).', 'sys');
+  return true;
 }
 function restart() {
   if (worker) worker.terminate();
@@ -232,11 +265,22 @@ function drawField() {
 export function initPy(context) {
   ctx = context;
   $('pg-xs-cmp').textContent = 'Each mode’s effective index, its share of TE and its group index appear in the table once the cross-section is solved.';
-  const ex = $('pg-py-ex');
-  EXAMPLES.forEach((e, i) => { const o = document.createElement('option'); o.value = i; o.textContent = e.name; ex.appendChild(o); });
-  let saved = null; try { saved = localStorage.getItem('pg-py-code'); } catch (e) { /* private mode */ }
+  const ex = $('pg-py-ex'), group = label => { const g = document.createElement('optgroup'); g.label = label; ex.appendChild(g); return g; };
+  const gEx = group('Examples'), gLab = group('Hands-On Labs (their own scripts)');
+  EXAMPLES.forEach((e, i) => { const o = document.createElement('option'); o.value = 'ex:' + i; o.textContent = e.name; gEx.appendChild(o); });
+  LABS.forEach(l => {
+    const o = document.createElement('option'); o.value = 'lab:' + l.n;
+    o.textContent = 'Lab ' + l.n + ' · ' + l.title + (l.file ? '' : ' (needs ' + l.local.split(',')[0] + ': run it locally)');
+    o.disabled = !l.file; gLab.appendChild(o);
+  });
+  let saved = null, savedLab = null; try { saved = localStorage.getItem('pg-py-code'); savedLab = +localStorage.getItem('pg-py-lab') || null; } catch (e) { /* private mode */ }
   $('pg-py-code').value = saved || EXAMPLES[0].code;
-  ex.addEventListener('change', () => { $('pg-py-code').value = EXAMPLES[+ex.value].code; });
+  if (saved && savedLab && LABS.some(l => l.n === savedLab && l.file)) { setLab(savedLab); ex.value = 'lab:' + savedLab; } else ex.value = 'ex:0';
+  ex.addEventListener('change', () => {
+    const [kind, v] = ex.value.split(':');
+    if (kind === 'lab') openLab(+v);
+    else { $('pg-py-code').value = EXAMPLES[+v].code; setLab(null); }
+  });
   $('pg-py-run').addEventListener('click', runCode);
   $('pg-py-restart').addEventListener('click', restart);
   $('pg-py-code').addEventListener('keydown', ev => {

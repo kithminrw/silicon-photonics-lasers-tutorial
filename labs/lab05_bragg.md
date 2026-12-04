@@ -28,6 +28,8 @@ Build a grating from its index steps, multiply 2 × 2 matrices along it, and che
 - The script <a href="{{ '/labs/lab05_bragg.py' | relative_url }}" download><code>lab05_bragg.py</code></a>.
 - About an hour and a half, including the exercises.
 
+{% include lab-playground.html n=5 %}
+
 Run it from a terminal in the folder where you saved it:
 
 ```

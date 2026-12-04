@@ -28,6 +28,8 @@ Add up the reference link block by block in a few lines of Python, derive the re
 - The script <a href="{{ '/labs/lab12_link.py' | relative_url }}" download><code>lab12_link.py</code></a>.
 - About two hours, including the exercises.
 
+{% include lab-playground.html n=12 %}
+
 Run it from a terminal in the folder where you saved it:
 
 ```

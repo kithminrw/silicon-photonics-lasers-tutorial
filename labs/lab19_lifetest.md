@@ -28,6 +28,8 @@ Analyse an accelerated life test in which some lasers fail and the rest are stil
 - The script <a href="{{ '/labs/lab19_lifetest.py' | relative_url }}" download><code>lab19_lifetest.py</code></a>.
 - About an hour.
 
+{% include lab-playground.html n=19 %}
+
 Run `python lab19_lifetest.py`. The test is synthetic: 30 lasers at each of three junction temperatures, 105, 125 and 145 °C, and 1.5 times the use current, run for 6000 h. Their lives are drawn from the wear-out population of Worked Example 30.3 (lognormal, median 1.064 × 10⁶ h at 40 °C, σ = 0.618, 0.61 eV, and a current exponent of 2). A laser that reaches end of life during the test is a failure; the rest are censored at 6000 h. Because you know the population the data came from, you can see how close each analysis gets.
 
 ## <span class="secnum">L19.1</span>The test and its survivors

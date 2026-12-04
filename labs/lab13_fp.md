@@ -27,6 +27,8 @@ Add up the round trips of a Fabry–Pérot cavity, check the result against the 
 - The script <a href="{{ '/labs/lab13_fp.py' | relative_url }}" download><code>lab13_fp.py</code></a>.
 - About two hours, including the exercises.
 
+{% include lab-playground.html n=13 %}
+
 Run it from a terminal in the folder where you saved it:
 
 ```

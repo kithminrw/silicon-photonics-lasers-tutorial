@@ -28,6 +28,8 @@ Write a finite-difference mode solver in a dozen lines, use it with the effectiv
 - The script <a href="{{ '/labs/lab03_couplers.py' | relative_url }}" download><code>lab03_couplers.py</code></a>.
 - About two hours, including the exercises.
 
+{% include lab-playground.html n=3 %}
+
 Run it from a terminal in the folder where you saved it:
 
 ```

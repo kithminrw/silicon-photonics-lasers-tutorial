@@ -27,6 +27,8 @@ Check the overlap formulas of Chapter 17 on a grid, rebuild the test-interface t
 - The script <a href="{{ '/labs/lab14_coupling.py' | relative_url }}" download><code>lab14_coupling.py</code></a>.
 - About an hour and a half.
 
+{% include lab-playground.html n=14 %}
+
 Run `python lab14_coupling.py`. It prints a checkpoint for each part and saves `lab14_coupling.png`.
 
 ## <span class="secnum">L14.1</span>Overlaps on a grid

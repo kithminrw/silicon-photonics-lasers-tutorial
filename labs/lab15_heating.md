@@ -27,6 +27,8 @@ Solve a laser's light, current and temperature together, reproduce Worked Exampl
 - The script <a href="{{ '/labs/lab15_heating.py' | relative_url }}" download><code>lab15_heating.py</code></a>.
 - About an hour.
 
+{% include lab-playground.html n=15 %}
+
 Run `python lab15_heating.py`. The laser is the model of Figure 27.5: a threshold of 20 mA without heating, $$V = 0.9\ \mathrm{V} + 6\ \Omega \times I$$, $$T_0$$ = 60 K, and a slope efficiency chosen so that at 100 mA and 80 K/W it emits the 20 mW of Worked Example 27.1.
 
 ## <span class="secnum">L15.1</span>One operating point

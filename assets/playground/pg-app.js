@@ -5,7 +5,8 @@ import { GpuEngine, MAX_STEPS } from './pg-gpu.js';
 import { PRESETS, MATERIALS, DEFAULT_SIM, DEFAULT_STACK, presetById, defaultParams, makeScene, stackOf } from './pg-presets.js';
 import { PLATFORMS, platformIndices } from './pg-materials.js';
 import { initSweep, refreshSweepControls, draw as drawSweep, sweepBusy } from './pg-sweep.js';
-import { initPy, redrawPy } from './pg-py.js';
+import { initPy, redrawPy, openLab } from './pg-py.js';
+import { LABS } from './pg-labs.js';
 import { init3D, refresh3D, redraw3D, busy3D, DEFAULT_3D } from './pg-3dtab.js';
 import { spread, LUT_HZ, LUT_MAG } from './pg-chart.js';
 import { parseGds, flatten, layerTable, sceneFromLayers } from './pg-gds.js';
@@ -821,6 +822,12 @@ async function init() {
   initLay(ctx);
   if (hashCirc) circRestore(hashCirc);   // a link that carries a circuit, or opens another tab
   if (hashTab && hashTab !== 'fdtd') selectTab(hashTab);
+  // ?lab=12 (the Hands-On Labs' button): the Python tab with that lab's script in the editor
+  const labQ = new URLSearchParams(location.search).get('lab');
+  // (a lab that needs tools with no browser build opens the tab that comes closest, with a note)
+  const labL = labQ && LABS.find(l => l.n === +labQ);
+  if (labL && !labL.file) { selectTab(labL.tab); toast('Lab ' + labL.n + ' needs ' + labL.local + ', so it runs on your computer; the ' + labL.tabName + ' tab is the nearest thing here.'); }
+  else if (labQ) { selectTab('py'); openLab(labQ); }
   seg('view', () => state.view, v => { state.view = v; updateHash(); if (S && v === 'dft' && !running && S.n) refreshFields(); else draw(); });
   seg('spec', () => state.spec, v => { state.spec = v; TIPX = -1; drawSpec(); fillTable(); });
   seg('db', () => state.db ? '1' : '0', v => { state.db = v === '1'; drawSpec(); });

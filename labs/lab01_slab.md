@@ -27,6 +27,8 @@ Write a slab mode solver in a few dozen lines of NumPy, check it against Chapter
 - The script <a href="{{ '/labs/lab01_slab.py' | relative_url }}" download><code>lab01_slab.py</code></a>.
 - About two hours, including the exercises.
 
+{% include lab-playground.html n=1 %}
+
 Run it from a terminal in the folder where you saved it:
 
 ```

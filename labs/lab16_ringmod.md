@@ -27,6 +27,8 @@ Find the reference ring's operating point, see how detuning trades extinction fo
 - The script <a href="{{ '/labs/lab16_ringmod.py' | relative_url }}" download><code>lab16_ringmod.py</code></a>.
 - About an hour.
 
+{% include lab-playground.html n=16 %}
+
 Run `python lab16_ringmod.py`. The ring is the reference-link ring of Worked Example 20.2: radius 7.2 µm, $$n_g$$ = 3.89, $$Q_i$$ = 15 000, $$Q_L$$ = 8000, a junction that moves the resonance by 50 pm/V, and a 2 Vpp drive.
 
 ## <span class="secnum">L16.1</span>The operating point

@@ -28,6 +28,8 @@ Estimate a laser's thermal impedance from its layers and check it against a 2D m
 - The script <a href="{{ '/labs/lab18_stop.py' | relative_url }}" download><code>lab18_stop.py</code></a>.
 - About an hour.
 
+{% include lab-playground.html n=18 %}
+
 Run `python lab18_stop.py`. The laser is that of Table 27.1 and Worked Example 27.1: 130 mW of heat over 500 µm at 100 mA, 70 mW of it in the MQW region and 60 mW in the p-InP. The 2D heat-model results the lab compares against are copied into the script from <code>figsrc/ch29_thermal.py</code>.
 
 ## <span class="secnum">L18.1</span>Thermal resistance from layers
