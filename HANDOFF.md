@@ -314,6 +314,19 @@
 > All pass (26 s without Python, about 45 s with). Add a check there whenever a model is compared with the book. The
 > heater's step response moved from implicit Euler to variable-step BDF2 (the 10-90 % rise was about 10 % long: now
 > 16.2 µs, Table 18.1 16; trench 19.5, Table 20), and the Active devices tab quotes the corrected Table 18.1.
+> **More on 3 Dec, all in the playground.** Layout: a click on silicon in the X–X′ cross-section chooses it (the nearest
+> within 8 px) and *Solve … in the Mode solver* sends its width on 220 nm SOI to femwell (`solveWaveguide` in `pg-py.js`,
+> via `ctx`). *Open GDS* reads a file (`checkGds` in `pg-layout.js`): its cell on the known layers (others counted),
+> SI.W.1 on every silicon polygon (inward rays from edge points; an edge with silicon just beyond it is a seam and is
+> skipped, so a ring cut in two halves is one shape) and SI.S.1 between merged regions; no bend rule, no LVS. The card
+> *Fabrication variation on the drawn arms* (`armVariation`): var(Δφ) = kW² [σd² (L1 − L2)² + σl² (G11 + G22 − 2 G12)
+> + σs² (I(L1, ℓs) + I(L2, ℓs))] along the arms' drawn centre lines (`lvs` arms now carry `paths`), defaults from
+> Chapter 38 (1.5 nm die, 0.5 nm over 1 mm, 2.8 nm over 50 nm); straight parallel arms reproduce Section 38.4. Readable
+> links: `?device=gc&per=0.6`, `?circuit=`, `?layout=`, `?active=`, `?tab=`, `?lab=`, applied once then dropped from the
+> address (`readQuery`, `applyQuery`); 25 worked examples in Chapters 6–41 end with `_includes/try-playground.html`.
+> *Save* / *Open* in the header write and read a project file (`stateObject(true)`, `applyState`: the share-link state
+> with the circuit always, plus the Python editor's code and lab). `pg-tour.js`: a four-stop tour on a first visit with
+> no link (localStorage `oph-tour`), replayed from About. The self-check now has 30 checks (all pass).
 
 
 > **Out of date in places.** These working notes were last written on 18 Nov 2026. On 19 Nov a new Part VII

@@ -3,7 +3,7 @@
 // set by how well the two models should agree, not by how well they happen to. Everything runs in this page.
 import { runHeadless, plainResult } from './pg-headless.js';
 import { makeScene, presetById as fdtdPreset, DEFAULT_SIM } from './pg-presets.js';
-import { eulerUnit, buildLayout, compactScale } from './pg-layout.js';
+import { eulerUnit, buildLayout, compactScale, gdsPolys, checkGds, armVariation } from './pg-layout.js';
 import { PRESETS as CIRCUITS, presetById as circuitPreset, laserAnalysis, simulate, solve, perturb, berOf, filterRecord, dispersion, pole, dispersionPenalty } from './pg-circuit.js';
 import { LIB } from './pg-materials.js';
 
@@ -81,6 +81,9 @@ export const CHECKS = [
   C('Layout', 'Circuit presets drawn with no design-rule marker', CIRCUITS.length, 0, '', 0, 'every preset should lay out clean', 'part-8/ch36/', async () => (await layoutAll()).filter(x => !x.L.drc.length).length),
   C('Layout', 'Circuit presets whose every join LVS finds', CIRCUITS.length, 0, '', 0, 'layout versus schematic (Chapter 36)', 'part-8/ch36/', async () => (await layoutAll()).filter(x => !x.L.lvs.missing.length).length),
   C('Layout', 'Mach–Zehnder preset: drawn arm difference', 50.0, 0.01, 'µm', 3, 'the circuit’s ΔL', null, async () => { const a = (await layoutAll()).find(x => x.id === 'mzi').L.lvs.arms[0]; return Math.abs(a.drawn[0] - a.drawn[1]); }),
+  C('Layout', 'Circuit presets written as GDS and read back: files with no design-rule marker', CIRCUITS.length, 0, '', 0, 'the file check of Open GDS', 'part-8/ch36/', async () => (await layoutAll()).filter(x => { const flat = { layers: new Map(), truncated: false }; gdsPolys(x.L).forEach(p => { const k = p.layer + '/' + p.datatype; if (!flat.layers.has(k)) flat.layers.set(k, []); flat.layers.get(k).push(p.points); }); return !checkGds(flat).drc.length; }).length),
+  C('Variability', 'Phase error of two 100 µm arms from roughness', 0.09, 0.005, 'rad', 3, 'Section 38.4', 'part-9/ch38/', async () => armVariation({ paths: [[[[0, 0], [100, 0]]], [[[0, 10], [100, 10]]]], circuit: [100, 100] }).rough),
+  C('Variability', 'Within-die phase error of 1 mm arms 100 µm apart', 0.31, 0.01, 'rad', 3, 'Section 38.4', 'part-9/ch38/', async () => armVariation({ paths: [[[[0, 0], [1000, 0]]], [[[0, 100], [1000, 100]]]], circuit: [1000, 1000] }).field),
   C('Links', 'Receiver sensitivity, thermal noise only (4 dB ER)', -11.7, 0.05, 'dBm', 2, 'Worked Example 21.2', 'part-5/ch21/', async () => sensitivity(Math.pow(10, 0.4), 0, false, 1e-12)),
   C('Links', 'Receiver sensitivity with shot noise and 10 nA dark current', -11.6, 0.05, 'dBm', 2, 'Worked Example 21.2', 'part-5/ch21/', async () => sensitivity(Math.pow(10, 0.4), 10e-9, true, 1e-12)),
   C('Links', 'Receiver sensitivity at the KP4 FEC threshold', -14.7, 0.05, 'dBm', 2, 'Worked Example 21.2', 'part-5/ch21/', async () => sensitivity(Math.pow(10, 0.4), 10e-9, true, 2.4e-4)),

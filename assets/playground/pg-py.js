@@ -272,6 +272,15 @@ export function solveWaveguide({ platform = 'soi', w, t, slab }) {
   return solve();
 }
 
+// the Python editor for a project file: its code and its lab
+export function pyState() { return { code: $('pg-py-code').value, lab: curLab }; }
+export function setPyState(o) {
+  if (!o || typeof o.code !== 'string') return;
+  $('pg-py-code').value = o.code; setLab(LABS.some(l => l.n === o.lab && l.file) ? o.lab : null);
+  $('pg-py-ex').value = curLab ? 'lab:' + curLab : 'ex:0';
+  try { localStorage.setItem('pg-py-code', o.code); localStorage.setItem('pg-py-lab', curLab ? String(curLab) : ''); } catch (e) { /* private mode */ }
+}
+
 export function initPy(context) {
   ctx = context;
   $('pg-xs-cmp').textContent = 'Each mode’s effective index, its share of TE and its group index appear in the table once the cross-section is solved.';

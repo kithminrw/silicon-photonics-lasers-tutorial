@@ -88,6 +88,13 @@ input[type="range"] { width: 100%; accent-color: var(--accent); }
 .pg-btnrow { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 6px; }
 .pg-err { color: var(--bad); font-size: 12px; margin: 6px 0 0; min-height: 1em; }
 details summary { cursor: pointer; font-weight: 600; color: var(--ink); font-size: 13px; }
+/* the first-visit tour (pg-tour.js): a ring round the part it explains, and a card beside it */
+.pg-tour-ring { position: fixed; z-index: 9998; border: 2px solid #f0b84a; border-radius: 8px; box-shadow: 0 0 0 9999px rgba(5, 10, 20, 0.45); pointer-events: none; }
+.pg-tour { position: fixed; z-index: 9999; background: var(--panel); color: var(--ink); border: 1px solid var(--line); border-radius: 10px; padding: 14px 16px 12px; box-shadow: 0 10px 30px rgba(0, 0, 0, 0.35); }
+.pg-tour h2 { font: 600 16px "Libre Franklin", sans-serif; margin: 2px 0 6px; }
+.pg-tour p { font-size: 13.5px; line-height: 1.5; margin: 0 0 10px; color: var(--text); }
+.pg-tour-n { font-size: 11px; color: var(--muted); }
+.pg-tour .pg-btnrow { justify-content: flex-end; }
 /* the side columns' cards fold up under their headings (pg-app.js), with the same triangle as a details element */
 .pg-fold { all: unset; display: inline-flex; align-items: center; gap: 7px; cursor: pointer; font: inherit; color: inherit; border-radius: 4px; }
 .pg-fold:hover { color: var(--accent, #2a7f7a); }

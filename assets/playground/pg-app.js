@@ -5,7 +5,7 @@ import { GpuEngine, MAX_STEPS } from './pg-gpu.js';
 import { PRESETS, MATERIALS, DEFAULT_SIM, DEFAULT_STACK, presetById, defaultParams, makeScene, stackOf } from './pg-presets.js';
 import { PLATFORMS, platformIndices } from './pg-materials.js';
 import { initSweep, refreshSweepControls, draw as drawSweep, sweepBusy } from './pg-sweep.js';
-import { initPy, redrawPy, openLab, solveWaveguide } from './pg-py.js';
+import { initPy, redrawPy, openLab, solveWaveguide, pyState, setPyState } from './pg-py.js';
 import { LABS } from './pg-labs.js';
 import { init3D, refresh3D, redraw3D, busy3D, DEFAULT_3D } from './pg-3dtab.js';
 import { spread, LUT_HZ, LUT_MAG } from './pg-chart.js';
@@ -13,10 +13,11 @@ import { parseGds, flatten, layerTable, sceneFromLayers } from './pg-gds.js';
 import { TOOLS, scriptFor, colabUrl } from './pg-export.js';
 import { initEditor, editorDraw } from './pg-editor.js';
 import { initInv, redrawInv, invBusy } from './pg-invtab.js';
-import { initCirc, redrawCirc, circBusy, addActive, circShare, circRestore } from './pg-circtab.js';
+import { initCirc, redrawCirc, circBusy, addActive, circShare, circRestore, circuitName } from './pg-circtab.js';
 import { initAct, redrawAct } from './pg-acttab.js';
 import { initLay, redrawLay } from './pg-laytab.js';
 import { analyse as gcAnalyse } from './pg-gc.js';
+import { startTour, maybeTour } from './pg-tour.js';
 
 const $ = id => document.getElementById(id);
 const RM = !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
@@ -753,12 +754,17 @@ async function exportColab() {
 }
 
 // ---------------------------------------------------------------- sharing: the whole set-up in the link
-async function encodeState() {
+// the set-up as one object: what a link carries (the circuit only once it differs from its preset, or when its tab is
+// open) or, with full, everything a project file keeps
+function stateObject(full) {
   const o = { v: 1, preset: state.preset, p: state.p, core: state.core, clad: state.clad, mat: state.mat, stack: state.stack, sim: state.sim, s3: state.s3, view: state.view, speed: state.speed, auto: state.auto };
   if (state.custom) o.custom = state.custom;
   const tab = currentTab(); if (tab !== 'fdtd') o.tab = tab;
-  const ci = circShare(tab === 'circ'); if (ci) o.ci = ci;
-  const json = JSON.stringify(o);
+  const ci = circShare(full || tab === 'circ'); if (ci) o.ci = ci;
+  return o;
+}
+async function encodeState() {
+  const json = JSON.stringify(stateObject());
   try {
     if (window.CompressionStream) {
       const buf = await new Response(new Blob([json]).stream().pipeThrough(new CompressionStream('deflate-raw'))).arrayBuffer();
@@ -788,6 +794,11 @@ async function readHash() {
   try {
     const o = await decodeState(h);
     if (!o) return;
+    applyState(o);
+  } catch (e) { toast('The link could not be read; starting from the default set-up.'); }
+}
+function applyState(o) {
+  {
     if (o.preset && PRESETS.some(p => p.id === o.preset)) state.preset = o.preset;
     if (o.p && typeof o.p === 'object') Object.keys(o.p).forEach(k => { if (isFinite(+o.p[k])) state.p[k] = +o.p[k]; });
     if (+o.core >= 1) state.core = +o.core; if (+o.clad >= 1) state.clad = +o.clad;
@@ -801,7 +812,29 @@ async function readHash() {
     if (o.custom && Array.isArray(o.custom.structures)) state.custom = o.custom;
     if (o.ci && typeof o.ci === 'object') hashCirc = o.ci;
     if (TABS.includes(o.tab)) hashTab = o.tab;
-  } catch (e) { toast('The link could not be read; starting from the default set-up.'); }
+  }
+}
+// a project file: the set-up, the circuit and its layout (the places are in its netlist), and the Python editor
+function saveProject() {
+  const name = (state.custom ? 'custom' : state.preset) + ('-' + circuitName());
+  const proj = { kind: 'photonics-playground-project', version: 1, saved: new Date().toISOString(), state: stateObject(true), python: pyState() };
+  saveFile('playground-' + name.replace(/[^A-Za-z0-9_-]+/g, '_') + '.json', JSON.stringify(proj, null, 1), 'application/json');
+  toast('Saved the project: Open brings all of it back, here or in another browser.');
+}
+async function openProject(file) {
+  try {
+    const proj = JSON.parse(await file.text());
+    if (!proj || proj.kind !== 'photonics-playground-project' || !proj.state) throw new Error('not a playground project file');
+    hashCirc = null; hashTab = null; state.custom = null; state.p = {}; Object.assign(state.sim, DEFAULT_SIM);
+    applyState(proj.state);
+    $('pg-preset').value = state.custom ? 'custom' : state.preset;
+    buildParams(); syncMaterials(); syncSim(); fillJson(); refresh3D();
+    if (hashCirc) circRestore(hashCirc);
+    setPyState(proj.python);
+    selectTab(hashTab || 'fdtd');
+    clearTimeout(pending); await rebuild(false); updateHash();
+    toast('Opened ' + file.name + (proj.saved ? ', saved ' + new Date(proj.saved).toLocaleString() : '') + '.');
+  } catch (e) { toast('Could not open ' + file.name + ': ' + e.message); }
 }
 // readable links, as the book's worked examples use: ?device=gc&per=0.6 (a 2D FDTD device and its sliders), ?circuit=mzi,
 // ?layout=ring, ?active=heater (or pn, eo), ?tab=xsec, ?lab=12. They apply once and leave the address, so that a
@@ -914,6 +947,11 @@ async function init() {
   wireZoom();
   $('pg-reset').addEventListener('click', () => { clearTimeout(pending); rebuild(false); });
   $('pg-share').addEventListener('click', copyLink);
+  $('pg-proj-save').addEventListener('click', saveProject);
+  $('pg-tour-btn').addEventListener('click', startTour);
+  maybeTour();
+  $('pg-proj-open').addEventListener('click', () => $('pg-proj-file').click());
+  $('pg-proj-file').addEventListener('change', ev => { const f = ev.target.files && ev.target.files[0]; if (f) openProject(f); ev.target.value = ''; });
   $('pg-csv').addEventListener('click', downloadCsv);
   $('pg-theme').addEventListener('click', () => {
     const t = document.documentElement.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
