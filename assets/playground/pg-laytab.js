@@ -11,7 +11,7 @@ const css = name => getComputedStyle(document.documentElement).getPropertyValue(
 let ctx = null, LAY = null, lastKey = '', lastBare = '', scale = null, VW = null, sel = null, drag = null, pan = null, hover = null, mark = null, rafQ = false;
 const hidden = new Set(['pinrec']);
 // the cut X–X′ (two points on the chip, µm): until one is drawn, a vertical line through the middle of the layout
-let cut = null, cutAuto = true, cutMode = false, cutDrag = false, xsHover = null;
+let cut = null, cutAuto = true, cutMode = false, cutDrag = false, xsHover = null, xsSel = null;   // xsSel: the silicon chosen in the cross-section [s0, s1]
 
 function num(id, d) { const v = parseFloat($(id).value); return isFinite(v) ? v : d; }
 function readOpts() {
@@ -184,6 +184,10 @@ function drawXs() {
   g.fillText('along X–X′ (µm)', (m.l + w - m.r) / 2, h - 13);
   g.fillStyle = '#f0b84a'; g.font = 'bold 12px "IBM Plex Mono", monospace'; g.textBaseline = 'top'; g.textAlign = 'left'; g.fillText('X', m.l, 2); g.textAlign = 'right'; g.fillText('X′', w - m.r, 2);
   if (xsHover != null) { g.strokeStyle = '#f0b84a'; g.setLineDash([3, 3]); g.beginPath(); g.moveTo(X(xsHover), m.t); g.lineTo(X(xsHover), h - m.b); g.stroke(); g.setLineDash([]); }
+  // the chosen piece of silicon (still there after the drawing changed?)
+  if (xsSel && !si.some(([a, b]) => Math.abs(a - xsSel[0]) < 1e-3 && Math.abs(b - xsSel[1]) < 1e-3)) xsSel = null;
+  if (xsSel) { g.strokeStyle = '#f0b84a'; g.lineWidth = 2; g.strokeRect(X(xsSel[0]) - 3, Z(STACK.si) - 4, X(xsSel[1]) - X(xsSel[0]) + 6, Z(0) - Z(STACK.si) + 8); g.lineWidth = 1; }
+  solveButton();
   XS = { S, si, Lc, X, m, w };
   const f = v => v.toFixed(2);
   note.textContent = 'From (' + f(cut.a[0]) + ', ' + f(cut.a[1]) + ') to (' + f(cut.b[0]) + ', ' + f(cut.b[1]) + ') µm, ' + Lc.toFixed(2) + ' µm long, across ' + si.length + ' silicon feature' + (si.length === 1 ? '' : 's') + '. The stack is illustrative: 220 nm silicon on 2 µm of buried oxide (Chapter 37), the heater 1.68 µm above it (Chapter 18), the routing metal on the oxide; heights are stretched against lengths.';
@@ -196,12 +200,23 @@ function xsPointer(ev) {
   if (s < 0 || s > XS.Lc) { xsHover = null; tip.hidden = true; draw(); return; }
   xsHover = s;
   const at = iv => iv.find(([a, b]) => s >= a && s <= b), sv = at(XS.si), parts = ['s = ' + s.toFixed(2) + ' µm'];
+  if (ev.type === 'pointerdown') {   // a click chooses the nearest piece of silicon within 8 pixels (thin guides are a few pixels wide)
+    let best = null, bd = 8;
+    XS.si.forEach(v => { const a = XS.X(v[0]), b = XS.X(v[1]), d = px >= a && px <= b ? 0 : Math.min(Math.abs(px - a), Math.abs(px - b)); if (d <= bd) { bd = d; best = v; } });
+    xsSel = best ? best.slice() : null;
+  }
   if (sv) parts.push('silicon ' + (sv[1] - sv[0]).toFixed(3) + ' µm across');
   else { const L = XS.si.filter(v => v[1] < s).pop(), R = XS.si.find(v => v[0] > s); if (L && R) parts.push('gap ' + (R[0] - L[1]).toFixed(3) + ' µm'); }
   [['pdop', 'P implant'], ['ndop', 'N implant'], ['ge', 'Ge'], ['iii', 'III–V'], ['heater', 'heater'], ['metal', 'routing metal']].forEach(([k, n]) => { if (at(XS.S[k])) parts.push(n); });
   tip.textContent = parts.join(' · '); tip.hidden = false;
   tip.style.left = Math.max(0, Math.min(XS.w - 230, px + 10)) + 'px'; tip.style.top = '4px';
   draw();
+}
+function solveButton() {
+  const b = $('pg-ly-xsolve'); if (!b) return;
+  b.disabled = !xsSel;
+  b.textContent = xsSel ? 'Solve this ' + (xsSel[1] - xsSel[0]).toFixed(3) + ' µm silicon in the Mode solver' : 'Solve the chosen silicon in the Mode solver';
+  b.title = xsSel ? 'Its width along X–X′ (draw the cut straight across the guide for its true width) on 220 nm SOI in oxide, as this layout’s stack' : 'Choose a piece of silicon in the cross-section first';
 }
 function setCutMode(on) { cutMode = on; $('pg-ly-cut').setAttribute('aria-pressed', on ? 'true' : 'false'); $('pg-ly-wrap').classList.toggle('pg-cutting', on); }
 function itemAt(x, y) { for (let k = LAY.items.length - 1; k >= 0; k--) { const b = LAY.items[k].bbox; if (b && x >= b[0] - 0.5 && x <= b[2] + 0.5 && y >= b[1] - 0.5 && y <= b[3] + 0.5) return LAY.items[k]; } return null; }
@@ -340,6 +355,7 @@ export function initLay(context) {
   $('pg-ly-all').addEventListener('click', () => { hidden.clear(); legend(); draw(); });
   $('pg-ly-cut').addEventListener('click', () => { setCutMode(!cutMode); $('pg-ly-cv').focus({ preventScroll: true }); });
   $('pg-ly-xpng').addEventListener('click', () => { if (LAY && cut) ctx.savePng($('pg-ly-xs'), 'cross-section-' + (circuitName() || 'circuit')); });
+  $('pg-ly-xsolve').addEventListener('click', () => { if (xsSel && ctx.solveWaveguide) ctx.solveWaveguide({ platform: 'soi', w: xsSel[1] - xsSel[0], t: STACK.si, slab: 0 }); });
   const xs = $('pg-ly-xs');
   ['pointermove', 'pointerdown', 'pointerleave'].forEach(t => xs.addEventListener(t, xsPointer));
   new ResizeObserver(() => { if (!$('pg-p-lay').hidden) drawXs(); }).observe($('pg-ly-xswrap'));

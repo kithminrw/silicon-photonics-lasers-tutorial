@@ -5,7 +5,7 @@ import { GpuEngine, MAX_STEPS } from './pg-gpu.js';
 import { PRESETS, MATERIALS, DEFAULT_SIM, DEFAULT_STACK, presetById, defaultParams, makeScene, stackOf } from './pg-presets.js';
 import { PLATFORMS, platformIndices } from './pg-materials.js';
 import { initSweep, refreshSweepControls, draw as drawSweep, sweepBusy } from './pg-sweep.js';
-import { initPy, redrawPy, openLab } from './pg-py.js';
+import { initPy, redrawPy, openLab, solveWaveguide } from './pg-py.js';
 import { LABS } from './pg-labs.js';
 import { init3D, refresh3D, redraw3D, busy3D, DEFAULT_3D } from './pg-3dtab.js';
 import { spread, LUT_HZ, LUT_MAG } from './pg-chart.js';
@@ -823,7 +823,7 @@ function setThemeButton() {
 async function init() {
   await readHash();
   buildPresetSelect(); buildParams(); buildMaterials(); wireSim(); syncSim(); fillJson(); wireTabs();
-  const ctx = { state, makeScene, toast, saveFile, savePng, pauseMain: () => { if (running) pause(); pausedByTab = false; },
+  const ctx = { state, makeScene, toast, saveFile, savePng, solveWaveguide: o => { selectTab('xsec'); return solveWaveguide(o); }, pauseMain: () => { if (running) pause(); pausedByTab = false; },
     stackChanged: () => { syncMaterials(); changed(); }, saveState: updateHash,
     last2D: () => S && S.spec && S.spec.ok && !S.G.cw ? { sc: S.sc, sp: S.spec, G: S.G } : null };
   initSweep(ctx); initPy(ctx); init3D(ctx);

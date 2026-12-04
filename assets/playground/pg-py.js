@@ -262,6 +262,16 @@ function drawField() {
   $('pg-xs-fh').textContent = 'Power flow of mode ' + X.sel + ' (n_eff ' + X.r.neff[X.sel].toFixed(4) + ')';
 }
 
+// another tab's waveguide (the Layout tab's cross-section): set the Mode solver to it and solve
+export function solveWaveguide({ platform = 'soi', w, t, slab }) {
+  const pf = $('pg-xs-pf'); if (PLATFORMS.some(p => p.id === platform)) pf.value = platform;
+  fillPlatform();
+  if (w > 0) $('pg-xs-w').value = (+w).toFixed(3);
+  if (t > 0) $('pg-xs-t').value = (+t).toFixed(3);
+  if (slab >= 0 && slab != null) $('pg-xs-s').value = (+slab).toFixed(3);
+  return solve();
+}
+
 export function initPy(context) {
   ctx = context;
   $('pg-xs-cmp').textContent = 'Each mode’s effective index, its share of TE and its group index appear in the table once the cross-section is solved.';
