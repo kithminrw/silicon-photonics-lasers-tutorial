@@ -288,9 +288,8 @@
 > `sys.argv` and its own namespace, Lab 9's ten CSV files fetched into data/ beside it; a figure saved to a file is also
 > drawn on the page (Figure.savefig is wrapped; plt.show() skips a figure already sent). All fifteen runnable labs
 > (1, 3–5, 9–19) run in Chrome in 1–6 s after Python has loaded, with the same printout as on a computer (Lab 9
-> checked line by line). Labs 2 (gmsh), 6 (MEEP), 7 and 8 (gdsfactory, KLayout) cannot: their box says so and
-> `?lab=N` opens the nearest tab (Mode solver, 2D FDTD, Layout) with a note. If a lab script starts importing a
-> package Pyodide lacks, its button will fail: check `pg-labs.js` when adding labs.
+> checked line by line). Labs 2, 6, 7 and 8 run a version of their script with the missing tool swapped (below).
+> If a lab script starts importing a package Pyodide lacks, its button will fail: check `pg-labs.js` when adding labs.
 > **Grating couplers in the 2D FDTD tab (3 Dec).** A scene with `pol: 'TE'` runs the out-of-plane-E polarisation that a
 > side view of a slab needs (`pg-core.js` header): the same Yee update by duality (the Hz array holds E_z, Ex/Ey hold
 > -H_x/-H_y; `G.iz` = 1/eps at the E_z nodes, the plain cell average of eps, on the Hz update and in the PML; in-plane
@@ -327,6 +326,24 @@
 > *Save* / *Open* in the header write and read a project file (`stateObject(true)`, `applyState`: the share-link state
 > with the circuit always, plus the Python editor's code and lab). `pg-tour.js`: a four-stop tour on a first visit with
 > no link (localStorage `oph-tour`), replayed from About. The self-check now has 30 checks (all pass).
+> **All nineteen labs in the browser (3 Dec).** The four labs whose tools have no browser build run a version of their
+> script beside the original (the originals are unchanged; `pg-labs.js` `orig`, the lab box's `script`/`swap`/`what`):
+> `lab02_femwell_playground.py` meshes with `mesh_from_boxes` (a graded scikit-fem tensor grid, femwell's own spacing
+> rule: `resolution` across a box, rising linearly to the maximum at `distance`; 1380 triangles against gmsh's 1464),
+> every n_eff within 3e-4 of `lab02_femwell.py`, leakage within ~5 %, 19 s in Chrome; it runs on a computer too.
+> `lab07_layout_playground.py` carries a layout kit (Cell/Ref/Port, gdsfactory's Euler bend point for point, arcs,
+> Bezier S-bend, Manhattan routes, ubcpdk's ring_single and spiral_racetrack, SiEPIC DevRec/PinRec, a GDS reader and
+> writer) and reads the PDK's coupler and Y-branch from `labs/data/*.gds` (copied unchanged from ubcpdk 3.3.5, MIT:
+> `labs/data/EBeam_PDK_LICENSE.txt`). Against gdsfactory 9.51 + ubcpdk 3.3.5 (a scratch venv on Python 3.12, which
+> ubcpdk requires): the same 35 cells and placements, labels identical, silicon XOR 0.2 um^2 of 9322 (1 nm slivers),
+> every checkpoint the same but dL 100.000 against 100.001 (kfactory counts a routed 90-degree bend as 16.637178 um,
+> the curve is 16.636705); 2 s in Chrome. `lab08_checks_playground.py` imports it and does KLayout's region work with
+> shapely; width/space are KLayout-style edge pairs (closer than the limit, not neighbours, facing across silicon or
+> gap, directions within 80 degrees of opposite; vectorised with STRtree `dwithin`): the same 40 passes and the same
+> FAILs on `--break all` (one distance 63 against 64 nm); `--break overlap` counts 12 space violations where KLayout
+> counts 26 (crossing shapes). `--siepic` is computer-only. The worker now loads Pyodide packages a lab imports
+> (`loadPackagesFromImports` on the lab and its `files`), installs femwell first for `fem` labs, fetches sibling
+> scripts (`files`), and sends back every file a lab writes, which the page offers as a save link (the GDS).
 
 
 > **Out of date in places.** These working notes were last written on 18 Nov 2026. On 19 Nov a new Part VII

@@ -10,7 +10,7 @@ import { LIB } from './pg-materials.js';
 const INDEX = 'https://cdn.jsdelivr.net/pyodide/v0.28.3/full/';
 let py = null, starting = null, femOk = false, nextId = 1;
 const waiting = new Map();
-const post = m => self.postMessage(m);
+const post = (m, transfer) => self.postMessage(m, transfer || []);
 const status = t => post({ type: 'status', text: t });
 
 // ask the page for something (an FDTD run, the current scene) and wait for its answer
@@ -207,9 +207,10 @@ async function femwell() {
   return p;
 }
 
-// a lab's script runs as if from its own folder (/home/pyodide/labs): its data files in data/ beside it (fetched once
-// from the site), the working folder there for the files it saves, __file__ and sys.argv set, and its own namespace,
-// so that `if __name__ == "__main__"` runs it as `python labNN_x.py` would
+// a lab's script runs as if from its own folder (/home/pyodide/labs): its data files in data/ and the scripts it imports
+// beside it (fetched from the site), the working folder there for the files it saves, __file__ and sys.argv set, and its
+// own namespace, so that `if __name__ == "__main__"` runs it as `python labNN_x.py` would. The files it writes (a GDS,
+// its figure) go back to the page, which offers them for saving.
 const LABDIR = '/home/pyodide/labs';
 const fetched = new Set();
 async function labRun(p, m) {
@@ -221,14 +222,30 @@ async function labRun(p, m) {
     const r = await fetch(m.lab.base + 'data/' + name); if (!r.ok) throw new Error('could not fetch data/' + name + ' (' + r.status + ')');
     fs.writeFile(LABDIR + '/data/' + name, new Uint8Array(await r.arrayBuffer())); fetched.add(name);
   }
+  const sources = [m.code];
+  for (const name of m.lab.files || []) {               // scripts it imports: fetched afresh, they are small
+    const r = await fetch(m.lab.base + name); if (!r.ok) throw new Error('could not fetch ' + name + ' (' + r.status + ')');
+    const text = await r.text(); sources.push(text);
+    fs.writeFile(LABDIR + '/' + name, text);
+  }
+  for (const src of sources) await p.loadPackagesFromImports(src, { messageCallback: () => {} });   // Pyodide's own packages they import (shapely, ...)
   const path = LABDIR + '/' + m.lab.file;
   fs.writeFile(path, m.code);
+  const keep = new Set([m.lab.file, ...(m.lab.files || []), 'data', '__pycache__']);
+  const stamp = () => new Map(fs.readdir(LABDIR).filter(n => n !== '.' && n !== '..' && !keep.has(n)).map(n => { const st = fs.stat(LABDIR + '/' + n); return [n, +new Date(st.mtime) + ':' + st.size]; }));
+  const before = stamp();
   const g = p.globals.get('dict')();
   g.set('__name__', '__main__'); g.set('__file__', path);
   p.globals.set('__labpath', path);
   await p.runPythonAsync("import os, sys\nos.chdir(os.path.dirname(__labpath))\nsys.argv = [__labpath]");
   status('Running ' + m.lab.file + '…');
-  try { await p.runPythonAsync(m.code, { globals: g, filename: path }); } finally { g.destroy(); }
+  try { await p.runPythonAsync(m.code, { globals: g, filename: path }); } finally {
+    g.destroy();
+    for (const [n, s] of stamp()) {                     // what it wrote or changed, back to the page
+      if (before.get(n) === s || fs.isDir(fs.stat(LABDIR + '/' + n).mode)) continue;
+      const data = fs.readFile(LABDIR + '/' + n); post({ type: 'file', name: n, data }, [data.buffer]);
+    }
+  }
 }
 
 self.onmessage = async ev => {
@@ -236,7 +253,7 @@ self.onmessage = async ev => {
   if (m.type === 'reply') { const w = waiting.get(m.id); if (w) { waiting.delete(m.id); if (m.error) w.rej(new Error(m.error)); else w.res(m.result); } return; }
   try {
     if (m.type === 'exec') {
-      const p = !m.lab && /\bxsec\b|\bwaveguide\b|femwell|skfem/.test(m.code) ? await femwell() : await start();
+      const p = (m.lab ? m.lab.fem : /\bxsec\b|\bwaveguide\b|femwell|skfem/.test(m.code)) ? await femwell() : await start();
       if (m.lab) await labRun(p, m); else await p.runPythonAsync(m.code);
       await p.runPythonAsync('_show()');
       post({ type: 'done', id: m.id });

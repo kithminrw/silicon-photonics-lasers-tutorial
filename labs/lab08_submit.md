@@ -29,7 +29,7 @@ Check the chip of Lab 7 the way openEBL's GitHub Actions will, first with a shor
 - For the submission itself (Section L8.8): a GitHub account, and a place in an openEBL run (see below).
 - About two hours, including the exercises.
 
-{% include lab-playground.html n=8 local="KLayout" tab="Layout" what="runs design-rule and layout-versus-schematic checks on a chip drawn from a circuit" %}
+{% include lab-playground.html n=8 script="lab08_checks_playground.py" swap="KLayout does not run in a browser" what="this lab’s script with KLayout’s region work redone with shapely, and Lab 7’s browser version beside it to make the chip. Its width and space checks are KLayout’s, on pairs of facing edges. In about ten seconds it prints the checkpoints below, 40 checks passed; a broken chip fails the same checks, though where two shapes cross, KLayout counts more violations, splitting edges its own way. SiEPIC-Tools’ verification (Section L8.6) needs KLayout, so it runs only on a computer." %}
 
 Run it from a terminal in the folder where you saved both scripts:
 

@@ -28,7 +28,7 @@ Mesh the cross-section of a silicon strip, solve Maxwell's equations on it with 
 - The script <a href="{{ '/labs/lab02_femwell.py' | relative_url }}" download><code>lab02_femwell.py</code></a>.
 - About two hours, including the exercises.
 
-{% include lab-playground.html n=2 local="gmsh, femwell’s mesher" tab="Mode solver" what="solves strip and rib cross-sections with femwell in your browser, on a mesh that needs no gmsh" %}
+{% include lab-playground.html n=2 script="lab02_femwell_playground.py" swap="gmsh, the mesher femwell calls, has no browser build" what="this lab’s script with gmsh’s mesh swapped for a graded grid of triangles made with scikit-fem (<code>mesh_from_boxes</code>), spaced by femwell’s own rule, and every other line the same. It prints the same checkpoints and draws the same figure, in about 20 seconds: every effective index within 0.0003 of the values below, and the leakage within about 5 %. It runs on a computer too, without gmsh." %}
 
 Run it from a terminal in the folder where you saved it:
 

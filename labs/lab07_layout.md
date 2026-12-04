@@ -30,7 +30,7 @@ Write the first chip of this tutorial as Python code, with gdsfactory and the Si
 - The script <a href="{{ '/labs/lab07_layout.py' | relative_url }}" download><code>lab07_layout.py</code></a>.
 - About two hours, including the exercises.
 
-{% include lab-playground.html n=7 local="gdsfactory and KLayout" tab="Layout" what="draws a circuit from its Circuits tab as a chip on the SiEPIC EBeam layers, checks it and writes GDS" %}
+{% include lab-playground.html n=7 script="lab07_layout_playground.py" swap="gdsfactory and KLayout do not run in a browser" what="this lab’s script with a small layout kit of its own in their place: cells and placements, the PDK’s grating coupler and Y-branch read from their own GDS files, gdsfactory’s Euler bends, routes, rings and spirals, and a GDS reader and writer. It draws the same chip, cell for cell, in a few seconds. The checkpoints come out as below, except that ΔL is 100.000 µm, because gdsfactory counts each routed bend half a nanometre longer. The GDS file appears under the output, ready to save, and the script runs on a computer too." %}
 
 Run it from a terminal in the folder where you saved it:
 

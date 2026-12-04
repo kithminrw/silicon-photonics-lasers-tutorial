@@ -111,7 +111,9 @@ index.md, preface.md, outline.md      home page, preface, the whole outline on o
 chapters/NN_name.md                   one page per chapter
 parts/part-N.md                       one page per part
 appendices/                           appendices A–E
-labs.md, labs/                        the hands-on labs: one page and one script each
+labs.md, labs/                        the hands-on labs: one page and one script each; Labs 2, 6, 7 and 8 also have a
+                                      *_playground.py version that swaps a tool with no browser build (gmsh, MEEP,
+                                      gdsfactory and KLayout), so that all nineteen run in the playground
 demos.md                              every demo, linked to its chapter (written by tools/make_demos_page.py)
 devices-3d.md                         the 3D gallery (reads _data/devices3d.json)
 references.md, _data/references.yml   the reference list; a citation's number is its position in the file

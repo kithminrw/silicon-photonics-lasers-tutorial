@@ -1,10 +1,10 @@
 {%- comment -%}
-  A lab's way into the Photonics Playground. Runnable labs: a button that opens the lab's own script in the
-  playground's Python tab (playground/?lab=N), where it runs in the browser (Pyodide). Labs whose script needs tools
-  with no browser version: say so, and open the tab that comes closest. Parameters: n (the lab's number); for a lab
-  that runs only on a computer, also local (what it needs), tab (the playground tab's name) and what (what that tab
-  does, finishing the sentence). For a lab whose browser script differs from its own (Lab 6: MEEP swapped for the
-  playground's FDTD), script (that file's name).
+  A lab's way into the Photonics Playground: a button that opens the lab's script in the playground's Python tab
+  (playground/?lab=N), where it runs in the browser (Pyodide). Parameters: n (the lab's number). For a lab whose own
+  script needs a tool with no browser build, the button opens a version of the script with that tool swapped, and the
+  box says so: script (that file's name), swap (which tool, and why it cannot run here) and what (how the version
+  differs and what it gives, finishing the sentence after the file name). For a lab that cannot run in a browser at
+  all, local (what it needs), tab (the playground tab's name) and what (what that tab does, finishing the sentence).
 {%- endcomment -%}
 {%- capture url %}{{ '/playground/' | relative_url }}?lab={{ include.n }}{% endcapture -%}
 <div class="tbox tbox-tryit">
@@ -14,7 +14,7 @@
 {%- else %}
 <p><a class="btn btn-primary" href="{{ url }}">Run Lab {{ include.n }} in the Photonics Playground</a></p>
 {%- if include.script %}
-<p>MEEP does not run in a browser, so the button opens <a href="{{ '/labs/' | append: include.script | relative_url }}" download><code>{{ include.script }}</code></a>: this lab’s script with the playground’s own 2D FDTD in MEEP’s place (its grating-coupler preset, a side view run on your graphics card), and every other line the same. It prints the same checkpoints and draws the same figure; Section L6.6’s grid study is why its numbers sit close to MEEP’s converged ones rather than to the 30 pixels per µm of the default run. The first run downloads Python, a few tens of megabytes.</p>
+<p>{{ include.swap }}, so the button opens <a href="{{ '/labs/' | append: include.script | relative_url }}" download><code>{{ include.script }}</code></a>: {{ include.what }} The first run downloads Python, a few tens of megabytes.</p>
 {%- else %}
 <p>The script opens in the playground’s Python tab and runs in your browser (Pyodide, with NumPy, SciPy and Matplotlib), with nothing to install: press Run, and it prints the checkpoints this page walks through and draws its figure. Change the code and run it again. The first run downloads Python, a few tens of megabytes.</p>
 {%- endif %}

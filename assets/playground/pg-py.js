@@ -23,6 +23,7 @@ function onMsg(e) {
   else if (m.type === 'out') out(m.text);
   else if (m.type === 'err') out(m.text, 'err');
   else if (m.type === 'image') img(m.b64);
+  else if (m.type === 'file') file(m.name, m.data);
   else if (m.type === 'done') finishExec();
   else if (m.type === 'error') { out(m.text, 'err'); finishExec(); }
   else if (m.type === 'xsec' || m.type === 'xsecerr') { const w = xsecWait.get(m.id); if (w) { xsecWait.delete(m.id); if (m.type === 'xsec') w.res(m); else w.rej(new Error(m.text)); } }
@@ -139,6 +140,14 @@ function img(b64) {
   im.alt = 'A figure drawn by the Python code (figure ' + (++shown) + ')'; im.src = 'data:image/png;base64,' + b64;
   el.appendChild(im); el.scrollTop = el.scrollHeight;
 }
+// a file the lab wrote (its GDS, its figure): a link that saves it (kept for the page's life, as the output keeps it)
+function file(name, data) {
+  const el = $('pg-py-out'), line = document.createElement('div'), a = document.createElement('a'), url = URL.createObjectURL(new Blob([data]));
+  line.className = 'sys';
+  a.href = url; a.download = name; a.textContent = name;
+  line.append('Wrote ', a, ' (' + (data.byteLength < 1e4 ? data.byteLength + ' bytes' : Math.round(data.byteLength / 1024).toLocaleString('en') + ' kB') + '): click to save it.');
+  el.appendChild(line); el.scrollTop = el.scrollHeight;
+}
 function finishExec() { const b = $('pg-py-run'); b.disabled = false; b.textContent = 'Run (Ctrl+Enter)'; if (execDone) { execDone(); execDone = null; } }
 function runCode() {
   const b = $('pg-py-run'); if (b.disabled) return;
@@ -147,7 +156,7 @@ function runCode() {
   out('▶ run' + (lab ? ' ' + lab.file : ''), 'sys');
   b.disabled = true; b.textContent = 'Running…';
   const msg = { type: 'exec', id: nextId++, code };
-  if (lab) msg.lab = { file: lab.file, data: lab.data || [], base: LAB_BASE };
+  if (lab) msg.lab = { file: lab.file, data: lab.data || [], files: lab.files || [], fem: !!lab.fem, base: LAB_BASE };
   new Promise(res => { execDone = res; getWorker().postMessage(msg); });
 }
 
@@ -159,9 +168,13 @@ function labNote(lab) {
   if (!lab) { el.hidden = true; return; }
   el.hidden = false;
   const a = (href, text, dl) => { const x = document.createElement('a'); x.href = href; x.textContent = text; if (dl) x.setAttribute('download', ''); return x; };
-  el.append('Lab ' + lab.n + ' · ' + lab.title + ': ' + (lab.note ? 'the lab’s script with ' + lab.note : 'the lab’s own script') + ', run here as ', Object.assign(document.createElement('code'), { textContent: lab.file }),
-    lab.data ? ' with its data files in data/ beside it' : '', '. Press Run: it prints each checkpoint, and its figure appears below. Read along on the ',
-    a(labPage(lab.n), 'lab page'), ', or ', a(LAB_BASE + lab.file, 'download the script', true), ' to run it on your computer.');
+  const code = t => Object.assign(document.createElement('code'), { textContent: t });
+  el.append('Lab ' + lab.n + ' · ' + lab.title + ': ' + (lab.note ? 'the lab’s script with ' + lab.note : 'the lab’s own script') + ', run here as ', code(lab.file),
+    lab.data || lab.files ? ' with ' + [...(lab.files || []), ...(lab.data ? ['its data files in data/'] : [])].join(' and ') + ' beside it' : '',
+    '. Press Run: it prints each checkpoint, and its figure appears below. Read along on the ', a(labPage(lab.n), 'lab page'), ', or download ');
+  if (lab.orig) el.append(...(lab.browserOnly ? [] : [a(LAB_BASE + lab.file, 'this version', true), ' or ']), a(LAB_BASE + lab.orig, 'the lab’s own script', true), ' (', code(lab.orig), ')');
+  else el.append(a(LAB_BASE + lab.file, 'the script', true));
+  el.append(' to run it on your computer.');
 }
 function setLab(n) { curLab = n; labNote(n ? LABS.find(l => l.n === n) : null); }
 export async function openLab(n) {

@@ -29,7 +29,7 @@ Build the shallow-etched grating coupler of Chapter 15 in MEEP, launch the waveg
 - The script <a href="{{ '/labs/lab06_gc_meep.py' | relative_url }}" download><code>lab06_gc_meep.py</code></a>.
 - About two hours, including the exercises, plus a few minutes of computing.
 
-{% include lab-playground.html n=6 script="lab06_gc_playground.py" %}
+{% include lab-playground.html n=6 script="lab06_gc_playground.py" swap="MEEP does not run in a browser" what="this lab’s script with the playground’s own 2D FDTD in MEEP’s place (its grating-coupler preset, a side view run on your graphics card), and every other line the same. It prints the same checkpoints and draws the same figure; Section L6.6’s grid study is why its numbers sit close to MEEP’s converged ones rather than to the 30 pixels per µm of the default run." %}
 
 Run it from a terminal in the folder where you saved it, first on a coarse grid, then in full:
 
