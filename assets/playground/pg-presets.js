@@ -135,6 +135,34 @@ export const PRESETS = [
     }
   },
   {
+    // Chapter 15 and Lab 6: a shallow-etched grating seen from the side, E_z (TE) normal to the picture. The slab's mode
+    // is launched from the waveguide; the light the grating sends up is overlapped with the fibre's mode (pg-gc.js).
+    id: 'gc', name: 'Grating coupler (side view)', side: true,
+    blurb: 'A grating coupler seen from the side: the chip’s silicon (220 nm, 70 nm grooves) on 2 µm of buried oxide over the substrate, with the cladding above. The waveguide’s TE mode runs into the grating, which sends most of it up and some down into the substrate; the light going up, overlapped with a fibre’s mode at the fibre’s angle, is what a fibre would collect (by reciprocity, the same as fibre to chip). Thicken the buried oxide to watch the light reflected from the substrate add up or cancel; change the period to move the peak. Silicon 3.476 and oxide 1.444; the cladding menu sets what is above the chip.',
+    sim: { lmin: 1.45, lmax: 1.65, points: 101, maxPs: 4, N: 24 },
+    params: [{ k: 'per', label: 'period Λ', min: 0.45, max: 0.8, step: 0.001, value: 0.607, unit: 'µm' }, { k: 'ff', label: 'fill factor', min: 0.2, max: 0.8, step: 0.01, value: 0.5, unit: '' },
+      { k: 'etch', label: 'etch depth', min: 0.02, max: 0.22, step: 0.005, value: 0.07, unit: 'µm' }, { k: 'Np', label: 'periods', min: 5, max: 60, step: 1, value: 30, unit: '' },
+      { k: 'box', label: 'buried oxide', min: 1, max: 3.5, step: 0.01, value: 2, unit: 'µm' }, { k: 'angle', label: 'fibre angle (air)', min: 0, max: 20, step: 0.5, value: 8, unit: '°' }],
+    build(p, nc, nb) {
+      const nSi = 3.476, nOx = 1.444, xg = 2, L = r2(p.Np * p.per), Lx = r2(xg + L + 1), yb = 0.4, ys = r2(yb + p.box), yt = r2(ys + 0.22), Ly = r2(yt + 1);
+      const st = [box(-1, Lx + 1, -1, yb, nSi), box(-1, Lx + 1, yb, ys, nOx), box(-1, Lx + 1, ys, yt, nSi)];
+      for (let k = 0; k < p.Np; k++) st.push(box(r2(xg + (k + p.ff) * p.per), r2(xg + (k + 1) * p.per), r2(yt - p.etch), yt + 0.1, nb));
+      const x0 = xg - 0.6, x1 = Lx - 0.05;
+      return { size: [Lx, Ly], background: nb, pol: 'TE', structures: st, source: { center: [xg - 1.6, ys], normal: 'x', dir: '+', span: 2, port: 'in' },
+        ports: [port('in', xg - 1, ys, 'x', '-', 2), Object.assign(port('up', r2((x0 + x1) / 2), yt + 0.6, 'y', '+', r2(x1 - x0)), { flux: true }), Object.assign(port('down', r2((x0 + x1) / 2), yb / 2, 'y', '-', r2(x1 - x0)), { flux: true }), port('through', r2(xg + L + 0.5), ys, 'x', '+', 2)],
+        gc: { xg, L, nc: nb, angle: p.angle } };
+    },
+    // Lab 6's MEEP runs of the same grating, converged (Table L6.1: 60 to 100 pixels per µm). This preset's own grid
+    // study (3 Dec 2026, on the GPU): 16 / 24 / 32 cells per λ in silicon (36 / 54 / 72 per µm) put the peak at 1554.8 /
+    // 1551.8 / 1551.1 nm and give −2.69 / −2.70 / −2.70 dB, 42.9 / 43.0 / 43.0 nm, directionality 65.8 / 65.7 / 65.8 %,
+    // overlap 83.8 / 83.7 / 83.7 %, fibre 4.26 µm from the start, α 0.127 / 0.126 / 0.124 /µm
+    reference(p, nc, nb, lo, hi) {
+      const q = Object.assign({ per: 0.607, ff: 0.5, etch: 0.07, Np: 30, box: 2, angle: 8 }, p);
+      if (Math.abs(nb - 1.444) > 1e-6 || Math.abs(q.per - 0.607) > 1e-9 || Math.abs(q.ff - 0.5) > 1e-9 || Math.abs(q.etch - 0.07) > 1e-9 || +q.Np !== 30 || Math.abs(q.box - 2) > 1e-9 || Math.abs(q.angle - 8) > 1e-9 || !(lo <= 1.5 && hi >= 1.6)) return null;
+      return { lam: 1.5505, port: 'up', kind: 'gc', text: 'Lab 6 ran this grating in MEEP on grids up to 100 pixels per µm (Table L6.1): converged, it peaks at 1550.2–1550.9 nm with −2.68 dB into the fibre, a 1 dB bandwidth of 43.0 nm, directionality 65.9 % and an overlap of 83.5 % (MEEP’s default 30 pixels per µm puts the peak 9 nm redder, at 1559.2 nm). More cells per λ here move the peak towards 1551 nm the same way.' };
+    }
+  },
+  {
     id: 'taper', name: 'Taper',
     blurb: 'A linear taper widens the guide. Slow enough (adiabatic) and the light stays in the fundamental mode; too abrupt and power leaks into higher modes and radiation.',
     params: [{ k: 'w2', label: 'output width', min: 0.5, max: 3, step: 0.05, value: 2, unit: 'µm' }, { k: 'Lt', label: 'taper length', min: 0.1, max: 20, step: 0.1, value: 2, unit: 'µm' }, { k: 'w', label: 'input width', min: 0.3, max: 0.8, step: 0.01, value: 0.5, unit: 'µm' }],
@@ -171,7 +199,8 @@ export function makeScene(state) {
   if (state.custom) geo = state.custom;
   else {
     const pr = presetById(state.preset), p = Object.assign(defaultParams(pr), state.p);
-    if (state.mat === 'stack') {
+    if (pr.side) geo = pr.build(p, null, +state.clad);   // a side view has its own silicon and oxide; the cladding is the user's
+    else if (state.mat === 'stack') {
       const pf = stackOf(state.stack), lc = (s.lmin + s.lmax) / 2;
       let materials;
       if (state.stack.disp && !s.cw) materials = platformMaterials(pf, s.lmin, s.lmax, 11);

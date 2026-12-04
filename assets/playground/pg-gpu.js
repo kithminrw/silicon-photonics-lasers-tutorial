@@ -3,11 +3,11 @@
 // two split parts, so one kernel serves the PML and the interior alike.
 
 const WGSL = /* wgsl */`
-struct Params { nx: u32, ny: u32, W: u32, N: u32, nMon: u32, H: u32, P: u32, nSrc: u32, dt: f32, c1: f32, c3: f32, p3: u32 };
+struct Params { nx: u32, ny: u32, W: u32, N: u32, nMon: u32, H: u32, P: u32, nSrc: u32, dt: f32, c1: f32, c3: f32, te: u32 };
 struct Step { srcH: f32, srcE: f32, c: f32, s: f32, dft: u32, slot: u32, p0: u32, p1: u32 };
 @group(0) @binding(0) var<uniform> P: Params;
 @group(0) @binding(1) var<storage, read_write> F: array<f32>;   // Ex | Ey | Hz | Hzx | Hzy (split only in the PML) | Px | Py | Px old | Py old
-@group(0) @binding(2) var<storage, read> CO: array<f32>;        // cex | cey, and for dispersive scenes dEps at Ex | at Ey | 1/epsInf at Ex | at Ey
+@group(0) @binding(2) var<storage, read> CO: array<f32>;        // cex | cey, then for dispersive scenes dEps at Ex | at Ey | 1/epsInf at Ex | at Ey, for TE scenes 1/eps at the E_z (Hz) nodes
 @group(0) @binding(3) var<storage, read> PM: array<f32>;        // axh dbxh axe (W each) | ayh dbyh aye (H each)
 @group(0) @binding(4) var<storage, read> MO: array<u32>;        // per monitor cell: E index into F, two Hz nodes
 @group(0) @binding(5) var<storage, read_write> REC: array<f32>;
@@ -22,12 +22,14 @@ fn updH(@builtin(global_invocation_id) g: vec3<u32>) {
   let W = P.W; let N = P.N; let p = j * W + i;
   let dEy = F[N + p + 1u] - F[N + p];
   let dEx = F[p + W] - F[p];
+  var iz = 1.0;                                                     // TE scenes (E_z in the Hz array): 1/eps here
+  if (P.te != 0u) { iz = CO[2u * N + p]; }
   var hz: f32;
   if (i >= P.P && i < P.nx - P.P && j >= P.P && j < P.ny - P.P) {   // inside: the plain update
-    hz = F[2u * N + p] + P.dt * (dEx - dEy);
+    hz = F[2u * N + p] + P.dt * iz * (dEx - dEy);
   } else {                                                          // in the PML: split H_z and damp each part
-    let hx = PM[i] * F[3u * N + p] - PM[W + i] * dEy;
-    let hy = PM[3u * W + j] * F[4u * N + p] + PM[3u * W + P.H + j] * dEx;
+    let hx = PM[i] * F[3u * N + p] - PM[W + i] * iz * dEy;
+    let hy = PM[3u * W + j] * F[4u * N + p] + PM[3u * W + P.H + j] * iz * dEx;
     F[3u * N + p] = hx; F[4u * N + p] = hy;
     hz = hx + hy;
   }
@@ -140,8 +142,8 @@ export class GpuEngine {
     const buf = (size, usage) => dev.createBuffer({ size: Math.max(16, Math.ceil(size / 4) * 4), usage });
     this.F = buf((G.disp ? 9 : 5) * NN * 4, U.STORAGE | U.COPY_SRC | U.COPY_DST);
     // coefficients cex, cey (and the dispersive strengths); the source as a list of nodes
-    const CO = new Float32Array((G.disp ? 6 : 2) * NN);
-    CO.set(G.cex, 0); CO.set(G.cey, NN);
+    const CO = new Float32Array((G.disp ? 6 : G.te ? 3 : 2) * NN);
+    CO.set(G.cex, 0); CO.set(G.cey, NN); if (G.te) CO.set(G.iz, 2 * NN);
     if (G.disp) { CO.set(G.dex, 2 * NN); CO.set(G.dey, 3 * NN); CO.set(G.eix, 4 * NN); CO.set(G.eiy, 5 * NN); }
     this.CO = buf(CO.byteLength, U.STORAGE | U.COPY_DST); dev.queue.writeBuffer(this.CO, 0, CO);
     const s = G.src, ns = s.hIdx.length, eo = s.comp === 'Ey' ? NN : 0, SRb = new ArrayBuffer(16 * ns), su = new Uint32Array(SRb), sf = new Float32Array(SRb);
@@ -159,6 +161,7 @@ export class GpuEngine {
     const parB = new ArrayBuffer(48), par = new Uint32Array(parB);
     par.set([G.nx, G.ny, G.W, NN, G.M, G.H, G.P, ns]);
     const pf = new Float32Array(parB); pf[8] = G.dt; if (G.disp) { pf[9] = G.disp.c1; pf[10] = G.disp.c3; }
+    par[11] = G.te ? 1 : 0;
     this.PAR = buf(48, U.UNIFORM | U.COPY_DST); dev.queue.writeBuffer(this.PAR, 0, parB);
     this.STEP = buf(MAX_STEPS * STRIDE, U.UNIFORM | U.COPY_DST);
     this.recStage = buf(this.recBytes, U.MAP_READ | U.COPY_DST);

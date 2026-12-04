@@ -3,7 +3,8 @@
   playground's Python tab (playground/?lab=N), where it runs in the browser (Pyodide). Labs whose script needs tools
   with no browser version: say so, and open the tab that comes closest. Parameters: n (the lab's number); for a lab
   that runs only on a computer, also local (what it needs), tab (the playground tab's name) and what (what that tab
-  does, finishing the sentence).
+  does, finishing the sentence). For a lab whose browser script differs from its own (Lab 6: MEEP swapped for the
+  playground's FDTD), script (that file's name).
 {%- endcomment -%}
 {%- capture url %}{{ '/playground/' | relative_url }}?lab={{ include.n }}{% endcapture -%}
 <div class="tbox tbox-tryit">
@@ -12,6 +13,10 @@
 <p>This lab’s script runs on your computer: it needs {{ include.local }}, not available in a browser. The <a href="{{ url }}">{{ include.tab }} tab of the Photonics Playground</a> {{ include.what }}.</p>
 {%- else %}
 <p><a class="btn btn-primary" href="{{ url }}">Run Lab {{ include.n }} in the Photonics Playground</a></p>
+{%- if include.script %}
+<p>MEEP does not run in a browser, so the button opens <a href="{{ '/labs/' | append: include.script | relative_url }}" download><code>{{ include.script }}</code></a>: this lab’s script with the playground’s own 2D FDTD in MEEP’s place (its grating-coupler preset, a side view run on your graphics card), and every other line the same. It prints the same checkpoints and draws the same figure; Section L6.6’s grid study is why its numbers sit close to MEEP’s converged ones rather than to the 30 pixels per µm of the default run. The first run downloads Python, a few tens of megabytes.</p>
+{%- else %}
 <p>The script opens in the playground’s Python tab and runs in your browser (Pyodide, with NumPy, SciPy and Matplotlib), with nothing to install: press Run, and it prints the checkpoints this page walks through and draws its figure. Change the code and run it again. The first run downloads Python, a few tens of megabytes.</p>
+{%- endif %}
 {%- endif %}
 </div>

@@ -127,7 +127,8 @@ assets/playground/                    its code: pg-core.js (2D FDTD, dispersion,
                                       DRC and LVS, and their tab), pg-fde.js (mode solver), pg-active.js /
                                       pg-active-worker.js / pg-acttab.js (heat, carrier and Pockels cross-sections and their
                                       tab), pg-headless.js, pg-sweep.js, pg-chart.js, pg-py.js and pg-py-worker.js
-                                      (Pyodide + femwell; pg-labs.js lists the Hands-On Labs that run there), pg-gds.js
+                                      (Pyodide + femwell; pg-labs.js lists the Hands-On Labs that run there), pg-gc.js (a grating coupler's
+                                      fibre coupling from its side-view run), pg-gds.js
                                       (GDSII import and export), pg-export.js, pg-app.js (the
                                       page), playground.css
 assets/playground/export/             Python converters from a playground scene to MEEP, beamz and Tidy3D

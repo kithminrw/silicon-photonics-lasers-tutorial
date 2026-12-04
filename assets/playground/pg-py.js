@@ -159,7 +159,7 @@ function labNote(lab) {
   if (!lab) { el.hidden = true; return; }
   el.hidden = false;
   const a = (href, text, dl) => { const x = document.createElement('a'); x.href = href; x.textContent = text; if (dl) x.setAttribute('download', ''); return x; };
-  el.append('Lab ' + lab.n + ' · ' + lab.title + ': the lab’s own script, run here as ', Object.assign(document.createElement('code'), { textContent: lab.file }),
+  el.append('Lab ' + lab.n + ' · ' + lab.title + ': ' + (lab.note ? 'the lab’s script with ' + lab.note : 'the lab’s own script') + ', run here as ', Object.assign(document.createElement('code'), { textContent: lab.file }),
     lab.data ? ' with its data files in data/ beside it' : '', '. Press Run: it prints each checkpoint, and its figure appears below. Read along on the ',
     a(labPage(lab.n), 'lab page'), ', or ', a(LAB_BASE + lab.file, 'download the script', true), ' to run it on your computer.');
 }

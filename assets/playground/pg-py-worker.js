@@ -91,6 +91,13 @@ async def run(scene, engine='auto'):
     out = {'lam_nm': np.array(r['lam_nm']), 'R': np.array(r['R']), 'R_total': np.array(r['R_total']),
            'T': {k: np.array([np.nan if v is None else v for v in a]) for k, a in r['T'].items()},
            'T_total': {k: np.array(a) for k, a in r['T_total'].items()}, 'stopped': r['stopped'], 'steps': r['steps'], 'engine': r['engine']}
+    # lines that only count power (a grating coupler's): E_z and H_x along them, one row per wavelength
+    out['fields'] = {k: {'x': np.array(v['x']), 'Ez': np.array(v['Er']) + 1j * np.array(v['Ei']), 'Hx': np.array(v['Hr']) + 1j * np.array(v['Hi'])}
+                     for k, v in (r.get('fields') or {}).items()}
+    if r.get('gc'): out['gc'] = {k: (np.array(v) if isinstance(v, list) else v) for k, v in r['gc'].items()}
+    if r.get('map'):   # scene['run']['fieldMap'] = True: the field at the centre wavelength and the index, rows from the bottom
+        m = r['map']; shape = (m['ny'], m['nx'])
+        out['map'] = {'field': (np.array(m['re']) + 1j * np.array(m['im'])).reshape(shape), 'n': np.array(m['n']).reshape(shape), 'dx': m['dx']}
     return out
 
 def n(material, lam):

@@ -16,6 +16,7 @@ import { initInv, redrawInv, invBusy } from './pg-invtab.js';
 import { initCirc, redrawCirc, circBusy, addActive, circShare, circRestore } from './pg-circtab.js';
 import { initAct, redrawAct } from './pg-acttab.js';
 import { initLay, redrawLay } from './pg-laytab.js';
+import { analyse as gcAnalyse } from './pg-gc.js';
 
 const $ = id => document.getElementById(id);
 const RM = !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
@@ -49,6 +50,7 @@ async function rebuild(autorun) {
   S = { G, E, A: new Analyzer(G), sc, n: 0, eMax: 0, e: 0, low: 0, done: false, why: '', gpuWhy: why, k: E.kind === 'gpu' ? clamp(Math.round(4e7 / (G.nx * G.ny)), 1, 400) : 8, busy: false, spec: null, specT: 0, wall: 0, amp: 0, ampPk: 0, sps: 0, frames: 0 };
   S.ng = groupIndex(G);
   prepareImages();
+  fieldNames(G);
   showEngine();
   drawMode(); showGrid(); showChecks();
   S.spec = null; drawSpec(); fillTable();
@@ -56,6 +58,13 @@ async function rebuild(autorun) {
   setStatus();
   updateHash();
   if (autorun) start();
+}
+
+// a side view (TE scene) shows E_z where the plan views show H_z
+function fieldNames(G) {
+  const f = G.te ? 'E' : 'H';
+  document.querySelector('[data-view="hz"]').innerHTML = f + '<sub>z</sub> now';
+  document.querySelector('[data-view="dft"]').innerHTML = '|' + f + '<sub>z</sub>| at λ<sub>0</sub>';
 }
 
 function groupIndex(G) {   // n_g of the source mode from beta(omega) on this grid
@@ -116,7 +125,11 @@ async function tick() {
   }
   // spectra once the whole pulse has gone in (or the CW source is fully on): before that the ratios mean nothing
   const now = performance.now(), ready = G.cw ? s.n * G.dt > G.ramp : s.n * G.dt > G.tEnd;
-  if (ready && (s.done || now - s.specT > 350)) { s.spec = s.A.spectra(); s.specT = now; drawSpec(); fillTable(); }
+  if (ready && (s.done || now - s.specT > 350)) {
+    s.spec = s.A.spectra(); s.specT = now;
+    if (s.sc.gc && s.done) { try { s.gc = gcAnalyse(G, s.A, s.spec, s.sc.gc); } catch (err) { s.gc = null; } }   // the fibre's share (pg-gc.js)
+    drawSpec(); fillTable();
+  }
   draw(); setStatus();
   s.busy = false;
   if (s.done) { running = false; setRunButton(); return; }
@@ -240,7 +253,7 @@ function draw() {
   const um = [0.5, 1, 2, 5, 10, 20, 50].find(v => v / d * sc > 50) || 50, px = um / d * sc, sx = x0 + bw - px - 6, sy = y0 + bh + 14;
   g.strokeStyle = '#dce6f5'; g.lineWidth = 2; g.beginPath(); g.moveTo(sx, sy - 4); g.lineTo(sx + px, sy - 4); g.stroke(); g.lineWidth = 1;
   label(um + ' µm', sx + px, sy + 8, '#dce6f5', 'right');
-  if (state.view === 'hz') label('H_z: red +, blue −', x0, y0 + bh + 18, 'rgba(200, 214, 235, 0.85)');
+  if (state.view === 'hz') label((G.te ? 'E_z' : 'H_z') + ': red +, blue −', x0, y0 + bh + 18, 'rgba(200, 214, 235, 0.85)');
   else if (state.view === 'dft') label('|H_z| at ' + (1000 * G.lc).toFixed(0) + ' nm (DFT of the run)', x0, y0 + bh + 18, 'rgba(200, 214, 235, 0.85)');
   else label('index: ' + Math.sqrt(IMG.emin).toFixed(3) + ' (dark) to ' + Math.sqrt(IMG.emax).toFixed(3) + ' (light)', x0, y0 + bh + 18, 'rgba(200, 214, 235, 0.85)');
   const tfs = S.n * G.dt * G.d / C_UM_FS;
@@ -267,9 +280,10 @@ function series() {
   const out = [], tot = state.spec === 'total';
   sp.ports.forEach(p => {
     if (p.isSource) out.push({ name: 'reflected (' + p.name + ')', y: tot ? sp.Rtot : sp.R });
-    else if (tot) out.push({ name: p.name, y: p.Ttot });
+    else if (tot || p.T.every(t => t.every(v => !isFinite(v)))) out.push({ name: p.name, y: p.Ttot });   // a line with no guided mode: its flux
     else p.T.forEach((t, q) => out.push({ name: p.T.length > 1 ? p.name + ', mode ' + q : p.name, y: t }));
   });
+  if (S.gc) out.push({ name: 'into the fibre', y: S.gc.CE, derived: true });
   out.forEach((s, k) => { s.color = css('--s' + (k % 8 + 1)); });
   return out;
 }
@@ -375,7 +389,7 @@ function fillTable() {
     tr.appendChild(a); tr.appendChild(b); tr.appendChild(c); tb.appendChild(tr);
   });
   if (sp && sp.ok && !tot) {   // what the ports did not collect: radiated, or in modes not counted
-    let sum = 0; ser.forEach(s => { if (isFinite(s.y[fc])) sum += s.y[fc]; });
+    let sum = 0; ser.forEach(s => { if (!s.derived && isFinite(s.y[fc])) sum += s.y[fc]; });
     const tr = document.createElement('tr'), a = document.createElement('td'), b = document.createElement('td'), c = document.createElement('td');
     a.textContent = 'elsewhere (radiated, other modes)'; b.textContent = fmtPct(Math.max(0, 1 - sum)); c.textContent = fmtDb(Math.max(0, 1 - sum));
     tr.appendChild(a); tr.appendChild(b); tr.appendChild(c); tb.appendChild(tr);
@@ -383,7 +397,13 @@ function fillTable() {
   // a reference result, where the preset has one
   // (references are for the plain 2D indices: with a layer stack the run sees other, dispersive indices)
   const pr = !state.custom && state.mat !== 'stack' && presetById(state.preset), rf = pr && pr.reference && pr.reference(Object.assign(defaultParams(pr), state.p), state.core, state.clad, G.lmin, G.lmax);
-  if (rf && !G.cw) {
+  if (S.sc.gc && !G.cw) {   // a grating coupler: this run's numbers for a fibre, and Lab 6's MEEP run where it applies
+    const c = S.gc, sc = S.sc.gc, pct = v => (100 * v).toFixed(1) + ' %';
+    let txt = c ? 'Fibre at ' + sc.angle + '° in air (' + c.thC.toFixed(1) + '° in the cladding), ' + c.xf.toFixed(1) + ' µm from the start of the grating: peak ' + minus(c.peak.db.toFixed(2)) + ' dB (' + pct(Math.pow(10, c.peak.db / 10)) + ') at ' + (1000 * c.peak.lam).toFixed(1) + ' nm, 1 dB bandwidth ' + (isFinite(c.peak.bw) ? (1000 * c.peak.bw).toFixed(1) + ' nm' : 'wider than the band') + '. At the peak: ' + pct(c.up) + ' up and ' + pct(c.down) + ' down (directionality ' + pct(c.dir) + '), ' + pct(c.T) + ' through, reflection ' + fmtDb(c.R) + ' dB; ' + pct(c.eta) + ' of the light going up enters the fibre; α = ' + c.alpha.toFixed(3) + ' /µm.'
+      : (S.done ? 'The fibre’s share could not be worked out for this run.' : 'The fibre’s share (the fibre’s place, the peak and the bandwidth) is worked out when the run ends.');
+    if (rf) txt += ' ' + rf.text;
+    ref.textContent = txt; ref.hidden = false;
+  } else if (rf && !G.cw) {
     const pi = G.ports.findIndex(o => o.name === rf.port), f = nearest(G, rf.lam);
     let txt = rf.text;
     if (sp && sp.ok && rf.kind === 'R') { let b = 0; for (let k = 1; k < G.nf; k++) if (sp.R[k] > sp.R[b]) b = k; txt += ' This run: a peak of ' + fmtPct(sp.R[b]) + ' at ' + (1000 * G.lam[b]).toFixed(1) + ' nm' + (S.done ? '.' : ' so far.'); }
@@ -418,7 +438,7 @@ function drawMode() {
   for (let m = 0; m < L; m++) { const xx = X(m), yy = Yh(md.h[m]); if (m) g.lineTo(xx, yy); else g.moveTo(xx, yy); }
   g.stroke(); g.lineWidth = 1;
   g.fillStyle = css('--muted'); g.font = '11px "IBM Plex Mono", monospace'; g.textBaseline = 'top'; g.textAlign = 'left';
-  g.fillText('H_z across the source (' + (L * d).toFixed(2) + ' µm)', pad, h - pb + 4);
+  g.fillText((S.G.te ? 'E_z' : 'H_z') + ' across the source (' + (L * d).toFixed(2) + ' µm)', pad, h - pb + 4);
   g.textAlign = 'right'; g.fillText('shaded: index', w - pad, pad);
   const add = (k, v) => { const dt = document.createElement('dt'), dd = document.createElement('dd'); dt.textContent = k; dd.textContent = v; info.appendChild(dt); info.appendChild(dd); };
   add('n_eff on this grid', md.guided ? md.neff.toFixed(4) : 'not guided');
@@ -534,9 +554,12 @@ function buildPresetSelect() {
   sel.addEventListener('change', () => {
     if (sel.value === 'custom') { if (!state.custom) state.custom = geometryOf(makeScene(state)); $('pg-json-d').open = true; }
     else {
+      const before = presetById(state.preset).sim || {};
       state.custom = null; state.preset = sel.value; state.p = {};
       const pr = presetById(state.preset), ps = pr.sim || {};   // a preset may ask for more wavelengths or a longer run
       state.sim.points = ps.points || DEFAULT_SIM.points; state.sim.maxPs = ps.maxPs || DEFAULT_SIM.maxPs;
+      // its own band and grid (the grating coupler's); leaving such a preset brings the defaults back
+      ['lmin', 'lmax', 'N'].forEach(k => { if (ps[k] != null) state.sim[k] = ps[k]; else if (before[k] != null) state.sim[k] = DEFAULT_SIM[k]; });
     }
     buildParams(); syncMaterials(); syncSim(); changed();
   });
@@ -592,14 +615,15 @@ function buildMaterials() {
   syncMaterials();
 }
 function syncMaterials() {
+  const side = !state.custom && !!presetById(state.preset).side;   // a side view has its own silicon and oxide
   ['core', 'clad'].forEach(kind => {
     const sel = $('pg-' + kind + '-sel'), num = $('pg-' + kind), m = MATERIALS[kind].find(x => Math.abs(+x[0] - state[kind]) < 1e-9);
     sel.value = m ? m[0] : 'custom'; num.value = state[kind];
-    sel.disabled = num.disabled = !!state.custom;
+    sel.disabled = num.disabled = !!state.custom || (kind === 'core' && side);
   });
   seg('mat', () => state.mat, v => { state.mat = v; syncMaterials(); changed(); });
-  $('pg-mat-2d').hidden = state.mat === 'stack'; $('pg-mat-stack').hidden = state.mat !== 'stack';
-  document.querySelectorAll('[data-mat]').forEach(b => { b.disabled = !!state.custom; });
+  $('pg-mat-2d').hidden = state.mat === 'stack' && !side; $('pg-mat-stack').hidden = state.mat !== 'stack' || side;
+  document.querySelectorAll('[data-mat]').forEach(b => { b.disabled = !!state.custom || side; });
   const st = state.stack, pf = stackOf(st);
   $('pg-pf').value = st.id; $('pg-pf-t').value = pf.t; $('pg-pf-s').value = pf.slab; $('pg-pf-d').checked = !!st.disp;
   $('pg-pf-t-o').textContent = Math.round(1000 * pf.t) + ' nm'; $('pg-pf-s-o').textContent = pf.slab > 0 ? Math.round(1000 * pf.slab) + ' nm' : 'none (strip)';

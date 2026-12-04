@@ -291,6 +291,21 @@
 > checked line by line). Labs 2 (gmsh), 6 (MEEP), 7 and 8 (gdsfactory, KLayout) cannot: their box says so and
 > `?lab=N` opens the nearest tab (Mode solver, 2D FDTD, Layout) with a note. If a lab script starts importing a
 > package Pyodide lacks, its button will fail: check `pg-labs.js` when adding labs.
+> **Grating couplers in the 2D FDTD tab (3 Dec).** A scene with `pol: 'TE'` runs the out-of-plane-E polarisation that a
+> side view of a slab needs (`pg-core.js` header): the same Yee update by duality (the Hz array holds E_z, Ex/Ey hold
+> -H_x/-H_y; `G.iz` = 1/eps at the E_z nodes, the plain cell average of eps, on the Hz update and in the PML; in-plane
+> nodes vacuum; `colMode` takes eps on its w^2 term; source and flux formulas unchanged), in both engines (`pg-gpu.js`:
+> `te` flag, 1/eps after cex/cey in CO). TE scenes use indices at the centre wavelength. The preset `gc` (side: its own
+> Si 3.476 / SiO2 1.444, the cladding menu above the chip; band 1450–1650 nm, 24 cells per λ) is Lab 6's cell: source in
+> the slab, a mode port for R, flux-only lines (`flux: true`, no mode decomposition) up and down, a port past the end.
+> `pg-gc.js` reads the fibre from the up line (Lab 6's overlap formula, fibre placed where the best wavelength couples
+> most; the playground's DFT phasors are the conjugates of MEEP's, hence exp(-j k x) for a forward wave): peak, 1 dB
+> bandwidth, directionality, overlap, α. Grid study: 16 / 24 / 32 cells per λ give 1554.8 / 1551.8 / 1551.1 nm, −2.69 /
+> −2.70 / −2.70 dB, 43.0 nm, directionality 65.8 %, overlap 83.7 %; Lab 6's MEEP converges to 1550.2–1550.9 nm, −2.68 dB,
+> 43.0 nm, 65.9 %, 83.5 % (Table L6.1). CPU and GPU agree to 0.02 nm. The bend still gives 96.66 %. `pg.run` returns
+> the fields on flux-only lines (`fields`), the playground's reading (`gc`) and, with `scene['run']['fieldMap']`, the
+> field at λ0 (`map`). `labs/lab06_gc_playground.py` (written by a script from `lab06_gc_meep.py`: only `simulate`,
+> the awaits, the title and the file name differ) runs Lab 6 in the browser in about 80 s, same checkpoints and figure.
 
 
 > **Out of date in places.** These working notes were last written on 18 Nov 2026. On 19 Nov a new Part VII

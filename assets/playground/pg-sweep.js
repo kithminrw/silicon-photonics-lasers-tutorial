@@ -74,7 +74,7 @@ function seriesOf(res) {
   if (!sp.ok) return out;
   sp.ports.forEach(p => {
     if (p.isSource) out.push({ name: 'reflected (' + p.name + ')', y: tot ? sp.Rtot : sp.R });
-    else if (tot) out.push({ name: p.name, y: p.Ttot });
+    else if (tot || !p.T.length) out.push({ name: p.name, y: p.Ttot });   // a line that only counts power: its flux
     else p.T.forEach((t, q) => out.push({ name: p.T.length > 1 ? p.name + ', mode ' + q : p.name, y: t }));
   });
   return out;
