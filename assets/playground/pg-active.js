@@ -162,16 +162,23 @@ export function solveHeater(spec, M, progress) {
   let dnW = 0; for (let p = 0; p < n; p++) dnW += WM.W[p] * T[p];          // Δn_eff per (W/m) of heater, the mode's own average
   const lam = spec.lam * 1e-6, Ppi = lam / (2 * dnW) * 1e3, PpiCore = lam * Gp / (2 * M.dndT) * 1e3;
   progress && progress('steady state done; stepping the heat equation in time');
-  // ---- the step response: implicit Euler, the time step doubling every 6 steps from 1 ns
-  const ts = [0], rCore = [0], rMode = [0]; let u = new Float64Array(n), tnow = 0;
-  const A2 = new Float64Array(K.length), rhs = new Float64Array(n);
+  // ---- the step response: BDF2 (second order; implicit Euler for the very first step), the time step doubling every 6
+  // steps from 1 ns. The first step of each band has twice the step before it, so it takes the variable-step BDF2
+  // weights (w = 2) and a matrix of its own; the rest the constant-step ones. (Implicit Euler alone left the 10-90 % rise
+  // about 10 % long, as it did in Chapter 18's own model before it changed to BDF2.)
+  const ts = [0], rCore = [0], rMode = [0]; let u = new Float64Array(n), uo = new Float64Array(n), tnow = 0, first = true;
+  const A2 = new Float64Array(K.length), A1 = new Float64Array(K.length), rhs = new Float64Array(n);
   for (let band = 0; band < 26 && tnow < 8e-3; band++) {
-    const dt = 1e-9 * Math.pow(2, band);
-    A2.set(K); for (let p = 0; p < n; p++) A2[p * sys.W] += rc[p] / dt;
-    chol(n, sys.b, A2);
+    const dt = 1e-9 * Math.pow(2, band), w = first ? 0 : 2;
+    // a0 u(n+1) - a1 u(n) + a2 u(n-1) = dt (q - K u(n+1)) / rc: w = 0 implicit Euler, w = 2 the band's first step, w = 1 the rest
+    const co = ww => ww === 0 ? [1, 1, 0] : [(1 + 2 * ww) / (1 + ww), 1 + ww, ww * ww / (1 + ww)];
+    const [b0, b1, b2] = co(w), [g0, g1, g2] = co(1);
+    A1.set(K); for (let p = 0; p < n; p++) A1[p * sys.W] += b0 * rc[p] / dt; chol(n, sys.b, A1);
+    A2.set(K); for (let p = 0; p < n; p++) A2[p * sys.W] += g0 * rc[p] / dt; chol(n, sys.b, A2);
     for (let s = 0; s < 6; s++) {
-      for (let p = 0; p < n; p++) rhs[p] = rc[p] / dt * u[p] + q[p];
-      cholSolve(n, sys.b, A2, rhs); u = Float64Array.from(rhs); tnow += dt;
+      const [A, a1, a2] = s === 0 ? [A1, b1, b2] : [A2, g1, g2];
+      for (let p = 0; p < n; p++) rhs[p] = rc[p] / dt * (a1 * u[p] - a2 * uo[p]) + q[p];
+      cholSolve(n, sys.b, A, rhs); uo = u; u = Float64Array.from(rhs); tnow += dt; first = false;
       let c1 = 0, c2 = 0; core.forEach(p => { c1 += u[p] * area[p]; }); for (let p = 0; p < n; p++) c2 += WM.W[p] * u[p];
       ts.push(tnow); rCore.push(c1 / ac / dTcore); rMode.push(c2 / dnW);
     }

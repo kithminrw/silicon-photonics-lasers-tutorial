@@ -248,9 +248,10 @@ function numbers() {
     row('P_π × rise', (R.Ppi * (R.t90 - R.t10) * 1e6).toFixed(0) + ' mW·µs');
     const at = x => { const X = R.crosstalk.x, F = R.crosstalk.f, k = X.findIndex(v => v >= x); if (k < 1) return k === 0 ? 100 * F[0] : NaN; return 100 * (F[k - 1] + (F[k] - F[k - 1]) * (x - X[k - 1]) / (X[k] - X[k - 1])); };
     row('crosstalk at 5 / 10 µm', at(5).toFixed(0) + ' / ' + at(10).toFixed(0) + ' %');
-    const book = { 'metal none': [26.0, 17], 'metal trench': [16.4, 21], 'metal undercut': [4.5, 180], 'doped none': [22.1, 14], 'doped trench': [15.6, 19], 'doped undercut': [4.3, 177] }[s.heater.type + ' ' + s.heater.iso];
+    // Chapter 18's Table 18.1 (converged: quadratic elements on a fine mesh, BDF2 time steps; corrected on 3 Dec 2026)
+    const book = { 'metal none': [25.6, 16], 'metal trench': [16.3, 20], 'metal undercut': [4.3, 184], 'doped none': [21.6, 13], 'doped trench': [15.6, 18], 'doped undercut': [4.1, 181] }[s.heater.type + ' ' + s.heater.iso];
     if (book && s.platform === 'rib' && Math.abs(s.w - 0.5) < 1e-6 && Math.abs(s.lam - 1.55) < 1e-6 && (s.heater.type === 'doped' || (Math.abs(s.heater.width - 2) < 1e-6 && Math.abs(s.heater.height - 1.68) < 1e-6)))
-      $('pg-ac-cmp').textContent = 'Chapter 18, Table 18.1 gives ' + book[0] + ' mW and ' + book[1] + ' µs for this heater. Its scikit-fem mesh is coarse far from the waveguide, which raises G′ by 2–6 %; refined, that model agrees with this one to within 2 %.';
+      $('pg-ac-cmp').textContent = 'Chapter 18, Table 18.1 gives ' + book[0] + ' mW and ' + book[1] + ' µs for this heater, from a converged finite-element model of the same cross-section.';
   } else if (R.kind === 'pn') {
     const at = v => R.V.indexOf(v);
     row('built-in voltage', R.vbi.toFixed(3) + ' V');

@@ -306,6 +306,14 @@
 > the fields on flux-only lines (`fields`), the playground's reading (`gc`) and, with `scene['run']['fieldMap']`, the
 > field at λ0 (`map`). `labs/lab06_gc_playground.py` (written by a script from `lab06_gc_meep.py`: only `simulate`,
 > the awaits, the title and the file name differ) runs Lab 6 in the browser in about 80 s, same checkpoints and figure.
+> **Self-check page (3 Dec).** `playground/checks/` (`pg-checks.js`) runs 27 checks of the playground against the book
+> or converged MEEP, each with a tolerance set by how well the two models should agree: 2D FDTD (straight 100 %, bend
+> 96.6 %, grating coupler against Lab 6's Table L6.1), layout (Euler bend 16.637 / 7.061 µm, every circuit preset DRC-
+> and LVS-clean, MZI ΔL 50 µm), receiver sensitivities (WE 21.2), dispersion (10 Gb/s 995 ps/nm, 50 Gb/s 0.71 dB), the
+> Chapter 24 laser (WE 25.1), the heater (Table 18.1), the ring Monte Carlo (31.5) and, optionally, femwell (Ch 6).
+> All pass (26 s without Python, about 45 s with). Add a check there whenever a model is compared with the book. The
+> heater's step response moved from implicit Euler to variable-step BDF2 (the 10-90 % rise was about 10 % long: now
+> 16.2 µs, Table 18.1 16; trench 19.5, Table 20), and the Active devices tab quotes the corrected Table 18.1.
 
 
 > **Out of date in places.** These working notes were last written on 18 Nov 2026. On 19 Nov a new Part VII
