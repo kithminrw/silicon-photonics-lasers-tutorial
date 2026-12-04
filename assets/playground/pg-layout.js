@@ -569,6 +569,69 @@ function drc(L) {
 }
 function edges(s) { const e = [], add2 = pts => { for (let i = 0; i < pts.length; i++) e.push([pts[i], pts[(i + 1) % pts.length]]); }; add2(s.pts); if (s.hole) add2(s.hole); return e; }
 
+// ---------------------------------------------------------------- a GDS file of your own, checked as drawn
+// The polygons of a flattened cell (pg-gds.js), on the layers this tab knows (the rest counted), and the design rules
+// a DRC engine would run on them: SI.W.1 on every silicon polygon's narrowest width (inward rays from points along each
+// edge to the far side), SI.S.1 between merged silicon regions (polygons that touch or overlap are one region). A bend
+// radius cannot be read back from polygons, and the layout-versus-schematic check needs the circuit: neither runs here.
+function inPoly(pts, x, y) { let c = false; for (let i = 0, j = pts.length - 1; i < pts.length; j = i++) { const a = pts[i], b = pts[j]; if ((a[1] > y) !== (b[1] > y) && x < (b[0] - a[0]) * (y - a[1]) / (b[1] - a[1]) + a[0]) c = !c; } return c; }
+// covered(x, y): inside another silicon polygon. An edge with silicon just beyond it is internal (a seam between two
+// polygons of one shape, as a ring cut in two halves has), so it neither starts a measurement nor ends one
+function minWidth(pts, covered) {
+  const n = pts.length; let area = 0; for (let i = 0, j = n - 1; i < n; j = i++) area += (pts[j][0] - pts[i][0]) * (pts[j][1] + pts[i][1]);
+  const ccw = area > 0;   // the sum above runs each edge backwards (previous minus this point): positive for counter-clockwise points
+  let best = Infinity, at = pts[0];
+  for (let i = 0; i < n; i++) {
+    const a = pts[i], b = pts[(i + 1) % n], ex = b[0] - a[0], ey = b[1] - a[1], L = Math.hypot(ex, ey); if (L < 1e-9) continue;
+    const nx = (ccw ? -ey : ey) / L, ny = (ccw ? ex : -ex) / L;   // inward normal
+    for (const f of [0.25, 0.5, 0.75]) {
+      const px = a[0] + f * ex, py = a[1] + f * ey, eps = 2e-3;
+      if (covered && covered(px - eps * nx, py - eps * ny)) continue;   // a seam: silicon on both sides
+      for (let k = 0; k < n; k++) {
+        if (k === i) continue;
+        const c = pts[k], d = pts[(k + 1) % n], fx = d[0] - c[0], fy = d[1] - c[1], den = nx * fy - ny * fx; if (Math.abs(den) < 1e-12) continue;
+        const t = ((c[0] - px) * fy - (c[1] - py) * fx) / den, u = ((c[0] - px) * ny - (c[1] - py) * nx) / den;
+        if (t > 1e-6 && u >= 0 && u <= 1 && t < best && !(covered && covered(px + (t + eps) * nx, py + (t + eps) * ny))) { best = t; at = [px + t * nx / 2, py + t * ny / 2]; }
+      }
+    }
+  }
+  return { w: best, at };
+}
+export function checkGds(flat, rules) {
+  const R = Object.assign({}, DEFAULTS.rules, rules || {}), byGds = new Map(Object.entries(LAYERS).map(([k, v]) => [v.gds[0] + '/' + v.gds[1], k]));
+  const shapes = [], other = [];
+  flat.layers.forEach((list, key) => {
+    const name = byGds.get(key);
+    if (!name || name === 'text') { other.push(key + ' (' + list.length + ')'); return; }
+    list.forEach((pts, i) => shapes.push({ layer: name, pts, owner: 'polygon ' + (i + 1) + ' on ' + key }));
+  });
+  const si = shapes.filter(s => s.layer === 'si'), drc = [], bb = s => s._b || (s._b = bboxOf([s]));
+  si.forEach((s, i) => {
+    const b0 = bb(s), nb = si.filter((t, j) => j !== i && !(bb(t)[0] > b0[2] + 0.01 || b0[0] > bb(t)[2] + 0.01 || bb(t)[1] > b0[3] + 0.01 || b0[1] > bb(t)[3] + 0.01));
+    const covered = nb.length ? (x, y) => nb.some(t => { const b = bb(t); return x >= b[0] && x <= b[2] && y >= b[1] && y <= b[3] && inPoly(t.pts, x, y); }) : null;
+    const m = minWidth(s.pts, covered); if (m.w < R.width - 1e-9) drc.push({ rule: 'SI.W.1', x: m.at[0], y: m.at[1], msg: s.owner + ': ' + (m.w * 1000).toFixed(0) + ' nm wide, under ' + (R.width * 1000).toFixed(0) + ' nm' }); });
+  // regions: polygons that touch or overlap merge
+  const par = si.map((_, i) => i), find = i => { while (par[i] !== i) i = par[i] = par[par[i]]; return i; };
+  const near = (a, b, m) => !(a[0] > b[2] + m || b[0] > a[2] + m || a[1] > b[3] + m || b[1] > a[3] + m);
+  const order = si.map((s, i) => i).sort((p, q) => bb(si[p])[0] - bb(si[q])[0]);
+  const dist = (A, B) => { let d = Infinity, at = null; const ea = edges(A), eb = edges(B); for (const e of ea) for (const f of eb) { const v = segDist(e[0], e[1], f[0], f[1]); if (v < d) { d = v; at = e[0]; } } return { d, at }; };
+  const close = [];
+  for (let x = 0; x < order.length; x++) {
+    const i = order[x], a = bb(si[i]);
+    for (let y = x + 1; y < order.length; y++) {
+      const j = order[y], b = bb(si[j]); if (b[0] > a[2] + R.space) break; if (!near(a, b, R.space)) continue;
+      const r = dist(si[i], si[j]);
+      if (r.d <= 1e-6 || inPoly(si[j].pts, si[i].pts[0][0], si[i].pts[0][1]) || inPoly(si[i].pts, si[j].pts[0][0], si[j].pts[0][1])) par[find(i)] = find(j);
+      else if (r.d < R.space - 1e-6) close.push({ i, j, d: r.d, at: [(Math.max(a[0], b[0]) + Math.min(a[2], b[2])) / 2, (Math.max(a[1], b[1]) + Math.min(a[3], b[3])) / 2] });   // where the two face each other
+    }
+  }
+  const seen = new Set();
+  close.forEach(c => { const k = [find(c.i), find(c.j)].sort().join('|'); if (find(c.i) === find(c.j) || seen.has(k)) return; seen.add(k); drc.push({ rule: 'SI.S.1', x: c.at[0], y: c.at[1], msg: si[c.i].owner + ' and ' + si[c.j].owner + ': ' + (c.d * 1000).toFixed(0) + ' nm apart, under ' + (R.space * 1000).toFixed(0) + ' nm' }); });
+  const box = bboxOf(shapes.length ? shapes : [{ pts: [[0, 0], [1, 1]] }]), regions = new Set(si.map((_, i) => find(i))).size;
+  return { gds: true, shapes, items: [], routes: [], pins: [], drc, bbox: [box[0] - 5, box[1] - 5, box[2] + 5, box[3] + 5], other, regions, o: { rules: R },
+    lvs: { openPins: [], widthBad: [], overlaps: [], missing: [], lengths: [], rings: [], arms: [], nets: 0, comps: 0, wanted: 0 }, notes: [] };
+}
+
 // ---------------------------------------------------------------- GDS: the shapes, by layer, in µm
 export function gdsPolys(L) {
   const polys = [];

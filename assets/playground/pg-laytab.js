@@ -2,14 +2,16 @@
 // EBeam layers, rings of the circuit's length, routes with Euler bends and meanders, then the design-rule check and the
 // layout-versus-schematic comparison of Chapter 36. Drag a cell to move it (the routes follow), R turns it, the arrow keys
 // nudge it by 50 nm; GDS writes the file a foundry would take.
-import { buildLayout, compactScale, LAYERS, gdsPolys, eulerUnit } from './pg-layout.js';
-import { writeGds } from './pg-gds.js';
+import { buildLayout, compactScale, LAYERS, gdsPolys, eulerUnit, checkGds } from './pg-layout.js';
+import { writeGds, parseGds, flatten } from './pg-gds.js';
 import { currentNet, setLayoutPos, setLayoutAll, circuitName } from './pg-circtab.js';
 
 const $ = id => document.getElementById(id);
 const css = name => getComputedStyle(document.documentElement).getPropertyValue(name).trim();
 let ctx = null, LAY = null, lastKey = '', lastBare = '', scale = null, VW = null, sel = null, drag = null, pan = null, hover = null, mark = null, rafQ = false;
 const hidden = new Set(['pinrec']);
+// a GDS file of your own (Open GDS): shown and checked as drawn until Draw from the circuit
+let GDSF = null;   // { name, cell, flat, cells }
 // the cut X–X′ (two points on the chip, µm): until one is drawn, a vertical line through the middle of the layout
 let cut = null, cutAuto = true, cutMode = false, cutDrag = false, xsHover = null, xsSel = null;   // xsSel: the silicon chosen in the cross-section [s0, s1]
 
@@ -22,6 +24,7 @@ const positions = net => { const pos = {}; net.comps.forEach(c => { if (c.lay) p
 
 // ---------------------------------------------------------------- building
 function build(how) {
+  if (GDSF) { buildGds(); return; }
   const net = currentNet(), o = readOpts();
   if (how === 'fresh') net.comps.forEach(c => { if (c.lay) setLayoutPos(c.id, null); });
   // the circuit without the places on the chip: when it changes, the placement is worked out again (once a cell has
@@ -37,7 +40,21 @@ function build(how) {
   if (cutAuto || !cut) defaultCut();
   draw(); report();
 }
-function stale() { const net = currentNet(); return JSON.stringify({ c: net.comps, w: net.wires, o: readOpts() }) !== lastKey; }
+function buildGds() {
+  const t0 = performance.now();
+  LAY = checkGds(GDSF.flat, readOpts().rules); LAY.ms = performance.now() - t0;
+  if (!VW) fitView();
+  if (cutAuto || !cut) defaultCut();
+  draw(); report(); selPanel();
+}
+async function openGds(file) {
+  try {
+    const lib = parseGds(await file.arrayBuffer()), top = lib.tops.slice().sort((a, b) => (lib.cells.get(b).refs.length + lib.cells.get(b).polys.length) - (lib.cells.get(a).refs.length + lib.cells.get(a).polys.length))[0];
+    GDSF = { name: file.name, cell: top, flat: flatten(lib, top), tops: lib.tops };
+    sel = null; VW = null; cutAuto = true; buildGds(); fitView(); draw();
+  } catch (e) { $('pg-ly-status').textContent = 'Could not read ' + file.name + ': ' + e.message; }
+}
+function stale() { if (GDSF) return false; const net = currentNet(); return JSON.stringify({ c: net.comps, w: net.wires, o: readOpts() }) !== lastKey; }
 export function redrawLay() { if (!$('pg-p-lay') || $('pg-p-lay').hidden) return; if (!LAY || stale()) build(); else draw(); }
 
 // ---------------------------------------------------------------- drawing
@@ -225,6 +242,7 @@ function routeAt(x, y) { let best = null, bd = 4 / VW.s; LAY.routes.forEach(r =>
 // ---------------------------------------------------------------- the reports
 function report() {
   const L = LAY; if (!L) return;
+  if (L.gds) { reportGds(L); return; }
   const wgLen = L.routes.reduce((s, r) => s + r.len, 0), rings = L.items.filter(it => it.kind === 'ring').length;
   $('pg-ly-status').textContent = L.items.length + ' cells' + (rings ? ' (' + rings + ' ring' + (rings > 1 ? 's' : '') + ')' : '') + ', ' + L.routes.length + ' routes with ' + wgLen.toFixed(1) + ' µm of waveguide, ' + (L.bbox[2] - L.bbox[0]).toFixed(0) + ' × ' + (L.bbox[3] - L.bbox[1]).toFixed(0) + ' µm; placed at ' + scale.toFixed(3) + ' µm per schematic unit; drawn and checked in ' + L.ms.toFixed(0) + ' ms.' + (L.notes.length ? ' ' + L.notes.join(' ') : '');
   // DRC
@@ -248,6 +266,19 @@ function report() {
   V.arms.forEach(a => { const dc = a.circuit[0] - a.circuit[1], dd = a.drawn[0] - a.drawn[1]; row(lt, ['Arms ' + a.from + '→' + a.to, 'ΔL drawn ' + dd.toFixed(3) + ' µm, circuit ' + dc.toFixed(3) + ' µm (' + ok(Math.abs(dd - dc) < 0.02) + '); arms ' + a.drawn.map(v => v.toFixed(2)).join(' and ') + ' µm']); });
 }
 
+function reportGds(L) {
+  const n = L.shapes.length, nsi = L.shapes.filter(s => s.layer === 'si').length;
+  $('pg-ly-status').textContent = GDSF.name + ', cell ' + GDSF.cell + (GDSF.tops.length > 1 ? ' (the largest of ' + GDSF.tops.length + ' top cells)' : '') + ': ' + n + ' polygons on the layers here, ' + nsi + ' of them silicon in ' + L.regions + ' connected region' + (L.regions === 1 ? '' : 's') + (L.other.length ? '; on other layers, not shown: ' + L.other.join(', ') : '') + (GDSF.flat.truncated ? '; only the first 60 000 polygons were read' : '') + '. Checked in ' + L.ms.toFixed(0) + ' ms. Draw from the circuit returns to the circuit’s own layout.';
+  const row = (tb, cells, m) => { const tr = document.createElement('tr'); cells.forEach((t, i) => { const c = document.createElement(i ? 'td' : 'th'); if (!i) c.scope = 'row'; c.textContent = t; tr.appendChild(c); }); if (m) { tr.tabIndex = 0; tr.className = 'pg-ly-go'; tr.title = 'Show it'; const go = () => { mark = m; const r = 6; fitView([m.x - r, m.y - r, m.x + r, m.y + r]); draw(); }; tr.addEventListener('click', go); tr.addEventListener('keydown', ev => { if (ev.key === 'Enter') go(); }); } tb.appendChild(tr); };
+  const dt = $('pg-ly-drc').tBodies[0]; dt.textContent = ''; const R = L.o.rules;
+  if (!L.drc.length) row(dt, ['All clear', 'Si width ≥ ' + (R.width * 1000).toFixed(0) + ' nm on every silicon polygon, space ≥ ' + (R.space * 1000).toFixed(0) + ' nm between silicon regions']);
+  L.drc.slice(0, 200).forEach(d => row(dt, [d.rule, d.msg], d));
+  if (L.drc.length > 200) row(dt, ['…', (L.drc.length - 200) + ' more']);
+  $('pg-ly-drcnote').textContent = 'Your file’s silicon (1/0), checked as drawn: the narrowest width of every polygon, and the gap between regions that do not touch (polygons that touch or overlap merge into one, as a DRC engine merges a layer). A bend radius cannot be read back from polygons, so WG.R.1 does not run on a file. Choose a row to see the place.';
+  const lt = $('pg-ly-lvs').tBodies[0]; lt.textContent = '';
+  row(lt, ['Not run', 'Layout versus schematic compares a drawing with its circuit: a file on its own has none. Draw a circuit from the Circuits tab to compare the two.']);
+}
+
 // ---------------------------------------------------------------- editing: move, turn, nudge
 // before the first move by hand, keep every cell where it is now
 function pinAll() { const net = currentNet(), pos = positions(net); if (LAY.items.every(it => pos[it.id])) return; const m = {}; LAY.items.forEach(it => { m[it.id] = Object.assign({}, it.pl); }); setLayoutAll(m); }
@@ -266,6 +297,7 @@ let pendingHow = null;   // a drag rebuilds once a frame, with the latest way of
 function queue(how) { pendingHow = how; if (rafQ) return; rafQ = true; requestAnimationFrame(() => { rafQ = false; build(pendingHow); selPanel(); }); }
 function selPanel() {
   const box = $('pg-ly-sel'); box.textContent = '';
+  if (GDSF) { box.textContent = 'An opened file is shown and checked as drawn: scroll to zoom, drag to pan, draw X–X′ for a cross-section.'; return; }
   const it = LAY && sel && LAY.items.find(q => q.id === sel); if (!it) { box.textContent = 'Choose a cell to move it, turn it (R), mirror it (M) or nudge it by 50 nm with the arrow keys.'; return; }
   const lab = (t, el) => { const l = document.createElement('label'); l.className = 'pg-ed-f'; l.appendChild(document.createTextNode(t + ' ')); l.appendChild(el); box.appendChild(l); };
   const sp = document.createElement('span'); sp.className = 'pg-ed-note'; sp.textContent = it.label; box.appendChild(sp);
@@ -334,8 +366,10 @@ function gds() {
 export function initLay(context) {
   ctx = context;
   legend(); selPanel();
-  $('pg-ly-build').addEventListener('click', () => { sel = null; build('fresh'); selPanel(); });
-  $('pg-ly-compact').addEventListener('click', () => { const net = currentNet(); net.comps.forEach(c => { if (c.lay) setLayoutPos(c.id, null); }); scale = compactScale(net, readOpts()); build(); fitView(); draw(); });
+  $('pg-ly-build').addEventListener('click', () => { sel = null; if (GDSF) { GDSF = null; VW = null; cutAuto = true; } build('fresh'); selPanel(); });
+  $('pg-ly-open').addEventListener('click', () => $('pg-ly-file').click());
+  $('pg-ly-file').addEventListener('change', ev => { const f = ev.target.files && ev.target.files[0]; if (f) openGds(f); ev.target.value = ''; });
+  $('pg-ly-compact').addEventListener('click', () => { if (GDSF) return; const net = currentNet(); net.comps.forEach(c => { if (c.lay) setLayoutPos(c.id, null); }); scale = compactScale(net, readOpts()); build(); fitView(); draw(); });
   $('pg-ly-gds').addEventListener('click', gds);
   $('pg-ly-png').addEventListener('click', () => { if (LAY) ctx.savePng($('pg-ly-cv'), 'layout-' + (circuitName() || 'circuit')); });
   $('pg-ly-fit').addEventListener('click', () => { mark = null; fitView(); draw(); });
