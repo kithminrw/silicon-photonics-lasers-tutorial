@@ -106,6 +106,8 @@ Three things limit how far a single silicon taper can go:
 
 {% include demos/taper.html %}
 
+{% include try-playground.html q="circuit=ecloop" text="Compare an edge-coupler loopback with a grating-coupler one in the Photonics Playground (Circuits tab)" %}
+
 ## <span class="secnum">16.3</span>Multi-stage couplers and overlays
 
 To reach a 10 µm spot without leaking, the silicon taper hands the light to a second, lower-index waveguide that is large enough to guide the expanded mode on its own ([Figure 16.4](#fig-16-4)):

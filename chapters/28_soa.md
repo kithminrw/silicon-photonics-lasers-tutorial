@@ -85,6 +85,8 @@ Even a perfectly inverted amplifier ($$n_{sp} = 1$$) has a 3 dB noise figure: a 
   <figcaption><span class="capnum">Figure 28.3.</span> <strong>ASE and noise figure.</strong> (a) Output of the 1 mm amplifier for a −15 dBm input: the −2 dBm signal sits on amplified spontaneous emission of density n<sub>sp</sub>hν(G − 1)Γg/(Γg − α<sub>i</sub>), −41.5 dBm per 0.1 nm at the gain peak with n<sub>sp</sub> = 2; the shape of the gain spectrum is illustrative. A filter around the signal removes most of the ASE before the detector. (b) Noise figure against small-signal gain, varying the length: an ideal amplifier approaches the 3 dB limit; with n<sub>sp</sub> = 2 and α<sub>i</sub> = 5 cm⁻¹ the 1 mm amplifier has 6.5 dB, tending to 6.7 dB at high gain; a 3 dB input coupler adds 3 dB. Drawn by <code>figsrc/ch28_figs.py</code>.</figcaption>
 </figure>
 
+{% include try-playground.html q="circuit=amplink" text="Put Worked Example 28.1’s SOA in a link in the Photonics Playground: its gain saturates and its ASE counts in the BER (Circuits tab)" %}
+
 ## <span class="secnum">28.4</span>Dynamics and patterning
 
 The SOA's gain recovers with the carrier lifetime, from 100 ps to a nanosecond. A long run of "1"s saturates the gain and the following bits see less of it, so the amplified data acquire **pattern-dependent** distortion at gigabit rates, worst when the amplifier is saturated ([Figure 28.4](#fig-28-4)). The same speed is useful: one signal can modulate the gain seen by another (cross-gain modulation), or its phase (cross-phase modulation), for all-optical wavelength conversion and switching. Four-wave mixing in the SOA generates new frequencies.
@@ -93,6 +95,8 @@ The SOA's gain recovers with the carrier lifetime, from 100 ps to a nanosecond. 
   <img src="{{ '/assets/figs/ch28_patterning.svg' | relative_url }}" style="width:600px" alt="Top: a 10 Gb/s bit pattern, with the bits written along the top, through a saturated SOA: the input times the small-signal gain is a dashed square wave reaching 20 milliwatts, while the output's ones reach 10 to 16 milliwatts, highest for a one after a run of zeros and sagging along a long run of ones. Bottom: the gain in decibels against time, between about 9.9 and 12.6 decibels, falling during ones and recovering during zeros, always below the 13 decibel small-signal gain.">
   <figcaption><span class="capnum">Figure 28.4.</span> <strong>Patterning in a saturated SOA.</strong> A 10 Gb/s pattern with 1 mW "ones" and 0.05 mW "zeros" (in the waveguide) through the 1 mm amplifier, computed with a carrier-reservoir model of the integrated gain (P<sub>sat</sub> = 12 mW, 200 ps gain recovery, internal loss folded into the 13 dB small-signal gain) {% include cite.html keys="coldren" %}. (a) Output (blue) against the input times the small-signal gain (dashed): a "one" after a run of zeros gets the most gain, and a long run of ones pulls it down. (b) The gain swings between 9.9 and 12.6 dB with the pattern, recovering during zeros. Drawn by <code>figsrc/ch28_figs.py</code>.</figcaption>
 </figure>
+
+{% include try-playground.html q="circuit=booster" text="Saturate an SOA booster with 10 Gb/s data and watch the patterning in the Photonics Playground (Circuits tab)" %}
 
 ## <span class="secnum">28.5</span>Polarisation and reflections
 
@@ -108,6 +112,8 @@ For 20 dB of gain and 10⁻⁴ reflectivity at each end, the ripple is 0.17 dB; 
   <img src="{{ '/assets/figs/ch28_ripple.svg' | relative_url }}" style="width:460px" alt="Gain in decibels against wavelength offset over 1000 picometres: two sinusoid-like ripples around 20 decibels with a period of 334 picometres, a small one of 0.17 decibels for reflectivity 1e-4 and a large one of 1.7 decibels for 1e-3.">
   <figcaption><span class="capnum">Figure 28.5.</span> <strong>Gain ripple from facet reflections.</strong> Gain of a 1 mm SOA with 20 dB of single-pass gain and the same residual reflectivity R at both facets, from the equation above (n<sub>g</sub> = 3.6, so the ripple repeats every 0.33 nm): R = 10⁻⁴ gives 0.17 dB of ripple, 10⁻³ gives 1.7 dB. Drawn by <code>figsrc/ch28_figs.py</code>.</figcaption>
 </figure>
+
+{% include try-playground.html q="circuit=soaripple" text="Put an SOA between two 2 % reflections and sweep an isolator from 0 to 30 dB in the Photonics Playground (Circuits tab)" %}
 
 ## <span class="secnum">28.6</span>SOAs in photonic circuits
 

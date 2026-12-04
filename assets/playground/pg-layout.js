@@ -80,6 +80,32 @@ function sbendPts(a, d, h, Ls, n) {
 // len (its optical length, for the arm checks), label }
 function wgShape(pts, w, grp, wmin) { return { layer: 'si', pts: stroke(pts, w), w: wmin != null ? wmin : (typeof w === 'number' ? w : 0), grp: grp || 0, line: pts }; }
 function straightCell(L, w) { return { shapes: [wgShape([[0, 0], [L, 0]], w)], ports: { a: { x: 0, y: 0, a: 180, w }, b: { x: L, y: 0, a: 0, w } }, len: L }; }
+// guides fanning from a body's edge at x (heights ys) out to ports at heights ps, S-bends in direction dir (±1)
+function fan(x, ys, ps, w, Rs, dir) {
+  const Ls = Math.max(2, ...ys.map((y, i) => sbendLen(ps[i] - y, Rs)));
+  return { shapes: ys.map((y, i) => wgShape(sbendPts([x, y], [dir, 0], (ps[i] - y) * dir, Ls), w, 0)), x: x + dir * Ls };
+}
+// a multimode body (an MMI, a hybrid, a splitter-rotator's taper) Lm × Wm, its inputs and outputs fanned out to ports 2.75 µm apart
+function mmiCell(nIn, nOut, Lm, Wm, w, Rs, names, label) {
+  const at = (n, sp) => Array.from({ length: n }, (_, k) => ((n - 1) / 2 - k) * sp), x0 = 0, xb = 4, xe = xb + Lm;
+  const yi = at(nIn, Math.min(1.5, (Wm - 1) / Math.max(1, nIn - 1) || 1)), yo = at(nOut, Math.min(1.5, (Wm - 1) / Math.max(1, nOut - 1) || 1));
+  const fi = fan(xb, yi, at(nIn, 2.75), w, Rs, -1), fo = fan(xe, yo, at(nOut, 2.75), w, Rs, 1);
+  const shapes = [{ layer: 'si', pts: rect(xb, -Wm / 2, xe, Wm / 2), w: Math.min(Wm, Lm), grp: 0 }].concat(fi.shapes, fo.shapes), ports = {};
+  at(nIn, 2.75).forEach((y, k) => { ports[names[k]] = { x: fi.x, y, a: 180, w }; });
+  at(nOut, 2.75).forEach((y, k) => { ports[names[nIn + k]] = { x: fo.x, y, a: 0, w }; });
+  return { shapes, ports, len: fo.x - fi.x, label };
+}
+// a directional coupler's two guides, Lc of coupling between S-bends to the pitch, centred on x0 (top grp 0, bottom grp 1)
+function dcLines(Lc, o, w, Rs, x0) {
+  const yc = (w + o.gap) / 2, h = o.pitch / 2 - yc, Ls = h > 0 ? sbendLen(h, Rs) : 0;
+  const lines = [1, -1].map(sg => sbendPts([x0 - Lc / 2 - Ls, sg * o.pitch / 2], [1, 0], -sg * h, Ls).concat([[x0 + Lc / 2, sg * yc]]).concat(sbendPts([x0 + Lc / 2, sg * yc], [1, 0], sg * h, Ls).slice(1)));
+  return { lines, X: Lc / 2 + Ls, Y: o.pitch / 2 };
+}
+// a ring's guide: the outer edge, and the inner as its hole, counterclockwise from the bottom
+function ringShape(cx, cy, R, w, grp) {
+  const line = arc(cx, cy, R, -90, 270, 120), ed = s => line.map(q => { const dx = q[0] - cx, dy = q[1] - cy, d = Math.hypot(dx, dy) || 1; return [cx + dx / d * (R + s * w / 2), cy + dy / d * (R + s * w / 2)]; });
+  return { layer: 'si', pts: ed(1), hole: ed(-1), w, grp, line, closed: true };
+}
 export function cellOf(c, o) {
   const w = o.w, P = paramsOf(c), Rs = Math.max(o.rules.bend * 1.2, 5);
   switch (c.type) {
@@ -89,10 +115,63 @@ export function cellOf(c, o) {
       const L = P.L, cl = straightCell(L, w), k = c.data.kind;
       if (k === 'heater') { cl.shapes.push({ layer: 'heater', pts: rect(0, -1, L, 1) }, { layer: 'metal', pts: rect(-4, -2, 0, 2) }, { layer: 'metal', pts: rect(L, -2, L + 4, 2) }); }
       else if (k === 'pn') { cl.shapes.push({ layer: 'pdop', pts: rect(0, 0, L, 4) }, { layer: 'ndop', pts: rect(0, -4, L, 0) }, { layer: 'metal', pts: rect(0, 3, L, 5) }, { layer: 'metal', pts: rect(0, -5, L, -3) }); }
+      else if (k === 'eam') { cl.shapes.push({ layer: 'ge', pts: rect(0, -0.6, L, 0.6) }, { layer: 'pdop', pts: rect(0, -3, L, 0) }, { layer: 'ndop', pts: rect(0, 0, L, 3) }, { layer: 'metal', pts: rect(0, 2.5, L, 4.5) }, { layer: 'metal', pts: rect(0, -4.5, L, -2.5) }); }
       else { cl.shapes.push({ layer: 'metal', pts: rect(0, 2.75, L, 12.75) }, { layer: 'metal', pts: rect(0, -12.75, L, -2.75) }); }
       cl.label = c.id + ' · ' + c.data.name + ', ' + (+L.toFixed(1)) + ' µm'; return cl;
     }
     case 'gain': { const L = P.L, cl = straightCell(L, w); cl.shapes.push({ layer: 'iii', pts: rect(0, -1.5, L, 1.5) }); cl.label = c.id + ' · gain, ' + (+L.toFixed(0)) + ' µm'; return cl; }
+    case 'rsoa': {   // a die of its own (its outline on FloorPlan), butt-coupled to the chip: the ridge from the HR-coated rear
+      // facet to the front, the p contact beside it; the port 1 µm past the front facet, the gap at the chip's edge
+      const L = P.L, H = 60;
+      return { shapes: [{ layer: 'floor', pts: rect(0, -H / 2, L, H / 2) }, { layer: 'iii', pts: rect(0, -1.5, L, 1.5) }, { layer: 'metal', pts: rect(0, -H / 2, 3, H / 2) }, { layer: 'metal', pts: rect(10, 3, L - 10, 12) }],
+        ports: { out: { x: L + 1, y: 0, a: 0, w } }, len: L, label: c.id + ' · reflective SOA die, ' + (+L.toFixed(0)) + ' µm, HR rear facet' };
+    }
+    case 'soa': { const L = P.L, cl = straightCell(L, w); cl.shapes.push({ layer: 'iii', pts: rect(0, -1.5, L, 1.5) }, { layer: 'metal', pts: rect(10, 2, L - 10, 6) }); cl.label = c.id + ' · SOA, ' + (+L.toFixed(0)) + ' µm'; return cl; }
+    case 'voa': { const cl = straightCell(40, w); cl.shapes.push({ layer: 'pdop', pts: rect(0, 0.6, 40, 4) }, { layer: 'ndop', pts: rect(0, -4, 40, -0.6) }, { layer: 'metal', pts: rect(0, 3, 40, 5) }, { layer: 'metal', pts: rect(0, -5, 40, -3) }); cl.label = c.id + ' · attenuator (PIN)'; return cl; }
+    case 'iso': { const cl = straightCell(60, w); cl.shapes.push({ layer: 'iii', pts: rect(5, -3, 55, 3) }); cl.label = c.id + ' · isolator (bonded garnet)'; return cl; }
+    case 'ec': {   // an inverse taper to a 200 nm tip at the chip's edge, where the fibre meets it
+      const Lt = 30; return { shapes: [{ layer: 'si', pts: [[0, -0.1], [Lt, -w / 2], [Lt, w / 2], [0, 0.1]], w: 0.2, grp: 0, line: [[0, 0], [Lt, 0]] }, { layer: 'floor', pts: rect(-0.1, -6, 0, 6) }],
+        ports: { fiber: { x: 0, y: 0, a: 180, w: 0.2, fibre: true }, wg: { x: Lt, y: 0, a: 0, w } }, len: Lt, label: c.id + ' · edge coupler (inverse taper)' };
+    }
+    case 'mmi12': return mmiCell(1, 2, 8, 3, w, Rs, ['in', 'out1', 'out2'], c.id + ' · MMI 1 × 2');
+    case 'mmi22': return mmiCell(2, 2, 24, 3, w, Rs, ['in1', 'in2', 'out1', 'out2'], c.id + ' · MMI 2 × 2');
+    case 'psr': return Object.assign(mmiCell(2, 2, 40, 1.6, w, Rs, ['TE', 'TM', 'out1', 'out2'], c.id + ' · polarisation splitter-rotator'), {});
+    case 'hyb': return mmiCell(2, 4, 60, 6, w, Rs, ['S', 'L', 'o1', 'o2', 'o3', 'o4'], c.id + ' · 90° hybrid (4 × 4 MMI)');
+    case 'cross': {   // two guides crossing through a widened middle
+      const a = 6, sh = [wgShape([[-a, 0], [a, 0]], w), wgShape([[0, -a], [0, a]], w), { layer: 'si', pts: [[-2, -w / 2], [-0.6, -0.6], [-w / 2, -2], [w / 2, -2], [0.6, -0.6], [2, -w / 2], [2, w / 2], [0.6, 0.6], [w / 2, 2], [-w / 2, 2], [-0.6, 0.6], [-2, w / 2]], w, grp: 0 }];
+      return { shapes: sh, ports: { w: { x: -a, y: 0, a: 180, w }, e: { x: a, y: 0, a: 0, w }, n: { x: 0, y: a, a: 90, w }, s: { x: 0, y: -a, a: 270, w } }, len: 2 * a, label: c.id + ' · crossing' };
+    }
+    case 'ring': case 'ring2': {   // a ring of the part's radius beside one bus (all-pass) or between two (add-drop)
+      const R = P.R, g = o.gap, Lb = 2 * R + 8, cy = R + w + g, sh = [wgShape([[0, 0], [Lb, 0]], w, 0), ringShape(Lb / 2, cy, R, w, 1)], ports = { in: { x: 0, y: 0, a: 180, w }, thru: { x: Lb, y: 0, a: 0, w } };
+      if (c.type === 'ring2') { const yt = 2 * cy; sh.push(wgShape([[0, yt], [Lb, yt]], w, 2)); ports.drop = { x: 0, y: yt, a: 180, w }; ports.add = { x: Lb, y: yt, a: 0, w }; }
+      return { shapes: sh, ports, len: Lb, label: c.id + ' · ring, R ' + (+R.toFixed(2)) + ' µm' };
+    }
+    case 'cdc': case 'tap': case 'mzi22': {
+      const d1 = dcLines(c.type === 'cdc' ? P.L : couplerLength(c.type === 'tap' ? P.k2 : P.k2, o.gap), o, w, Rs, 0), X = d1.X, Y = d1.Y;
+      if (c.type !== 'mzi22') {
+        const sh = d1.lines.map((l, i) => wgShape(l, w, i));
+        if (c.type === 'cdc') return { shapes: sh, ports: { in: { x: -X, y: Y, a: 180, w }, thru: { x: X, y: Y, a: 0, w }, drop: { x: -X, y: -Y, a: 180, w }, add: { x: X, y: -Y, a: 0, w } }, len: 2 * X, label: c.id + ' · contra-directional coupler, ' + (+P.L.toFixed(0)) + ' µm' };
+        sh.push({ layer: 'si', pts: [[-X, -Y - w / 2], [-X - 10, -Y - 0.075], [-X - 10, -Y + 0.075], [-X, -Y + w / 2]], w: 0.15, grp: 1 });   // the unused input, terminated
+        return { shapes: sh, ports: { in: { x: -X, y: Y, a: 180, w }, out: { x: X, y: Y, a: 0, w }, tap: { x: X, y: -Y, a: 0, w } }, len: 2 * X, label: c.id + ' · ' + (+(100 * P.k2).toFixed(1)) + ' % tap' };
+      }
+      // a tunable MZI: two 3 dB couplers and 30 µm arms between them, a heater on the upper arm
+      const La = 30, x2 = 2 * X + La, d2 = dcLines(couplerLength(P.k2, o.gap), o, w, Rs, x2), lines = [0, 1].map(i => d1.lines[i].concat(d2.lines[i]));
+      return { shapes: lines.map((l, i) => wgShape(l, w, i)).concat([{ layer: 'heater', pts: rect(X + 3, Y - 1, X + La - 3, Y + 1) }, { layer: 'heater', pts: rect(-X + 1, Y - 1, -X + 9, Y + 1) }]),
+        ports: { in1: { x: -X, y: Y, a: 180, w }, in2: { x: -X, y: -Y, a: 180, w }, out1: { x: x2 + X, y: Y, a: 0, w }, out2: { x: x2 + X, y: -Y, a: 0, w } }, len: x2 + 2 * X, label: c.id + ' · tunable MZI' };
+    }
+    case 'awg': {   // drawn schematically: a free-propagation region, eight arrayed guides, a second region, four channel guides
+      const sh = [wgShape([[0, 0], [4, 0]], w), { layer: 'si', pts: [[4, -w / 2], [16, -4.6], [16, 4.6], [4, w / 2]], w, grp: 0 }, { layer: 'si', pts: [[44, -4.6], [56, -2.6], [56, 2.6], [44, 4.6]], w, grp: 0 }];
+      for (let k = 0; k < 8; k++) { const y = -4.2 + 1.2 * k; sh.push(wgShape([[16, y], [24, y + Math.sign(y) * 0.6], [36, y + Math.sign(y) * 0.6], [44, y]], w, 0)); }
+      const fo = fan(56, [2.25, 0.75, -0.75, -2.25], [4.125, 1.375, -1.375, -4.125], w, Rs, 1), ports = { in: { x: 0, y: 0, a: 180, w } };
+      [4.125, 1.375, -1.375, -4.125].forEach((y, k) => { ports['ch' + (k + 1)] = { x: fo.x, y, a: 0, w }; });
+      return { shapes: sh.concat(fo.shapes), ports, len: fo.x, label: c.id + ' · AWG, 4 channels (drawn schematically)' };
+    }
+    case 'bpd': {   // two photodiodes in series, their inputs 2.75 µm apart
+      const sh = [], ports = {};
+      [['p', 1.375 + 2.6], ['n', -1.375 - 2.6]].forEach(([nm, y]) => { sh.push(wgShape([[0, y], [2, y]], w), { layer: 'si', pts: [[2, y - w / 2], [4, y - 2.2], [14, y - 2.2], [14, y + 2.2], [4, y + 2.2], [2, y + w / 2]], w, grp: 0 }, { layer: 'ge', pts: rect(4, y - 1.8, 14, y + 1.8) }); ports[nm] = { x: 0, y, a: 180, w }; });
+      sh.push({ layer: 'metal', pts: rect(15, -6, 18, 6) });
+      return { shapes: sh, ports, len: 2, label: c.id + ' · balanced Ge photodiodes' };
+    }
     case 'dbr': {
       const L = P.L, lam = P.lamB / (2 * P.neff), dw = Math.min(0.12, 0.02 + 6e-4 * P.kappa), n = Math.max(1, Math.round(L / lam)), top = [], bot = [];
       for (let k = 0; k < n; k++) { const x0 = k * lam, x1 = x0 + lam / 2, x2 = x0 + lam; top.push([x0, w / 2 + dw / 2], [x1, w / 2 + dw / 2], [x1, w / 2 - dw / 2], [x2, w / 2 - dw / 2]); bot.push([x0, -w / 2 - dw / 2], [x1, -w / 2 - dw / 2], [x1, -w / 2 + dw / 2], [x2, -w / 2 + dw / 2]); }
@@ -144,7 +223,7 @@ function bboxOf(shapes) { let b = [Infinity, Infinity, -Infinity, -Infinity]; sh
 // A dc's two straights are waveguides (in1–out1 and in2–out2). A cycle through one coupler's straight and a chain of
 // two-port parts is an all-pass ring; through two couplers' straights, an add-drop ring. Its perimeter is the circuit's
 // loop length (the couplers count as part of it), drawn as a racetrack whose straights are the coupling sections.
-const TWO = { wg: ['a', 'b'], act: ['a', 'b'], ps: ['a', 'b'], dbr: ['a', 'b'], gain: ['a', 'b'] };
+const TWO = { wg: ['a', 'b'], act: ['a', 'b'], ps: ['a', 'b'], dbr: ['a', 'b'], gain: ['a', 'b'], soa: ['a', 'b'], voa: ['a', 'b'], iso: ['a', 'b'] };
 const DC_PAIR = { in1: 'out1', out1: 'in1', in2: 'out2', out2: 'in2' };
 function findRings(net) {
   const byId = new Map(net.comps.map(c => [c.id, c])), link = new Map();
@@ -309,7 +388,7 @@ export function buildLayout(net, opt, pos) {
   const byId = new Map(net.comps.map(c => [c.id, c])), link = new Map();
   net.wires.forEach(([a, pa, b, pb]) => { link.set(a + '.' + pa, [b, pb]); link.set(b + '.' + pb, [a, pa]); });
   const { rings, used } = findRings(net), items = [], notes = [];
-  const off = new Set(net.comps.filter(c => c.type === 'fiber').map(c => c.id)), isFibrePort = (id, pn) => { const c = byId.get(id); return c && ((c.type === 'gc' && pn === 'fiber') || off.has(id)); };
+  const off = new Set(net.comps.filter(c => c.type === 'fiber').map(c => c.id)), isFibrePort = (id, pn) => { const c = byId.get(id); return c && (((c.type === 'gc' || c.type === 'ec') && pn === 'fiber') || off.has(id)); };
   for (let again = true; again;) { again = false; net.comps.forEach(c => { if (off.has(c.id) || !TWO[c.type]) return; const ends = TWO[c.type].map(n => link.get(c.id + '.' + n)); if (ends.every(e => !e || isFibrePort(e[0], e[1]))) { off.add(c.id); again = true; } }); }
   const sch = c => { const [W, H] = sizeOf(c); return [(c.x + W / 2) * o.scale, -(c.y + H / 2) * o.scale]; };
   const defaultPl = c => { const q = sch(c); return { x: q[0], y: q[1], rot: -(c.rot || 0), flip: !!c.flip }; };
@@ -332,11 +411,18 @@ export function buildLayout(net, opt, pos) {
     const cell = cellOf(c, o); if (!cell) return;
     const b = bboxOf(cell.shapes), c0 = [(b[0] + b[2]) / 2, (b[1] + b[3]) / 2];
     const centred = Object.assign({}, cell, { shapes: cell.shapes.map(s => Object.assign({}, s, { pts: s.pts.map(q => sub(q, c0)), line: s.line ? s.line.map(q => sub(q, c0)) : null })), ports: Object.fromEntries(Object.entries(cell.ports).map(([k, p]) => [k, Object.assign({}, p, { x: p.x - c0[0], y: p.y - c0[1] })])) });
-    items.push(Object.assign(place(centred, plOf(c)), { kind: 'cell', id: c.id, c, members: [c.id] }));
+    items.push(Object.assign(place(centred, plOf(c)), { kind: 'cell', id: c.id, c, members: [c.id], centred }));
   });
   // cells are as long as they really are, the schematic's boxes are not: push each cell to the right of the cells that
   // feed it (joined to it from the left in the schematic), at least two bends' footprints apart; cells placed by hand stay
   pushApart(items, net, link, byId, o, pos);
+  // a reflective SOA's die goes against the tip of the edge coupler it is joined to, facing it (unless placed by hand)
+  items.forEach(it => {
+    if (it.kind !== 'cell' || it.c.type !== 'rsoa' || (pos && pos[it.id])) return;
+    const l = link.get(it.id + '.out'), e = l && l[1] === 'fiber' && items.find(x => x.kind === 'cell' && x.id === l[0] && x.c.type === 'ec'); if (!e) return;
+    const q = e.ports.fiber, r = ((q.a + 180) % 360 + 360) % 360, p0 = it.centred.ports.out, d = rot([p0.x, p0.y], r);
+    Object.assign(it, place(it.centred, { x: q.x - d[0], y: q.y - d[1], rot: r, flip: false }));
+  });
   // where a part's port is now: in its cell, or on a ring
   const portAt = (id, pn) => { for (const it of items) { if (it.kind === 'cell' && it.id === id && it.ports[pn]) return it.ports[pn]; if (it.kind === 'ring' && it.ports[id + '.' + pn]) return it.ports[id + '.' + pn]; } return null; };
   const inRing = id => items.some(it => it.kind === 'ring' && it.members.includes(id) && it.ring.chains.flat().some(q => q.c.id === id));
@@ -451,16 +537,26 @@ function finish(L) {
   L.routes.forEach((r, k) => {
     r.id = r.wg || ('route' + (k + 1));
     if (r.line && r.line.length > 1) shapes.push({ layer: 'si', pts: stroke(r.line, r.w), w: r.w, owner: r.id, grpKey: r.id, line: r.line, route: true });
-    ports.push({ key: r.id + '.a', owner: r.id, x: r.line[0][0], y: r.line[0][1], a: (dirAngle(r.line[1], r.line[0])), w: r.w, route: true });
-    const n = r.line.length; ports.push({ key: r.id + '.b', owner: r.id, x: r.line[n - 1][0], y: r.line[n - 1][1], a: dirAngle(r.line[n - 2], r.line[n - 1]), w: r.w, route: true });
+    // a route leaves and arrives along the grid; its first and last chords, sampled from an S-bend, lean a little
+    const grid = v => { const g = Math.round(v / 90) * 90; return Math.abs(v - g) < 3 ? g : v; };
+    ports.push({ key: r.id + '.a', owner: r.id, x: r.line[0][0], y: r.line[0][1], a: grid(dirAngle(r.line[1], r.line[0])), w: r.w, route: true });
+    const n = r.line.length; ports.push({ key: r.id + '.b', owner: r.id, x: r.line[n - 1][0], y: r.line[n - 1][1], a: grid(dirAngle(r.line[n - 2], r.line[n - 1])), w: r.w, route: true });
   });
   L.pins.forEach(pn => { const d = pn.fibre ? [0, 0] : dirOf(pn.P.a); pn.label = [pn.P.x + d[0] * 3, pn.P.y + d[1] * 3]; });
   // pin boxes (PinRec) and the floorplan
   ports.forEach(p => { if (p.fibre) return; const d = dirOf(p.a), n = [-d[1], d[0]], h = p.w / 2; shapes.push({ layer: 'pinrec', pts: [add(add([p.x, p.y], mul(d, -0.1)), mul(n, h)), add(add([p.x, p.y], mul(d, 0.1)), mul(n, h)), add(add([p.x, p.y], mul(d, 0.1)), mul(n, -h)), add(add([p.x, p.y], mul(d, -0.1)), mul(n, -h))], owner: p.owner }); });
-  const all = bboxOf(shapes.filter(s => s.layer !== 'pinrec' && s.layer !== 'devrec').length ? shapes.filter(s => s.layer !== 'pinrec' && s.layer !== 'devrec') : [{ pts: [[0, 0], [1, 1]] }]);
+  // the chip: everything on it (a reflective SOA is a die of its own, off it) and 10 µm more, but an edge coupler at
+  // the outside has its tip on the chip's edge
+  const dies = new Set(L.items.filter(it => it.c && it.c.type === 'rsoa').map(it => it.id)), drawn = s => s.layer !== 'pinrec' && s.layer !== 'devrec';
+  const onChip = shapes.filter(s => drawn(s) && !dies.has(s.owner)), all = bboxOf(onChip.length ? onChip : [{ pts: [[0, 0], [1, 1]] }]);
   const fp = [all[0] - 10, all[1] - 10, all[2] + 10, all[3] + 10];
+  L.items.forEach(it => {
+    if (!it.c || it.c.type !== 'ec') return; const q = it.ports.fiber, a = Math.round(q.a / 90) % 4;
+    if (a === 2 && q.x - 0.2 <= all[0]) fp[0] = q.x; else if (a === 0 && q.x + 0.2 >= all[2]) fp[2] = q.x; else if (a === 3 && q.y - 0.2 <= all[1]) fp[1] = q.y; else if (a === 1 && q.y + 0.2 >= all[3]) fp[3] = q.y;
+  });
   shapes.push({ layer: 'floor', pts: rect(fp[0], fp[1], fp[2], fp[3]), owner: 'floorplan', outline: true });
-  Object.assign(L, { shapes, ports, bbox: fp });
+  const every = bboxOf(shapes.filter(drawn));   // the chip and any die beside it
+  Object.assign(L, { shapes, ports, bbox: every, chip: fp });
   L.lvs = lvs(L); L.drc = drc(L);
   return L;
 }

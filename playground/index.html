@@ -234,7 +234,8 @@ description: A full-screen 2D and 3D FDTD playground for integrated photonics th
     </div>
 
     <div class="pg-panel pg-scroll" id="pg-p-circ" role="tabpanel" aria-labelledby="pg-t-circ" hidden>
-      <p class="pg-note">Wire parts into a circuit and read its spectrum at once. Every part is an S-matrix: waveguides, couplers, Y-branches, phase shifters, grating couplers, Bragg gratings, heaters, PN and Pockels phase shifters (from the Active devices tab), gain sections and mirrors for lasers, fibre and photodiodes for links, or the device in the 2D FDTD tab, measured by one run from each of its ports. Drag parts in from the palette; drag a part to move it (its joined ports snap into line; hold Alt to place it freely); drag from one port (a white dot) to another to join them; R turns the chosen part by 90° (Shift+R the other way) and M or a double-click mirrors it; Delete removes what is chosen; Ctrl+Z undoes and Ctrl+Y redoes. Ports left unjoined absorb; pins are the circuit’s inputs and outputs.</p>
+      <p class="pg-note">Wire parts into a circuit and read its spectrum at once. Every part is an S-matrix: waveguides, couplers, Y-branches, phase shifters, grating couplers, Bragg gratings, heaters, PN and Pockels phase shifters (from the Active devices tab), gain sections and mirrors for lasers, fibre and photodiodes for links, or the device in the 2D FDTD tab, measured by one run from each of its ports. Ports left unjoined absorb; pins are the circuit’s inputs and outputs. The read-out finds each output’s fringes or resonances (FSR, extinction, width and Q), and a part’s numbers can be swept.</p>
+      <p class="pg-note"><b>Editing:</b> press a part in the palette to add it, or drag it onto the schematic; drag a part to move it (its joined ports snap into line; hold Alt to place it freely); drag from one port (a white dot) to another to join them. Choose a part to change its numbers, turn, mirror or delete it with the buttons under the schematic, or with R (Shift+R the other way), M and Delete; Ctrl+Z undoes and Ctrl+Y redoes.</p>
       <div class="pg-ctl">
         <div class="pg-field"><label for="pg-ci-preset">circuit</label><select id="pg-ci-preset"></select></div>
         <div class="pg-btnrow"><button type="button" id="pg-ci-fdtd" class="pg-btn">Add the 2D FDTD device</button><button type="button" id="pg-ci-json" class="pg-btn">Save netlist</button><button type="button" id="pg-ci-load" class="pg-btn">Load netlist</button><input type="file" id="pg-ci-file" accept=".json,application/json" hidden><button type="button" id="pg-ci-undo" class="pg-btn" disabled title="Undo (Ctrl+Z)">Undo</button><button type="button" id="pg-ci-redo" class="pg-btn" disabled title="Redo (Ctrl+Y)">Redo</button></div>
@@ -253,13 +254,35 @@ description: A full-screen 2D and 3D FDTD playground for integrated photonics th
       <p class="pg-status" id="pg-ci-status" aria-live="polite"></p>
       <div class="pg-grid2">
         <section class="pg-card"><div class="pg-card-h"><h3>Spectrum</h3>
-          <div class="pg-seg pg-small" role="group" aria-label="Scale"><button type="button" data-cdb="1" aria-pressed="true">dB</button><button type="button" data-cdb="0" aria-pressed="false">linear</button></div></div>
+          <div class="pg-seg pg-small" role="group" aria-label="What the chart shows"><button type="button" data-cdb="1" aria-pressed="true">dB</button><button type="button" data-cdb="0" aria-pressed="false">linear</button><button type="button" data-cdb="gd" aria-pressed="false" title="Group delay: how long the light takes, from the slope of its phase">delay</button></div></div>
           <div class="pg-chart pg-tall" id="pg-ci-chart"><canvas id="pg-ci-spec" tabindex="0" aria-label="Power from the chosen pin into each other pin against wavelength. Use the arrow keys to read values."></canvas><div class="pg-tip" id="pg-ci-tip" hidden></div></div>
-          <ul class="pg-legend" id="pg-ci-legend"></ul></section>
+          <ul class="pg-legend" id="pg-ci-legend"></ul><p class="pg-note" id="pg-ci-gdnote"></p></section>
         <section class="pg-card"><h3>Read-out</h3>
           <table class="pg-table" id="pg-ci-table"><caption class="pg-vh">Power into each pin: at the middle wavelength, the highest and the lowest across the range</caption>
-            <thead><tr><th scope="col">into</th><th scope="col">at <span id="pg-ci-mid">–</span> nm</th><th scope="col">highest (nm)</th><th scope="col">lowest (nm)</th></tr></thead><tbody></tbody></table></section>
+            <thead><tr><th scope="col">into</th><th scope="col">at <span id="pg-ci-mid">–</span> nm</th><th scope="col">highest (nm)</th><th scope="col">lowest (nm)</th><th scope="col">FSR (nm)</th></tr></thead><tbody></tbody></table>
+          <h4 class="pg-h4 pg-ci-resh">Fringes and resonances</h4>
+          <ul class="pg-ci-res" id="pg-ci-res"></ul>
+          <p class="pg-note">The resonance described is the strongest one nearest the middle (a dashed line on the chart), solved again finely around itself: its width at half depth gives Q = λ/FWHM (for a ring, its loaded Q) and, with the FSR, the finesse (Chapter 12).</p></section>
       </div>
+      <section class="pg-card" id="pg-cs-card"><div class="pg-card-h"><h3>Sweep a part</h3><button type="button" class="pg-btn pg-small-btn" id="pg-cs-csv" disabled>CSV</button></div>
+        <p class="pg-note">Step one number of one part through a range and solve the circuit at each step: a coupler’s κ² from under- to over-coupled, a heater’s power across a free spectral range, an arm’s length, a mirror’s reflectance. The map shows the power from the chosen input into one pin against wavelength and the number (each column keeps its deepest dip or highest peak, so narrow resonances show); the curve under it, the power at one wavelength, the read-out’s resonance unless you give one. The part keeps its own value afterwards.</p>
+        <div class="pg-ctl">
+          <div class="pg-field"><label for="pg-cs-part">part</label><select id="pg-cs-part"></select></div>
+          <div class="pg-field"><label for="pg-cs-par">number</label><select id="pg-cs-par"></select></div>
+          <div class="pg-field pg-num"><label for="pg-cs-a">from</label><input id="pg-cs-a" type="number" step="any"></div>
+          <div class="pg-field pg-num"><label for="pg-cs-b">to</label><input id="pg-cs-b" type="number" step="any"></div>
+          <div class="pg-field pg-num"><label for="pg-cs-n">steps</label><input id="pg-cs-n" type="number" value="41" min="2" max="201" step="1"></div>
+          <div class="pg-field"><label for="pg-cs-to">into</label><select id="pg-cs-to"></select></div>
+          <div class="pg-field pg-num"><label for="pg-cs-l0">λ from (nm)</label><input id="pg-cs-l0" type="number" step="any"></div>
+          <div class="pg-field pg-num"><label for="pg-cs-l1">λ to (nm)</label><input id="pg-cs-l1" type="number" step="any"></div>
+          <div class="pg-field pg-num"><label for="pg-cs-nl">wavelengths</label><input id="pg-cs-nl" type="number" value="2001" min="11" max="8001" step="1"></div>
+          <div class="pg-field pg-num"><label for="pg-cs-lam">curve at λ (nm)</label><input id="pg-cs-lam" type="number" step="any" placeholder="resonance"></div>
+          <div class="pg-btnrow"><button type="button" id="pg-cs-run" class="pg-btn pg-primary">Sweep</button></div>
+        </div>
+        <p class="pg-status" id="pg-cs-status" aria-live="polite"></p>
+        <div class="pg-chart pg-tall"><canvas id="pg-cs-map" tabindex="0" aria-label="Power into the chosen pin against wavelength and the swept number"></canvas><div class="pg-tip" id="pg-cs-tip" hidden></div></div>
+        <div class="pg-chart"><canvas id="pg-cs-line" tabindex="0" aria-label="Power at one wavelength against the swept number. Use the arrow keys to read values."></canvas><div class="pg-tip" id="pg-cs-ltip" hidden></div></div>
+      </section>
       <section class="pg-card" id="pg-la-card" hidden><div class="pg-card-h"><h3>Laser</h3><div class="pg-field pg-inline"><label for="pg-la-pin">output</label><select id="pg-la-pin"></select></div></div>
         <p class="pg-note">The circuit has a gain section, so it can lase. Seen from that section, the rest of the circuit returns some of the light it sends out: each wavelength at which the returning light is back in phase is a cavity mode, needing a certain gain to make up its losses. The mode that needs the fewest carriers, under the curved gain spectrum, lases; above threshold the rate equations of Chapter 24 give its power, and the mode’s own field how much leaves through each pin. Change the current, the heaters or anything else and it is found again.</p>
         <p class="pg-status" id="pg-la-status" aria-live="polite"></p>
@@ -288,6 +311,7 @@ description: A full-screen 2D and 3D FDTD playground for integrated photonics th
           <div class="pg-field pg-num" id="pg-ey-lamf"><label for="pg-ey-lam">laser λ (nm)</label><input id="pg-ey-lam" type="number" value="1550" step="any"></div>
           <div class="pg-field pg-num" id="pg-ey-pinf"><label for="pg-ey-pin">laser power (dBm)</label><input id="pg-ey-pin" type="number" value="0" step="any"></div>
           <div class="pg-field"><label for="pg-ey-to">output</label><select id="pg-ey-to"></select></div>
+          <div class="pg-field" id="pg-ey-toqf" hidden><label for="pg-ey-toq">Q from (coherent)</label><select id="pg-ey-toq"></select></div>
           <div class="pg-btnrow"><button type="button" id="pg-ey-steep" class="pg-btn">Steepest point</button><button type="button" id="pg-ey-run" class="pg-btn pg-primary">Run the eye</button></div>
         </div>
         <p class="pg-status" id="pg-ey-status" aria-live="polite"></p>

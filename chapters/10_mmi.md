@@ -118,6 +118,8 @@ Three practical points shape a real MMI:
   <figcaption><span class="capnum">Figure 10.5.</span> <strong>Bandwidth and length tolerance.</strong> (a) Excess loss of the three MMIs of Figure 10.4, each cut at the length that is best at 1550 nm in the modal calculation (32.8, 43.8 and 132.4 µm, 2–3 % shorter than the formula lengths, as in Lab 3): the 1 × 2 loses at most 0.28 dB from 1500 to 1600 nm and the paired 2 × 2 at most 0.4 dB, while the long general-interference 2 × 2 reaches 1.9 dB. (b) Excess loss of the 1 × 2 against its length: 0.08 dB at the best length, 0.20 dB at \(3L_\pi/8\) = 33.7 µm and 0.98 dB at the 35.35 µm that \(\sigma = 0\) would give. Eigenmode expansion with the exact lateral modes (slab index 2.85 in oxide, \(\sigma = 1\)), 1.5 µm access guides, no reflections. Drawn by <code>figsrc/ch10_figs.py</code>.</figcaption>
 </figure>
 
+{% include try-playground.html q="circuit=mmimzi" text="Build a Mach–Zehnder from MMIs in the Photonics Playground (Circuits tab) and unbalance one" %}
+
 ## <span class="secnum">10.5</span>Comparing splitters
 
 **Table 10.1. Choosing a 3 dB splitter in silicon photonics.**

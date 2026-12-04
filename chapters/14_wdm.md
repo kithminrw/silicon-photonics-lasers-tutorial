@@ -74,6 +74,10 @@ The Lorentzian's slow roll-off is the weakness of single rings. **Second- and hi
   <figcaption><span class="capnum">Figure 14.3.</span> <strong>Lorentzian against flat-top channels.</strong> Ideal maximally flat (Butterworth) drop responses of order 1 (one ring: the Lorentzian of Worked Example 14.1), 2 and 3 (two and three coupled rings), all 0.64 nm wide at −3 dB. (a) The neighbouring channel, 3.2 nm away, is rejected by 20, 40 and 60 dB. (b) Across the ≈ 0.4 nm of a 50 Gb/s NRZ signal (shaded) the single ring loses up to 1.4 dB at the band edges, the third-order filter 0.24 dB. Drawn by <code>figsrc/ch14_figs.py</code>.</figcaption>
 </figure>
 
+{% include try-playground.html q="circuit=ringdemux" text="Run this four-channel ring demultiplexer in the Photonics Playground: 3.2 nm channels, each ring a quarter FSR from the last (Circuits tab)" %}
+
+{% include try-playground.html q="circuit=ring2nd" text="Couple two rings into a second-order, flat-topped filter in the Photonics Playground (Circuits tab)" %}
+
 ## <span class="secnum">14.3</span>Arrayed-waveguide and echelle gratings
 
 For many channels, dispersive devices scale better. An **arrayed-waveguide grating** (AWG, [Figure 14.4a](#fig-14-4)) splits the light in a free-propagation region into an array of waveguides whose lengths increase in equal steps; at the far side they interfere like a diffraction grating, and each wavelength focuses onto a different output waveguide {% include cite.html keys="okamoto" %}. An **echelle grating** ([Figure 14.4b](#fig-14-4)) does the same with an etched reflective grating in a slab. Both demultiplex tens of channels in one device, with passive, flat-ish passbands, but they are larger than rings and sensitive to phase errors in silicon's high-contrast waveguides, which raise crosstalk.
@@ -84,6 +88,8 @@ A **contra-directional coupler** ([Chapter 13]({% link chapters/13_bragg.md %}),
   <img src="{{ '/assets/figs/ch14_awg.svg' | relative_url }}" style="width:600px" alt="Left: schematic of an arrayed-waveguide grating, an input waveguide, a fan-shaped free-propagation region, nine nested semicircular array waveguides of increasing length, a second free-propagation region and four output waveguides labelled lambda 1 to 4. Right: schematic of an echelle grating, a slab region with input and output waveguides on one side and a curved, saw-toothed reflecting grating on the other, with rays from the input reflected to different outputs for two wavelengths">
   <figcaption><span class="capnum">Figure 14.4.</span> <strong>Dispersive demultiplexers</strong> (schematics, not to scale). (a) Arrayed-waveguide grating: the first free-propagation region spreads the input over the array, whose waveguides grow longer in equal steps ΔL; the second region focuses each wavelength onto its own output. (b) Echelle grating: an etched, reflecting grating, curved to focus, sends each wavelength from the input back to its own output along the same edge of the slab. Drawn by <code>figsrc/ch14_figs.py</code>.</figcaption>
 </figure>
+
+{% include try-playground.html q="circuit=awgrx" text="Send a fibre’s light through a four-channel AWG onto four photodiodes in the Photonics Playground (Circuits tab)" %}
 
 ## <span class="secnum">14.4</span>Crosstalk, flat-top responses and tuning
 
@@ -100,6 +106,10 @@ A silicon strip is strongly birefringent ([Chapter 6]({% link chapters/06_soi.md
   <img src="{{ '/assets/figs/ch14_psr.svg' | relative_url }}" style="width:600px" alt="Schematic top view of a polarisation splitter-rotator: a strip carrying TE0 and TM0 enters a bilevel taper with a partially etched slab on both sides, where TM0 becomes TE1, continues as a wide strip, and passes an asymmetric directional coupler where TE1 crosses into the TE0 mode of a narrow waveguide that bends away, while TE0 continues straight on; below, cross-sections A, B and C of the strip, the rib and the two coupled strips">
   <figcaption><span class="capnum">Figure 14.5.</span> <strong>A polarisation splitter-rotator</strong> (top view schematic, not to scale; cross-sections A–C to scale with illustrative widths). TE0 passes straight through. TM0 turns into TE1 in the bilevel taper, where the partially etched slab at the bottom of the guide (cross-section B) breaks its up-down symmetry; the asymmetric coupler then hands TE1 of the wide guide to TE0 of the narrow one, whose width is chosen to phase-match it. Drawn by <code>figsrc/ch14_figs.py</code>.</figcaption>
 </figure>
+
+{% include try-playground.html q="circuit=psrrx" text="Split and rotate the fibre’s polarisations in the Photonics Playground (Circuits tab)" %}
+
+{% include try-playground.html q="circuit=polfilter" text="Filter both polarisations alike with two splitter-rotators and two rings in the Photonics Playground (Circuits tab)" %}
 
 ## <span class="secnum">14.6</span>Polarisation diversity
 

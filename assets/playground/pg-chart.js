@@ -28,7 +28,8 @@ export function spread(items, top, bottom, gap) {
   return items;
 }
 
-// ---- line chart: cfg { x, series: [{ name, y, color }], xlabel, ylabel, ymin, ymax, fmt }
+// ---- line chart: cfg { x, series: [{ name, y, color }], xlabel, ylabel, ymin, ymax, fmt, marks: [{ x, color }] (dashed
+// verticals, a resonance's centre say) }
 export function lineChart(cv, tip, legend, cfg) {
   const st = cv._lc || (cv._lc = { i: -1 });
   st.cfg = cfg;
@@ -73,6 +74,10 @@ export function lineChart(cv, tip, legend, cfg) {
       if (c.x.length <= 41) s.y.forEach((v, i) => { if (v == null || !isFinite(v)) return; g.fillStyle = s.color; g.beginPath(); g.arc(X(c.x[i]), Y(Math.max(ymin, Math.min(ymax, v))), 3, 0, 2 * Math.PI); g.fill(); });
       const lv = s.y[s.y.length - 1]; if (lv != null && isFinite(lv)) ends.push({ y: Y(Math.max(ymin, Math.min(ymax, lv))), s });
     });
+    (c.marks || []).forEach(mk => {
+      const xx = Math.round(X(mk.x)) + 0.5; if (!(xx >= pl && xx <= pl + cw)) return;
+      g.strokeStyle = mk.color; g.globalAlpha = 0.75; g.setLineDash([4, 3]); g.beginPath(); g.moveTo(xx, pt); g.lineTo(xx, pt + ch); g.stroke(); g.setLineDash([]); g.globalAlpha = 1;
+    });
     if (pr > 20) {
       spread(ends, pt + 4, pt + ch, 12);
       g.textAlign = 'left'; g.textBaseline = 'middle'; g.fillStyle = text;
@@ -116,7 +121,7 @@ export function heatMap(cv, tip, cfg) {
     const c = st.cfg, { g, w, h } = fit(cv); g.clearRect(0, 0, w, h);
     if (!c || !c.x || !c.y || !c.y.length) { tip.hidden = true; return; }
     g.font = '11px "IBM Plex Mono", monospace';
-    const nc = c.x.length, nr = c.y.length, pl = 46, pr = 54, pt = 8, pb = 34, bw = w - pl - pr, bh = h - pt - pb;
+    const nc = c.x.length, nr = c.y.length, ylw = Math.max(...c.y.map(v => g.measureText(fmtTick(v)).width)), pl = Math.max(46, Math.ceil(ylw) + (c.ylabel ? 26 : 10)), pr = 54, pt = 8, pb = 34, bw = w - pl - pr, bh = h - pt - pb;
     st.box = { x0: pl, y0: pt, w: bw, h: bh, nc, nr };
     const zmin = c.zmin, zmax = c.zmax, img = g.createImageData(nc, nr);
     for (let r = 0; r < nr; r++) for (let q = 0; q < nc; q++) {

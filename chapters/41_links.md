@@ -156,6 +156,8 @@ DP-16QAM carries 8 bits per symbol, 4 in each polarisation. The 400ZR agreement 
 {% include demos/coherent.html %}
 
 
+{% include try-playground.html q="circuit=coherent" text="Run a QPSK transmitter and receiver in the Photonics Playground: IQ modulator, 90° hybrid, balanced photodiodes and the constellation (Circuits tab)" %}
+
 ## <span class="secnum">41.5</span>Energy per bit
 
 The figure of merit of a short-reach link is its total energy per transmitted bit. For a WDM link it adds up as

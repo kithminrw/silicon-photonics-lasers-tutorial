@@ -133,6 +133,8 @@ An **electro-absorption modulator** (EAM) modulates the absorption directly ([Ch
   <figcaption><span class="capnum">Figure 20.4.</span> <strong>A GeSi electro-absorption modulator.</strong> (a) Top view: a GeSi section a few tens of micrometres long sits in the silicon waveguide, with short tapers at both ends and heavily doped silicon on either side. (b) Cross-section B–B′: a reverse bias across the lateral PIN puts a field through the GeSi, moving its absorption edge onto the operating wavelength (<a href="{% link chapters/19_eo.md %}#fig-19-5">Figure 19.5</a>). To scale, with illustrative dimensions (40 µm long, 0.8 µm wide). Drawn by <code>figsrc/ch20_figs.py</code>.</figcaption>
 </figure>
 
+{% include try-playground.html q="circuit=amplink" text="Drive a GeSi EAM at 10 Gb/s over 60 km of fibre in the Photonics Playground, and read its eye and BER (Circuits tab)" %}
+
 ## <span class="secnum">20.5</span>TFLN and BTO modulators
 
 Pockels modulators change the index instantly and without loss. Thin-film lithium niobate MZMs combine $$V_\pi L$$ of about 2–3 V·cm in push–pull with sub-dB/cm loss, and electrodes that can be velocity-matched, giving bandwidths above 100 GHz with CMOS-level drive voltages {% include cite.html keys="wang2018tfln,zhu2021" %}. Their response is linear, which suits coherent IQ modulation and analogue links. Their challenges are integration with silicon circuits, and the slow drift of the bias point in LN. Barium titanate on silicon offers an even larger Pockels coefficient in a silicon process {% include cite.html keys="abel2019" %}, with film quality and long-term stability still being worked out ([Chapter 4]({% link chapters/04_platforms.md %})).

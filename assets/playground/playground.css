@@ -368,3 +368,8 @@ details summary { cursor: pointer; font-weight: 600; color: var(--ink); font-siz
   .pg-fold { padding: 9px 0; }
   .pg-3d-tools button, .pg-3d-glowl, .pg-goals input, .pg-goals select, .pg-ed-f input, .pg-ed-f select, .pg-ly-layer, .pg-chip, #pg-ci-props select, #pg-ci-props input { min-height: 36px; }
 }
+/* the Circuits tab's read-out: each output's fringes or resonance, keyed by its colour */
+.pg-h4.pg-ci-resh { margin-top: 12px; }
+.pg-ci-res { list-style: none; margin: 0 0 6px; padding: 0; display: grid; gap: 6px; font-size: 13px; line-height: 1.45; }
+.pg-ci-res .pg-key { margin-right: 6px; vertical-align: middle; }
+.pg-table small.pg-sub { display: block; color: var(--muted); font-size: 11px; }

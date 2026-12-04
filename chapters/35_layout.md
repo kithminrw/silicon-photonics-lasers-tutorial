@@ -323,6 +323,8 @@ Is this roughness? Real etched sidewalls wander by a few nanometres rms over ten
 
 **Fill and exclusion.** Chemical-mechanical polishing and etching are uniform only if the density of each layer is similar everywhere, so foundries set minimum and maximum densities over windows of the die and add **fill**, small dummy shapes, where a layout is too empty. Fill near a waveguide would scatter or absorb light, so photonic layouts carry **exclusion** (keep-out) zones around optical devices where no fill may go. In one CMOS foundry study, metal had to be kept 2–3 µm away from the waveguides laterally but only about 1 µm vertically, and because the density had to be uniform only over 25–150 µm, adding denser metal around the photonic regions met the minimum densities of 15–25 % {% include cite.html keys="orcutt2010" %}. The EBeam PDK has a Keep out layer, 202/0, among its layers {% include cite.html keys="ebeampdk" %}; in a CMOS-style foundry the fill and exclusion layers and their distances come from the PDK's rules.
 
+{% include try-playground.html q="circuit=xchain" text="Cross two routes ten times and watch the crosstalk add up in the Photonics Playground (Circuits tab), then see its layout" %}
+
 ## <span class="secnum">35.7</span>Hierarchy hygiene and version control
 
 A clean layout is easier to check, merge and reuse. Six habits matter.

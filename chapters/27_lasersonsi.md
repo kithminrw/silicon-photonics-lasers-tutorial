@@ -184,6 +184,8 @@ Section 25.5 of [Chapter 25]({% link chapters/25_dynamics.md %}) showed that −
 - keep the laser off the chip, behind a packaged isolator (Section 27.2);
 - or make the feedback useful, as self-injection locking does (Section 26.6 of [Chapter 26]({% link chapters/26_tunable.md %})).
 
+{% include try-playground.html q="circuit=isoreflect" text="See what a 4 % reflection sends back to a laser, with and without an isolator, in the Photonics Playground (Circuits tab)" %}
+
 ## In 3D
 
 Two ways to put the laser on the chip: a heterogeneous III–V-on-silicon laser (Section 27.3), and a laser flip-chip bonded into an etched pocket (Section 27.2). Drag to turn them, scroll to zoom, click a layer in the legend to hide it (shift-click to show it alone), and switch to the exploded view or to 3× height to see the thin layers. They are generic concepts drawn with this chapter's dimensions, not devices from a PDK; real PDK devices are in the [PDK devices in 3D]({% link devices-3d.md %}) gallery.

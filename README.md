@@ -42,13 +42,21 @@ across the **Si, SiN, thin-film LiNbO₃ (TFLN), BaTiO₃ (BTO) and InP** platfo
   inverse-design tab shapes a region by the adjoint method (a 2 × 2 µm bend to 93 %, a TE0-to-TE1 converter to 98 %,
   a 1310/1550 nm splitter to 94 % in under a minute on the GPU; from the side, the teeth of a shallow-etched grating
   coupler, −2.2 dB into the fibre against the uniform grating's −2.7 dB) and exports GDS; and a circuits tab wires compact
-  models, or the FDTD device's measured S-matrix, into rings, Mach–Zehnders and lattice filters. An active-devices
+  models, or the FDTD device's measured S-matrix, into rings, Mach–Zehnders and lattice filters (with MMIs, crossings,
+  ring and add-drop blocks, contra-directional couplers, an AWG, edge couplers, attenuators, taps, isolators, tunable
+  Mach–Zehnder meshes, a polarisation splitter-rotator, a GeSi EAM, an SOA, CW lasers, a 90° hybrid and balanced
+  photodiodes: a QPSK or 16-QAM coherent link shows its constellation; examples show an isolator keeping a reflection
+  out of a laser, an SOA rippling between two reflections and patterning a 10 Gb/s signal, a polarisation-diverse
+  ring filter, crosstalk adding up over ten crossings and a second-order coupled-ring filter), reads each output's
+  fringes or resonance (FSR, extinction, width and loaded Q, Table 12.1's ring to 1 %), shows the group delay, and
+  sweeps any number of any part into a map of the spectrum. An active-devices
   tab solves a waveguide cross-section with a heater (heat equation, steady and in time), a PN junction (Poisson's
   equation and Soref–Bennett) or Pockels electrodes on thin-film LiNbO₃, weighted by a full-vector mode solver
   (femwell's 500 × 220 nm strip to 0.02 %), or a germanium photodiode on the waveguide (its mode's absorption, then its
   responsivity, capacitance and bandwidth, as in Chapter 21), and turns it into a circuit part: drag heaters, PN and Pockels phase
   shifters, gain sections and mirrors from a palette, tune them with sliders, run a modulator's eye diagram in the
-  time domain, or build a laser (Fabry–Pérot, Bragg or Vernier-ring external cavity) and get its lasing mode,
+  time domain, or build a laser (Fabry–Pérot, or a reflective SOA butt-coupled to a Bragg or Vernier-ring external
+  cavity, its die drawn against the edge coupler in the layout) and get its lasing mode,
   threshold, L–I curve and side-mode suppression from the rate equations of Chapter 24, with its modulation response,
   RIN, linewidth and chirp from Chapter 25. Add fibre and a photodiode to make a link and read its BER, sensitivity
   and margin (the reference lane of Chapter 41 and a directly modulated laser over 25 km are presets), and run the

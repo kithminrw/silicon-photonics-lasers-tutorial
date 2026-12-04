@@ -35,6 +35,83 @@ export function extremum(nt, k, m, lc, half, sgn, n) {
   const a = y[bf - 1], b = y[bf], c = y[bf + 1], den = a - 2 * b + c, d = den ? 0.5 * (a - c) / den : 0;
   return { lam: r.lam[bf] + d * (r.lam[1] - r.lam[0]), edge: false };
 }
+// What one output's spectrum shows (Chapter 12): fringes or resonances. Notches and peaks at least 0.3 dB proud of their
+// surroundings (an over-coupled ring dips by only a decibel; a narrow dip between two samples shows less than its
+// depth); the free spectral range from the median spacing of each kind, and for a resonance from its neighbour found
+// finely; a kind is a resonance when narrower than
+// a quarter of its FSR (a ring's dips are, a Mach–Zehnder's fringes, half an FSR wide, are not), and then the one
+// nearest the middle of those at least half as prominent as the most is solved again, finely, around itself: its centre (a parabola through the three
+// best points), its depth and its full width at half depth (halfway, in power, between the bottom and the level around
+// it, or for a peak between the top and the floor around it), so Q = λ/FWHM and the finesse FSR/FWHM. Returns
+// { er (dB, top to bottom over the range), top (dB), fsr (µm), kind: 'notch' | 'peak' | 'fringes' | null, and for a
+// resonance lam, depth (dB), fwhm (µm), Q, finesse }.
+function halfWidth(y, lam, f, sgn, off) {
+  const c = y[f], h = (c + off) / 2, beyond = v => sgn < 0 ? v >= h : v <= h;
+  let a = f, b = f; while (a > 0 && !beyond(y[a])) a--; while (b < y.length - 1 && !beyond(y[b])) b++;
+  if (!beyond(y[a]) || !beyond(y[b])) return NaN;
+  const cross = (i, j) => lam[i] + (h - y[i]) / (y[j] - y[i]) * (lam[j] - lam[i]);
+  return cross(b - 1, b) - cross(a + 1, a);
+}
+export function fringes(net, r, k, m) {
+  const y = specOf(r, k, m), n = r.nf, lam = r.lam, dB = Array.from(y, v => 10 * Math.log10(Math.max(1e-15, v)));
+  let hi = -Infinity, lo = Infinity; dB.forEach(v => { hi = Math.max(hi, v); lo = Math.min(lo, v); });
+  const out = { er: hi - lo, top: hi, fsr: NaN, kind: null };
+  if (!(n > 4) || !(hi - lo > 0.3)) return out;
+  const dl = lam[1] - lam[0], mid = (lam[0] + lam[n - 1]) / 2;
+  const kinds = [-1, 1].map(sgn => {
+    const all = features(dB, sgn).filter(q => q.prom >= 0.3); if (!all.length) return null;
+    // the strong ones: at least half as prominent (in dB) as the most, and for peaks within 6 dB of the highest, so
+    // ripples between resonances and a filter's side lobes do not count as its comb (a narrow dip's sampled depth
+    // depends on where the samples fall, so notches are judged by prominence alone)
+    const top = Math.max(...all.map(q => q.prom)), hiLev = Math.max(...all.map(q => dB[q.f]));
+    const fs = all.filter(q => q.prom >= 0.5 * top && (sgn < 0 || dB[q.f] >= hiLev - 6));
+    const gaps = []; for (let i = 1; i < fs.length; i++) gaps.push(lam[fs[i].f] - lam[fs[i - 1].f]);
+    gaps.sort((a, b) => a - b); const fsr = gaps.length ? gaps[gaps.length >> 1] : NaN;
+    // the one to describe: of the strong ones, the nearest the middle
+    const q = fs.reduce((a, b) => Math.abs(lam[b.f] - mid) < Math.abs(lam[a.f] - mid) ? b : a);
+    const span = isFinite(fsr) ? Math.max(2, Math.round(fsr / 2 / dl)) : n; let off = y[q.f];   // the level around it, within half an FSR
+    for (let f = Math.max(0, q.f - span); f <= Math.min(n - 1, q.f + span); f++) off = sgn < 0 ? Math.max(off, y[f]) : Math.min(off, y[f]);
+    if (sgn < 0 && dB[q.f] + q.prom < hi - 10) return null;   // a notch whose shoulders lie in the floor (another channel's, taken earlier) is not this output's
+    return { sgn, fs, fsr, q, off, w: halfWidth(y, lam, q.f, sgn, off) };
+  }).filter(Boolean);
+  const range = lam[n - 1] - lam[0], sharp = kinds.filter(c => (isFinite(c.w) || c.q.prom > 3) && (isFinite(c.fsr) ? !(c.w > 0.25 * c.fsr) : !(c.w > 0.1 * range)));
+  const fr = kinds.find(c => c.sgn < 0) || kinds[0];
+  if (fr) out.fsr = fr.fsr;
+  if (!kinds.length) return out;
+  if (!sharp.length) {
+    out.kind = 'fringes';
+    if (!isFinite(out.fsr)) {   // one broad hump, not a comb: a passband (a grating coupler's), its top and 3 dB width
+      let fp = 0; for (let f = 1; f < n; f++) if (y[f] > y[fp]) fp = f;
+      out.kind = 'band'; out.lam = lam[fp]; out.bw3 = halfWidth(y, lam, fp, 1, 0);
+    }
+    return out;
+  }
+  // the sharpest first (narrowest for its FSR, those too narrow for the samples last), each solved finely around
+  // itself (wider if its half-depth points fall outside); the first that resolves is the one described
+  const ratio = c => isFinite(c.w) && c.w > 0 ? c.w / (c.fsr || range) : Infinity;
+  let c = null, res = null;
+  for (const cand of sharp.slice().sort((a, b) => ratio(a) - ratio(b))) {
+    let half = isFinite(cand.w) && cand.w > 0 ? Math.max(4 * cand.w, 3 * dl) : Math.max(0.01 * range, 3 * dl);
+    for (let t = 0; t < 4 && !res; t++, half *= 4) {
+      const lc = lam[cand.q.f], r2 = solve(net, lc - half, lc + half, 1201), y2 = specOf(r2, k, m);
+      let bf = 0; for (let f = 1; f < r2.nf; f++) if (cand.sgn * y2[f] > cand.sgn * y2[bf]) bf = f;
+      if (bf === 0 || bf === r2.nf - 1) continue;
+      const w = halfWidth(y2, r2.lam, bf, cand.sgn, cand.off); if (!isFinite(w)) continue;
+      const a = y2[bf - 1], b = y2[bf], d = y2[bf + 1], den = a - 2 * b + d, sh = den ? 0.5 * (a - d) / den : 0, l0 = r2.lam[bf] + sh * (r2.lam[1] - r2.lam[0]);
+      res = { lam: l0, fwhm: w, depth: Math.abs(10 * Math.log10(Math.max(1e-15, cand.off) / Math.max(1e-15, b))) };
+    }
+    if (res) { c = cand; break; }
+  }
+  if (!res) { out.kind = 'fringes'; return out; }
+  // the FSR from the next resonance either side, found finely (a resonance between two samples can hide in the coarse spectrum)
+  let fsr = c.fsr;
+  if (isFinite(fsr)) for (const s of [1, -1]) {
+    const g = res.lam + s * fsr; if (g < lam[0] || g > lam[n - 1]) continue;
+    const e = extremum(net, k, m, g, fsr / 4, c.sgn, 801); if (!e.edge) { fsr = Math.abs(e.lam - res.lam); break; }
+  }
+  out.fsr = fsr; out.kind = c.sgn < 0 ? 'notch' : 'peak';
+  return Object.assign(out, res, { Q: res.lam / res.fwhm, finesse: fsr / res.fwhm });
+}
 // follow it from a guess: if it lies beyond the window, move to the window's edge and look wider
 export function track(nt, k, m, guess, half, sgn, cap) {
   for (let t = 0; t < 5; t++) { const e = extremum(nt, k, m, guess, half, sgn); if (!e.edge) return e.lam; guess = e.lam; half = Math.min(cap, half * 3); }

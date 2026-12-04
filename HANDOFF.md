@@ -326,6 +326,83 @@
 > *Save* / *Open* in the header write and read a project file (`stateObject(true)`, `applyState`: the share-link state
 > with the circuit always, plus the Python editor's code and lab). `pg-tour.js`: a four-stop tour on a first visit with
 > no link (localStorage `oph-tour`), replayed from About. The self-check now has 30 checks (all pass).
+> **Circuits: lasers and links rebuilt from the new parts (3 Dec).** A part `rsoa` (reflective SOA: L, drive, R of
+> the HR rear facet; one port, `out`; c.data a gain medium). `expandNet(net)` (pg-circuit.js, run first by `solve`,
+> `simulate` and `laserAnalysis`) turns each into a `gain` part of the same id (so the eye still drives its current)
+> behind a `facet` id·hr whose far side is open (+√R from inside, as the old presets' HR facet; a `mirror`'s −√R moved
+> the ECL's modes half a spacing and its SMSR to 35 dB). `isGain(c)` replaces `c.type === 'gain'` in the Circuits tab.
+> ecl and dbrl are now an RSOA butt-coupled to an edge coupler (1.5 dB, in place of the rear pin, the HR facet and a
+> 1.5 dB phase section): ECL 1549.9841 nm, 27.448 mA, SMSR 42.8 dB, as before; Bragg laser 1550.065 nm, 17.588 mA
+> (17.587). dmlink has an isolator (0.5 dB) after the laser: 0.5 dB less at the photodiode. reflink's source is a CW
+> laser part (+10 dBm, RIN none: an empty RIN field means none); `setLaserLam` lets steepest/detune move a laser
+> part's wavelength, and a preset with a laser part keeps its own unless it asks for a detuning. Layout: the RSOA a
+> die of its own (outline on FloorPlan, ridge on III–V, HR facet and contact on M2), placed after `pushApart` against
+> the tip of the edge coupler it is joined to; the chip's floorplan leaves dies out and runs through an outer edge
+> coupler's tip; `L.bbox` covers both, `L.chip` the chip. All 32 presets lay out clean.
+> **Circuits: six more examples (3 Dec).** isoreflect (a laser, an isolator, 1 mm and a 4 % reflection: −45 dB back to
+> the laser, −15 dB with the isolation at 0; the read-out now lists the light back to the input pin down to −100 dB),
+> soaripple (Worked Example 28.1's SOA between two 2 % reflections and an isolator: 0.2 dB of ripple at 30 dB of
+> isolation, 2.0 dB at 10, 6.5 dB at 0, every 0.375 nm), booster (+13 dBm, the EAM at 10 Gb/s, the SOA as a booster
+> between isolators: its gain falls from 13 to 6.5 dB, the extinction from 4.4 to 3.1 dB, the ones scatter ±9 %, the
+> first one after zeros tall in the output against time; ±3 % with 15 dB of attenuation before it), polfilter (two
+> splitter-rotators around two identical add-drop rings: both polarisations drop 1551.32 nm at Q 4 994, the other at
+> −20 dB), xchain (ten crossings, B snaking down and up through them: A loses 1.4 dB, B's ends get −21 dB in phase),
+> ring2nd (two 10 µm rings, 10 % to the buses and 0.4 % to each other, from couplers and half rings: a flat top with
+> 0.1 dB of ripple, the −1 dB width a quarter of the −20 dB width against a twentieth for one ring; its layout draws
+> the first ring as a ring cell and the second as routed loops through the top coupler, clean but not pretty). A
+> ring-assisted Mach–Zehnder (ring circumference 2ΔL, κ² 0.7 to 0.95) came out no flatter than a plain one and was
+> left out. All 32 presets lay out clean. Chapters 14, 27, 28 and 35 link the new ones.
+> **Circuits: twenty new parts and ten presets (3 Dec).** `pg-circuit.js` TYPES gain mmi12, mmi22 (as a 3 dB coupler,
+> imbalance and phase error), cross, ring and ring2 (one-part rings: (t − A)/(1 − tA), and Section 12.3's add-drop with
+> its drop beside the input; a `phase` in π tunes them), cdc (the Bragg grating's coupled modes into the other guide),
+> awg (four Gaussian channels, cyclic, a crosstalk floor), ec, voa, tap, iso (the one non-reciprocal S), mzi22 (C·Pθ·C·Pφ:
+> θ = 0 crosses, 1 is the bar state), psr (TE and TM as two ports: one mode per port), hyb (S ± L, S ± jL), bpd (an
+> output with two inputs, p and n: `outList`/`outNames` number outputs port by port, bpd as id+ and id−), soa, and the
+> act kind 'eam' (DEFAULT_ACT.eam: 40 µm GeSi Franz–Keldysh, 1000 + 312.5 V² dB/cm, chirp-free). A CW laser is a pin
+> with `c.laser` { dBm, lam (nm), rin }: the eye takes its λ, power and RIN (σ² += RIN·Bn·i²). `simulate` was rewritten
+> around `outList`: an SOA is a delay line of ten slices of Agrawal's reservoir model (dh/dt = (h₀ − h)/τ − P(e^h − 1)/
+> (P_sat τ), α_i per slice, the α-factor's phase), its ASE (n_sp Γg₀/(Γg₀ − α_i)(G − 1)hν, scaled by what the signal
+> loses after it, over the gain or an AWG's band) adding signal–ASE and ASE–ASE beat noise and its own current; a
+> balanced photodiode subtracts; `mods` take a `stream` (an IQ modulator's Q parts follow the PRBS a quarter of the
+> record on); `cfg.toQ` makes it coherent (`finishCoherent`: I and Q through each pair's pole and filter, the delay,
+> instant, rotation and mirror that best fit I + jQ to the symbols, EVM, and a Gray-coded BER per quadrature against TIA
+> and shot noise). Checked: every part ≤ 1 in power and reciprocal but the isolator; the old presets' eyes unchanged
+> (PN MZM ER 5.33 dB, the reference lane's sensitivity −9.45 dBm); `soaGain` (dP/dz integrated) and `soaNF` give
+> Worked Example 28.1's 13.03 dB, 8.73 dBm at −3 dB (−1.29 dBm in) and 6.47 dB (three self-checks); QPSK EVM 1.03 %
+> (1.41 % with noise), 16-QAM 4.5 % (the MZMs' sine), the carrier turned 11° and Q mirrored by the hybrid; the
+> amplified link 13.7 dB of margin, 3.4 dB with 10 dB more loss before the SOA, −5 dB with 15. Presets: mmimzi,
+> ringdemux (R 7.14 µm, κ² 0.12, phases 0 to 1½π: 3.21 nm channels, Q ≈ 2 950, a self-check), cdcfilt, awgrx, ecloop,
+> amplink, coherent (`c.iq` roles 'I+', 'I-', 'Q+', 'Q-' on its arms; the eye card's modulate menu offers "IQ" and a "Q
+> from" output), mesh (Clements 4 × 4, in1 → out3 at −0.8 dB), psrrx. A feedback preset (a 4 % reflection 2 mm from the
+> Fabry–Pérot, behind an isolator) was dropped: the static laser analysis moved the SMSR between 9.8 and 18.3 dB with
+> sub-micrometre changes even with 30 dB of isolation, so it does not show what weak feedback does. The read-out:
+> strong features only (half the most prominent, peaks within 6 dB of the highest), a notch whose shoulders lie 10 dB
+> under the top is another channel's, candidates tried sharpest first until one resolves; "Q" not "loaded Q". Layout:
+> cells for every new part (`mmiCell`, `dcLines`, `ringShape`, `fan`; the AWG drawn schematically), the edge coupler's
+> port a fibre port; route ends snapped to the grid within 3° (a sampled S-bend's first chord leaned 1.8° and LVS missed
+> the join): all 26 presets lay out with no marker and every join found. Schematic sketches for each part, sliders for
+> numbers with a range (θ, φ, attenuation, ring phase), the constellation and I/Q in time on the eye card, the SOA's
+> gain and ASE in its table. Python: `pg.eye(net)` drives IQ and reads a coherent receiver, and takes a laser part's
+> numbers. Chapters 10, 14, 16, 20, 28, 41 and 42 link the presets. 41 self-checks.
+> **Circuits: resonances read, group delay, part sweeps (3 Dec).** `fringes(net, r, k, m)` in `pg-yield.js` reads one
+> output: notches and peaks at least 0.3 dB proud (`features`); the FSR from their median spacing; a kind is a
+> resonance when narrower than a quarter of its FSR (a Mach–Zehnder's fringes are not: `kind: 'fringes'`; a single
+> broad hump is a `'band'` with its 3 dB width), and then the one nearest the middle of those at least half as
+> prominent as the most is solved again around itself (1201 points, wider if needed) for its centre (parabola), depth
+> and full width at half depth (in power, halfway between the bottom and the level within half an FSR), and the FSR
+> again from its neighbour (`extremum`), since a dip narrower than the step can hide. Table 12.1's 250 nm gap (κ² 0.52 %):
+> 11.81 pm, Q 131 321, 10.87 dB against 11.7 pm, 132 000, 11.0 dB (three self-checks, 37 in all); the default ring's
+> 1 dB over-coupled dips Q 19 652 (formula 19 690); the add-drop's through and drop Q 4 994 at 1551.322 nm; the
+> reference lane's ring 8 045 (its preset says 8 000). The tab's read-out gains an FSR column and a sentence per
+> output (`readFringes`, 120 ms after the last change, so a dragged slider does not wait), with dashed marks on the
+> chart. The spectrum's third view, delay: τ = λ²/(2πc) dφ/dλ from the unwrapped phase (e^{−iβL}: a waveguide gives
+> n_g L/c), blank where under 10⁻⁷ arrives, and a warning when the optical length (`delayNote`: wg, act, gain, dbr,
+> fibre) turns the phase more than a radian per step. The add-drop's under-coupled through port shows the negative delay
+> it should. *Sweep a part* steps any number of any part (κ², drive, L, R, φ, …; defaults from `swRange`) over its own
+> wavelengths (2001), as a heat map whose ≤ 700 columns each keep the value furthest from the row's mean (narrow dips
+> survive) and a curve solved exactly at one wavelength (the read-out's resonance by default); CSV; the part's value
+> is restored. Touch: ports 18 px, parts 8 px, wires 14 px. The intro splits what the tab is from how to edit it.
+> `heatMap` widens its left margin to its labels. Python: `pg.fringes(net, to)`.
 > **Three presets, |E|, Python for active devices and circuits, a phone pass (3 Dec).** `pg-presets.js` gains `slot`
 > (Figure 6.2's rails, 250 nm with a 100 nm gap, reached through wedge converters: 3 µm 99.9 %, 1 µm 98.7 %, 0.2 µm
 > 92 %; 24 cells/λ), `swg` (segments behind bridges that taper to a point; 0.2 µm period 99.9 %, the stop band's red

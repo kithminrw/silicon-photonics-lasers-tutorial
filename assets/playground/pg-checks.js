@@ -4,8 +4,9 @@
 import { runHeadless, plainResult } from './pg-headless.js';
 import { makeScene, presetById as fdtdPreset, DEFAULT_SIM } from './pg-presets.js';
 import { eulerUnit, buildLayout, compactScale, gdsPolys, checkGds, armVariation } from './pg-layout.js';
-import { PRESETS as CIRCUITS, presetById as circuitPreset, laserAnalysis, simulate, solve, perturb, berOf, filterRecord, dispersion, pole, dispersionPenalty } from './pg-circuit.js';
+import { PRESETS as CIRCUITS, presetById as circuitPreset, laserAnalysis, simulate, solve, perturb, berOf, filterRecord, dispersion, pole, dispersionPenalty, soaGain, soaNF } from './pg-circuit.js';
 import { LIB } from './pg-materials.js';
+import { fringes } from './pg-yield.js';
 
 const $ = id => document.getElementById(id);
 const BOOK = '../../';   // the book, from playground/checks/
@@ -18,6 +19,18 @@ const fdtd = (preset, p, simExtra) => {
 };
 const at1550 = (o, arr) => { let k = 0; o.lam_nm.forEach((l, i) => { if (Math.abs(l - 1550) < Math.abs(o.lam_nm[k] - 1550)) k = i; }); return arr[k]; };
 const gcRun = once(() => fdtd('gc', {}, { N: 24 }));
+// Table 12.1's 250 nm gap: the Circuits tab's all-pass ring (R = 10 µm, 2 dB/cm) with κ² = 0.52 %, read as its read-out does
+// Worked Example 28.1's SOA (1 mm, Γg₀ 35 /cm, α_i 5 /cm, P_sat 12 mW, n_sp 2): its small-signal gain, and the input
+// and output where the gain has fallen 3 dB, found by halving
+const SOA281 = { L: 1000, g0: 35, ai: 5, psat: 12, nsp: 2 };
+const soa281 = once(async () => {
+  const G0 = soaGain(SOA281, 1e-9); let lo = -40, hi = 20;
+  for (let i = 0; i < 60; i++) { const m = (lo + hi) / 2; if (soaGain(SOA281, 1e-3 * 10 ** (m / 10)) > G0 / 2) lo = m; else hi = m; }
+  const pin = (lo + hi) / 2; return { G0: 10 * Math.log10(G0), out: pin + 10 * Math.log10(soaGain(SOA281, 1e-3 * 10 ** (pin / 10))), NF: soaNF(SOA281, G0) };
+});
+// the four-channel ring demultiplexer preset: its channels' spacing, from the through port's notches (Section 14.2)
+const demux = once(async () => { const net = circuitPreset('ringdemux').build(), r = solve(net, 1.54, 1.56, 4001); return fringes(net, r, r.pins.indexOf('in'), r.pins.indexOf('through')); });
+const ring121 = once(async () => { const net = circuitPreset('ring').build(); net.comps.find(c => c.id === 'dc').params.k2 = 0.0052; const r = solve(net, 1.5, 1.6, 4001); return fringes(net, r, r.pins.indexOf('in'), r.pins.indexOf('through')); });
 const layoutAll = once(async () => CIRCUITS.map(pr => { const net = pr.build(), s = compactScale(net, {}); return { id: pr.id, L: buildLayout(net, { scale: s }) }; }));
 const fpDyn = once(async () => { const net = circuitPreset('fp').build(); net.comps.find(c => c.id === 'g').params.drive = 50; return laserAnalysis(net, { lam0: 1.5, lam1: 1.6 }); });
 const heater = once(async () => { const m = await import('./pg-active.js'); return m.solveActive({ effect: 'heater', platform: 'rib', w: m.XPF.rib.w, lam: 1.55, heater: { type: 'metal', width: 2, height: 1.68, iso: 'none', trench: 3 } }); });
@@ -93,6 +106,13 @@ export const CHECKS = [
   C('2D FDTD', 'Grating coupler: overlap with the fibre', 83.5, 1.0, '%', 1, 'Lab 6, MEEP converged (Table L6.1)', 'labs/lab-06/', async () => 100 * (await gcRun()).gc.eta),
   C('2D FDTD', 'Subwavelength grating, 0.2 µm period: power passing (1550 nm)', 100, 1, '%', 1, 'Section 13.7: below the Bragg period nothing is reflected', 'part-3/ch13/', async () => { const o = await fdtd('swg'); return 100 * at1550(o, o.T_total.out); }),
   C('2D FDTD', 'Side view, silicon and oxide following n(λ): 220 nm slab TE0 group index', 3.70, 0.03, '', 3, 'Lab 1, Checkpoint C', 'labs/lab-01/', async () => sideSlabNg()),
+  C('Circuits', '10 µm ring, κ² = 0.52 %, 2 dB/cm: resonance width', 11.7, 0.3, 'pm', 1, 'Table 12.1', 'part-3/ch12/', async () => 1e6 * (await ring121()).fwhm),
+  C('Circuits', '10 µm ring, κ² = 0.52 %, 2 dB/cm: loaded Q', 132000, 3000, '', 0, 'Table 12.1', 'part-3/ch12/', async () => (await ring121()).Q),
+  C('Circuits', '10 µm ring, κ² = 0.52 %, 2 dB/cm: extinction', 11.0, 0.3, 'dB', 1, 'Table 12.1', 'part-3/ch12/', async () => (await ring121()).depth),
+  C('Circuits', 'Four-channel ring demultiplexer: channel spacing', 3.2, 0.05, 'nm', 2, 'Section 14.2', 'part-3/ch14/', async () => 1000 * (await demux()).fsr),
+  C('Circuits', '1 mm SOA: small-signal gain', 13.0, 0.1, 'dB', 2, 'Worked Example 28.1', 'part-6/ch28/', async () => (await soa281()).G0),
+  C('Circuits', '1 mm SOA: output power where the gain is 3 dB down', 8.7, 0.1, 'dBm', 2, 'Worked Example 28.1', 'part-6/ch28/', async () => (await soa281()).out),
+  C('Circuits', '1 mm SOA: noise figure', 6.5, 0.1, 'dB', 2, 'Chapter 28, Section 28.3', 'part-6/ch28/', async () => (await soa281()).NF),
   C('Layout', 'Euler bend, 10 µm footprint, p = 0.5: length', 16.637, 0.001, 'µm', 3, 'Chapter 35', 'part-8/ch35/', async () => 10 * eulerUnit(0.5).length),
   C('Layout', 'Euler bend, 10 µm footprint, p = 0.5: tightest radius', 7.061, 0.001, 'µm', 3, 'Chapter 35', 'part-8/ch35/', async () => 10 * eulerUnit(0.5).rmin),
   C('Layout', 'Circuit presets drawn with no design-rule marker', CIRCUITS.length, 0, '', 0, 'every preset should lay out clean', 'part-8/ch36/', async () => (await layoutAll()).filter(x => !x.L.drc.length).length),

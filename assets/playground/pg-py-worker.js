@@ -9,6 +9,7 @@ import { PRESETS, DEFAULT_SIM, defaultParams, makeScene } from './pg-presets.js'
 import { LIB } from './pg-materials.js';
 import { XPF, solveActive, circuitPart, pdNumbers } from './pg-active.js';
 import { PRESETS as CIRCUITS, solve as circuitSolve, simulate as circuitSimulate, laserAnalysis } from './pg-circuit.js';
+import { fringes as circuitFringes } from './pg-yield.js';
 
 const INDEX = 'https://cdn.jsdelivr.net/pyodide/v0.28.3/full/';
 let py = null, starting = null, femOk = false, nextId = 1;
@@ -67,6 +68,11 @@ const BRIDGE = {
   circuit: id => toJson(circuitOf(id)),
   circuitNow: () => ask('circuit', {}).then(r => toJson(r)),
   spectrum: (njson, l0, l1, nf) => toJson(circuitSolve(JSON.parse(njson), l0, l1, nf)),
+  fringes: (njson, l0, l1, nf, src, dst) => {
+    const net = JSON.parse(njson), r = circuitSolve(net, l0, l1, nf), k = r.pins.indexOf(src), m = r.pins.indexOf(dst);
+    if (k < 0 || m < 0) throw new Error('the circuit has no pin "' + (k < 0 ? src : dst) + '"; it has ' + r.pins.join(', '));
+    return toJson(circuitFringes(net, r, k, m));
+  },
   eye: (njson, cjson) => toJson(circuitSimulate(JSON.parse(njson), JSON.parse(cjson))),
   laser: (njson, l0, l1) => { const r = laserAnalysis(JSON.parse(njson), { lam0: l0, lam1: l1 }); delete r.model; return toJson(r); },
   image: b64 => post({ type: 'image', b64 }),
@@ -125,6 +131,7 @@ circuit(name)           a circuit preset as a dict of parts and wires (${CIRCUIT
 await circuit_now()     the circuit on the Circuits tab now
 part(net, id)           one part of a circuit (a dict you can change: part(net, 'top')['params']['L'] = 160)
 spectrum(net, ...)      its S-parameters against wavelength
+fringes(net, to)        an output's fringes or resonance, as the tab's read-out: FSR, extinction, FWHM, loaded Q
 eye(net, ...)           a time-domain run: the eye, extinction, and for a photodiode the BER and sensitivity
 laser(net, ...)         a laser circuit's lasing mode, threshold, slope and side-mode suppression
 """
@@ -219,24 +226,41 @@ def spectrum(net, lmin=1.5, lmax=1.6, points=1001, src=None):
     pins = r['pins']; k = pins.index(src) if src in pins else (pins.index('in') if 'in' in pins else 0)
     return {'lam_nm': 1000 * np.array(r['lam']), 'pins': pins, 'S': S, 'src': pins[k], 'T': {p: np.abs(S[:, m, k]) ** 2 for m, p in enumerate(pins)}}
 
-def eye(net, mod=None, lam=None, rate=None, swing=None, to=None, src=None, bw=None, fmt='nrz', edge=None, pushpull=None, split=None, Pin_dBm=None, lmin=1.5, lmax=1.6):
+def fringes(net, to, src=None, lmin=1.5, lmax=1.6, points=4001):
+    """An output's fringes or resonance, found as the Circuits tab's read-out finds them (Chapter 12): kind ('notch',
+    'peak', 'fringes', 'band' or None), fsr (µm), er (dB, top to bottom), and for a resonance (the one nearest the middle,
+    solved again finely) lam (µm), depth (dB), fwhm (µm), Q (loaded) and finesse; for a passband lam and bw3 (µm)."""
+    pins = [c.get('name') or c['id'] for c in net['comps'] if c['type'] == 'pin'] + [c['id'] for c in net['comps'] if c['type'] == 'pd']
+    src = src or ('in' if 'in' in pins else pins[0])
+    return json.loads(_js.fringes(json.dumps(_plain(net)), float(lmin), float(lmax), int(points), src, to))
+
+def eye(net, mod=None, lam=None, rate=None, swing=None, to=None, src=None, bw=None, fmt='nrz', edge=None, pushpull=None, split=None, Pin_dBm=None, toQ=None, lmin=1.5, lmax=1.6):
     """A time-domain run of a circuit, as the Circuits tab's eye: a CW laser at lam (µm) into pin src, the part mod
     driven by a PRBS7 pattern at rate (Gb/s) with swing (in its drive's unit: V, mW or mA) through bw (GHz) of
     driver, the output at the pin or photodiode to; fmt 'nrz' or 'pam4'. pushpull names a second part driven the
-    opposite way (split: the swing is shared between them). A preset's own eye settings (net['eye']) fill in what is
-    not given. Returns the record P (A at a photodiode, W elsewhere) with S samples a symbol, levels, ER (dB), OMA,
-    IL, and at a photodiode ber, Q, Prx (dBm), sens12 (dBm, the power for 1e-12) and margin (dB)."""
+    opposite way (split: the swing is shared between them). mod='iq' drives an IQ modulator's parts (those with an 'iq'
+    role) from two data streams, and toQ names the Q balanced photodiode of a coherent receiver. A CW laser part at src
+    gives lam, the power and its RIN. A preset's own eye settings (net['eye']) fill in what is not given. Returns the
+    record P (A at a photodiode, W elsewhere) with S samples a symbol, levels, ER (dB), OMA, IL, and at a photodiode
+    ber, Q, Prx (dBm), sens12 (dBm, the power for 1e-12) and margin (dB); for a coherent receiver pts (the
+    constellation), evm, evmN, ber and rot (the carrier phase undone, in degrees)."""
     e = net.get('eye') or {}
-    mod = mod or e.get('mod')
+    mod = mod or ('iq' if e.get('iq') else e.get('mod'))
     if not mod: raise ValueError('say which part the data drives: eye(net, mod="...")')
-    pp = pushpull if pushpull is not None else e.get('pp')
-    mods = [{'id': mod, 'sign': 1}] + ([{'id': pp, 'sign': -1}] if pp else [])
-    pins = [c.get('name') or c['id'] for c in net['comps'] if c['type'] == 'pin'] + [c['id'] for c in net['comps'] if c['type'] == 'pd']
+    if mod == 'iq':
+        mods = [{'id': c['id'], 'sign': -1 if c['iq'].endswith('-') else 1, 'stream': 1 if c['iq'][0] == 'Q' else 0} for c in net['comps'] if c.get('iq')]
+    else:
+        pp = pushpull if pushpull is not None else e.get('pp')
+        mods = [{'id': mod, 'sign': 1}] + ([{'id': pp, 'sign': -1}] if pp else [])
+    pins = [c.get('name') or c['id'] for c in net['comps'] if c['type'] == 'pin'] + [c['id'] for c in net['comps'] if c['type'] in ('pd', 'bpd')]
     src = src or ('in' if 'in' in pins else pins[0])
-    cfg = {'lam': float(lam if lam is not None else 1.55), 'from': src, 'to': to or e.get('to') or pins[-1], 'format': fmt,
+    lp = next((c for c in net['comps'] if c['type'] == 'pin' and c.get('laser') and (c.get('name') or c['id']) == src), None)
+    if lam is None: lam = lp['laser']['lam'] / 1000 if lp else 1.55
+    if Pin_dBm is None: Pin_dBm = lp['laser']['dBm'] if lp else e.get('Pin', 0)
+    cfg = {'lam': float(lam), 'from': src, 'to': to or e.get('to') or pins[-1], 'format': fmt,
            'rate': float(rate or e.get('rate') or 25), 'swing': float(swing if swing is not None else e.get('swing', 2)), 'bw': float(bw or e.get('bw') or 30),
            'edge': edge or e.get('edge') or 'pole', 'mods': mods, 'split': bool(split if split is not None else e.get('split', False)),
-           'Pin': 10 ** (float(Pin_dBm if Pin_dBm is not None else e.get('Pin', 0)) / 10) * 1e-3, 'lam0': float(lmin), 'lam1': float(lmax)}
+           'Pin': 10 ** (float(Pin_dBm) / 10) * 1e-3, 'lam0': float(lmin), 'lam1': float(lmax), 'toQ': toQ or e.get('toQ'), 'rin': lp['laser']['rin'] if lp else None}
     return _np(json.loads(_js.eye(json.dumps(_plain(net)), json.dumps(cfg))))
 
 def laser(net, lmin=1.5, lmax=1.6):
@@ -246,6 +270,7 @@ def laser(net, lmin=1.5, lmax=1.6):
     return _np(json.loads(_js.laser(json.dumps(_plain(net)), float(lmin), float(lmax))))
 
 pg.active, pg.photodiode, pg.circuit, pg.circuit_now, pg.part, pg.spectrum, pg.eye, pg.laser = active, photodiode, circuit, circuit_now, part, spectrum, eye, laser
+pg.fringes = fringes
 sys.modules['playground'] = pg
 `;
 

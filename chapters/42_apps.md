@@ -124,6 +124,8 @@ A mesh of $$N(N-1)/2$$ MZIs, each with two phase shifters, plus $$N$$ phase shif
 
 {% include demos/mesh.html %}
 
+{% include try-playground.html q="circuit=mesh" text="Route light through a 4 × 4 mesh of tunable Mach–Zehnders in the Photonics Playground (Circuits tab)" %}
+
 ## <span class="secnum">42.5</span>Microwave photonics and frequency combs
 
 Light can carry and process radio-frequency signals. Ring filters ([Chapter 12]({% link chapters/12_rings.md %})) tunable over gigahertz, true-time delays for phased-array antennas, and low-noise optoelectronic oscillators are all built from the same blocks. **Kerr frequency combs** in high-Q silicon-nitride rings convert a continuous laser into hundreds of equally spaced lines by four-wave mixing ([Figure 42.6](#fig-42-6)). They are sources for dense WDM ([Chapter 26]({% link chapters/26_tunable.md %})), for spectroscopy, for optical clocks and for low-noise microwave generation from the comb spacing.

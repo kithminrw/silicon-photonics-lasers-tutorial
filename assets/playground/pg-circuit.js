@@ -32,7 +32,12 @@ export const DEFAULT_ACT = {
     loss: [27.721, 27.077, 26.518, 26.021, 25.571, 25.158, 24.776, 24.421, 24.087, 23.773, 23.476, 23.194, 22.926, 22.670, 22.424, 22.189, 21.963] },
   heaterStrip: { kind: 'heater', unit: 'mW', name: 'heater, TiN 1.7 µm above', lam0: 1.55, neff: 2.44516, ng: 4.1808, Ppi: 19.72, loss0: 2, dmax: 44, bw: 2.1e-5, src: 'SOI strip: 220 nm' },
   eo: { kind: 'eo', unit: 'V', name: 'Pockels, 5 µm gap', lam0: 1.55, neff: 1.892046, ng: 2.29073, d: [-20, 20], dn: [-3.16062e-4, 3.16062e-4], loss: [0.3, 0.3], dmin: -20, dmax: 20, bw: 100,
-    src: 'Thin-film LiNbO₃ rib, x-cut: 600 nm film, 300 nm slab' }
+    src: 'Thin-film LiNbO₃ rib, x-cut: 600 nm film, 300 nm slab' },
+  // an electro-absorption modulator (Section 20.4): a GeSi Franz–Keldysh section a few tens of µm long, its absorption
+  // rising with reverse bias (4 dB over 40 µm at 0 V, 9 dB at 2 V: 1000 + 312.5 V² dB/cm), chirp-free as Worked Example
+  // 25.4 takes it, with the small capacitance that gives it 50 GHz
+  eam: { kind: 'eam', unit: 'V', name: 'EAM, GeSi Franz–Keldysh', lam0: 1.55, neff: 2.6, ng: 3.9, d: [0, 0.5, 1, 1.5, 2, 2.5, 3], dn: [0, 0, 0, 0, 0, 0, 0],
+    loss: [1000, 1078.1, 1312.5, 1703.1, 2250, 2953.1, 3812.5], dmin: 0, dmax: 3, bw: 50, src: 'GeSi on 220 nm SOI (Chapter 20)' }
 };
 
 // ---------------------------------------------------------------- lasers
@@ -63,6 +68,23 @@ function bragg(lam, p) {
   const tc = [t[0], -t[1]], rr = cmul([-r[0], r[1]], dv(t, tc));
   return [[a * r[0], a * r[1]], [a * t[0], a * t[1]], [a * t[0], a * t[1]], [a * rr[0], a * rr[1]]];
 }
+
+// ---------------------------------------------------------------- helpers for the parts below
+const clamp01 = v => Math.min(1, Math.max(0, v));
+const cdiv = (a, b) => { const m = b[0] * b[0] + b[1] * b[1]; return [(a[0] * b[0] + a[1] * b[1]) / m, (a[1] * b[0] - a[0] * b[1]) / m]; };
+// a splitter's two amplitudes: its excess loss rolling off with wavelength, shared out1 : out2 = 10^(imb/10)
+function split2(lam, p) { const dl = (lam - p.lam0) * 1000 / (p.bw / 2), a = Math.pow(10, -(p.il + dl * dl) / 20), r = Math.pow(10, (p.imb || 0) / 10); return [a * Math.sqrt(r / (1 + r)), a * Math.sqrt(1 / (1 + r))]; }
+// a ring's round trip A = a e^{−iφ} and half of it, H = √a e^{−iφ/2}
+function ringRT(lam, p) {
+  const L = 2 * Math.PI * p.R, n = p.neff + (p.neff - p.ng) * (lam - p.lam0) / p.lam0, ph = 2 * Math.PI * n * L / lam + Math.PI * (p.phase || 0), a = Math.pow(10, -p.loss * L * 1e-4 / 20);
+  return { A: cexp(a, -ph), H: cexp(Math.sqrt(a), -ph / 2) };
+}
+// an SOA's small-signal gain in dB at λ: (Γg₀ − α_i) L at the peak, 3 dB less at ±bw/2, never below the loss alone
+export function soaDb(lam, p) { const L = p.L * 1e-4, g = 4.343 * (p.g0 - p.ai) * L, d = (lam - p.lamp) * 1000 / (p.bw / 2); return Math.max(g - 3 * d * d, -4.343 * p.ai * L); }
+// its steady gain for a CW input Pin (W): dP/dz = (Γg₀/(1 + P/P_sat) − α_i) P, integrated along it (Worked Example 28.1)
+export function soaGain(p, Pin) { const n = 400, dz = p.L * 1e-4 / n, Ps = p.psat * 1e-3; let P = Pin; for (let i = 0; i < n; i++) { const f = z => (p.g0 / (1 + z / Ps) - p.ai) * z, k1 = f(P), k2 = f(P + dz * k1 / 2), k3 = f(P + dz * k2 / 2), k4 = f(P + dz * k3); P += dz * (k1 + 2 * k2 + 2 * k3 + k4) / 6; } return P / Pin; }
+// its noise figure (Chapter 28): 2 n_sp (G − 1)/G, raised by the internal loss as Γg₀/(Γg₀ − α_i)
+export function soaNF(p, G) { return 10 * Math.log10(2 * p.nsp * (G - 1) / G * p.g0 / (p.g0 - p.ai)); }
 
 // ---------------------------------------------------------------- the components
 // ports: name and place on the symbol (x, y in units of the symbol, 0..w, 0..h); S(lam, p) returns the matrix as a
@@ -99,6 +121,12 @@ export const TYPES = {
   gain: { name: 'gain section', w: 80, h: 30, ports: [['a', 0, 15], ['b', 80, 15]],
     params: { L: [400, 'length (µm)'], drive: [50, 'current (mA)'] },
     S: (lam, p, c) => { const D = c.data, n = D.neff + (D.neff - D.ng) * (lam - D.lam0) / D.lam0, t = cexp(Math.exp(-D.ai * p.L * 1e-4 / 2), -2 * Math.PI * n * p.L / lam); return [[0, 0], t, t, [0, 0]]; } },
+  // a reflective SOA (Section 26.4): a III–V gain chip with a high-reflection rear facet and an angled, AR-coated
+  // front, butt-coupled to the silicon, which closes the cavity. Solved as a gain section behind a cleaved facet with
+  // that reflectance (+√R from inside, as the facet part; expandNet); on its own it is the round trip at transparency
+  rsoa: { name: 'reflective SOA (RSOA)', w: 96, h: 30, ports: [['out', 96, 15]],
+    params: { L: [1000, 'length (µm)'], drive: [60, 'current (mA)'], R: [0.9, 'rear-facet reflectance'] },
+    S: (lam, p, c) => { const t = TYPES.gain.S(lam, p, c)[1], r = Math.sqrt(Math.min(1, Math.max(0, p.R))); return [cmul([r, 0], cmul(t, t))]; } },
   // a reflector closing a port (a high-reflection facet, a metal mirror), and a partial mirror between two ports
   // (a cleaved or coated facet: field reflection +√R from the cavity side, −√R from outside)
   mirror: { name: 'mirror', w: 22, h: 30, ports: [['a', 0, 15]], params: { R: [0.9, 'reflectance'] }, S: (lam, p) => [[-Math.sqrt(Math.min(1, Math.max(0, p.R))), 0]] },
@@ -117,6 +145,97 @@ export const TYPES = {
     params: { km: [2, 'length (km)'], loss: [0.2, 'loss (dB/km)'], D: [17, 'dispersion (ps/nm/km)'], n: [1.4682, 'n_eff'] },
     S: (lam, p) => { const x = p.n * p.km * 1e9 / lam, t = cexp(Math.pow(10, -p.loss * p.km / 20), -2 * Math.PI * (x - Math.floor(x))); return [[0, 0], t, t, [0, 0]]; } },
   pin: { name: 'pin', w: 18, h: 18, ports: [['p', 9, 9]], params: {}, S: () => [[0, 0]] },
+  // ---- more passive parts, as compact models (Chapters 10, 12, 13, 14 and 16). A loss "rolling off" by bw is
+  // parabolic in dB: 1 dB down at ±bw/2 from λ0, as the grating coupler's
+  mmi12: { name: 'MMI 1 × 2', w: 64, h: 44, ports: [['in', 0, 22], ['out1', 64, 8], ['out2', 64, 36]],
+    params: { il: [0.15, 'excess loss (dB)'], imb: [0, 'imbalance, out1 over out2 (dB)'], bw: [80, '1 dB bandwidth (nm)'], lam0: [1.55, 'λ0 (µm)'] },
+    S: (lam, p) => { const [a1, a2] = split2(lam, p), z = [0, 0]; return [z, [a1, 0], [a2, 0], [a1, 0], z, z, [a2, 0], z, z]; } },
+  mmi22: { name: 'MMI 2 × 2', w: 74, h: 44, ports: [['in1', 0, 8], ['in2', 0, 36], ['out1', 74, 8], ['out2', 74, 36]],
+    params: { il: [0.3, 'excess loss (dB)'], imb: [0, 'imbalance, bar over cross (dB)'], perr: [0, 'phase error from 90° (°)'], bw: [60, '1 dB bandwidth (nm)'], lam0: [1.55, 'λ0 (µm)'] },
+    // as a 3 dB coupler: bar t, cross −iκ (with the phase error), so a Mach–Zehnder of two of them works as with couplers
+    S: (lam, p) => { const [a1, a2] = split2(lam, p), e = (p.perr || 0) * Math.PI / 180, t = [a1, 0], k = [-a2 * Math.sin(e), -a2 * Math.cos(e)], z = [0, 0]; return [z, z, t, k, z, z, k, t, t, k, z, z, k, t, z, z]; } },
+  cross: { name: 'crossing', w: 44, h: 44, ports: [['w', 0, 22], ['e', 44, 22], ['n', 22, 0], ['s', 22, 44]],
+    params: { il: [0.15, 'loss (dB)'], xt: [-40, 'crosstalk into each side arm (dB)'] },
+    S: (lam, p) => { const a = [Math.pow(10, -p.il / 20), 0], x = [Math.pow(10, p.xt / 20), 0], z = [0, 0]; return [z, a, x, x, a, z, x, x, x, x, z, a, x, x, a, z]; } },
+  // a ring as one part (Chapter 12): the coupler's bar t and cross −iκ, the round trip A = a e^{−iφ}; all-pass
+  // through = (t − A)/(1 − tA); add-drop as in Section 12.3. phase adds to φ (a heater's tuning, in π)
+  ring: { name: 'ring, all-pass', w: 70, h: 60, ports: [['in', 0, 52], ['thru', 70, 52]],
+    params: { R: [10, 'radius (µm)'], k2: [0.05, 'power coupled across'], loss: [2, 'loss (dB/cm)'], neff: [2.4458, 'n_eff at λ0'], ng: [4.184, 'n_g'], lam0: [1.55, 'λ0 (µm)'], phase: [0, 'extra round-trip phase (π)', 0, 2] },
+    S: (lam, p) => { const { A } = ringRT(lam, p), t = Math.sqrt(1 - clamp01(p.k2)), T = cdiv([t - A[0], -A[1]], [1 - t * A[0], -t * A[1]]); return [[0, 0], T, T, [0, 0]]; } },
+  ring2: { name: 'ring, add-drop', w: 70, h: 76, ports: [['in', 0, 68], ['thru', 70, 68], ['drop', 0, 8], ['add', 70, 8]],
+    params: { R: [10, 'radius (µm)'], k2: [0.1, 'κ² at the input bus'], k2b: [0.1, 'κ² at the drop bus'], loss: [2, 'loss (dB/cm)'], neff: [2.4458, 'n_eff at λ0'], ng: [4.184, 'n_g'], lam0: [1.55, 'λ0 (µm)'], phase: [0, 'extra round-trip phase (π)', 0, 2] },
+    S: (lam, p) => {
+      const { A, H } = ringRT(lam, p), k1 = clamp01(p.k2), k2 = clamp01(p.k2b), t1 = Math.sqrt(1 - k1), t2 = Math.sqrt(1 - k2), den = [1 - t1 * t2 * A[0], -t1 * t2 * A[1]];
+      const T1 = cdiv([t1 - t2 * A[0], -t2 * A[1]], den), T2 = cdiv([t2 - t1 * A[0], -t1 * A[1]], den), D = cdiv([-Math.sqrt(k1 * k2) * H[0], -Math.sqrt(k1 * k2) * H[1]], den), z = [0, 0];
+      return [z, T1, D, z, T1, z, z, D, D, z, z, T2, z, D, T2, z];   // rows and columns: in, thru, drop, add
+    } },
+  // a contra-directional coupler (Section 13.7): a grating between two guides reflects its band into the other one,
+  // backwards (the drop port is beside the input); as the Bragg grating's coupled modes
+  cdc: { name: 'contra-directional coupler', w: 84, h: 44, ports: [['in', 0, 8], ['thru', 84, 8], ['drop', 0, 36], ['add', 84, 36]],
+    params: { L: [300, 'length (µm)'], kappa: [100, 'κ (1/cm)'], lamB: [1.55, 'drop centre (µm)'], neff: [2.6, 'n_eff (mean of the two)'], ng: [4.2, 'n_g'], loss: [2, 'loss (dB/cm)'] },
+    S: (lam, p) => { const [r, t, , rr] = bragg(lam, p), z = [0, 0]; return [z, t, r, z, t, z, z, rr, r, z, z, t, z, rr, t, z]; } },
+  // an arrayed-waveguide (or echelle) grating demultiplexer (Section 14.3): four Gaussian passbands, spacing apart
+  // and repeating every FSR (cyclic), each with a crosstalk floor
+  awg: { name: 'AWG demultiplexer, 4 channels', w: 80, h: 84, ports: [['in', 0, 42], ['ch1', 80, 12], ['ch2', 80, 32], ['ch3', 80, 52], ['ch4', 80, 72]],
+    params: { lamc: [1.55, 'centre (µm)'], sp: [3.2, 'channel spacing (nm)'], bw: [1.6, '3 dB passband (nm)'], il: [2.5, 'loss at a channel centre (dB)'], xt: [-30, 'crosstalk floor (dB)'], fsr: [12.8, 'free spectral range (nm)'] },
+    S: (lam, p) => {
+      const out = Array.from({ length: 25 }, () => [0, 0]);
+      for (let k = 0; k < 4; k++) {
+        let d = (lam - p.lamc) * 1000 - (k - 1.5) * p.sp; if (p.fsr > 0) d -= p.fsr * Math.round(d / p.fsr);
+        const db = Math.max(-p.il - 3 * (d / (p.bw / 2)) ** 2, p.xt), a = [Math.pow(10, db / 20), 0];
+        out[k + 1] = a; out[(k + 1) * 5] = a;
+      }
+      return out;
+    } },
+  // an edge coupler (Chapter 16): an inverse taper to a lensed or high-NA fibre, nearly flat in wavelength
+  ec: { name: 'edge coupler', w: 46, h: 30, ports: [['fiber', 0, 15], ['wg', 46, 15]],
+    params: { il: [1.5, 'loss at λ0 (dB)'], roll: [0.3, 'more loss 50 nm away (dB)'], lam0: [1.55, 'λ0 (µm)'] },
+    S: (lam, p) => { const t = [Math.pow(10, -(p.il + p.roll * Math.abs(lam - p.lam0) * 1000 / 50) / 20), 0]; return [[0, 0], t, t, [0, 0]]; } },
+  voa: { name: 'variable attenuator', w: 56, h: 22, ports: [['a', 0, 11], ['b', 56, 11]], params: { att: [0, 'attenuation (dB)', 0, 30] },
+    S: (lam, p) => { const t = [Math.pow(10, -p.att / 20), 0]; return [[0, 0], t, t, [0, 0]]; } },
+  // a power tap: a weak coupler whose fourth port is terminated, for a monitor photodiode
+  tap: { name: 'power tap', w: 60, h: 44, ports: [['in', 0, 8], ['out', 60, 8], ['tap', 60, 36]], params: { k2: [0.02, 'share tapped off'], loss: [0, 'excess loss (dB)'] },
+    S: (lam, p) => { const a = Math.pow(10, -p.loss / 20), t = [a * Math.sqrt(1 - clamp01(p.k2)), 0], k = [0, -a * Math.sqrt(clamp01(p.k2))], z = [0, 0]; return [z, t, k, t, z, z, k, z, z]; } },
+  // an optical isolator: forwards (a to b) its loss, backwards its isolation; the only part whose S is not symmetric
+  iso: { name: 'isolator', w: 56, h: 22, ports: [['a', 0, 11], ['b', 56, 11]], params: { il: [1, 'loss forwards (dB)'], iso: [30, 'isolation backwards (dB)'] },
+    S: (lam, p) => [[0, 0], [Math.pow(10, -p.iso / 20), 0], [Math.pow(10, -p.il / 20), 0], [0, 0]] },
+  // a tunable Mach–Zehnder cell (Chapter 42's meshes): a phase φ at its input, two couplers, a phase θ between them;
+  // θ = 0 crosses, θ = 1 (π) is the bar state, θ = ½ splits evenly
+  mzi22: { name: 'tunable MZI cell', w: 90, h: 44, ports: [['in1', 0, 8], ['in2', 0, 36], ['out1', 90, 8], ['out2', 90, 36]],
+    params: { theta: [0.5, 'θ, between the arms (π)', 0, 2], phi: [0, 'φ, at the input (π)', 0, 2], loss: [0.2, 'loss (dB)'], k2: [0.5, 'each coupler’s κ²'] },
+    S: (lam, p) => {
+      const t = Math.sqrt(1 - clamp01(p.k2)), k = Math.sqrt(clamp01(p.k2)), C = [[[t, 0], [0, -k]], [[0, -k], [t, 0]]], a = Math.pow(10, -p.loss / 20);
+      const P = (ph) => [[cexp(1, -Math.PI * ph), [0, 0]], [[0, 0], [1, 0]]], mm = (X, Y) => [0, 1].map(i => [0, 1].map(j => { const u = cmul(X[i][0], Y[0][j]), v = cmul(X[i][1], Y[1][j]); return [u[0] + v[0], u[1] + v[1]]; }));
+      const M = mm(mm(mm(C, P(p.theta)), C), P(p.phi)).map(r => r.map(v => [a * v[0], a * v[1]])), z = [0, 0];
+      return [z, z, M[0][0], M[1][0], z, z, M[0][1], M[1][1], M[0][0], M[0][1], z, z, M[1][0], M[1][1], z, z];
+    } },
+  // a polarisation splitter-rotator (Section 14.5). Every port of this solver carries one mode, so the input guide's
+  // two polarisations are two ports: TE leaves through out1, TM is turned into TE and leaves through out2
+  psr: { name: 'polarisation splitter-rotator', w: 74, h: 44, ports: [['TE', 0, 8], ['TM', 0, 36], ['out1', 74, 8], ['out2', 74, 36]],
+    params: { il: [0.5, 'loss (dB)'], conv: [0.5, 'more loss of the TM path (dB)'], ct: [-25, 'crosstalk (dB)'] },
+    S: (lam, p) => { const a = [Math.pow(10, -p.il / 20), 0], b = [Math.pow(10, -(p.il + p.conv) / 20), 0], x = [Math.pow(10, p.ct / 20), 0], z = [0, 0]; return [z, z, a, x, z, z, x, b, a, x, z, z, x, b, z, z]; } },
+  // a 90° hybrid (Section 41.4): the signal S and local oscillator L added four ways, S ± L and S ± jL, a quarter of
+  // the power each; perr turns the j
+  hyb: { name: '90° hybrid', w: 80, h: 92, ports: [['S', 0, 26], ['L', 0, 66], ['o1', 80, 14], ['o2', 80, 36], ['o3', 80, 56], ['o4', 80, 78]],
+    params: { il: [0.5, 'excess loss (dB)'], perr: [0, 'phase error from 90° (°)'] },
+    S: (lam, p) => {
+      const a = Math.pow(10, -p.il / 20) / 2, e = (90 + (p.perr || 0)) * Math.PI / 180, cS = [[a, 0], [a, 0], [a, 0], [a, 0]], cL = [[a, 0], [-a, 0], cexp(a, e), cexp(-a, e)];
+      const out = Array.from({ length: 36 }, () => [0, 0]);
+      for (let o = 0; o < 4; o++) { out[(o + 2) * 6] = out[o + 2] = cS[o]; out[(o + 2) * 6 + 1] = out[6 + o + 2] = cL[o]; }
+      return out;
+    } },
+  // a balanced photodiode and its receiver: two photodiodes in series, the current their difference (an output, as
+  // a photodiode is, with two inputs: p and n)
+  bpd: { name: 'balanced photodiodes + receiver', w: 56, h: 44, ports: [['p', 0, 8], ['n', 0, 36]],
+    params: { R: [0.9, 'responsivity (A/W)'], bw: [40, 'photodiode bandwidth (GHz)'], dark: [10, 'dark current (nA)'], noise: [20, 'TIA noise (pA/√Hz)'], rx: [0.75, 'receiver filter (× symbol rate)'] },
+    S: () => [[0, 0], [0, 0], [0, 0], [0, 0]] },
+  // a semiconductor optical amplifier (Chapter 28): small-signal modal gain Γg₀ against the internal loss α_i over L,
+  // saturating at P_sat; its gain spectrum a parabola in dB, 3 dB down at ±bw/2. These spectra show its small-signal
+  // gain; in time it is ten slices whose gains recover with τ and saturate with the light (pg-circuit's simulate)
+  soa: { name: 'SOA', w: 80, h: 30, ports: [['a', 0, 15], ['b', 80, 15]],
+    params: { L: [1000, 'length (µm)'], g0: [35, 'Γg₀, small-signal modal gain (1/cm)'], ai: [5, 'α_i, internal loss (1/cm)'], psat: [12, 'P_sat (mW)'], nsp: [2, 'n_sp, inversion'], tau: [200, 'gain recovery τ (ps)'],
+      ah: [4, 'α-factor'], lamp: [1.55, 'gain peak (µm)'], bw: [60, '3 dB gain bandwidth (nm)'], n: [3.2, 'n_eff'], ng: [3.6, 'n_g'] },
+    S: (lam, p) => { const t = cexp(Math.pow(10, soaDb(lam, p) / 20), -2 * Math.PI * p.n * p.L / lam); return [[0, 0], t, t, [0, 0]]; } },
   fdtd: { name: 'FDTD device', w: 80, h: 60, ports: [], params: {},
     // S measured in the FDTD tab, linear in λ between its samples
     S: (lam, p, c) => {
@@ -151,20 +270,44 @@ export function paramsOf(c) { const P = {}; Object.entries(TYPES[c.type].params)
 
 // ---------------------------------------------------------------- solving
 // pins, and photodiodes, are the circuit's outputs (a photodiode's name is its id)
-export const isOut = c => c.type === 'pin' || c.type === 'pd';
-export const outName = c => c.type === 'pd' ? c.id : (c.name || c.id);
+export const isOut = c => c.type === 'pin' || c.type === 'pd' || c.type === 'bpd';
+export const outName = c => c.type === 'pd' || c.type === 'bpd' ? c.id : (c.name || c.id);
+// the circuit's outputs port by port, as solve() numbers them: a pin or a photodiode is one, a balanced photodiode two
+// (its + and − inputs, named id+ and id−)
+export function outList(net) {
+  const outs = [];
+  net.comps.forEach(c => { if (!isOut(c)) return; if (c.type === 'bpd') outs.push({ c, port: 'p', name: c.id + '+' }, { c, port: 'n', name: c.id + '−' }); else outs.push({ c, port: portsOf(c)[0].name, name: outName(c) }); });
+  return outs;
+}
+export const outNames = net => outList(net).map(o => o.name);
+// a part that makes light: a gain section, or a reflective SOA (a gain section with its own rear mirror)
+export const isGain = c => c.type === 'gain' || c.type === 'rsoa';
+// the circuit as the solvers see it: each reflective SOA a gain section (same id, so its current is still what the eye
+// drives) behind its rear facet id·hr (a facet part, the light it lets through lost), its port out the gain section's b
+export function expandNet(net) {
+  if (!net.comps.some(c => c.type === 'rsoa')) return net;
+  const comps = [], wires = net.wires.map(w => w.slice());
+  net.comps.forEach(c => {
+    if (c.type !== 'rsoa') { comps.push(c); return; }
+    const P = paramsOf(c);
+    comps.push(Object.assign({}, c, { type: 'gain', params: { L: P.L, drive: P.drive } }), { id: c.id + '·hr', type: 'facet', x: c.x, y: c.y, params: { R: P.R } });
+    wires.forEach(w => { if (w[0] === c.id && w[1] === 'out') w[1] = 'b'; if (w[2] === c.id && w[3] === 'out') w[3] = 'b'; });
+    wires.push([c.id + '·hr', 'in', c.id, 'a']);
+  });
+  return Object.assign({}, net, { comps, wires });
+}
 // returns { lam, pins: [names], S: Float64Array (nf x npin x npin x 2): wave out of pin m for unit wave into pin k }
 export function solve(net, lam0, lam1, nf) {
+  net = expandNet(net);
   const comps = net.comps, idx = new Map(), gp = [];   // global port numbers of the non-pin components
   comps.forEach(c => { if (isOut(c)) return; portsOf(c).forEach(p => { idx.set(c.id + '.' + p.name, gp.length); gp.push([c, p.name]); }); });
-  const N = gp.length, pins = comps.filter(isOut), pinPort = [], wires = [];
+  const N = gp.length, pins = outList(net), wires = [], ext = new Array(pins.length).fill(-1), oi = (id, pn) => pins.findIndex(o => o.c.id === id && o.port === pn);
   net.wires.forEach(([a, pa, b, pb]) => {
     const ca = comps.find(c => c.id === a), cb = comps.find(c => c.id === b); if (!ca || !cb) return;
-    if (isOut(ca) && !isOut(cb)) pinPort.push([ca.id, idx.get(b + '.' + pb)]);
-    else if (isOut(cb) && !isOut(ca)) pinPort.push([cb.id, idx.get(a + '.' + pa)]);
+    if (isOut(ca) && !isOut(cb)) { const o = oi(a, pa), q = idx.get(b + '.' + pb); if (o >= 0 && q != null && ext[o] < 0) ext[o] = q; }
+    else if (isOut(cb) && !isOut(ca)) { const o = oi(b, pb), q = idx.get(a + '.' + pa); if (o >= 0 && q != null && ext[o] < 0) ext[o] = q; }
     else if (!isOut(ca)) { const p = idx.get(a + '.' + pa), q = idx.get(b + '.' + pb); if (p != null && q != null && p !== q) wires.push([p, q]); }
   });
-  const ext = pins.map(pc => { const w = pinPort.find(x => x[0] === pc.id); return w ? w[1] : -1; });
   const np = pins.length, lam = new Float64Array(nf), out = new Float64Array(nf * np * np * 2);
   const partner = new Int32Array(N).fill(-1); wires.forEach(([p, q]) => { partner[p] = q; partner[q] = p; });
   const blocks = []; let off = 0;
@@ -182,7 +325,7 @@ export function solve(net, lam0, lam1, nf) {
     luSolve(A, B, N, np);
     ext.forEach((pm, m) => { if (pm < 0) return; for (let k = 0; k < np; k++) { const o = 2 * ((f * np + m) * np + k); out[o] = B[2 * (pm * np + k)]; out[o + 1] = B[2 * (pm * np + k) + 1]; } });
   }
-  return { lam, pins: pins.map(outName), S: out, nf, np };
+  return { lam, pins: pins.map(o => o.name), S: out, nf, np };
 }
 // Gaussian elimination with partial pivoting on a complex N x N system with m right-hand sides (in place: B holds X)
 function luSolve(A, B, N, m) {
@@ -241,31 +384,39 @@ function driveWave(lev, S, warm, nsym, cfg, dt) {
   return vv;
 }
 export function simulate(net, cfg) {
+  net = expandNet(net);
   const gainC = net.comps.find(c => c.type === 'gain');
   if (gainC) return simulateLaser(net, cfg, gainC);
   const lam = cfg.lam, comps = net.comps, pam = cfg.format === 'pam4', amp = Math.sqrt(cfg.Pin || 1);
   const gp = [], idx = new Map();
   comps.forEach(c => { if (isOut(c)) return; portsOf(c).forEach(p => { idx.set(c.id + '.' + p.name, gp.length); gp.push(c); }); });
-  const N = gp.length, pins = comps.filter(isOut), partner = new Int32Array(N).fill(-1), pinOf = new Int32Array(N).fill(-1);
+  const outs = outList(net), oi = (id, pn) => outs.findIndex(o => o.c.id === id && o.port === pn);
+  const N = gp.length, partner = new Int32Array(N).fill(-1), pinOf = new Int32Array(N).fill(-1);
   net.wires.forEach(([a, pa, b, pb]) => {
     const ca = comps.find(c => c.id === a), cb = comps.find(c => c.id === b); if (!ca || !cb) return;
-    if (isOut(ca) && !isOut(cb)) { const q = idx.get(b + '.' + pb); if (q != null) pinOf[q] = pins.indexOf(ca); }
-    else if (isOut(cb) && !isOut(ca)) { const q = idx.get(a + '.' + pa); if (q != null) pinOf[q] = pins.indexOf(cb); }
+    if (isOut(ca) && !isOut(cb)) { const q = idx.get(b + '.' + pb); if (q != null) pinOf[q] = oi(a, pa); }
+    else if (isOut(cb) && !isOut(ca)) { const q = idx.get(a + '.' + pa); if (q != null) pinOf[q] = oi(b, pb); }
     else if (!isOut(ca)) { const p = idx.get(a + '.' + pa), q = idx.get(b + '.' + pb); if (p != null && q != null && p !== q) { partner[p] = q; partner[q] = p; } }
   });
-  const src = pins.findIndex(p => p.type === 'pin' && p.name === cfg.from), dst = pins.findIndex(p => outName(p) === cfg.to);
-  if (src < 0 || dst < 0) throw new Error('choose the input pin and the output');
-  // the parts: delay lines (waveguides, active sections) and instant parts
+  // the source pin, and what is recorded: the output (both inputs of a balanced photodiode), and for a coherent
+  // receiver the Q photodiodes too
+  const src = outs.findIndex(o => o.c.type === 'pin' && o.name === cfg.from);
+  const pick = name => outs.map((o, i) => (o.c.type === 'bpd' ? o.c.id : o.name) === name ? i : -1).filter(i => i >= 0);
+  const dst = pick(cfg.to), dstQ = cfg.toQ ? pick(cfg.toQ) : [];
+  if (src < 0 || !dst.length) throw new Error('choose the input pin and the output');
+  if (cfg.toQ && (dst.length !== 2 || dstQ.length !== 2)) throw new Error('a coherent receiver needs balanced photodiodes for both I and Q');
+  const rec = dst.concat(dstQ), np = outs.length;
+  // the parts: delay lines (waveguides, active sections, fibre, amplifiers) and instant parts
   const blocks = [], kind = new Int8Array(N), loc = new Int32Array(N); let off = 0, nI = 0, nD = 0;
   comps.forEach(c => {
     if (isOut(c)) return;
-    const n = portsOf(c).length, P = paramsOf(c), delay = c.type === 'wg' || c.type === 'act' || c.type === 'fiber';
+    const n = portsOf(c).length, P = paramsOf(c), delay = c.type === 'wg' || c.type === 'act' || c.type === 'fiber' || c.type === 'soa';
     const bk = { c, off, n, P, delay };
-    if (delay) { bk.ng = c.type === 'act' ? c.data.ng : P.ng; bk.tau = c.type === 'fiber' ? 0 : bk.ng * P.L / C_UM_PS; /* a fibre's (long) delay is left out: it only shifts the output */ for (let k = 0; k < n; k++) { kind[off + k] = 1; loc[off + k] = nD++; } }
+    if (delay) { bk.ng = c.type === 'act' ? c.data.ng : P.ng || 1.4682; bk.tau = c.type === 'fiber' ? 0 : bk.ng * P.L / C_UM_PS; /* a fibre's (long) delay is left out: it only shifts the output */ for (let k = 0; k < n; k++) { kind[off + k] = 1; loc[off + k] = nD++; } }
     else { bk.S = TYPES[c.type].S(lam, P, c); for (let k = 0; k < n; k++) { kind[off + k] = 0; loc[off + k] = nI++; } }
     blocks.push(bk); off += n;
   });
-  const dly = blocks.filter(b => b.delay), np = pins.length;
+  const dly = blocks.filter(b => b.delay);
   // the symbol clock and the time step: fine enough for the shortest delay line, at least 32 steps a symbol
   const Tsym = 1000 / (cfg.rate * (pam ? 0.5 : 1)), minTau = dly.reduce((m, b) => b.tau > 1e-3 ? Math.min(m, b.tau) : m, Infinity);
   const S = Math.max(32, Math.min(cfg.maxSteps || 512, Math.ceil(1.5 * Tsym / (isFinite(minTau) ? minTau : Tsym)))), dt = Tsym / S;
@@ -288,39 +439,45 @@ export function simulate(net, cfg) {
     });
     luSolve(A, B, nI, nu); R.set(B);
   }
-  // the drive: symbols, levels 0..1, a single-pole low-pass, then bias ± swing on each modulated part
-  const nsym = cfg.pattern ? cfg.pattern.length : cfg.nsym || 254, bits = prbs(cfg.prbs || 7, pam ? 2 * nsym : nsym), lev = new Float64Array(nsym);
+  // the drive: symbols, levels 0..1, a single-pole low-pass, then bias ± swing on each modulated part. An IQ
+  // modulator's Q parts follow a second stream: the same PRBS a quarter of the record on, so the two are unrelated
+  const nsym = cfg.pattern ? cfg.pattern.length : cfg.nsym || 254, bits = prbs(cfg.prbs || 7, pam ? 2 * nsym : nsym), lev = new Float64Array(nsym), lev2 = new Float64Array(nsym);
   const GRAY = [0, 1, 3, 2];   // 00, 01, 11, 10 → levels 0, 1, 2, 3
   for (let m = 0; m < nsym; m++) lev[m] = cfg.pattern ? cfg.pattern[m] : pam ? GRAY.indexOf(2 * bits[2 * m] + bits[2 * m + 1]) / 3 : bits[m];
-  const maxTau = dly.reduce((m, b) => m + b.tau, 0), warm = Math.ceil((4 * maxTau + 150) / Tsym) + 8, total = (warm + nsym) * S;
-  const vv = driveWave(lev, S, warm, nsym, cfg, dt);
-  const mods = new Map(); (cfg.mods || []).forEach(md => mods.set(md.id, md.sign));
+  for (let m = 0, sh = (nsym >> 2) + 3; m < nsym; m++) lev2[m] = lev[(m + sh) % nsym];
+  const soas = dly.filter(b => b.c.type === 'soa'), tauMax = soas.reduce((m, b) => Math.max(m, b.P.tau), 0);
+  const maxTau = dly.reduce((m, b) => m + b.tau, 0), warm = Math.ceil((4 * maxTau + 150 + 6 * tauMax) / Tsym) + 8, total = (warm + nsym) * S;
+  const vv = driveWave(lev, S, warm, nsym, cfg, dt), vv2 = (cfg.mods || []).some(md => md.stream) ? driveWave(lev2, S, warm, nsym, cfg, dt) : vv;
+  const mods = new Map(); (cfg.mods || []).forEach(md => mods.set(md.id, md));
   // delay lines: per direction a ring buffer of the wave entering, read τ later
   const lines = dly.map(b => {
     const f = Math.max(1, b.tau / dt), m = Math.floor(f), fr = f - m, M = m + 3;
     const st = { b, m, fr, M, inA: [new Float64Array(M), new Float64Array(M)], inB: [new Float64Array(M), new Float64Array(M)], pa: loc[b.off], pb: loc[b.off + 1] };
     st.lag = Math.round(b.tau / dt);
-    if (b.c.type === 'act' && mods.has(b.c.id)) { st.sign = mods.get(b.c.id); st.bias = b.P.drive; st.swing = cfg.swing * (cfg.split ? 0.5 : 1); }
+    if (b.c.type === 'act' && mods.has(b.c.id)) { const md = mods.get(b.c.id); st.sign = md.sign; st.wave = md.stream ? vv2 : vv; st.bias = b.P.drive; st.swing = cfg.swing * (cfg.split ? 0.5 : 1); }
+    else if (b.c.type === 'soa') st.soa = soaState(b.P, lam);
     else st.T = b.c.type === 'act' ? actT(b.c.data, b.P.drive, b.P.L, lam) : b.c.type === 'fiber' ? TYPES.fiber.S(lam, b.P)[1] : actFree(b.P, lam);
     return st;
   });
-  const bD = new Float64Array(2 * nD), u = new Float64Array(2 * nu), bI = new Float64Array(2 * nI), Er = new Float64Array(nsym * S), Ei = new Float64Array(nsym * S);
+  const bD = new Float64Array(2 * nD), u = new Float64Array(2 * nu), bI = new Float64Array(2 * nI), recs = rec.map(() => ({ r: new Float64Array(nsym * S), i: new Float64Array(nsym * S) }));
   const rec0 = warm * S, inc = (g, out) => {   // the wave arriving at port g: from its partner, a pin, or nothing
     const h = partner[g];
     if (h >= 0) { const k = loc[h]; if (kind[h]) { out[0] = bD[2 * k]; out[1] = bD[2 * k + 1]; } else { out[0] = bI[2 * k]; out[1] = bI[2 * k + 1]; } return; }
     if (pinOf[g] === src) { out[0] = amp; out[1] = 0; return; }
     out[0] = 0; out[1] = 0;
   };
+  const gOf = rec.map(o => { for (let q = 0; q < N; q++) if (pinOf[q] === o) return q; return -1; });
   const tmp = [0, 0];
   for (let n = 0; n < total; n++) {
     // 1. the delay lines' outputs now
     lines.forEach(st => {
       let T = st.T;
-      if (!T) { const d = st.bias + st.sign * st.swing * vv[Math.max(0, n - st.lag)]; T = actT(st.b.c.data, d, st.b.P.L, lam); }
+      if (!T && !st.soa) { const d = st.bias + st.sign * st.swing * st.wave[Math.max(0, n - st.lag)]; T = actT(st.b.c.data, d, st.b.P.L, lam); }
       const i0 = ((n - st.m) % st.M + st.M) % st.M, i1 = ((n - st.m - 1) % st.M + st.M) % st.M, w0 = 1 - st.fr, w1 = st.fr;
       const ar = w0 * st.inA[0][i0] + w1 * st.inA[0][i1], ai = w0 * st.inA[1][i0] + w1 * st.inA[1][i1];   // a → b
       const br = w0 * st.inB[0][i0] + w1 * st.inB[0][i1], bi = w0 * st.inB[1][i0] + w1 * st.inB[1][i1];   // b → a
-      bD[2 * st.pb] = T[0] * ar - T[1] * ai; bD[2 * st.pb + 1] = T[0] * ai + T[1] * ar;
+      if (st.soa) { const o = soaStep(st.soa, ar, ai, dt, n >= rec0); bD[2 * st.pb] = o[0]; bD[2 * st.pb + 1] = o[1]; T = st.soa.T; }
+      else { bD[2 * st.pb] = T[0] * ar - T[1] * ai; bD[2 * st.pb + 1] = T[0] * ai + T[1] * ar; }
       bD[2 * st.pa] = T[0] * br - T[1] * bi; bD[2 * st.pa + 1] = T[0] * bi + T[1] * br;
     });
     // 2. the instant parts
@@ -330,10 +487,69 @@ export function simulate(net, cfg) {
     }
     // 3. what enters the delay lines now
     lines.forEach(st => { const k = n % st.M, b = st.b; inc(b.off, tmp); st.inA[0][k] = tmp[0]; st.inA[1][k] = tmp[1]; inc(b.off + 1, tmp); st.inB[0][k] = tmp[0]; st.inB[1][k] = tmp[1]; });
-    // 4. the output pin
-    if (n >= rec0) { let g = -1; for (let q = 0; q < N; q++) if (pinOf[q] === dst) { g = q; break; } let pr = 0, pi = 0; if (g >= 0) { const k = loc[g]; if (kind[g]) { pr = bD[2 * k]; pi = bD[2 * k + 1]; } else { pr = bI[2 * k]; pi = bI[2 * k + 1]; } } Er[n - rec0] = pr; Ei[n - rec0] = pi; }
+    // 4. the outputs recorded
+    if (n >= rec0) gOf.forEach((g, j) => { let pr = 0, pi = 0; if (g >= 0) { const k = loc[g]; if (kind[g]) { pr = bD[2 * k]; pi = bD[2 * k + 1]; } else { pr = bI[2 * k]; pi = bI[2 * k + 1]; } } recs[j].r[n - rec0] = pr; recs[j].i[n - rec0] = pi; });
   }
-  return finishWave(Er, Ei, { net, cfg, lam, lev, S, dt, Tsym, nsym, warm, pam, steps: total, drive: vv.subarray(rec0), K: Math.ceil((maxTau + 2 * Tsym) / Tsym) + 6, out: pins[dst], Pin: cfg.Pin || 1 });
+  // amplifiers' noise: each SOA's ASE (n_sp,eff (G − 1) hν per polarisation, at its mean gain) as it reaches the output,
+  // scaled by what the signal itself loses after it; an AWG in the circuit filters it to its passband
+  const hnu = 6.62607015e-34 * 2.99792458e8 / (lam * 1e-6), awg = comps.find(c => c.type === 'awg');
+  const ase = soas.map(b => { const st = lines.find(l => l.b === b).soa, G = st.cnt ? st.sumG / st.cnt : 1; return { S: b.P.nsp * b.P.g0 / (b.P.g0 - b.P.ai) * Math.max(0, G - 1) * hnu, Pout: st.cnt ? st.sumP / st.cnt : 0, G, Bo: 2.99792458e8 * Math.min(b.P.bw, awg ? paramsOf(awg).bw : Infinity) * 1e-9 / (lam * 1e-6) ** 2 }; });
+  const o = { net, cfg, lam, lev, lev2, S, dt, Tsym, nsym, warm, pam, steps: total, drive: vv.subarray(rec0), K: Math.ceil((maxTau + 2 * Tsym) / Tsym) + 6, Pin: cfg.Pin || 1, ase, rin: cfg.rin };
+  if (dstQ.length) return finishCoherent(recs, Object.assign(o, { outI: outs[dst[0]].c, outQ: outs[dstQ[0]].c }));
+  return finishWave(recs[0].r, recs[0].i, Object.assign(o, { out: outs[dst[0]].c, neg: dst.length === 2 ? recs[1] : null }));
+}
+// an SOA in time: ten slices, each with its integrated gain h (Agrawal and Olsson's reservoir model): h recovers to its
+// small-signal h₀ with τ and is used up by the light, dh/dt = (h₀ − h)/τ − P_in (e^h − 1)/(P_sat τ); each slice also
+// loses α_i over its length, and the α-factor turns the gain's changes into phase. Its steady state is the integrated
+// dP/dz above as the slices get thin.
+function soaState(P, lam) {
+  const K = 10, h0tot = Math.log(10) * soaDb(lam, P) / 10 + P.ai * P.L * 1e-4, h0 = h0tot / K, ad = P.ai * P.L * 1e-4 / K;
+  return { K, h0, ad, h: new Float64Array(K).fill(h0), tau: P.tau, Ps: P.psat * 1e-3, ah: P.ah, ph0: -2 * Math.PI * P.n * P.L / lam, T: cexp(Math.exp((h0tot - K * ad) / 2), -2 * Math.PI * P.n * P.L / lam), sumP: 0, sumG: 0, cnt: 0 };
+}
+function soaStep(st, ar, ai, dt, rec) {
+  let er = ar, ei = ai, H = 0;
+  for (let k = 0; k < st.K; k++) {
+    const P = er * er + ei * ei, h = st.h[k], g = Math.exp((h - st.ad) / 2); er *= g; ei *= g;
+    st.h[k] = h + dt * ((st.h0 - h) / st.tau - P * (Math.exp(h) - 1) / (st.Ps * st.tau)); H += h;
+  }
+  const ph = st.ph0 - st.ah * H / 2, c = Math.cos(ph), s = Math.sin(ph), o = [er * c - ei * s, er * s + ei * c];
+  st.T = cexp(Math.exp((H - st.K * st.ad) / 2), ph);
+  if (rec) { st.sumP += o[0] * o[0] + o[1] * o[1]; st.sumG += Math.exp(H - st.K * st.ad); st.cnt++; }
+  return o;
+}
+// a coherent receiver (Section 41.4): I and Q from two balanced photodiodes, each through its pole and the receiver's
+// filter; the symbol delay and sampling instant that best match I + jQ to the transmitted symbols in magnitude, then
+// the rotation undone, as a receiver's carrier recovery does; EVM, and the BER of each quadrature's levels (Gray-coded)
+// against the noise: the TIA's, and the shot noise of the photocurrents (mostly the local oscillator's)
+function finishCoherent(recs, o) {
+  const { lev, lev2, S, dt, Tsym, nsym, pam } = o, dts = dt * 1e-12, symRate = 1e12 / Tsym, n = recs[0].r.length, nl = pam ? 4 : 2;
+  const cur = (rp, rn, p) => {
+    const x = new Float64Array(n); let tot = 0;
+    for (let k = 0; k < n; k++) { const Pp = rp.r[k] * rp.r[k] + rp.i[k] * rp.i[k], Pn = rn.r[k] * rn.r[k] + rn.i[k] * rn.i[k]; x[k] = p.R * (Pp - Pn); tot += p.R * (Pp + Pn); }
+    const Hp = pole(p.bw * 1e9), Hb = bessel4(p.rx * symRate);
+    return { y: filterRecord(x, new Float64Array(n), dts, f => { const a = Hp(f), b = Hb(f); return [a[0] * b[0] - a[1] * b[1], a[0] * b[1] + a[1] * b[0]]; })[0], Itot: tot / n };
+  };
+  const pI = paramsOf(o.outI), pQ = paramsOf(o.outQ), I = cur(recs[0], recs[1], pI), Q = cur(recs[2], recs[3], pQ);
+  const li = Array.from(lev, v => Math.round(v * (nl - 1))), lq = Array.from(lev2, v => Math.round(v * (nl - 1))), lvl = k => 2 * k / (nl - 1) - 1;
+  // which way Q points depends on the hybrid's wiring, so the mirror image (Q's sign flipped) is tried too
+  const fit = (k, s, mir) => { let cr = 0, ci = 0, dd = 0; for (let m = 0; m + k < nsym; m++) { const q = (m + k) * S + s, x = I.y[q], y = mir * Q.y[q], a = lvl(li[m]), b = lvl(lq[m]); cr += x * a + y * b; ci += y * a - x * b; dd += a * a + b * b; } return { a: Math.hypot(cr, ci) / dd, rot: Math.atan2(ci, cr), mir }; };
+  let best = { a: -1 };
+  for (const mir of [1, -1]) for (let k = 0; k <= Math.min(o.K, nsym - 8); k++) for (let s = 0; s < S; s += Math.max(1, S >> 5)) { const f = fit(k, s, mir); if (f.a > best.a) best = Object.assign(f, { k, s }); }
+  for (let s = 0; s < S; s++) { const f = fit(best.k, s, best.mir); if (f.a > best.a) best = Object.assign(f, { k: best.k, s }); }
+  const c = Math.cos(-best.rot), sn = Math.sin(-best.rot), sc = best.a, pts = [], ideal = [], idx = [];
+  let e2 = 0, d2 = 0;
+  for (let m = 0; m + best.k < nsym; m++) {
+    const q = (m + best.k) * S + best.s, qy = best.mir * Q.y[q], x = (I.y[q] * c - qy * sn) / sc, y = (I.y[q] * sn + qy * c) / sc, a = lvl(li[m]), b = lvl(lq[m]);
+    pts.push([x, y]); ideal.push([a, b]); idx.push([li[m], lq[m]]); e2 += (x - a) ** 2 + (y - b) ** 2; d2 += a * a + b * b;
+  }
+  const Bn = 0.7 * symRate, sig = (p, It) => Math.sqrt((p.noise * 1e-12) ** 2 * Bn + 2 * Q_E * (It + p.dark * 1e-9) * Bn);
+  const sI = sig(pI, I.Itot) / sc, sQ = sig(pQ, Q.Itot) / sc, thr = Array.from({ length: nl - 1 }, (_, k) => lvl(k) + 1 / (nl - 1));
+  const miss = (x, k, s) => (k > 0 ? qfun((x - thr[k - 1]) / s) : 0) + (k < nl - 1 ? qfun((thr[k] - x) / s) : 0);   // the chance it lands outside its own level's region
+  let pe = 0; pts.forEach(([x, y], m) => { pe += miss(x, idx[m][0], sI) + miss(y, idx[m][1], sQ); });
+  const ber = pe / (2 * pts.length) / Math.log2(nl);
+  let seed = 4242; const rnd = () => { seed = (seed * 1103515245 + 12345) & 0x7fffffff; return (seed + 0.5) / 0x80000000; }, gs = () => Math.sqrt(-2 * Math.log(rnd())) * Math.cos(2 * Math.PI * rnd());
+  return { coherent: true, unit: 'A', pts: pts.map(([x, y]) => [x + sI * gs(), y + sQ * gs()]), clean: pts, ideal, evm: Math.sqrt(e2 / d2), evmN: Math.sqrt((e2 + pts.length * (sI * sI + sQ * sQ)) / d2), ber, Q: qOfBer(Math.max(ber, 1e-300)),
+    rot: best.rot * 180 / Math.PI, mirrored: best.mir < 0, delaySym: best.k, phase: best.s, scale: sc, sigma: [sI, sQ], Itot: [I.Itot, Q.Itot], nsym, S, dt, Tsym, warm: o.warm, steps: o.steps, pam, lev, lev2, bits: 2 * Math.log2(nl), I: I.y, Q: Q.y };
 }
 function actFree(P, lam) { const n = P.neff + (P.neff - P.ng) * (lam - P.lam0) / P.lam0; return cexp(Math.pow(10, -P.loss * P.L * 1e-4 / 20), -2 * Math.PI * n * P.L / lam); }
 // levels, extinction and eye openings: the symbol delay and sampling phase that best match the output to the data,
@@ -380,6 +596,7 @@ function eigvec(M, mu) {
   return n1 >= n2 ? v1 : v2;
 }
 export function laserAnalysis(net, cfg) {
+  net = expandNet(net);
   const t0 = Date.now(), g = net.comps.find(c => c.type === 'gain'); if (!g) return null;
   const D = g.data, P = paramsOf(g), Lcm = P.L * 1e-4, V = Lcm * D.w * 1e-4 * D.d * 1e-4, vg = C_CM / D.ng;
   // the rest of the circuit, with the gain section's ports made into pins
@@ -572,15 +789,23 @@ function finishWave(Er, Ei, o) {
   let DL = 0; net.comps.forEach(c => { if (c.type === 'fiber') { const p = paramsOf(c); DL += p.D * p.km; } });
   const [fr, fi] = DL ? filterRecord(Er, Ei, dts, dispersion(DL, lam)) : [Er, Ei];
   const n = fr.length, Popt = new Float64Array(n); for (let k = 0; k < n; k++) Popt[k] = fr[k] * fr[k] + fi[k] * fi[k];
-  let Pavg = 0; for (let k = 0; k < n; k++) Pavg += Popt[k]; Pavg /= n;
+  // a balanced photodiode: the light on its − input, dispersed alike
+  let Pneg = null; if (o.neg) { const [gr, gi] = DL ? filterRecord(o.neg.r, o.neg.i, dts, dispersion(DL, lam)) : [o.neg.r, o.neg.i]; Pneg = new Float64Array(n); for (let k = 0; k < n; k++) Pneg[k] = gr[k] * gr[k] + gi[k] * gi[k]; }
+  let Pavg = 0; for (let k = 0; k < n; k++) Pavg += Popt[k] + (Pneg ? Pneg[k] : 0); Pavg /= n;
   // what dispersion costs: the eye height through the reference receiver, against the same light back to back
   const dispPen = DL ? { DL, dB: dispersionPenalty(Er, Ei, fr, fi, dts, symRate, lev, S, pam, o.K) } : null;
   const res = { lev, S, dt, Tsym, nsym, warm: o.warm, pam, steps: o.steps, drive: o.drive, chirp: o.chirp || null, DL, dispPen, Pavg };
-  if (o.out && o.out.type === 'pd') {
+  if (o.out && (o.out.type === 'pd' || o.out.type === 'bpd')) {
     const p = paramsOf(o.out), Id = p.dark * 1e-9, Hp = pole(p.bw * 1e9), Hb = bessel4(p.rx * symRate), H = f => { const a = Hp(f), b = Hb(f); return [a[0] * b[0] - a[1] * b[1], a[0] * b[1] + a[1] * b[0]]; };
-    const iph = new Float64Array(n); for (let k = 0; k < n; k++) iph[k] = p.R * Popt[k];
+    const Bn = 0.7 * symRate, inz = p.noise * 1e-12;
+    // amplified spontaneous emission at the photodiode (both polarisations): its own current, and its beat noise with
+    // the signal and with itself over the optical bandwidth Bo
+    let Sx = 0, Bo = 0; (o.ase || []).forEach(a => { if (a.Pout > 0) { Sx += a.S * Math.min(1, Pavg / a.Pout); Bo = Math.max(Bo, a.Bo); } });
+    const Iase = p.R * 2 * Sx * Bo, rinK = o.rin != null ? Math.pow(10, o.rin / 10) * Bn : 0;
+    const iph = new Float64Array(n); for (let k = 0; k < n; k++) iph[k] = p.R * (Popt[k] - (Pneg ? Pneg[k] : 0)) + Iase;
     const y = filterRecord(iph, new Float64Array(n), dts, H)[0];
-    const Bn = 0.7 * symRate, inz = p.noise * 1e-12, sig = v => Math.sqrt(inz * inz * Bn + 2 * Q_E * Math.max(0, v + Id) * Bn);
+    const Ib = Pneg ? p.R * Pavg : 0;   // a balanced pair's shot noise follows both currents
+    const sig = v => Math.sqrt(inz * inz * Bn + 2 * Q_E * Math.max(0, (Pneg ? Ib : v) + Id) * Bn + 4 * p.R * Math.max(0, v - Iase) * Sx * Bn + 2 * (p.R * Sx) ** 2 * Math.max(0, 2 * Bo - Bn) * Bn + rinK * v * v);
     const st = eyeStats(y, lev, S, pam, o.K), v = [];
     for (let m = 0; m + st.delaySym < nsym; m++) v.push(y[(m + st.delaySym) * S + st.phase]);
     const lv = li.slice(0, v.length), ber = berOf(v, lv, nl, sig);
@@ -592,7 +817,8 @@ function finishWave(Er, Ei, o) {
     let seed = 12345; const rnd = () => { seed = (seed * 1103515245 + 12345) & 0x7fffffff; return (seed + 0.5) / 0x80000000; };
     const noisy = new Float32Array(n); for (let k = 0; k < n; k++) noisy[k] = y[k] + sig(y[k]) * Math.sqrt(-2 * Math.log(rnd())) * Math.cos(2 * Math.PI * rnd());
     const Prx = 10 * Math.log10(Pavg * 1e3), s12 = sens(1e-12), sfec = sens(2.4e-4);
-    return Object.assign(res, st, { P: noisy, clean: y, unit: 'A', ber, Q: qOfBer(Math.max(ber, 1e-300)), Prx, sens12: s12, sensFEC: sfec, margin: Prx - s12, sigma: sig(0), IL: null });
+    return Object.assign(res, st, { P: noisy, clean: y, unit: 'A', ber, Q: qOfBer(Math.max(ber, 1e-300)), Prx, sens12: s12, sensFEC: sfec, margin: Prx - s12, sigma: sig(0), IL: null,
+      ase: o.ase && o.ase.length ? { G: o.ase.map(a => a.G), Prx: Sx > 0 ? 10 * Math.log10(2 * Sx * Bo * 1e3) : null } : null });
   }
   const P = Float32Array.from(Popt), st = eyeStats(P, lev, S, pam, o.K);
   return Object.assign(res, st, { P, unit: 'W', IL: o.Pin ? -10 * Math.log10(Pavg / o.Pin) : null, Prx: 10 * Math.log10(Pavg * 1e3) });
@@ -682,6 +908,7 @@ const RIBWG = { neff: 2.567337, ng: 3.88383 };
 const REFRING = { kind: 'pn', unit: 'V', name: 'junction, 50 pm/V (Chapter 20 target)', lam0: 1.55, neff: 2.5, ng: 3.89, d: [-10, 10], dn: [-1.56847e-3, 1.56847e-3], loss: [45.65, 45.65], dmin: -10, dmax: 10, bw: 30, src: 'the reference ring of Chapter 20' };
 const STRIPWG = { neff: 2.44516, ng: 4.1808 }, GM = () => JSON.parse(JSON.stringify(GAIN_MEDIUM));
 const GAIN = (id, x, y, L, I) => C(id, 'gain', x, y, { L, drive: I }, { data: GM() });
+const RSOA = (id, x, y, L, I, R) => C(id, 'rsoa', x, y, { L, drive: I, R }, { data: GM() });
 export const PRESETS = [
   { id: 'blank', name: 'Empty: two pins', build: () => ({ comps: [C('in', 'pin', 40, 120, {}, { name: 'in' }), C('out', 'pin', 400, 120, {}, { name: 'out' })], wires: [] }),
     about: 'Two pins and nothing between: add parts (or the 2D FDTD tab’s device) and join them.' },
@@ -746,23 +973,23 @@ export const PRESETS = [
     about: 'The laser of Worked Example 24.1: a 400 µm InGaAsP gain section between two cleaved facets (R = 0.32). The Laser card below finds its modes, threshold and L–I curve; choose the gain section to change its current. Run the eye to switch it between 30 and 70 mA at 2.5 Gb/s, as in Figure 25.2: the power rings at the relaxation frequency and the frequency chirps with it.', laser: 'front',
     eye: { mod: 'g', swing: 40, rate: 2.5, bw: 14, edge: 'rc', to: 'front' } },
   { id: 'ecl', name: 'Laser: III–V/Si external cavity, Vernier rings', build: () => ({
-    comps: [C('rear', 'pin', 0, 255, {}, { name: 'rear' }), C('hr', 'facet', 26, 240, { R: 0.9 }, { flip: true }), GAIN('g', 62, 240, 1000, 60), C('cpl', 'ps', 154, 244, { phase: 0, loss: 1.5 }),
+    comps: [RSOA('g', 0, 240, 1000, 60, 0.9), C('ec', 'ec', 130, 240, { il: 1.5 }),
       A('ph', 218, 242, DEFAULT_ACT.heaterStrip, { L: 100, drive: 0 }),
       C('c1', 'dc', 330, 200, { k2: 0.1 }), A('r1h', 420, 120, DEFAULT_ACT.heaterStrip, { L: 31.378, drive: 0 }), C('r1w', 'wg', 300, 124, Object.assign({ L: 31.378, loss: 3 }, STRIPWG), { flip: true }), C('d1', 'dc', 330, 40, { k2: 0.1 }, { flip: true }),
       C('c2', 'dc', 540, 40, { k2: 0.1 }), A('r2h', 630, 120, DEFAULT_ACT.heaterStrip, { L: 34.548, drive: 0 }), C('r2w', 'wg', 510, 124, Object.assign({ L: 34.548, loss: 3 }, STRIPWG), { flip: true }), C('d2', 'dc', 540, 200, { k2: 0.1 }, { flip: true }),
       C('lm', 'dc', 720, 200, { k2: 0.3 }), C('lp', 'wg', 810, 150, Object.assign({ L: 40, loss: 3 }, STRIPWG)), C('out', 'pin', 690, 280, {}, { name: 'out' })],
-    wires: [['rear', 'p', 'hr', 'out'], ['hr', 'in', 'g', 'a'], ['g', 'b', 'cpl', 'a'], ['cpl', 'b', 'ph', 'a'], ['ph', 'b', 'c1', 'in1'],
+    wires: [['g', 'out', 'ec', 'fiber'], ['ec', 'wg', 'ph', 'a'], ['ph', 'b', 'c1', 'in1'],
       ['c1', 'out2', 'r1h', 'a'], ['r1h', 'b', 'd1', 'in2'], ['d1', 'out2', 'r1w', 'b'], ['r1w', 'a', 'c1', 'in2'], ['d1', 'out1', 'c2', 'in1'],
       ['c2', 'out2', 'r2h', 'a'], ['r2h', 'b', 'd2', 'in2'], ['d2', 'out2', 'r2w', 'b'], ['r2w', 'a', 'c2', 'in2'], ['d2', 'out1', 'lm', 'in1'],
       ['lm', 'out1', 'lp', 'a'], ['lp', 'b', 'lm', 'out2'], ['lm', 'in2', 'out', 'p']] }),
-    about: 'Figure 26.4 as a circuit: a 1 mm reflective gain chip (HR rear facet), 1.5 dB of butt coupling, a phase heater, two silicon rings (R ≈ 10 and 11 µm, FSRs 9.16 and 8.32 nm) dropping in series, and a loop mirror (70 : 30) that lets 16 % out. Heat ring 2 (r2h) and the laser hops between Vernier coincidences 9.2 nm apart; the phase heater (ph) moves the cavity modes under the filter.', laser: 'out', eye: { mod: 'g', swing: 20, rate: 2.5, bw: 14, edge: 'rc', to: 'out' } },
+    about: 'Figure 26.4 as a circuit: a 1 mm reflective SOA (a 90 % HR rear facet) butt-coupled to a silicon edge coupler (1.5 dB), a phase heater, two silicon rings (R ≈ 10 and 11 µm, FSRs 9.16 and 8.32 nm) dropping in series, and a loop mirror (70 : 30) that lets 16 % out. Heat ring 2 (r2h) and the laser hops between Vernier coincidences 9.2 nm apart; the phase heater (ph) moves the cavity modes under the filter.', laser: 'out', eye: { mod: 'g', swing: 20, rate: 2.5, bw: 14, edge: 'rc', to: 'out' } },
   { id: 'dbrl', name: 'Laser: III–V/Si external cavity, Bragg grating', build: () => ({
-    comps: [C('rear', 'pin', 10, 150, {}, { name: 'rear' }), C('hr', 'facet', 40, 135, { R: 0.9 }, { flip: true }), GAIN('g', 80, 135, 600, 50), C('cpl', 'ps', 180, 139, { phase: 0, loss: 1.5 }),
+    comps: [RSOA('g', 10, 135, 600, 50, 0.9), C('ec', 'ec', 150, 135, { il: 1.5 }),
       A('ph', 250, 137, DEFAULT_ACT.heaterStrip, { L: 100, drive: 0 }), C('bg', 'dbr', 370, 138, Object.assign({ L: 500, kappa: 30, lamB: 1.55, loss: 2 }, STRIPWG)), C('out', 'pin', 480, 150, {}, { name: 'out' })],
-    wires: [['rear', 'p', 'hr', 'out'], ['hr', 'in', 'g', 'a'], ['g', 'b', 'cpl', 'a'], ['cpl', 'b', 'ph', 'a'], ['ph', 'b', 'bg', 'a'], ['bg', 'b', 'out', 'p']] }),
-    about: 'A 600 µm gain chip against a 500 µm silicon Bragg grating (κ = 30 /cm: 82 % peak reflection, about 1.3 nm wide), with a phase heater between them. Only a few cavity modes fit under the grating’s peak: slide the phase heater and the laser hops between them.', laser: 'out', eye: { mod: 'g', swing: 20, rate: 2.5, bw: 14, edge: 'rc', to: 'out' } },
+    wires: [['g', 'out', 'ec', 'fiber'], ['ec', 'wg', 'ph', 'a'], ['ph', 'b', 'bg', 'a'], ['bg', 'b', 'out', 'p']] }),
+    about: 'A 600 µm reflective SOA, butt-coupled through a silicon edge coupler (1.5 dB) to a 500 µm Bragg grating (κ = 30 /cm: 82 % peak reflection, about 1.3 nm wide), with a phase heater between them. Only a few cavity modes fit under the grating’s peak: slide the phase heater and the laser hops between them.', laser: 'out', eye: { mod: 'g', swing: 20, rate: 2.5, bw: 14, edge: 'rc', to: 'out' } },
   { id: 'reflink', name: 'Link: the reference lane (Table 41.1), ring modulator to photodiode', build: () => ({
-    comps: [C('in', 'pin', 0, 238, {}, { name: 'laser' }), C('dc', 'dc', 60, 208, { k2: 0.040752 }), A('pr', 0, 90, REFRING, { L: 36.191, drive: 0 }), C('w', 'wg', 130, 94, { L: 9.048, neff: 2.5, ng: 3.89, loss: 45.65, lam0: 1.55 }),
+    comps: [C('in', 'pin', 0, 238, {}, { name: 'laser', laser: { dBm: 10, lam: 1550, rin: null } }), C('dc', 'dc', 60, 208, { k2: 0.040752 }), A('pr', 0, 90, REFRING, { L: 36.191, drive: 0 }), C('w', 'wg', 130, 94, { L: 9.048, neff: 2.5, ng: 3.89, loss: 45.65, lam0: 1.55 }),
       C('rt', 'ps', 180, 226, { phase: 0, loss: 0.8 }), C('gt', 'gc', 260, 222, { lamc: 1.55, il: 3, bw: 35 }), C('f', 'fiber', 330, 226, { km: 2, loss: 0.2, D: 17 }), C('cn', 'ps', 440, 226, { phase: 0, loss: 1.0 }),
       C('gr', 'gc', 520, 222, { lamc: 1.55, il: 3, bw: 35 }, { flip: true }), C('dm', 'ps', 590, 226, { phase: 0, loss: 1.5 }), C('rx', 'pd', 670, 222, { R: 0.9, bw: 48, dark: 10, noise: 20, rx: 0.75 })],
     wires: [['in', 'p', 'dc', 'in1'], ['dc', 'out1', 'rt', 'a'], ['dc', 'out2', 'w', 'b'], ['w', 'a', 'pr', 'b'], ['pr', 'a', 'dc', 'in2'], ['rt', 'b', 'gt', 'wg'], ['gt', 'fiber', 'f', 'a'], ['f', 'b', 'cn', 'a'],
@@ -771,9 +998,107 @@ export const PRESETS = [
     range: [1540, 1560], eye: { mod: 'pr', swing: 2, rate: 50, bw: 30, to: 'rx', Pin: 10, blue: 109 } },
   { id: 'dmlink', name: 'Link: directly modulated laser over 25 km of fibre', build: () => ({
     comps: [C('mon', 'pin', 0, 140, {}, { name: 'monitor' }), C('fr', 'facet', 30, 125, { R: 0.9 }, { flip: true }), C('g', 'gain', 70, 125, { L: 150, drive: 40 }, { data: JSON.parse(JSON.stringify(DML_MEDIUM)) }),
-      C('ff', 'facet', 170, 125, { R: 0.389 }), C('f', 'fiber', 220, 129, { km: 25, loss: 0.2, D: 17 }), C('rx', 'pd', 330, 125, { R: 0.9, bw: 48, dark: 10, noise: 20, rx: 0.75 })],
-    wires: [['mon', 'p', 'fr', 'out'], ['fr', 'in', 'g', 'a'], ['g', 'b', 'ff', 'in'], ['ff', 'out', 'f', 'a'], ['f', 'b', 'rx', 'in']] }),
-    about: 'The laser built for direct modulation in Worked Example 25.4 (150 µm, an HR rear facet and 35 /cm of mirror loss), its current switched between 20 and 60 mA at 10 Gb/s, through 25 km of standard fibre at 1550 nm to a photodiode. Its chirp and the fibre’s dispersion close the eye: Chapter 25 puts the cost at 1.4 dB. Set the fibre to 0 km to see it back to back.',
-    eye: { mod: 'g', swing: 40, rate: 10, bw: 15, edge: 'rc', to: 'rx' } }
+      C('ff', 'facet', 170, 125, { R: 0.389 }), C('i', 'iso', 215, 129, { il: 0.5 }), C('f', 'fiber', 300, 129, { km: 25, loss: 0.2, D: 17 }), C('rx', 'pd', 410, 125, { R: 0.9, bw: 48, dark: 10, noise: 20, rx: 0.75 })],
+    wires: [['mon', 'p', 'fr', 'out'], ['fr', 'in', 'g', 'a'], ['g', 'b', 'ff', 'in'], ['ff', 'out', 'i', 'a'], ['i', 'b', 'f', 'a'], ['f', 'b', 'rx', 'in']] }),
+    about: 'The laser built for direct modulation in Worked Example 25.4 (150 µm, an HR rear facet and 35 /cm of mirror loss), its current switched between 20 and 60 mA at 10 Gb/s, through an isolator (0.5 dB) that keeps the fibre’s reflections out of it, then 25 km of standard fibre at 1550 nm to a photodiode. Its chirp and the fibre’s dispersion close the eye: Chapter 25 puts the cost at 1.4 dB. Set the fibre to 0 km to see it back to back.',
+    eye: { mod: 'g', swing: 40, rate: 10, bw: 15, edge: 'rc', to: 'rx' } },
+  // ---- presets for the parts added on 3 December 2026
+  { id: 'mmimzi', name: 'Mach–Zehnder with MMIs, two outputs', build: () => ({
+    comps: [C('in', 'pin', 20, 150, {}, { name: 'in' }), C('m1', 'mmi12', 60, 128), C('top', 'wg', 190, 60, { L: 150 }), C('bot', 'wg', 190, 230, { L: 100 }), C('m2', 'mmi22', 330, 128),
+      C('o1', 'pin', 450, 128, {}, { name: 'bar' }), C('o2', 'pin', 450, 156, {}, { name: 'cross' })],
+    wires: [['in', 'p', 'm1', 'in'], ['m1', 'out1', 'top', 'a'], ['m1', 'out2', 'bot', 'a'], ['top', 'b', 'm2', 'in1'], ['bot', 'b', 'm2', 'in2'], ['m2', 'out1', 'o1', 'p'], ['m2', 'out2', 'o2', 'p']] }),
+    about: 'The Mach–Zehnder of the first preset with MMIs (Chapter 10) for its splitter and combiner: the 2 × 2 MMI keeps both outputs, so they swing in opposition, every λ²/(n_g ΔL) = 11.5 nm. Give an MMI some imbalance to see the extinction fall.' },
+  { id: 'ringdemux', name: 'Four-channel ring demultiplexer (Chapter 14)', build: () => {
+    const comps = [C('in', 'pin', 10, 159, {}, { name: 'in' }), C('thru', 'pin', 500, 159, {}, { name: 'through' })], wires = [];
+    for (let k = 0; k < 4; k++) {
+      const id = 'r' + (k + 1); comps.push(C(id, 'ring2', 60 + 110 * k, 100, { R: 7.14, k2: 0.12, k2b: 0.12, phase: k / 2 }), C('c' + (k + 1), 'pin', 30 + 110 * k, 70, {}, { name: 'ch' + (k + 1) }));
+      wires.push([k ? 'r' + k : 'in', k ? 'thru' : 'p', id, 'in'], [id, 'drop', 'c' + (k + 1), 'p']);
+    }
+    wires.push(['r4', 'thru', 'thru', 'p']);
+    return { comps, wires };
+  }, about: 'Four add-drop rings on one bus (Section 14.2): 7.14 µm in radius, so their FSR is 12.8 nm, four channel spacings; each tuned a quarter of an FSR from the last by its phase (0, ½, 1, 1½ π), so the channels fall 3.2 nm apart. κ² = 0.12 on both buses makes each about 0.5 nm wide, for some −20 dB at its neighbours.', range: [1540, 1560] },
+  { id: 'cdcfilt', name: 'Contra-directional coupler add-drop filter', build: () => ({
+    comps: [C('in', 'pin', 20, 120, {}, { name: 'in' }), C('g', 'cdc', 80, 112), C('t', 'pin', 220, 112, {}, { name: 'through' }), C('d', 'pin', 20, 148, {}, { name: 'drop' })],
+    wires: [['in', 'p', 'g', 'in'], ['g', 'thru', 't', 'p'], ['g', 'drop', 'd', 'p']] }),
+    about: 'A grating between two different guides reflects its band into the other one, backwards (Section 13.7): a single channel about 2 nm wide at 1550 nm, with no free spectral range to repeat it, unlike a ring. Raise κ to widen it, lengthen it to steepen its edges.' },
+  { id: 'awgrx', name: 'WDM receiver: an AWG into four photodiodes', build: () => {
+    const comps = [C('in', 'pin', 10, 120, {}, { name: 'fibre' }), C('e', 'ec', 40, 105), C('a', 'awg', 120, 70)], wires = [['in', 'p', 'e', 'fiber'], ['e', 'wg', 'a', 'in']];
+    for (let k = 1; k <= 4; k++) { comps.push(C('pd' + k, 'pd', 250, 67 + 20 * (k - 1) - 15 + (k - 1) * 14)); wires.push(['a', 'ch' + k, 'pd' + k, 'in']); }
+    return { comps, wires };
+  }, about: 'Light from the fibre through an edge coupler (Chapter 16) into an arrayed-waveguide grating (Section 14.3): four channels 3.2 nm apart, 1.6 nm wide at half power, a −30 dB crosstalk floor and an FSR of 12.8 nm, so the pattern repeats. Each channel lands on its own photodiode.', range: [1540, 1560] },
+  { id: 'ecloop', name: 'Edge-coupler loopback', build: () => ({
+    comps: [C('i', 'pin', 20, 120, {}, { name: 'fibre in' }), C('e1', 'ec', 70, 105), C('w', 'wg', 170, 111, { L: 500 }), C('e2', 'ec', 290, 105, {}, { flip: true }), C('o', 'pin', 380, 120, {}, { name: 'fibre out' })],
+    wires: [['i', 'p', 'e1', 'fiber'], ['e1', 'wg', 'w', 'a'], ['w', 'b', 'e2', 'wg'], ['e2', 'fiber', 'o', 'p']] }),
+    about: 'The grating-coupler loopback again, with edge couplers (Chapter 16): 1.5 dB each and nearly flat over the band, where the grating couplers lose 3 dB each and 1 dB more 17 nm off their centre.' },
+  { id: 'amplink', name: 'Link: EAM, 60 km of fibre and an SOA pre-amplifier', build: () => ({
+    comps: [C('las', 'pin', 0, 140, {}, { name: 'laser', laser: { dBm: 10, lam: 1550, rin: -145 } }), C('iso', 'iso', 28, 129), A('m', 100, 127, DEFAULT_ACT.eam, { L: 40, drive: 1 }), C('e1', 'ec', 190, 125), C('f', 'fiber', 250, 129, { km: 60, loss: 0.2, D: 17 }),
+      C('e2', 'ec', 350, 125, {}, { flip: true }), C('v', 'voa', 410, 129, { att: 0 }), C('s', 'soa', 480, 125), C('t', 'tap', 575, 132), C('rx', 'pd', 660, 125), C('mon', 'pd', 660, 175)],
+    wires: [['las', 'p', 'iso', 'a'], ['iso', 'b', 'm', 'a'], ['m', 'b', 'e1', 'wg'], ['e1', 'fiber', 'f', 'a'], ['f', 'b', 'e2', 'fiber'], ['e2', 'wg', 'v', 'a'], ['v', 'b', 's', 'a'], ['s', 'b', 't', 'in'], ['t', 'out', 'rx', 'in'], ['t', 'tap', 'mon', 'in']] }),
+    about: 'A CW laser (+10 dBm, RIN −145 dB/Hz) behind an isolator (which keeps reflections out of it), a 40 µm GeSi electro-absorption modulator switched between 0 and 2 V at 10 Gb/s (chirp-free, as Worked Example 25.4 takes it), edge couplers, 60 km of standard fibre (12 dB and 1020 ps/nm), a 1 mm SOA (Worked Example 28.1: 13 dB, P_sat 12 mW, noise figure 6.5 dB), and a 2 % tap to a monitor photodiode. Run the eye: its BER counts the SOA’s ASE beating with the signal. Turn up the attenuator before the SOA and watch the noise take over.',
+    eye: { mod: 'm', swing: 2, rate: 10, bw: 30, to: 'rx', Pin: 10 } },
+  { id: 'coherent', name: 'Coherent: a QPSK transmitter and receiver (Section 41.4)', build: () => {
+    const eo = (id, x, y, iq) => A(id, x, y, DEFAULT_ACT.eo, { L: 10000, drive: 0 }, { iq });
+    return { comps: [C('las', 'pin', 0, 191, {}, { name: 'laser', laser: { dBm: 10, lam: 1550, rin: -145 } }), C('y0', 'ybr', 30, 178), C('yi', 'ybr', 120, 73),
+      C('ya', 'ybr', 210, 18), eo('ia', 290, 0, 'I+'), eo('ib', 290, 50, 'I-'), C('nb', 'ps', 380, 50, { phase: 1 }), C('yA', 'ybr', 460, 18, {}, { flip: true }),
+      C('yq', 'ybr', 210, 128), eo('qa', 290, 110, 'Q+'), eo('qb', 290, 160, 'Q-'), C('nq', 'ps', 380, 160, { phase: 1 }), C('yB', 'ybr', 460, 128, {}, { flip: true }), C('q90', 'ps', 530, 139, { phase: 0.5 }),
+      C('yo', 'ybr', 600, 73, {}, { flip: true }), C('v', 'voa', 680, 84, { att: 10 }), C('lo', 'wg', 380, 240, { L: 500 }), C('h', 'hyb', 760, 69), C('bI', 'bpd', 870, 70), C('bQ', 'bpd', 870, 120)],
+      wires: [['las', 'p', 'y0', 'in'], ['y0', 'out1', 'yi', 'in'], ['yi', 'out1', 'ya', 'in'], ['yi', 'out2', 'yq', 'in'],
+        ['ya', 'out1', 'ia', 'a'], ['ya', 'out2', 'ib', 'a'], ['ib', 'b', 'nb', 'a'], ['ia', 'b', 'yA', 'out1'], ['nb', 'b', 'yA', 'out2'],
+        ['yq', 'out1', 'qa', 'a'], ['yq', 'out2', 'qb', 'a'], ['qb', 'b', 'nq', 'a'], ['qa', 'b', 'yB', 'out1'], ['nq', 'b', 'yB', 'out2'], ['yB', 'in', 'q90', 'a'],
+        ['yA', 'in', 'yo', 'out1'], ['q90', 'b', 'yo', 'out2'], ['yo', 'in', 'v', 'a'], ['v', 'b', 'h', 'S'], ['y0', 'out2', 'lo', 'a'], ['lo', 'b', 'h', 'L'],
+        ['h', 'o1', 'bI', 'p'], ['h', 'o2', 'bI', 'n'], ['h', 'o3', 'bQ', 'p'], ['h', 'o4', 'bQ', 'n']] };
+  }, about: 'One laser, split: most of it through an IQ modulator, two 1 cm push-pull thin-film LiNbO₃ Mach–Zehnders biased at null (the π phase in one arm of each) with a quarter-wave (π/2) between them, then 10 dB of attenuation for the link; the rest is the local oscillator. A 90° hybrid mixes the two four ways and two balanced photodiodes give I and Q (Section 41.4). Run it: the I and Q drives carry two independent PRBS streams at 32 GBd, and the constellation shows the four QPSK points after the receiver undoes the carrier’s phase. Choose PAM4 for 16-QAM.',
+    eye: { iq: true, swing: 4, rate: 32, bw: 100, to: 'bI', toQ: 'bQ', Pin: 10 } },
+  { id: 'mesh', name: '4 × 4 mesh of tunable Mach–Zehnders (Clements)', build: () => {
+    const M = (id, x, y, th) => C(id, 'mzi22', x, y, { theta: th, phi: 0 });
+    return { comps: [C('i1', 'pin', 10, 20, {}, { name: 'in1' }), C('i2', 'pin', 10, 48, {}, { name: 'in2' }), C('i3', 'pin', 10, 120, {}, { name: 'in3' }), C('i4', 'pin', 10, 148, {}, { name: 'in4' }),
+      M('A', 60, 20, 0), M('B', 60, 120, 1), M('C', 190, 70, 0), M('D', 320, 20, 1), M('E', 320, 120, 1), M('F', 450, 70, 1),
+      C('o1', 'pin', 440, 20, {}, { name: 'out1' }), C('o2', 'pin', 570, 70, {}, { name: 'out2' }), C('o3', 'pin', 570, 98, {}, { name: 'out3' }), C('o4', 'pin', 440, 148, {}, { name: 'out4' })],
+      wires: [['i1', 'p', 'A', 'in1'], ['i2', 'p', 'A', 'in2'], ['i3', 'p', 'B', 'in1'], ['i4', 'p', 'B', 'in2'], ['A', 'out1', 'D', 'in1'], ['A', 'out2', 'C', 'in1'], ['B', 'out1', 'C', 'in2'], ['B', 'out2', 'E', 'in2'],
+        ['C', 'out1', 'D', 'in2'], ['C', 'out2', 'E', 'in1'], ['D', 'out1', 'o1', 'p'], ['D', 'out2', 'F', 'in1'], ['E', 'out1', 'F', 'in2'], ['E', 'out2', 'o4', 'p'], ['F', 'out1', 'o2', 'p'], ['F', 'out2', 'o3', 'p']] };
+  }, about: 'Six tunable Mach–Zehnder cells in Clements’ rectangular arrangement can make any 4 × 4 unitary (Chapter 42): each cell’s θ sets how much crosses (0 crosses, π is the bar state, π/2 splits evenly) and its φ the phase. Here in1 crosses A and C and passes E and F to reach out3; change a cell’s θ, or sweep it, to watch the light move. Programmable meshes like this route light, and multiply matrices for photonic computing.' },
+  { id: 'psrrx', name: 'Polarisation diversity: a splitter-rotator', build: () => ({
+    comps: [C('te', 'pin', 20, 120, {}, { name: 'TE in' }), C('tm', 'pin', 20, 148, {}, { name: 'TM in' }), C('r', 'psr', 80, 112), C('o1', 'pin', 220, 112, {}, { name: 'TE out' }), C('o2', 'pin', 220, 148, {}, { name: 'TM, now TE' })],
+    wires: [['te', 'p', 'r', 'TE'], ['tm', 'p', 'r', 'TM'], ['r', 'out1', 'o1', 'p'], ['r', 'out2', 'o2', 'p']] }),
+    about: 'Light from a fibre arrives in any polarisation, but rings and gratings are made for TE. A polarisation splitter-rotator (Section 14.5) passes the TE part and turns the TM part into TE in a second guide, so the two halves are processed alike and recombined. This solver carries one mode per port, so the input guide’s two polarisations are drawn as two pins.' },
+  // ---- more examples (3 December 2026): isolators, an amplifier's ripple and patterning, polarisation diversity,
+  // crossings, a second-order filter
+  { id: 'isoreflect', name: 'Isolator: a reflection kept out of the laser', build: () => ({
+    comps: [C('las', 'pin', 0, 120, {}, { name: 'laser', laser: { dBm: 10, lam: 1550, rin: -145 } }), C('i', 'iso', 30, 109), C('w', 'wg', 110, 107, { L: 1000, loss: 0.5 }), C('x', 'facet', 210, 105, { R: 0.04 }), C('o', 'pin', 260, 120, {}, { name: 'out' })],
+    wires: [['las', 'p', 'i', 'a'], ['i', 'b', 'w', 'a'], ['w', 'b', 'x', 'in'], ['x', 'out', 'o', 'p']] }),
+    about: 'A laser’s light through an isolator (1 dB forwards, 30 dB backwards) and 1 mm of guide to a connector that reflects 4 %. With light into the laser pin, the spectrum’s “back to laser” is what returns to it: −45 dB with the isolator; set its isolation to 0 dB and −15 dB comes back. Section 27.10: −40 to −30 dB of feedback can destabilise a laser, and a grating coupler alone reflects −20 to −15 dB. Silicon, being reciprocal, cannot isolate without a magneto-optic garnet, which is why most transceivers keep their lasers off the chip or behind one.' },
+  { id: 'soaripple', name: 'SOA between two reflections, and an isolator', build: () => ({
+    comps: [C('in', 'pin', 0, 140, {}, { name: 'in' }), C('r1', 'facet', 30, 125, { R: 0.02 }), C('s', 'soa', 90, 125), C('i', 'iso', 200, 129), C('r2', 'facet', 280, 125, { R: 0.02 }), C('out', 'pin', 330, 140, {}, { name: 'out' })],
+    wires: [['in', 'p', 'r1', 'in'], ['r1', 'out', 's', 'a'], ['s', 'b', 'i', 'a'], ['i', 'b', 'r2', 'in'], ['r2', 'out', 'out', 'p']] }),
+    about: 'Worked Example 28.1’s SOA (13 dB, a single-pass gain G of 20) between two 2 % reflections, a connector’s or a facet’s, with an isolator after it. As it is the gain is smooth. Set the isolator’s isolation to 0 dB, or sweep it from 0 to 30 dB in the Sweep card: the reflections close a Fabry–Pérot cavity around the gain, and the spectrum ripples by 6.5 dB every 0.375 nm (2.0 dB with 10 dB of isolation, 0.2 dB with 30), ((1 + G√(R₁R₂)·t)/(1 − G√(R₁R₂)·t))² with t the isolator’s forward transmission; at a round-trip gain of 1 it would lase. One isolator breaks the loop; real SOAs also tilt their facets (Section 28.5).', range: [1545, 1555] },
+  { id: 'booster', name: 'SOA booster after an EAM: saturation and patterning', build: () => ({
+    comps: [C('las', 'pin', 0, 140, {}, { name: 'laser', laser: { dBm: 13, lam: 1550, rin: -145 } }), C('i1', 'iso', 28, 129), A('m', 100, 127, DEFAULT_ACT.eam, { L: 40, drive: 1 }), C('v', 'voa', 190, 129, { att: 0 }),
+      C('s', 'soa', 260, 125), C('i2', 'iso', 360, 129), C('rx', 'pd', 430, 125)],
+    wires: [['las', 'p', 'i1', 'a'], ['i1', 'b', 'm', 'a'], ['m', 'b', 'v', 'a'], ['v', 'b', 's', 'a'], ['s', 'b', 'i2', 'a'], ['i2', 'b', 'rx', 'in']] }),
+    about: 'A +13 dBm laser, an EAM switched at 10 Gb/s, and Worked Example 28.1’s SOA as a booster, with isolators on both sides as amplifier modules have them. At full power some +6 dBm reaches the SOA and saturates it: its gain falls from 13 to 6.5 dB, the extinction ratio from 4.4 to 3.1 dB, and the ones scatter by ±9 %. Its gain recovers in τ = 200 ps, two bits, so a long run of ones uses it up and the first one after a run of zeros comes out tall: the pattern-dependent distortion of Section 28.4, in the eye and in the output against time. Turn the attenuator before it up to 15 dB and it amplifies the bits nearly alike (±3 %, at 12 dB of gain).',
+    eye: { mod: 'm', swing: 2, rate: 10, bw: 30, to: 'rx', Pin: 13 } },
+  { id: 'polfilter', name: 'Polarisation-diverse ring filter (Section 14.5)', build: () => ({
+    comps: [C('te', 'pin', 0, 112, {}, { name: 'TE in' }), C('tm', 'pin', 0, 140, {}, { name: 'TM in' }), C('p1', 'psr', 40, 112), C('ra', 'ring2', 150, 52), C('rb', 'ring2', 150, 140),
+      C('p2', 'psr', 300, 52, {}, { flip: true }), C('dte', 'pin', 410, 52, {}, { name: 'drop TE' }), C('dtm', 'pin', 410, 80, {}, { name: 'drop TM' })],
+    wires: [['te', 'p', 'p1', 'TE'], ['tm', 'p', 'p1', 'TM'], ['p1', 'out1', 'ra', 'in'], ['p1', 'out2', 'rb', 'in'], ['ra', 'drop', 'p2', 'out1'], ['rb', 'drop', 'p2', 'out2'], ['p2', 'TE', 'dte', 'p'], ['p2', 'TM', 'dtm', 'p']] }),
+    about: 'Rings are made for TE, but a fibre brings any polarisation. A splitter-rotator sends the TE half to one ring and turns the TM half into TE for an identical second ring; a second splitter-rotator, the other way round, puts the two dropped halves back as TE and TM. Both polarisations now see the same channel (light into TE in or TM in). The cost: two rings to keep tuned together.' },
+  { id: 'xchain', name: 'Crossings add up: two routes crossing ten times', build: () => {
+    const comps = [C('ai', 'pin', 10, 113, {}, { name: 'A in' }), C('ao', 'pin', 870, 113, {}, { name: 'A out' }), C('bi', 'pin', 73, 40, {}, { name: 'B in' }), C('bo', 'pin', 793, 40, {}, { name: 'B out' })], wires = [];
+    for (let k = 1; k <= 10; k++) {
+      comps.push(C('x' + k, 'cross', 60 + 80 * (k - 1), 100));
+      wires.push([k === 1 ? 'ai' : 'x' + (k - 1), k === 1 ? 'p' : 'e', 'x' + k, 'w']);
+      if (k < 10) wires.push(['x' + k, k % 2 ? 's' : 'n', 'x' + (k + 1), k % 2 ? 's' : 'n']);   // B snakes: down through the odd ones, up through the even ones
+    }
+    wires.push(['x10', 'e', 'ao', 'p'], ['bi', 'p', 'x1', 'n'], ['x10', 'n', 'bo', 'p']);
+    return { comps, wires };
+  }, about: 'Route A runs straight through ten crossings; route B snakes across it at each one. Each crossing loses 0.15 dB and leaks −40 dB into the side arms. Here the leaks meet in phase, the worst case, so they add as fields: from A in, A out loses 1.4 dB and B’s ends each get −21 dB, where one crossing gives −40 dB. In a real layout the paths between crossings scatter the phases and the leaks add more like powers, but every crossing on a sensitive path still counts.' },
+  { id: 'ring2nd', name: 'Second-order ring filter: two coupled rings (Section 14.2)', build: () => {
+    const Lh = +(Math.PI * 10).toFixed(4);
+    return { comps: [C('in', 'pin', 40, 330, {}, { name: 'in' }), C('thru', 'pin', 360, 330, {}, { name: 'through' }), C('drop', 'pin', 40, 40, {}, { name: 'drop' }), C('add', 'pin', 360, 40, {}, { name: 'add' }),
+      C('dc1', 'dc', 180, 308, { k2: 0.1 }), C('dcm', 'dc', 180, 170, { k2: 0.004 }), C('dct', 'dc', 180, 30, { k2: 0.1 }, { flip: true }),
+      C('a1', 'wg', 330, 250, { L: Lh }), C('a2', 'wg', 40, 250, { L: Lh }, { flip: true }), C('b1', 'wg', 330, 110, { L: Lh }), C('b2', 'wg', 40, 110, { L: Lh }, { flip: true })],
+      wires: [['in', 'p', 'dc1', 'in1'], ['dc1', 'out1', 'thru', 'p'], ['dc1', 'out2', 'a1', 'a'], ['a1', 'b', 'dcm', 'in2'], ['dcm', 'out2', 'a2', 'b'], ['a2', 'a', 'dc1', 'in2'],
+        ['dcm', 'out1', 'b1', 'a'], ['b1', 'b', 'dct', 'in2'], ['dct', 'out2', 'b2', 'b'], ['b2', 'a', 'dcm', 'in1'], ['add', 'p', 'dct', 'in1'], ['dct', 'out1', 'drop', 'p']] };
+  }, about: 'Two 10 µm rings coupled to each other (0.4 %) and each to its bus (10 %): a second-order filter (Section 14.2). Its drop passband has a flat top (about 0.1 dB of ripple) and steeper skirts: its −1 dB width is a quarter of its −20 dB width, where a single ring’s (the add-drop preset) is a twentieth. Raise the middle coupling and the top splits into two peaks; lower it and the two rings barely talk.', range: [1540, 1560] }
 ];
 export function presetById(id) { return PRESETS.find(p => p.id === id); }
