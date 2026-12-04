@@ -21,7 +21,8 @@ const clamp = (v, a, b) => v < a ? a : v > b ? b : v;
 
 // ---------------------------------------------------------------- the core's outline
 // coverage of the core on a lattice over the region (3 × 3 samples a node, a ring of empty nodes around it so the outline
-// closes at the region's edge), then the 0.5 contour by marching squares
+// closes at the region's edge; the last shape over a point decides, and a hole is cladding), then the 0.5 contour by
+// marching squares
 function coverage(m) {
   const [Lx, Ly] = m.size, h = Math.max(0.004, Math.max(Lx, Ly) / 480), shapes = m.structures.map(s => compileShape(s));
   const nx = Math.ceil(Lx / h) + 3, ny = Math.ceil(Ly / h) + 3, hx = Lx / (nx - 3), hy = Ly / (ny - 3), c = new Float32Array(nx * ny), o = [-1 / 3, 0, 1 / 3];
@@ -31,7 +32,7 @@ function coverage(m) {
       const x = Math.min(Lx, Math.max(0, (i - 1) * hx)); let n = 0;
       for (let a = 0; a < 3; a++) for (let b = 0; b < 3; b++) {
         const xx = x + o[a] * hx, yy = y + o[b] * hy;
-        for (let q = 0; q < shapes.length; q++) { const bb = shapes[q].bb; if (xx >= bb[0] && xx <= bb[2] && yy >= bb[1] && yy <= bb[3] && shapes[q].inside(xx, yy)) { n++; break; } }
+        for (let q = shapes.length - 1; q >= 0; q--) { const bb = shapes[q].bb; if (xx >= bb[0] && xx <= bb[2] && yy >= bb[1] && yy <= bb[3] && shapes[q].inside(xx, yy)) { if (!m.structures[q].hole) n++; break; } }
       }
       c[j * nx + i] = n / 9;
     }

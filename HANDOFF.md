@@ -326,6 +326,49 @@
 > *Save* / *Open* in the header write and read a project file (`stateObject(true)`, `applyState`: the share-link state
 > with the circuit always, plus the Python editor's code and lab). `pg-tour.js`: a four-stop tour on a first visit with
 > no link (localStorage `oph-tour`), replayed from About. The self-check now has 30 checks (all pass).
+> **Three presets, |E|, Python for active devices and circuits, a phone pass (3 Dec).** `pg-presets.js` gains `slot`
+> (Figure 6.2's rails, 250 nm with a 100 nm gap, reached through wedge converters: 3 µm 99.9 %, 1 µm 98.7 %, 0.2 µm
+> 92 %; 24 cells/λ), `swg` (segments behind bridges that taper to a point; 0.2 µm period 99.9 %, the stop band's red
+> edge at 1550 nm for 0.37 µm, the whole band reflected (> 92 %) at 0.4 µm, radiated at 0.45 µm; 24 cells/λ, 201
+> points) and `phc` (a nanobeam: holes of 0.1 µm radius, the spacing squeezed quadratically from 0.84 a in the middle
+> over 5 holes, 6 mirror holes a side; at a = 0.34 µm, 20 cells/λ: 95.7 % at 1550.65 nm, 2.33 nm wide, Q ≈ 670,
+> about 6 ps to ring down; 16 cells/λ puts it at 1552.0 nm). They sit last in PRESETS because `presetById` falls back
+> to PRESETS[1]. A fourth picture, "|E| at λ0" (`eMagnitude` in `pg-app.js`), takes E from the DFT of H_z, ∂H_z over
+> ε at the Yee edges averaged to the cell (hidden for side views, whose field is E_z already): across the slot |E_y| is
+> 0.99 of the peak with the slot mode's cosh shape against 0.29 just inside the rails, a jump of 3.4 on 23 nm cells
+> where (2.848/1.444)² = 3.9. The 3D tab keeps a structure in the scene's background index (a hole, the slot) as
+> cladding, in the run (`build3D`) and the picture (`coverage`: the last shape over a point decides); the nanobeam
+> runs in 3D but rings down slowly. Python (`pg-py-worker.js`): `pg.active(effect, **p)` runs the Active devices
+> tab's solvers in the worker with the tab's defaults (heater, pn, eo, pd; lengths and λ in µm), `pg.photodiode(r, L)`
+> gives Section 21.3's numbers at any length (Worked Example 21.1 again: 17.2 fF, 47.8 GHz, and at Γ = 0.5 89.5 % and
+> 0.926 A/W), `pg.circuit(id)` / `await pg.circuit_now()` / `pg.part(net, id)` give circuits as dicts,
+> `pg.spectrum`, `pg.eye` and `pg.laser` run the Circuits tab's models (the reference lane from Python: −9.45 dBm
+> sensitivity, the tab −9.37 with its finer notch search); two new examples (detector length against bandwidth for
+> 0.3 / 0.5 / 0.8 µm of germanium: 54.0 / 47.8 / 32.9 GHz at 15 µm; a heater-tuned Mach–Zehnder). Phones
+> (`pg-touch.js`): two fingers zoom the 2D field, the active cross-section and the layout (`addPinch`, a zoom about the
+> pinch that also pans); the field and the cross-section are `touch-action: pan-x pan-y` (one finger scrolls the page)
+> until zoomed, then `none` (one finger pans); the inverse-design region takes a finger within 20 px of a corner and
+> lets the page scroll while it cannot move; under `pointer: coarse` buttons, menus and fields are 36–38 px tall. No
+> tab is wider than a 375 px screen. `niceTicks` counts k × step (a running sum labelled a zero tick −5.6e-17). A
+> self-check: the SWG passes 99.9 % (Section 13.7). Chapters 6 and 13 link the new presets.
+> **Inverse-designed grating couplers (3 Dec).** `pg-inverse.js` now optimises side views. With `G.te` the engine's H
+> array holds E_z (eps on the E_z nodes, `iz` = 1/eps in CO[2N..3N]; the in-plane nodes are vacuum), the region is per
+> cell (`regionTE`: a cell's change reaches its one E_z node in full, where a TM cell gives half to each of two E nodes)
+> and the DFT records E_z. `columns`: the density depends on x only, replicated down each column and its gradient summed
+> per column, so the result is one etch. `beam`: the forward source is the fibre's Gaussian (w0 5.2 µm, 8° in air,
+> refracted into the oxide), injected TF/SF along a horizontal line with a delay per node (SR stride 6, `pulse()` in the
+> WGSL, the Step uniform's tS / tS2); the goal is the 'in' port's TE0 going back, which by reciprocity is pg-gc's
+> chip-to-fibre CE. Pin: one homogeneous run (n_lo everywhere) through the 'up' port, scaled from the line's clipped
+> part of the Gaussian to the whole (as pg-gc's overlap). Template "Grating coupler: the teeth for a fibre (side view)"
+> (`gcTemplate` in `pg-invtab.js`): the gc preset with its 70 nm etch layer opened over the 30 periods, 24 cells/λ,
+> 100 nm features, the uniform teeth as first guess (`initFn`), the fibre at xg + 4.26 µm. Checked: the uniform
+> grating's binary T −2.75 dB against the FDTD tab's −2.71 dB at 1550 nm; CPU = GPU to 0.3 % (where each run stops);
+> 40 iterations (392 s on this laptop's GPU) reach −2.43 dB at that fibre, and as 32 polygon teeth in the FDTD tab
+> −2.23 dB at 1550 nm with the fibre slid to 5.93 µm (peak 1553.0 nm −2.22 dB, 1 dB band 38.6 nm, up 65.2 %, overlap
+> 92.0 %), past the 16-period apodisation's −2.33 dB. A looser stop (decay 1e-4) spoils the gradient (T fell to 36 %).
+> Top views unchanged: the bend 93.2 % at 60 iterations (23 s). The picture marks the fibre and names the side-view field
+> |E_z|; the template sets N, the first guess and the feature size, and passes N on to the FDTD tab (`ctx.useScene`);
+> `?inverse=gc` opens it (Chapter 15 links there, Chapter 31 links `?inverse=bend`).
 > **Side views follow n(λ); apodised gratings; a germanium photodiode (3 Dec).** TE (side-view) scenes now take part
 > in the shared-Lorentz-pole dispersion (`pg-core.js` header): per E_z node 1/epsInf (`G.iz`), dEps (`G.dez`) and eps at
 > the centre (`G.ezz`) from the cell's average eps at the band edges; the CPU H loop and the GPU's `updHD` carry the ADE,

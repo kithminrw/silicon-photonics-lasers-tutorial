@@ -1,11 +1,14 @@
 // Photonics Playground: Python in a Web Worker (Pyodide). NumPy, SciPy and Matplotlib load on start; scikit-fem and
 // femwell (GPL-3.0, loaded from PyPI at run time) on the first cross-section. femwell's mesher (gmsh) has no WebAssembly
 // build and is not needed: the cross-sections here are rectangles, meshed as a graded tensor grid.
-// The module `playground` (import playground as pg) lets Python run the page's FDTD (the page runs it, on the GPU) and
-// femwell; plt.show() sends PNG images to the page.
+// The module `playground` (import playground as pg) lets Python run the page's FDTD (the page runs it, on the GPU),
+// femwell, the Active devices tab's cross-section solvers and the Circuits tab's circuit models (both run here, in this
+// worker: they are plain JavaScript); plt.show() sends PNG images to the page.
 import { loadPyodide } from 'https://cdn.jsdelivr.net/pyodide/v0.28.3/full/pyodide.mjs';
 import { PRESETS, DEFAULT_SIM, defaultParams, makeScene } from './pg-presets.js';
 import { LIB } from './pg-materials.js';
+import { XPF, solveActive, circuitPart, pdNumbers } from './pg-active.js';
+import { PRESETS as CIRCUITS, solve as circuitSolve, simulate as circuitSimulate, laserAnalysis } from './pg-circuit.js';
 
 const INDEX = 'https://cdn.jsdelivr.net/pyodide/v0.28.3/full/';
 let py = null, starting = null, femOk = false, nextId = 1;
@@ -13,8 +16,37 @@ const waiting = new Map();
 const post = (m, transfer) => self.postMessage(m, transfer || []);
 const status = t => post({ type: 'status', text: t });
 
-// ask the page for something (an FDTD run, the current scene) and wait for its answer
+// ask the page for something (an FDTD run, the current scene or circuit) and wait for its answer
 function ask(kind, payload) { const id = nextId++; post({ type: 'ask', id, kind, payload }); return new Promise((res, rej) => waiting.set(id, { res, rej })); }
+// JSON for Python: typed arrays as lists, functions dropped
+const toJson = o => JSON.stringify(o, (k, v) => ArrayBuffer.isView(v) ? Array.from(v) : typeof v === 'function' ? undefined : v);
+
+// the Active devices tab's set-up, as its controls make it (pg-acttab.js spec()): the first platform the effect allows,
+// its width, and the controls' defaults; lengths in µm (the junction offset xj too), the wavelength in µm
+const ACT_PF = { heater: ['rib', 'strip', 'sin'], pn: ['rib'], eo: ['tfln'], pd: ['gepd'] };
+const ACT_DEF = { heater: { type: 'metal', width: 2, height: 1.68, iso: 'none', trench: 3 }, pn: { shape: 'lateral', Na: 5e17, Nd: 5e17, xj: 0, xc: 1.2, Vmax: 4 },
+  eo: { gap: 5, r33: 30.9, pushpull: false }, pd: { d: 0.5, alpha: 3000, eta: 0.9, cpl: 0.92, Rl: 70, Cp: 5, dark: 10 } };
+function activeSpec(effect, a) {
+  if (!ACT_PF[effect]) throw new Error('no effect "' + effect + '"; choose from ' + Object.keys(ACT_PF).join(', '));
+  const platform = a.platform || ACT_PF[effect][0];
+  if (!ACT_PF[effect].includes(platform)) throw new Error('the ' + effect + ' runs on ' + ACT_PF[effect].join(', ') + ', not "' + platform + '"');
+  const own = Object.assign({}, ACT_DEF[effect]);
+  Object.keys(a).forEach(k => { if (['platform', 'w', 'lam'].includes(k)) return; if (!(k in own)) throw new Error('the ' + effect + ' has no parameter "' + k + '" (it has platform, w, lam, ' + Object.keys(own).join(', ') + ')'); own[k] = a[k]; });
+  if (effect === 'heater' && platform === 'sin') own.type = 'metal';
+  return { effect, platform, w: a.w != null ? +a.w : XPF[platform].w, lam: a.lam != null ? +a.lam : 1.55, [effect]: own };
+}
+// a result without what only the page's pictures need (carrier maps at every bias, the mode's picture, grids)
+function slimActive(r) {
+  const o = Object.assign({}, r);
+  ['sols', 'dop', 'xs', 'ys', 'isSi', 'rects', 'fastY'].forEach(k => delete o[k]);
+  if (o.mode) { o.mode = Object.assign({}, o.mode); delete o.mode.pic; }
+  return o;
+}
+function circuitOf(id) {
+  const p = CIRCUITS.find(c => c.id === id);
+  if (!p) throw new Error('no circuit "' + id + '"; choose from ' + CIRCUITS.map(c => c.id).join(', '));
+  return Object.assign(p.build(), { name: p.name, about: p.about }, p.eye ? { eye: p.eye } : {}, p.range ? { range: p.range } : {}, p.laser ? { laser: p.laser } : {});
+}
 
 const BRIDGE = {
   run: (json, engine) => ask('run', { scene: JSON.parse(json), engine }).then(r => JSON.stringify(r)),
@@ -30,6 +62,13 @@ const BRIDGE = {
     return JSON.stringify(makeScene(st));
   },
   n: (name, lam) => { if (!LIB[name]) throw new Error('no material "' + name + '"; the library has ' + Object.keys(LIB).join(', ')); return LIB[name].n(lam); },
+  active: (effect, ajson) => { const s = activeSpec(effect, JSON.parse(ajson)), r = solveActive(s, t => status(t)); r.part = circuitPart(r); return toJson(slimActive(r)); },
+  pdNumbers: (rjson, L, d, gamma) => toJson(pdNumbers(JSON.parse(rjson), L, d > 0 ? d : undefined, gamma >= 0 ? gamma : undefined)),
+  circuit: id => toJson(circuitOf(id)),
+  circuitNow: () => ask('circuit', {}).then(r => toJson(r)),
+  spectrum: (njson, l0, l1, nf) => toJson(circuitSolve(JSON.parse(njson), l0, l1, nf)),
+  eye: (njson, cjson) => toJson(circuitSimulate(JSON.parse(njson), JSON.parse(cjson))),
+  laser: (njson, l0, l1) => { const r = laserAnalysis(JSON.parse(njson), { lam0: l0, lam1: l1 }); delete r.model; return toJson(r); },
   image: b64 => post({ type: 'image', b64 }),
   status
 };
@@ -68,13 +107,26 @@ _Figure.savefig = _savefig_and_show
 pg = types.ModuleType('playground')
 pg.__doc__ = """The Photonics Playground from Python.
 
-preset(name, **params)  a scene dict for one of the devices (straight, bend, dc, ring, mmi, ybranch, crossing, bragg,
-                        taper); params are the device's sliders, plus lmin, lmax, points, N, pml, courant, maxPs
-scene()                 the scene that is set up on the page now
+FDTD and modes
+preset(name, **params)  a scene dict for one of the devices (${PRESETS.map(p => p.id).join(', ')});
+                        params are the device's sliders, plus lmin, lmax, points, N, pml, courant, maxPs
+await scene()           the scene that is set up on the page now
 await run(scene)        run the FDTD on the page (on your GPU if it has WebGPU); returns lam_nm, T, T_total, R
 waveguide(...)          modes of a strip or rib cross-section with femwell (see help(pg.waveguide))
 xsec(...)               the same with indices instead of material names
 n(material, lam)        a library index (Si, SiO2, SiN, LNe, LNo, air, water) at lam in µm
+
+Active devices (the Active devices tab's solvers; see help(pg.active))
+active(effect, **p)     solve a heater, PN junction, Pockels section or germanium photodiode cross-section
+photodiode(r, L)        a photodiode's responsivity, capacitance and bandwidths at length L (µm), from active('pd')
+
+Circuits (the Circuits tab's models; see help(pg.spectrum), help(pg.eye))
+circuit(name)           a circuit preset as a dict of parts and wires (${CIRCUITS.map(c => c.id).join(', ')})
+await circuit_now()     the circuit on the Circuits tab now
+part(net, id)           one part of a circuit (a dict you can change: part(net, 'top')['params']['L'] = 160)
+spectrum(net, ...)      its S-parameters against wavelength
+eye(net, ...)           a time-domain run: the eye, extinction, and for a photodiode the BER and sensitivity
+laser(net, ...)         a laser circuit's lasing mode, threshold, slope and side-mode suppression
 """
 
 _SIM_KEYS = ('lmin', 'lmax', 'points', 'N', 'pml', 'courant', 'cw', 'decayDb', 'maxPs')
@@ -105,6 +157,95 @@ def n(material, lam):
     return float(_js.n(material, float(lam)))
 
 pg.preset, pg.scene, pg.run, pg.n = preset, scene, run, n
+
+def _np(o):
+    """JSON from the page as NumPy: lists of numbers (and of such lists) become arrays."""
+    if isinstance(o, dict): return {k: _np(v) for k, v in o.items()}
+    if isinstance(o, list):
+        num = lambda v: v is None or (isinstance(v, (int, float)) and not isinstance(v, bool))
+        if o and all(num(v) for v in o): return np.array([np.nan if v is None else v for v in o], dtype=float)
+        if o and all(isinstance(v, list) for v in o):
+            try: return np.array(o, dtype=float)
+            except (ValueError, TypeError): pass
+        return [_np(v) for v in o]
+    return o
+
+def _plain(o):
+    return json.loads(json.dumps(o, default=lambda a: a.tolist() if hasattr(a, 'tolist') else str(a)))
+
+def active(effect='heater', **p):
+    """Solve an active cross-section as the Active devices tab does (Chapters 18 to 21). Lengths and lam in µm.
+
+    'heater'  platform 'rib' | 'strip' | 'sin', w, lam; type 'metal' (TiN above) | 'doped', width and height (of the
+              metal, above the guide), iso 'none' | 'trench' | 'undercut', trench (its depth)
+              -> Ppi (mW for a π shift, whatever the length), PpiCore, t10, t90 (s, the step response), step
+    'pn'      platform 'rib', w, lam; shape 'lateral' | 'L', Na, Nd (cm^-3), xj (the junction's offset), xc (the
+              contacts' distance), Vmax -> V, dneff, loss (dB/cm), VpiL (V cm) and C (fF/µm) at each reverse bias
+    'eo'      platform 'tfln', w, lam; gap, r33 (pm/V), pushpull -> dneffPerV, VpiL (V cm), Gamma, ...
+    'pd'      platform 'gepd', w (the germanium's width), lam; d (i-Ge thickness), alpha (1/cm), eta, cpl, Rl (ohm),
+              Cp (fF), dark (nA) -> Gamma, the mode's share of absorption in the germanium; then photodiode(r, L)
+    Each result has mode (neff, ng, te), spec (the set-up) and, but for 'pd', part: the section as the Circuits tab
+    uses it (put it in a circuit's 'act' part: part(net, id)['data'] = r['part'])."""
+    return _np(json.loads(_js.active(effect, json.dumps(p))))
+
+def photodiode(r, L, d=None, gamma=None):
+    """Section 21.3 for a germanium photodiode solved by active('pd'), at length L (µm): modal absorption a (1/cm),
+    the share absorbed absb, responsivity resp (A/W), capacitance Cj and C (F), the RC, transit and total bandwidths
+    fRC, ft, f3 (Hz) and L95, the length that absorbs 95 % (µm). d (µm) and gamma override the solved ones."""
+    rr = {'spec': _plain(r['spec']), 'Gamma': float(r['Gamma'])}
+    return json.loads(_js.pdNumbers(json.dumps(rr), float(L), float(d or 0), -1.0 if gamma is None else float(gamma)))
+
+def circuit(name):
+    """A circuit preset of the Circuits tab: {'comps': [...], 'wires': [...], 'name', 'about', and for some 'eye'
+    (its eye diagram's settings), 'range' (nm) or 'laser'}. Change it as a dict: part(net, id)['params'][...] = ..."""
+    return json.loads(_js.circuit(name))
+
+async def circuit_now():
+    """The circuit set up on the Circuits tab now."""
+    return json.loads(await _js.circuitNow())
+
+def part(net, id):
+    """The part of a circuit with this id (the dict itself: changing it changes the circuit)."""
+    for c in net['comps']:
+        if c['id'] == id: return c
+    raise KeyError('no part "%s"; the circuit has %s' % (id, ', '.join(c['id'] for c in net['comps'])))
+
+def spectrum(net, lmin=1.5, lmax=1.6, points=1001, src=None):
+    """S-parameters of a circuit from lmin to lmax (µm): lam_nm, pins (the pins' and photodiodes' names), S (complex,
+    [wavelength, out pin, in pin]) and T, the power from pin src (default 'in' if there is one, else the first) to
+    each pin."""
+    r = json.loads(_js.spectrum(json.dumps(_plain(net)), float(lmin), float(lmax), int(points)))
+    nf, n = r['nf'], r['np']; S = np.array(r['S']).reshape(nf, n, n, 2); S = S[..., 0] + 1j * S[..., 1]
+    pins = r['pins']; k = pins.index(src) if src in pins else (pins.index('in') if 'in' in pins else 0)
+    return {'lam_nm': 1000 * np.array(r['lam']), 'pins': pins, 'S': S, 'src': pins[k], 'T': {p: np.abs(S[:, m, k]) ** 2 for m, p in enumerate(pins)}}
+
+def eye(net, mod=None, lam=None, rate=None, swing=None, to=None, src=None, bw=None, fmt='nrz', edge=None, pushpull=None, split=None, Pin_dBm=None, lmin=1.5, lmax=1.6):
+    """A time-domain run of a circuit, as the Circuits tab's eye: a CW laser at lam (µm) into pin src, the part mod
+    driven by a PRBS7 pattern at rate (Gb/s) with swing (in its drive's unit: V, mW or mA) through bw (GHz) of
+    driver, the output at the pin or photodiode to; fmt 'nrz' or 'pam4'. pushpull names a second part driven the
+    opposite way (split: the swing is shared between them). A preset's own eye settings (net['eye']) fill in what is
+    not given. Returns the record P (A at a photodiode, W elsewhere) with S samples a symbol, levels, ER (dB), OMA,
+    IL, and at a photodiode ber, Q, Prx (dBm), sens12 (dBm, the power for 1e-12) and margin (dB)."""
+    e = net.get('eye') or {}
+    mod = mod or e.get('mod')
+    if not mod: raise ValueError('say which part the data drives: eye(net, mod="...")')
+    pp = pushpull if pushpull is not None else e.get('pp')
+    mods = [{'id': mod, 'sign': 1}] + ([{'id': pp, 'sign': -1}] if pp else [])
+    pins = [c.get('name') or c['id'] for c in net['comps'] if c['type'] == 'pin'] + [c['id'] for c in net['comps'] if c['type'] == 'pd']
+    src = src or ('in' if 'in' in pins else pins[0])
+    cfg = {'lam': float(lam if lam is not None else 1.55), 'from': src, 'to': to or e.get('to') or pins[-1], 'format': fmt,
+           'rate': float(rate or e.get('rate') or 25), 'swing': float(swing if swing is not None else e.get('swing', 2)), 'bw': float(bw or e.get('bw') or 30),
+           'edge': edge or e.get('edge') or 'pole', 'mods': mods, 'split': bool(split if split is not None else e.get('split', False)),
+           'Pin': 10 ** (float(Pin_dBm if Pin_dBm is not None else e.get('Pin', 0)) / 10) * 1e-3, 'lam0': float(lmin), 'lam1': float(lmax)}
+    return _np(json.loads(_js.eye(json.dumps(_plain(net)), json.dumps(cfg))))
+
+def laser(net, lmin=1.5, lmax=1.6):
+    """A laser circuit (one with a gain part): the lasing wavelength lam (µm), threshold current Ith (mA), its cavity
+    modes, the L-I curve LI, and for each output pin (dicts by pin) the power now Pnow (W), slope (W/A) and side-mode
+    suppression smsr (dB)."""
+    return _np(json.loads(_js.laser(json.dumps(_plain(net)), float(lmin), float(lmax))))
+
+pg.active, pg.photodiode, pg.circuit, pg.circuit_now, pg.part, pg.spectrum, pg.eye, pg.laser = active, photodiode, circuit, circuit_now, part, spectrum, eye, laser
 sys.modules['playground'] = pg
 `;
 

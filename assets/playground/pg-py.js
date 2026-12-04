@@ -4,6 +4,7 @@
 import { PLATFORMS, LIB, platformIndices, slab3 } from './pg-materials.js';
 import { runHeadless, plainResult } from './pg-headless.js';
 import { LABS, labPage, LAB_BASE } from './pg-labs.js';
+import { currentNet } from './pg-circtab.js';
 
 const $ = id => document.getElementById(id);
 const css = name => getComputedStyle(document.documentElement).getPropertyValue(name).trim();
@@ -43,6 +44,7 @@ async function answer(m) {
       out('FDTD run: ' + res.G.nx + ' × ' + res.G.ny + ' cells, ' + res.steps.toLocaleString('en') + ' steps on the ' + (res.engine === 'gpu' ? 'GPU' : 'CPU') + ' in ' + ((performance.now() - t0) / 1000).toFixed(1) + ' s' + (res.why === 'time' ? ' (stopped at the time limit)' : ''), 'sys');
       $('pg-py-run').textContent = 'Running…';
     } else if (m.kind === 'scene') result = ctx.makeScene(ctx.state);
+    else if (m.kind === 'circuit') result = currentNet();
     worker.postMessage({ type: 'reply', id: m.id, result });
   } catch (err) { worker.postMessage({ type: 'reply', id: m.id, error: String(err.message || err) }); }
 }
@@ -103,6 +105,40 @@ for w in widths:
 plt.plot(widths, n0, 'o-', label='TE0'); plt.plot(widths, n1, 's-', label='TE1')
 plt.axhline(1.444, color='gray', lw=0.8); plt.legend()
 plt.xlabel('width (µm)'); plt.ylabel('n_eff'); plt.title('220 nm SOI strips at 1550 nm')
+plt.show()
+` },
+  { name: 'Active devices: detector length against bandwidth', code: `import numpy as np, matplotlib.pyplot as plt
+import playground as pg
+
+# Chapter 21's germanium photodiode, as the Active devices tab solves it: the mode of the germanium-loaded guide gives
+# the share of its absorption in the germanium (Γ); Section 21.3 then gives responsivity and bandwidth for any length
+L = np.linspace(2, 60, 59)
+fig, (a, b) = plt.subplots(2, 1, sharex=True, figsize=(6, 5.5))
+for d in (0.3, 0.5, 0.8):                      # the intrinsic germanium's thickness, µm
+    r = pg.active('pd', w=4, d=d)              # one mode solve per thickness
+    nums = [pg.photodiode(r, float(l)) for l in L]
+    a.plot(L, [n['resp'] for n in nums], label=f'{d} µm i-Ge (Γ = {r["Gamma"]:.2f})')
+    b.plot(L, [n['f3'] / 1e9 for n in nums])
+    n15 = pg.photodiode(r, 15)
+    print(f"d = {d} µm: at 15 µm {n15['resp']:.3f} A/W, {n15['C'] * 1e15:.1f} fF, RC {n15['fRC'] / 1e9:.0f} GHz, transit {n15['ft'] / 1e9:.0f} GHz, together {n15['f3'] / 1e9:.1f} GHz")
+a.set_ylabel('responsivity (A/W)'); a.legend()
+b.set_ylabel('3 dB bandwidth (GHz)'); b.set_xlabel('germanium length (µm)')
+a.set_title('Ge photodiode, 4 µm wide, 70 Ω load')
+plt.show()
+` },
+  { name: 'Circuits: tune a Mach–Zehnder with its heater', code: `import numpy as np, matplotlib.pyplot as plt
+import playground as pg
+
+# the Circuits tab's Mach–Zehnder with a TiN heater on one arm (P_π from the Active devices tab)
+net = pg.circuit('tmzi')
+heater = pg.part(net, 'h')
+print(heater['data']['name'], '  P_π =', heater['data']['Ppi'], 'mW')
+for P in (0, 12.75, 25.5, 51):
+    heater['params']['drive'] = P              # mW
+    s = pg.spectrum(net, 1.53, 1.57, 801)
+    plt.plot(s['lam_nm'], 10 * np.log10(s['T']['out']), label=f'{P} mW')
+plt.ylim(-40, 0); plt.legend(title='heater power')
+plt.xlabel('wavelength (nm)'); plt.ylabel('power at out (dB)'); plt.title('a heater-tuned Mach–Zehnder: 2 P_π moves it one FSR')
 plt.show()
 ` },
   { name: 'Your own scene, written by hand', code: `import matplotlib.pyplot as plt

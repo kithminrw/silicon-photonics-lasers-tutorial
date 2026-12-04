@@ -91,6 +91,7 @@ export const CHECKS = [
   C('2D FDTD', 'Grating coupler: 1 dB bandwidth', 43.0, 1.0, 'nm', 1, 'Lab 6, MEEP converged (Table L6.1)', 'labs/lab-06/', async () => (await gcRun()).gc.bw_nm),
   C('2D FDTD', 'Grating coupler: directionality', 65.9, 1.0, '%', 1, 'Lab 6, MEEP converged (Table L6.1)', 'labs/lab-06/', async () => 100 * (await gcRun()).gc.directionality),
   C('2D FDTD', 'Grating coupler: overlap with the fibre', 83.5, 1.0, '%', 1, 'Lab 6, MEEP converged (Table L6.1)', 'labs/lab-06/', async () => 100 * (await gcRun()).gc.eta),
+  C('2D FDTD', 'Subwavelength grating, 0.2 µm period: power passing (1550 nm)', 100, 1, '%', 1, 'Section 13.7: below the Bragg period nothing is reflected', 'part-3/ch13/', async () => { const o = await fdtd('swg'); return 100 * at1550(o, o.T_total.out); }),
   C('2D FDTD', 'Side view, silicon and oxide following n(λ): 220 nm slab TE0 group index', 3.70, 0.03, '', 3, 'Lab 1, Checkpoint C', 'labs/lab-01/', async () => sideSlabNg()),
   C('Layout', 'Euler bend, 10 µm footprint, p = 0.5: length', 16.637, 0.001, 'µm', 3, 'Chapter 35', 'part-8/ch35/', async () => 10 * eulerUnit(0.5).length),
   C('Layout', 'Euler bend, 10 µm footprint, p = 0.5: tightest radius', 7.061, 0.001, 'µm', 3, 'Chapter 35', 'part-8/ch35/', async () => 10 * eulerUnit(0.5).rmin),

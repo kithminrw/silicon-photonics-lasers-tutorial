@@ -201,6 +201,8 @@ When a design has more than two or three free parameters, sweeping gives way to 
 - **Gradient-based methods** need the derivative of the figure of merit with respect to every parameter. The **adjoint method** gives all of them from just two simulations, one forward and one with sources placed at the monitors, whatever the number of parameters {% include cite.html keys="lalaukeraly2013" %}. That makes it possible to treat every pixel of a design region as a parameter.
 - **Inverse design** (topology optimisation) does exactly that, and finds compact, non-intuitive devices: a wavelength splitter of 2.8 × 2.8 µm was an early example {% include cite.html keys="piggott2015,molesky2018" %}. The constraints are what make it manufacturable: minimum feature sizes and gaps, binarised (fully etched or not) pixels, and the design rules of [Chapter 36]({% link chapters/36_verification.md %}).
 
+{% include try-playground.html q="inverse=bend" text="Shape a bend, a mode converter, a splitter or a grating coupler by the adjoint method in the Photonics Playground (Inverse design tab)" %}
+
 Two cautions apply to every optimiser. It optimises what you wrote, not what you meant: a nominal optimum is often the edge of a cliff, so optimise the yield or the worst case over process corners (**robust optimisation**); the centring of Worked Example 31.1 is the simplest case. And it exploits numerical artefacts, so verify every optimised design with a finer mesh and, ideally, a different solver. [Chapter 34]({% link chapters/34_simtools.md %}) shows adjoint optimisation in practice.
 
 ## <span class="secnum">31.7</span>Compact models and their validity

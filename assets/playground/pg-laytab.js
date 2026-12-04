@@ -4,6 +4,7 @@
 // nudge it by 50 nm; GDS writes the file a foundry would take.
 import { buildLayout, compactScale, LAYERS, gdsPolys, eulerUnit, checkGds, armVariation } from './pg-layout.js';
 import { writeGds, parseGds, flatten } from './pg-gds.js';
+import { addPinch } from './pg-touch.js';
 import { currentNet, setLayoutPos, setLayoutAll, circuitName } from './pg-circtab.js';
 
 const $ = id => document.getElementById(id);
@@ -312,8 +313,8 @@ let pendingHow = null;   // a drag rebuilds once a frame, with the latest way of
 function queue(how) { pendingHow = how; if (rafQ) return; rafQ = true; requestAnimationFrame(() => { rafQ = false; build(pendingHow); selPanel(); }); }
 function selPanel() {
   const box = $('pg-ly-sel'); box.textContent = '';
-  if (GDSF) { box.textContent = 'An opened file is shown and checked as drawn: scroll to zoom, drag to pan, draw X–X′ for a cross-section.'; return; }
-  const it = LAY && sel && LAY.items.find(q => q.id === sel); if (!it) { box.textContent = 'Choose a cell to move it, turn it (R), mirror it (M) or nudge it by 50 nm with the arrow keys.'; return; }
+  if (GDSF) { box.textContent = 'An opened file is shown and checked as drawn: scroll or pinch to zoom, drag to pan, draw X–X′ for a cross-section.'; return; }
+  const it = LAY && sel && LAY.items.find(q => q.id === sel); if (!it) { box.textContent = 'Choose a cell to drag it, turn it (R), mirror it (M) or nudge it by 50 nm with the arrow keys; scroll or pinch to zoom, drag the empty space to pan.'; return; }
   const lab = (t, el) => { const l = document.createElement('label'); l.className = 'pg-ed-f'; l.appendChild(document.createTextNode(t + ' ')); l.appendChild(el); box.appendChild(l); };
   const sp = document.createElement('span'); sp.className = 'pg-ed-note'; sp.textContent = it.label; box.appendChild(sp);
   ['x', 'y'].forEach(k => { const inp = document.createElement('input'); inp.type = 'number'; inp.step = '0.05'; inp.value = (+it.pl[k]).toFixed(3); inp.addEventListener('change', () => { const v = +inp.value; if (isFinite(v)) moveTo(it.id, k === 'x' ? v : it.pl.x, k === 'y' ? v : it.pl.y, $('pg-ly-follow').checked ? null : 'frozen', true); }); lab(k + ' (µm)', inp); });
@@ -321,9 +322,11 @@ function selPanel() {
   btn('turn ↺ 90°', () => turn(it.id, 90)); btn('turn ↻', () => turn(it.id, -90)); btn('mirror', () => turn(it.id, 0, true));
   btn('back to the schematic’s place', () => { setLayoutPos(it.id, null); build(); selPanel(); });
 }
+let pinch = null;   // two fingers on the picture zoom it (pg-touch.js); meanwhile a drag or a pan waits
 function pointer(ev) {
   const cv = $('pg-ly-cv'), r = cv.getBoundingClientRect(), px = ev.clientX - r.left, py = ev.clientY - r.top;
   if (!LAY || !VW) return;
+  if (pinch && pinch.active()) { drag = null; pan = null; return; }
   const wx = (px - VW.ox) / VW.s, wy = (VW.oy - py) / VW.s, grid = v => Math.round(v * 20) / 20;
   // drawing the cut: press, drag, let go (Shift keeps it horizontal or vertical)
   if (cutMode && ev.type === 'pointerdown') { cv.focus({ preventScroll: true }); cutDrag = true; cutAuto = false; cut = { a: [grid(wx), grid(wy)], b: [grid(wx), grid(wy)] }; cv.setPointerCapture(ev.pointerId); draw(); return; }
@@ -391,15 +394,19 @@ export function initLay(context) {
   ['pg-ly-w', 'pg-ly-rw', 'pg-ly-r', 'pg-ly-p', 'pg-ly-gap', 'pg-ly-rwid', 'pg-ly-rsp', 'pg-ly-rb'].forEach(id => $(id).addEventListener('change', () => build()));
   ['pg-ly-vsd', 'pg-ly-vsl', 'pg-ly-vl', 'pg-ly-vss', 'pg-ly-vls'].forEach(id => $(id).addEventListener('change', variation));
   const cv = $('pg-ly-cv');
+  // scale by f, the point under (ax, ay) moving to (bx, by) (client pixels): the wheel, or a pinch (its listeners go
+  // first, so that a second finger stops a drag before the drag sees it)
+  const zoomAt = (f, ax, ay, bx = ax, by = ay) => {
+    if (!VW) return;
+    const r = cv.getBoundingClientRect(), px = ax - r.left, py = ay - r.top;
+    VW.ox = bx - r.left - (px - VW.ox) * f; VW.oy = by - r.top - (py - VW.oy) * f; VW.s *= f; draw();
+  };
+  pinch = addPinch(cv, zoomAt);
   ['pointerdown', 'pointermove', 'pointerup', 'pointercancel'].forEach(t => cv.addEventListener(t, pointer));
   cv.addEventListener('pointerleave', () => { hover = null; draw(); });
   cv.addEventListener('keydown', key);
   cv.addEventListener('dblclick', () => { mark = null; fitView(); draw(); });
-  cv.addEventListener('wheel', ev => {
-    if (!VW) return; ev.preventDefault();
-    const r = cv.getBoundingClientRect(), px = ev.clientX - r.left, py = ev.clientY - r.top, f = Math.exp(-ev.deltaY * (ev.deltaMode ? 0.05 : 0.0015));
-    VW.ox = px - (px - VW.ox) * f; VW.oy = py - (py - VW.oy) * f; VW.s *= f; draw();
-  }, { passive: false });
+  cv.addEventListener('wheel', ev => { if (!VW) return; ev.preventDefault(); zoomAt(Math.exp(-ev.deltaY * (ev.deltaMode ? 0.05 : 0.0015)), ev.clientX, ev.clientY); }, { passive: false });
   new ResizeObserver(() => { if (!$('pg-p-lay').hidden) draw(); }).observe($('pg-ly-wrap'));
   // the side column: all layers back on, the cut tool, the cross-section's read-out and picture
   $('pg-ly-all').addEventListener('click', () => { hidden.clear(); legend(); draw(); });

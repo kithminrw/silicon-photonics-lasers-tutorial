@@ -182,6 +182,8 @@ A Bragg grating reflects into the same waveguide, so the reflected light must be
 
 When the period is much shorter than the Bragg period, $$\Lambda \ll \lambda/(2n_\mathrm{eff})$$, nothing is reflected at all: the segmented waveguide behaves as a homogeneous **subwavelength-grating (SWG) metamaterial** whose index is set by the fill factor ([Chapter 6]({% link chapters/06_soi.md %})).
 
+{% include try-playground.html q="device=swg" text="Run a subwavelength-grating waveguide in the Photonics Playground and lengthen its period into the Bragg regime (2D FDTD tab)" %}
+
 ## <span class="secnum">13.8</span>Photonic crystals
 
 Periodicity in two or three dimensions extends these ideas. A silicon slab perforated with a lattice of holes ([Figure 13.8](#fig-13-8)) has a **photonic band gap** for in-plane light; removing a row of holes makes a waveguide whose modes can be slowed to group indices of tens or more (slow light), and removing a few holes makes a cavity with Q in the millions and a mode volume of about a cubic wavelength. Photonic-crystal cavities and waveguides are research favourites for sensing, nonlinear optics and ultra-small lasers, but their sensitivity to fabrication keeps them out of most foundry PDKs.
@@ -190,6 +192,8 @@ Periodicity in two or three dimensions extends these ideas. A silicon slab perfo
   <img src="{{ '/assets/figs/ch13_phc.svg' | relative_url }}" style="width:600px" alt="Top views to scale of a silicon slab with a triangular lattice of air holes, 400 nm apart: on the left one row of holes is missing, forming a line-defect waveguide along which light is guided; on the right only three holes are missing, forming a small cavity">
   <figcaption><span class="capnum">Figure 13.8.</span> <strong>Photonic-crystal waveguide and cavity.</strong> Top views to scale of a silicon slab with a triangular lattice of air holes (illustrative: lattice constant 400 nm, hole radius 120 nm). (a) A missing row of holes is a line-defect waveguide (W1): light in the band gap cannot leave it sideways. (b) Three missing holes make an L3 cavity, with a mode volume of about a cubic wavelength. Drawn by <code>figsrc/ch13_figs.py</code>.</figcaption>
 </figure>
+
+{% include try-playground.html q="device=phc" text="Trap light in a photonic-crystal nanobeam cavity in the Photonics Playground: a peak of Q ≈ 670 inside a 300 nm stop band (2D FDTD tab)" %}
 
 ## In 3D
 

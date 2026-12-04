@@ -26,7 +26,7 @@ function stack3() {
   return { pf, lc, st: { nCore: r.nCore, nBox: r.nBox, nClad: r.nClad, t: pf.t, slab: pf.slab, below: pad, above: pad } };
 }
 // what decides the device's geometry, for the "changed since this run" note and the 2D comparison
-function geoKey(sc) { return JSON.stringify([sc.size, sc.structures.map(x => { const o = Object.assign({}, x); delete o.n; delete o.material; return o; }), sc.source, sc.ports]); }
+function geoKey(sc) { return JSON.stringify([sc.size, sc.structures.map(x => { const o = Object.assign({}, x, { hole: x.n === sc.background }); delete o.n; delete o.material; return o; }), sc.source, sc.ports]); }
 function keyOf() { const s = ctx.state; return geoKey(ctx.makeScene(s)) + JSON.stringify([stackOf(s.stack), s.s3, s.sim.lmin, s.sim.lmax]); }
 
 function estimate() {
@@ -192,7 +192,7 @@ function viewModel() {
   let sc, st;
   if (live) { sc = R.sc; st = R.st; } else { try { sc = ctx.makeScene(ctx.state); } catch (e) { return null; } st = stack3().st; }
   const src = sc.source ? { normal: sc.source.normal === 'y' ? 'y' : 'x', center: sc.source.center, span: +sc.source.span || 2, dir: sc.source.dir === '-' ? '-' : '+' } : null;
-  return { live, m: { size: sc.size.slice(0, 2), structures: sc.structures.filter(x => x.layer !== 'slab'), t: st.t, slab: st.slab, below: st.below, above: st.above, win: 0.6, src,
+  return { live, m: { size: sc.size.slice(0, 2), structures: sc.structures.filter(x => x.layer !== 'slab').map(x => x.n === sc.background ? Object.assign({}, x, { hole: true }) : x), t: st.t, slab: st.slab, below: st.below, above: st.above, win: 0.6, src,
     ports: (sc.ports || []).map((p, k) => ({ name: p.name || 'port ' + (k + 1), normal: p.normal === 'y' ? 'y' : 'x', center: p.center, span: +p.span || 2, dir: p.dir })) } };
 }
 function updateView() {

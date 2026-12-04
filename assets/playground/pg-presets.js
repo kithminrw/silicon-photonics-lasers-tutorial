@@ -185,6 +185,58 @@ export const PRESETS = [
       return { size: [Lx, Ly], background: nb, structures: st, source: srcAt(0.5, yc, p.w + 1.6),
         ports: [port('in', 1.0, yc, 'x', '-', p.w + 1.6), port('out', Lx - 1, yc, 'x', '+', Math.min(Ly - 0.4, p.w2 + 1.8), 3)] };
     }
+  },
+  {
+    // Section 6.1's slot waveguide (Figure 6.2's two 250 nm rails and 100 nm gap): two rails with a narrow gap, reached from a strip by a converter that opens the slot
+    // as a wedge while the outside widens. The 2D picture's E is in plane, across the slot, so |E| shows the jump.
+    id: 'slot', name: 'Slot waveguide',
+    blurb: 'Two silicon rails with a narrow gap between them. The light’s electric field crosses the gap’s walls, and since the normal D = εE is continuous the field just inside the gap is (n_core / n_gap)² times stronger than just inside the rails: 3.9 times in this 2D model (3.4 on its 23 nm cells, which blur the wall), 5.8 in a real chip of silicon and oxide. Show “|E| at λ₀” after a run to see the light gathered in the gap, which is why slots make sensors and nonlinear devices (Chapter 6). A wedge-shaped converter takes the strip’s mode into the slot and back: 3 µm long, it passes 99.9 % of the light; shorten it to 1 µm (98.7 %) or 0.2 µm (92 %) to watch it lose some.',
+    sim: { N: 24 },
+    params: [{ k: 's', label: 'slot width', min: 0.05, max: 0.3, step: 0.005, value: 0.1, unit: 'µm' }, { k: 'wr', label: 'rail width', min: 0.15, max: 0.4, step: 0.005, value: 0.25, unit: 'µm' },
+      { k: 'Ls', label: 'slot length', min: 1, max: 30, step: 0.5, value: 5, unit: 'µm' }, { k: 'Lt', label: 'converter length', min: 0.2, max: 10, step: 0.1, value: 3, unit: 'µm' }, { k: 'w', label: 'strip width', min: 0.3, max: 0.8, step: 0.01, value: 0.5, unit: 'µm' }],
+    build(p, nc, nb) {
+      const x1 = 2, x2 = r2(x1 + p.Lt), x3 = r2(x2 + p.Ls), x4 = r2(x3 + p.Lt), Lx = r2(x4 + 2), W = r2(2 * p.wr + p.s), Ly = r2(Math.max(W, p.w) + 2.6), yc = Ly / 2, hw = p.w / 2, hW = W / 2, hs = p.s / 2;
+      const st = [wgx(-1, x1, yc, p.w, nc), { type: 'polygon', n: nc, points: [[x1, yc - hw], [x2, yc - hW], [x2, yc + hW], [x1, yc + hw]] }, box(x2, x3, yc - hW, yc + hW, nc),
+        { type: 'polygon', n: nc, points: [[x3, yc - hW], [x4, yc - hw], [x4, yc + hw], [x3, yc + hW]] }, wgx(x4, Lx + 1, yc, p.w, nc),
+        { type: 'polygon', n: nb, points: [[x1, yc], [x2, yc - hs], [x3, yc - hs], [x4, yc], [x3, yc + hs], [x2, yc + hs]] }];   // the slot, pointed at both ends
+      return { size: [Lx, Ly], background: nb, structures: st, source: srcAt(0.5, yc, p.w + 1.6), ports: [port('in', 1.0, yc, 'x', '-', p.w + 1.6), port('out', Lx - 1, yc, 'x', '+', p.w + 1.6)] };
+    }
+  },
+  {
+    // Sections 6.1 and 13.7's subwavelength grating: silicon segments much shorter than the light's period inside them act as one
+    // uniform medium of intermediate index; a strip reaches it through a bridge that narrows to a point.
+    id: 'swg', name: 'Subwavelength-grating waveguide',
+    blurb: 'A guide cut into short silicon segments. With a period well below the Bragg period λ / (2 n_eff), the light cannot resolve the segments and sees one uniform material of intermediate index: it passes without reflection, with a weaker, wider mode than a strip (Chapter 13, Section 13.7). A bridge that narrows to a point takes the strip’s mode in and out. At the default 0.2 µm period 99.9 % of the light passes. Lengthen the period and the Bragg stop band arrives: at 0.37 µm its red edge reaches 1550 nm, at 0.4 µm the grating reflects the whole band (over 92 %), and at 0.45 µm, past the Bragg regime, the light leaves the guide instead, as in a grating coupler. The duty cycle tunes the index.',
+    sim: { N: 24, points: 201 },
+    params: [{ k: 'per', label: 'period Λ', min: 0.12, max: 0.5, step: 0.005, value: 0.2, unit: 'µm' }, { k: 'dc', label: 'duty cycle', min: 0.3, max: 0.8, step: 0.01, value: 0.5, unit: '' },
+      { k: 'L', label: 'SWG length', min: 1, max: 30, step: 0.5, value: 6, unit: 'µm' }, { k: 'Lt', label: 'bridge taper length', min: 0.5, max: 10, step: 0.1, value: 4, unit: 'µm' }, { k: 'w', label: 'width', min: 0.35, max: 1, step: 0.01, value: 0.5, unit: 'µm' }],
+    build(p, nc, nb) {
+      const x1 = 2, x2 = r2(x1 + p.Lt), x3 = r2(x2 + p.L), x4 = r2(x3 + p.Lt), Lx = r2(x4 + 2), Ly = r2(p.w + 2.6), yc = Ly / 2, hw = p.w / 2;
+      const st = [wgx(-1, x1, yc, p.w, nc), { type: 'polygon', n: nc, points: [[x1, yc - hw], [x2, yc], [x1, yc + hw]] }, { type: 'polygon', n: nc, points: [[x3, yc], [x4, yc - hw], [x4, yc + hw]] }, wgx(x4, Lx + 1, yc, p.w, nc)];
+      for (let k = 0; x1 + k * p.per < x4 - 1e-9; k++) { const a = r2(x1 + k * p.per); st.push(box(a, Math.min(x4, r2(a + p.dc * p.per)), yc - hw, yc + hw, nc)); }
+      return { size: [Lx, Ly], background: nb, structures: st, source: srcAt(0.5, yc, p.w + 1.6), ports: [port('in', 1.0, yc, 'x', '-', p.w + 1.6), port('out', Lx - 1, yc, 'x', '+', p.w + 1.6)] };
+    }
+  },
+  {
+    // Section 13.8's photonic-crystal cavity in its 1D form, a nanobeam: a row of holes in a strip is a Bragg mirror, and
+    // squeezing the spacing of the middle holes pulls one mode from the band edge into the gap, held between two mirrors
+    id: 'phc', name: 'Photonic-crystal cavity (nanobeam)',
+    blurb: 'A row of holes in a strip makes a Bragg mirror with a stop band; squeezing the spacing of the middle holes, gently from the mirrors inwards, pulls one mode into the stop band and traps it between the two mirrors. The spectrum shows the stop band as a deep trough, some 300 nm wide, and the cavity as a narrow peak inside it: with these settings 96 % of the light passes at 1550.7 nm, with a width of 2.3 nm, a Q of about 670; more mirror holes on each side make the peak narrower (a higher Q) and take the run longer to ring down (Chapter 13, Section 13.8). Show “|E| at λ₀” after a run to see the trapped mode when the peak sits at the centre wavelength.',
+    sim: { maxPs: 10, points: 401, N: 20 },
+    params: [{ k: 'a', label: 'hole spacing a', min: 0.25, max: 0.45, step: 0.001, value: 0.34, unit: 'µm' }, { k: 'r', label: 'hole radius', min: 0.05, max: 0.16, step: 0.005, value: 0.1, unit: 'µm' },
+      { k: 'Nm', label: 'mirror holes per side', min: 1, max: 20, step: 1, value: 6, unit: '' }, { k: 'Nt', label: 'taper holes per side', min: 0, max: 10, step: 1, value: 5, unit: '' },
+      { k: 'ac', label: 'middle spacing / a', min: 0.6, max: 1, step: 0.01, value: 0.84, unit: '' }, { k: 'w', label: 'width', min: 0.35, max: 0.9, step: 0.01, value: 0.5, unit: 'µm' }],
+    build(p, nc, nb) {
+      const Nt = Math.round(p.Nt), Nm = Math.round(p.Nm), gaps = [];
+      for (let k = 0; k < Nt; k++) gaps.push(p.a * (p.ac + (1 - p.ac) * (k / Nt) * (k / Nt)));   // the spacing grows from the middle out
+      for (let k = 0; k < Nm; k++) gaps.push(p.a);
+      const half = []; let x = gaps.length ? gaps[0] / 2 : 0;
+      for (let k = 0; k < gaps.length; k++) { half.push(x); if (k + 1 < gaps.length) x += gaps[k + 1]; }
+      const ext = (half.length ? half[half.length - 1] : 0) + p.r, xc = r2(2.5 + ext), Lx = r2(2 * xc), Ly = r2(p.w + 2.6), yc = Ly / 2;
+      const st = [wgx(-1, Lx + 1, yc, p.w, nc)];
+      half.forEach(u => { [xc - u, xc + u].forEach(cx => st.push({ type: 'disk', center: [r2(cx), yc], radius: p.r, n: nb })); });
+      return { size: [Lx, Ly], background: nb, structures: st, source: srcAt(0.5, yc, p.w + 1.6), ports: [port('in', 1.0, yc, 'x', '-', p.w + 1.6), port('out', Lx - 1, yc, 'x', '+', p.w + 1.6)] };
+    }
   }
 ];
 

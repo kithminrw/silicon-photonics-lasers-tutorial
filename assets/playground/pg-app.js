@@ -18,6 +18,7 @@ import { initAct, redrawAct } from './pg-acttab.js';
 import { initLay, redrawLay } from './pg-laytab.js';
 import { analyse as gcAnalyse } from './pg-gc.js';
 import { startTour, maybeTour } from './pg-tour.js';
+import { addPinch } from './pg-touch.js';
 
 const $ = id => document.getElementById(id);
 const RM = !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
@@ -66,6 +67,20 @@ function fieldNames(G) {
   const f = G.te ? 'E' : 'H';
   document.querySelector('[data-view="hz"]').innerHTML = f + '<sub>z</sub> now';
   document.querySelector('[data-view="dft"]').innerHTML = '|' + f + '<sub>z</sub>| at λ<sub>0</sub>';
+  document.querySelector('[data-view="e"]').hidden = !!G.te;   // a side view's E is E_z itself
+  if (G.te && state.view === 'e') { state.view = 'dft'; document.querySelectorAll('[data-view]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.view === 'dft'))); }
+}
+// |E| at λ0 from the DFT of H_z (plan views): E_x = ∂H_z/∂y / (jωε), E_y = −∂H_z/∂x / (jωε) on the Yee grid, each
+// averaged from its two edges to the cell; cex, cey are dt/ε there (outside the PML), and the common 1/ω drops out
+function eMagnitude(G, re, im) {
+  const W = G.W, NN = re.length, A = new Float32Array(NN), cx = G.cex, cy = G.cey, k = 1 / G.dt;
+  for (let j = 1; j < G.ny - 1; j++) for (let i = 1; i < G.nx - 1; i++) {
+    const p = j * W + i, a = cx[p] * k, b = cx[p + W] * k, c = cy[p] * k, e = cy[p + 1] * k;
+    const xr = 0.5 * (a * (re[p] - re[p - W]) + b * (re[p + W] - re[p])), xi = 0.5 * (a * (im[p] - im[p - W]) + b * (im[p + W] - im[p]));
+    const yr = 0.5 * (c * (re[p] - re[p - 1]) + e * (re[p + 1] - re[p])), yi = 0.5 * (c * (im[p] - im[p - 1]) + e * (im[p + 1] - im[p]));
+    A[p] = Math.sqrt(xr * xr + xi * xi + yr * yr + yi * yi);
+  }
+  return A;
 }
 
 function groupIndex(G) {   // n_g of the source mode from beta(omega) on this grid
@@ -98,7 +113,7 @@ async function tick() {
   const T = stepTable(G, s.n, k);
   const t0 = performance.now();
   try {
-    const r = await s.E.run(T.tab, k, T.steps.length, { hz: true, dft: state.view === 'dft' });
+    const r = await s.E.run(T.tab, k, T.steps.length, { hz: true, dft: state.view === 'dft' || state.view === 'e' });
     if (s !== S) return;
     s.A.add(r.rec, T.steps);
   } catch (e) {
@@ -170,7 +185,7 @@ function fitCanvas(cv) {
 
 let VIEW = null;   // where the grid sits on the canvas, for the hover read-out
 // the 2D FDTD view's zoom: a scale over the fitted picture, and the point of the grid at the centre (fractions from
-// the left and the top). Scroll to zoom about the pointer, drag to pan, double-click (or Fit) to go back.
+// the left and the top). Scroll or pinch to zoom about the pointer, drag to pan, double-click (or Fit) to go back.
 const ZOOM = { s: 1, cx: 0.5, cy: 0.5 };
 function setZoom(s, cx, cy) {
   ZOOM.s = Math.max(1, Math.min(40, s)); ZOOM.cx = ZOOM.s === 1 ? 0.5 : Math.max(0, Math.min(1, cx)); ZOOM.cy = ZOOM.s === 1 ? 0.5 : Math.max(0, Math.min(1, cy));
@@ -178,14 +193,16 @@ function setZoom(s, cx, cy) {
 }
 function wireZoom() {
   const cv = $('pg-field'), wrap = $('pg-wrap'); let pan = null;
-  wrap.addEventListener('wheel', ev => {
-    if (!VIEW) return; ev.preventDefault();
-    const r = cv.getBoundingClientRect(), px = ev.clientX - r.left, py = ev.clientY - r.top, f = Math.exp(-ev.deltaY * (ev.deltaMode ? 0.05 : 0.0015));
-    const fx = (px - VIEW.x0) / VIEW.bw, fy = (py - VIEW.y0) / VIEW.bh, s2 = Math.max(1, Math.min(40, ZOOM.s * f)), k = s2 / ZOOM.s;
-    setZoom(s2, (r.width / 2 - px) / (VIEW.bw * k) + fx, (r.height / 2 - 3 - py) / (VIEW.bh * k) + fy);
-  }, { passive: false });
-  cv.addEventListener('pointerdown', ev => { if (ev.button !== 0 || ZOOM.s === 1) return; pan = { x: ev.clientX, y: ev.clientY, cx: ZOOM.cx, cy: ZOOM.cy }; cv.setPointerCapture(ev.pointerId); cv.classList.add('pg-panning'); });
-  cv.addEventListener('pointermove', ev => { if (!pan || !VIEW) return; setZoom(ZOOM.s, pan.cx - (ev.clientX - pan.x) / VIEW.bw, pan.cy - (ev.clientY - pan.y) / VIEW.bh); });
+  // scale by f, the grid point under (ax, ay) moving to (bx, by) (client pixels)
+  const zoomAt = (f, ax, ay, bx = ax, by = ay) => {
+    if (!VIEW) return;
+    const r = cv.getBoundingClientRect(), fx = (ax - r.left - VIEW.x0) / VIEW.bw, fy = (ay - r.top - VIEW.y0) / VIEW.bh, s2 = Math.max(1, Math.min(40, ZOOM.s * f)), k = s2 / ZOOM.s;
+    setZoom(s2, (r.width / 2 - (bx - r.left)) / (VIEW.bw * k) + fx, (r.height / 2 - 3 - (by - r.top)) / (VIEW.bh * k) + fy);
+  };
+  wrap.addEventListener('wheel', ev => { if (!VIEW) return; ev.preventDefault(); zoomAt(Math.exp(-ev.deltaY * (ev.deltaMode ? 0.05 : 0.0015)), ev.clientX, ev.clientY); }, { passive: false });
+  const pinch = addPinch(cv, zoomAt);
+  cv.addEventListener('pointerdown', ev => { if (ev.button !== 0 || ZOOM.s === 1 || pinch.active()) { pan = null; return; } pan = { x: ev.clientX, y: ev.clientY, cx: ZOOM.cx, cy: ZOOM.cy }; cv.setPointerCapture(ev.pointerId); cv.classList.add('pg-panning'); });
+  cv.addEventListener('pointermove', ev => { if (!pan || !VIEW || pinch.active()) return; setZoom(ZOOM.s, pan.cx - (ev.clientX - pan.x) / VIEW.bw, pan.cy - (ev.clientY - pan.y) / VIEW.bh); });
   const end = () => { pan = null; cv.classList.remove('pg-panning'); };
   cv.addEventListener('pointerup', end); cv.addEventListener('pointercancel', end);
   cv.addEventListener('dblclick', () => setZoom(1, 0.5, 0.5));
@@ -210,11 +227,12 @@ function draw() {
   g.imageSmoothingEnabled = sc < 1;
   const F = S.E.fields(), u32 = IMG.u32;
   if (state.view === 'eps') g.drawImage(IMG.map, x0, y0, bw, bh);
-  else if (state.view === 'dft') {
-    const re = F.re, im = F.im; let mx = 0;
-    for (let j = P; j < ny - P; j++) for (let i = P; i < nx - P; i++) { const p = j * W + i, m = re[p] * re[p] + im[p] * im[p]; if (m > mx) mx = m; }
-    const k = mx > 0 ? 255 / Math.sqrt(mx) : 0;
-    for (let j = 0; j < ny; j++) { const rw = (ny - 1 - j) * nx, rs = j * W; for (let i = 0; i < nx; i++) { const p = rs + i; let v = Math.sqrt(re[p] * re[p] + im[p] * im[p]) * k; v = v > 255 ? 255 : v; u32[rw + i] = LUT_MAG[v | 0]; } }
+  else if (state.view === 'dft' || state.view === 'e') {
+    const re = F.re, im = F.im, A = state.view === 'e' && !G.te ? eMagnitude(G, re, im) : null; let mx = 0;
+    const mag = A ? p => A[p] : p => Math.sqrt(re[p] * re[p] + im[p] * im[p]);
+    for (let j = P; j < ny - P; j++) for (let i = P; i < nx - P; i++) { const m = mag(j * W + i); if (m > mx) mx = m; }
+    const k = mx > 0 ? 255 / mx : 0;
+    for (let j = 0; j < ny; j++) { const rw = (ny - 1 - j) * nx, rs = j * W; for (let i = 0; i < nx; i++) { let v = mag(rs + i) * k; v = v > 255 ? 255 : v; u32[rw + i] = LUT_MAG[v | 0]; } }
     IMG.fctx.putImageData(IMG.fimg, 0, 0); g.drawImage(IMG.fld, x0, y0, bw, bh); g.drawImage(IMG.edge, x0, y0, bw, bh);
   } else {
     g.drawImage(IMG.fill, x0, y0, bw, bh);
@@ -255,10 +273,10 @@ function draw() {
   g.strokeStyle = '#dce6f5'; g.lineWidth = 2; g.beginPath(); g.moveTo(sx, sy - 4); g.lineTo(sx + px, sy - 4); g.stroke(); g.lineWidth = 1;
   label(um + ' µm', sx + px, sy + 8, '#dce6f5', 'right');
   if (state.view === 'hz') label((G.te ? 'E_z' : 'H_z') + ': red +, blue −', x0, y0 + bh + 18, 'rgba(200, 214, 235, 0.85)');
-  else if (state.view === 'dft') label('|H_z| at ' + (1000 * G.lc).toFixed(0) + ' nm (DFT of the run)', x0, y0 + bh + 18, 'rgba(200, 214, 235, 0.85)');
+  else if (state.view === 'dft' || state.view === 'e') label((state.view === 'e' && !G.te ? '|E|' : G.te ? '|E_z|' : '|H_z|') + ' at ' + (1000 * G.lc).toFixed(0) + ' nm (DFT of the run)', x0, y0 + bh + 18, 'rgba(200, 214, 235, 0.85)');
   else label('index: ' + Math.sqrt(IMG.emin).toFixed(3) + ' (dark) to ' + Math.sqrt(IMG.emax).toFixed(3) + ' (light)', x0, y0 + bh + 18, 'rgba(200, 214, 235, 0.85)');
   const tfs = S.n * G.dt * G.d / C_UM_FS;
-  cv.setAttribute('aria-label', (state.custom ? 'Custom scene' : presetById(state.preset).name) + ': ' + (state.view === 'eps' ? 'refractive index map' : state.view === 'dft' ? 'field magnitude at the centre wavelength' : (S.G.te ? 'the electric field E_z' : 'the magnetic field H_z')) + ' after ' + Math.round(tfs) + ' fs. Results are listed beside the picture.');
+  cv.setAttribute('aria-label', (state.custom ? 'Custom scene' : presetById(state.preset).name) + ': ' + (state.view === 'eps' ? 'refractive index map' : state.view === 'dft' ? 'field magnitude at the centre wavelength' : state.view === 'e' ? 'electric field magnitude at the centre wavelength' : (S.G.te ? 'the electric field E_z' : 'the magnetic field H_z')) + ' after ' + Math.round(tfs) + ' fs. Results are listed beside the picture.');
   editorDraw();
 }
 function drawEmpty() { const cv = $('pg-field'); const { g, w, h } = fitCanvas(cv); g.clearRect(0, 0, w, h); IMG = null; }
@@ -810,7 +828,7 @@ function applyState(o) {
     if (o.stack && PLATFORMS.some(p => p.id === o.stack.id)) state.stack = { id: o.stack.id, t: +o.stack.t || 0, slab: +o.stack.slab || 0, disp: o.stack.disp !== false };
     if (o.sim) Object.keys(DEFAULT_SIM).forEach(k => { if (o.sim[k] !== undefined) state.sim[k] = typeof DEFAULT_SIM[k] === 'number' ? +o.sim[k] : o.sim[k]; });
     if (o.s3) { if (+o.s3.d >= 0.02 && +o.s3.d <= 0.1) state.s3.d = +o.s3.d; if (+o.s3.pad >= 0.3 && +o.s3.pad <= 3) state.s3.pad = +o.s3.pad; }
-    if (['hz', 'dft', 'eps'].includes(o.view)) state.view = o.view;
+    if (['hz', 'dft', 'e', 'eps'].includes(o.view)) state.view = o.view;
     if (o.speed === 'slow') state.speed = 'slow';
     if (o.auto === false) state.auto = false;
     if (o.custom && Array.isArray(o.custom.structures)) state.custom = o.custom;
@@ -858,8 +876,9 @@ function readQuery() {
 }
 function applyQuery() {   // the tabs' own links, once every tab has started
   const pick = (selId, v) => { const s = $(selId); if (!s || ![...s.options].some(o => o.value === v)) return false; s.value = v; s.dispatchEvent(new Event('change', { bubbles: true })); return true; };
-  const c = QUERY.get('circuit'), l = QUERY.get('layout'), a = QUERY.get('active');
+  const c = QUERY.get('circuit'), l = QUERY.get('layout'), a = QUERY.get('active'), v = QUERY.get('inverse');
   if (c && pick('pg-ci-preset', c)) selectTab('circ');
+  if (v && pick('pg-inv-tpl', v)) selectTab('inv');
   if (l && pick('pg-ci-preset', l)) selectTab('lay');
   if (a && pick('pg-ac-eff', a)) selectTab('act');
   if ([...QUERY.keys()].length) history.replaceState(null, '', location.pathname + location.hash);
@@ -895,7 +914,7 @@ async function init() {
     commit: geo => { state.custom = geo; $('pg-preset').value = 'custom'; buildParams(); syncMaterials(); syncSim(); changed(); } });
   // the inverse design tab hands its result over as a custom scene, to be run here
   ctx.useScene = (geo, band) => {
-    state.custom = geo; state.mat = '2d'; if (band) { state.sim.lmin = band.lmin; state.sim.lmax = band.lmax; }
+    state.custom = geo; state.mat = '2d'; if (band) { state.sim.lmin = band.lmin; state.sim.lmax = band.lmax; if (band.N) { state.sim.N = band.N; state.sim.points = 101; } }
     $('pg-preset').value = 'custom'; buildParams(); syncMaterials(); syncSim(); selectTab('fdtd', true);
     clearTimeout(pending); fillJson(); refresh3D(); rebuild(true); updateHash();
   };
@@ -915,7 +934,7 @@ async function init() {
   if (labL && !labL.file) { selectTab(labL.tab); toast('Lab ' + labL.n + ' needs ' + labL.local + ', so it runs on your computer; the ' + labL.tabName + ' tab is the nearest thing here.'); }
   else if (labQ) { selectTab('py'); openLab(labQ); }
   applyQuery();
-  seg('view', () => state.view, v => { state.view = v; updateHash(); if (S && v === 'dft' && !running && S.n) refreshFields(); else draw(); });
+  seg('view', () => state.view, v => { state.view = v; updateHash(); if (S && (v === 'dft' || v === 'e') && !running && S.n) refreshFields(); else draw(); });
   seg('spec', () => state.spec, v => { state.spec = v; TIPX = -1; drawSpec(); fillTable(); });
   seg('db', () => state.db ? '1' : '0', v => { state.db = v === '1'; drawSpec(); });
   $('pg-run').addEventListener('click', () => { if (running) { pause(); return; } pausedByTab = false; if (currentTab() !== 'fdtd') selectTab('fdtd'); start(); });

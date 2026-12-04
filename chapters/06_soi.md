@@ -38,6 +38,8 @@ Four cross-sections cover most silicon photonics (drawn to scale in [Figure 6.2]
 - **Slot**: two silicon rails with a narrow gap. For the mode polarised across the gap, the normal component of $$\mathbf{D}$$ is continuous, so $$\mathbf{E}$$ jumps by $$n_\mathrm{Si}^2/n_\mathrm{gap}^2$$ and concentrates in the low-index slot ([Figure 6.4d](#fig-6-4)): useful for sensing and for nonlinear or electro-optic claddings.
 - **Subwavelength grating (SWG)**: silicon segments with a period well below the Bragg period, which act as an artificial material whose index is set by the fill factor. Used for mode shaping, broadband couplers and sensors.
 
+{% include try-playground.html q="device=slot" text="Run a slot waveguide in the Photonics Playground and see its electric field gather in the gap (2D FDTD tab)" %}
+
 ## <span class="secnum">6.2</span>The effective-index method
 
 A rectangular waveguide has no closed-form modes, but it can be approximated by two slab problems ([Chapter 5]({% link chapters/05_slab.md %})):

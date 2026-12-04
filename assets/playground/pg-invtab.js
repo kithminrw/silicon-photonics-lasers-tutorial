@@ -4,6 +4,7 @@
 // field as it goes; the result can go to the FDTD tab (as polygons, to check it and run it in 3D) or out as GDS.
 import { optimize, densityPolygons, layoutPolygons } from './pg-inverse.js';
 import { buildGrid } from './pg-core.js';
+import { presetById, defaultParams } from './pg-presets.js';
 import { lineChart, LUT_MAG } from './pg-chart.js';
 import { writeGds } from './pg-gds.js';
 
@@ -40,13 +41,32 @@ const TEMPLATES = [
       ports: [port('in', 1.0, 2.5, 'x', '-', 1.6), port('o1310', 6.0, 3.3, 'x', '+', 1.4), port('o1550', 6.0, 1.7, 'x', '+', 1.4)] },
     box: [1.5, 1.0, 5, 4], goals: [{ port: 'o1310', mode: 0, lam: 1.31, weight: 1 }, { port: 'o1550', mode: 0, lam: 1.55, weight: 1 }], symmetry: 'none', band: [1.25, 1.65],
     about: 'Send 1310 nm to the upper guide and 1550 nm to the lower one: the two bands of a datacom transceiver. (The 2D model keeps the indices constant across the band.)' }) },
+  { id: 'gc', name: 'Grating coupler: the teeth for a fibre (side view)', build: gcTemplate },
   { id: 'current', name: 'The device in the 2D FDTD tab', build: null }
 ];
+// the 2D FDTD tab's grating coupler (Lab 6's: 220 nm silicon, 70 nm etch, 2 µm of buried oxide, a fibre at 8°) with its
+// etch layer opened over the 30 periods: the optimizer decides, column by column, where the silicon stays. The fibre's
+// beam comes down where the uniform grating couples best, and the goal is the power it puts into the waveguide's mode,
+// which by reciprocity is the chip-to-fibre efficiency the FDTD tab reports. The uniform grating is the first guess.
+function gcTemplate() {
+  const pr = presetById('gc'), p = defaultParams(pr), sc = pr.build(p, null, 1.444), g = sc.gc, nSi = 3.476, nOx = 1.444;
+  const film = sc.structures[2], ys = r3(film.center[1] - film.size[1] / 2), yt = r3(film.center[1] + film.size[1] / 2), y1 = r3(yt - p.etch), Lx = sc.size[0];
+  const rect = (x0, x1, y0, y1b) => box(x0, x1, r3((y0 + y1b) / 2), r3(y1b - y0), nSi), up = sc.ports.find(o => o.name === 'up');
+  const structures = [sc.structures[0], sc.structures[1], rect(-1, g.xg, ys, yt), rect(g.xg, r3(g.xg + g.L), ys, y1), rect(r3(g.xg + g.L), Lx + 1, ys, yt)];
+  const xf = r3(g.xg + 4.26), x0 = r3(up.center[0] - up.span / 2), x1 = r3(up.center[0] + up.span / 2);
+  return {
+    scene: Object.assign({}, sc, { structures }), box: [g.xg, y1, r3(g.xg + g.L), yt], goals: [{ port: 'in', mode: 0, lam: 1.55, weight: 1 }],
+    symmetry: 'none', band: [1.45, 1.65], nHi: nSi, nLo: nOx, columns: true, N: 24, mf: 100, initDefault: 'layout',
+    beam: { y: r3(yt + 0.7), x0, x1, xc: xf, w0: 5.2, angle: g.angle, nc: nOx, port: 'up' },
+    initFn: x => { const t = x - g.xg; if (t < 0 || t > g.L) return 1; const u = t / p.per - Math.floor(t / p.per); return u < p.ff ? 1 : 0; },   // the uniform grating's teeth
+    about: 'A grating coupler seen from the side, as in the 2D FDTD tab and Lab 6: the optimizer places the teeth in its 70 nm etch layer, column by column, so the result is still one shallow etch. The fibre’s beam comes down where the uniform grating couples best (4.26 µm in, at 8°), and the goal is the power it puts into the waveguide, which by reciprocity is the coupling from chip to fibre. It starts from the uniform grating (−2.7 dB); 40 iterations reach about −2.4 dB with the fibre where it is, and the 2D FDTD tab, which also slides the fibre to its best place, then reads −2.2 dB, beating the apodised grating (−2.3 dB). A long run: about 6 minutes on a laptop’s graphics card.'
+  };
+}
 
 // ---------------------------------------------------------------- the set-up
 function fresh(id) {
   const st = ctx.state, t = TEMPLATES.find(x => x.id === id);
-  if (t.build) { const b = t.build(+st.core, +st.clad); return Object.assign(b, { nHi: +st.core, nLo: +st.clad }); }
+  if (t.build) { const b = t.build(+st.core, +st.clad); return Object.assign({ nHi: +st.core, nLo: +st.clad }, b); }   // a template may set its own indices
   // the FDTD tab's device: a 2 × 2 µm region in its middle, the first output port as the goal
   const sc = ctx.makeScene(st), geo = { size: sc.size, background: sc.background, structures: sc.structures, source: sc.source, ports: sc.ports, materials: sc.materials };
   const [Lx, Ly] = sc.size, sp = sc.source && sc.source.port, out = sc.ports.find(p => p.name !== sp) || sc.ports[0], lc = (st.sim.lmin + st.sim.lmax) / 2;
@@ -63,6 +83,7 @@ function sceneFor(s) {
 function setTemplate(id) {
   TPL = id; S = fresh(id); last = null; result = null; hist = [];
   $('pg-inv-about').textContent = S.about; $('pg-inv-sym').value = S.symmetry;
+  $('pg-inv-n').value = S.N || 14; $('pg-inv-init').value = S.initDefault || 'grey'; if (S.mf) $('pg-inv-mf').value = S.mf; $('pg-inv-sym').disabled = !!S.columns;
   rebase(); fillBox(); fillGoals(); draw(); drawChart(); fillTable(); status('');
 }
 // the fixed layout on the grid, for the picture
@@ -85,8 +106,8 @@ function fillGoals() {
   S.goals.forEach((g, k) => {
     const tr = document.createElement('tr'), cell = el => { const td = document.createElement('td'); td.appendChild(el); tr.appendChild(td); };
     const ps = document.createElement('select'); ps.setAttribute('aria-label', 'Goal ' + (k + 1) + ': port');
-    const sp = S.scene.source && S.scene.source.port;
-    S.scene.ports.filter(p => p.name !== sp).forEach(p => { const o = document.createElement('option'); o.value = p.name; o.textContent = p.name; ps.appendChild(o); });
+    const sp = S.beam ? null : S.scene.source && S.scene.source.port;   // with a beam, the waveguide's port is the goal
+    S.scene.ports.filter(p => p.name !== sp && !p.flux).forEach(p => { const o = document.createElement('option'); o.value = p.name; o.textContent = p.name; ps.appendChild(o); });
     ps.value = g.port; ps.addEventListener('change', () => { g.port = ps.value; fillGoals(); });
     const pt = S.scene.ports.find(p => p.name === g.port), nm = Math.max(1, (pt && pt.modes) | 0 || 1);
     const ms = document.createElement('select'); ms.setAttribute('aria-label', 'Goal ' + (k + 1) + ': mode');
@@ -108,8 +129,9 @@ async function run() {
   if (!S) return;
   ctx.pauseMain(); busy = true; cancel = false; setBtn(); hist = []; result = null; last = null;
   const t0 = performance.now(), sc = sceneFor(S);
+  const ini = $('pg-inv-init').value;
   const cfg = { scene: sc, box: S.box, nLo: S.nLo, nHi: S.nHi, goals: S.goals.map(g => Object.assign({}, g)), iters: +$('pg-inv-it').value || 40, minFeature: (+$('pg-inv-mf').value || 100) / 1000,
-    symmetry: $('pg-inv-sym').value, init: $('pg-inv-init').value, isCancelled: () => cancel };
+    symmetry: $('pg-inv-sym').value, init: ini === 'layout' && S.initFn ? S.initFn : ini, isCancelled: () => cancel, columns: !!S.columns, beam: S.beam || null };
   status('Measuring the adjoint constants (a few short runs)…');
   try {
     result = await optimize(cfg, info => {
@@ -138,7 +160,7 @@ function designScene() {
 }
 function openInFdtd() {
   if (!result) return;
-  ctx.useScene(designScene(), { lmin: S.band[0], lmax: S.band[1] });
+  ctx.useScene(designScene(), { lmin: S.band[0], lmax: S.band[1], N: S.N });
 }
 function gds() {
   if (!result) return;
@@ -156,6 +178,7 @@ function fit(cv) {
 let VIEW = null;
 export function draw() {
   const cv = $('pg-inv-cv'); if (!cv || $('pg-p-inv').hidden) return;
+  cv.style.touchAction = busy || result ? 'pan-x pan-y' : 'none';   // a finger moves the region while it can move, else scrolls the page
   const { g, w, h } = fit(cv); g.clearRect(0, 0, w, h);
   const G = last && last.G || base && base.G; if (!G) return;
   const nx = G.nx, ny = G.ny, d = G.d, P = G.P, pad = 22, sc = Math.min((w - 2 * pad) / nx, (h - 2 * pad - 8) / ny), bw = nx * sc, bh = ny * sc, x0 = Math.round((w - bw) / 2), y0 = Math.round((h - bh) / 2) - 4;
@@ -186,11 +209,18 @@ export function draw() {
   const lab = (t, x, y, col, al) => { g.textAlign = al || 'left'; g.lineWidth = 3; g.strokeStyle = 'rgba(10, 15, 28, 0.85)'; g.strokeText(t, x, y); g.fillStyle = col; g.fillText(t, x, y); g.lineWidth = 1; };
   lab('design region', X(bx[0]) + 3, Y(bx[3]) - 5, '#f0b84a');
   const plane = (o, col, dash) => { const c = o.center, hs = (+o.span || 2) / 2; g.strokeStyle = col; g.setLineDash(dash || []); g.lineWidth = 1.5; g.beginPath(); if (o.normal === 'y') { g.moveTo(X(c[0] - hs), Y(c[1])); g.lineTo(X(c[0] + hs), Y(c[1])); } else { g.moveTo(X(c[0]), Y(c[1] - hs)); g.lineTo(X(c[0]), Y(c[1] + hs)); } g.stroke(); g.setLineDash([]); g.lineWidth = 1; };
-  const scn = S.scene; if (scn.source) plane(scn.source, '#f0b84a');
+  const scn = S.scene, bm = S.beam;
+  if (bm) {   // the fibre's beam: its waist across the plane where it starts, and its direction, tilted from the vertical
+    const ya = Y(bm.y), xa = X(bm.xc - bm.w0 / 2), xb = X(bm.xc + bm.w0 / 2), t = bm.angle * Math.PI / 180, L = 40;
+    g.strokeStyle = '#f0b84a'; g.lineWidth = 2.5; g.beginPath(); g.moveTo(xa, ya); g.lineTo(xb, ya); g.stroke(); g.lineWidth = 2;
+    const xm = X(bm.xc), dx = -Math.sin(t), dy = Math.cos(t), ex = xm + dx * L, ey = ya - 36 + dy * L;
+    g.beginPath(); g.moveTo(xm, ya - 36); g.lineTo(ex, ey); g.moveTo(ex, ey); g.lineTo(ex - 8 * dx + 5 * dy, ey - 8 * dy - 5 * dx); g.moveTo(ex, ey); g.lineTo(ex - 8 * dx - 5 * dy, ey - 8 * dy + 5 * dx); g.stroke(); g.lineWidth = 1;
+    lab('fibre, ' + bm.angle + '°', xm + 8, ya - 28, '#f0b84a');
+  } else if (scn.source) plane(scn.source, '#f0b84a');
   scn.ports.forEach(o => { plane(o, 'rgba(255, 255, 255, 0.8)', [4, 3]); const c = o.center, hs = (+o.span || 2) / 2; lab(o.name, o.normal === 'y' ? X(c[0] + hs) + 4 : X(c[0]) + 4, o.normal === 'y' ? Y(c[1]) + 4 : Y(c[1] + hs) - 4, '#ffffff'); });
   const um = [0.5, 1, 2, 5].find(v => v * sc / d > 50) || 5, px = um * sc / d, sx = x0 + bw - px - 6, sy = y0 + bh + 14;
   g.strokeStyle = '#dce6f5'; g.lineWidth = 2; g.beginPath(); g.moveTo(sx, sy - 4); g.lineTo(sx + px, sy - 4); g.stroke(); g.lineWidth = 1; lab(um + ' µm', sx + px, sy + 8, '#dce6f5', 'right');
-  if (showField && last && last.hz) lab('|H_z| at ' + Math.round(1000 * S.goals[0].lam) + ' nm' + (result ? ', the binary design' : ''), x0, y0 + bh + 18, 'rgba(200, 214, 235, 0.85)');
+  if (showField && last && last.hz) lab((G.te ? '|E_z|' : '|H_z|') + ' at ' + Math.round(1000 * S.goals[0].lam) + ' nm' + (result ? ', the binary design' : ''), x0, y0 + bh + 18, 'rgba(200, 214, 235, 0.85)');
   cv.setAttribute('aria-label', 'The design region in the device' + (last ? ' after iteration ' + hist.length : '') + '. Results are in the table beside.');
 }
 // drag the region (inside it: move; a corner: resize) before a run
@@ -198,7 +228,8 @@ function pointer(ev) {
   if (busy || result || !VIEW) return;
   const r = $('pg-inv-cv').getBoundingClientRect(), px = ev.clientX - r.left, py = ev.clientY - r.top, b = S.box, sn = v => Math.round(v / 0.05) * 0.05;
   if (ev.type === 'pointerdown') {
-    const corner = [[0, 1], [2, 1], [2, 3], [0, 3]].findIndex(([a, c]) => Math.abs(VIEW.X(b[a]) - px) < 8 && Math.abs(VIEW.Y(b[c]) - py) < 8);
+    const tol = ev.pointerType === 'touch' ? 20 : 8;   // a finger is wider than a mouse pointer
+    const corner = [[0, 1], [2, 1], [2, 3], [0, 3]].findIndex(([a, c]) => Math.abs(VIEW.X(b[a]) - px) < tol && Math.abs(VIEW.Y(b[c]) - py) < tol);
     const x = VIEW.x(px), y = VIEW.y(py);
     if (corner >= 0) drag = { corner, orig: b.slice() }; else if (x > b[0] && x < b[2] && y > b[1] && y < b[3]) drag = { move: true, x, y, orig: b.slice() };
     if (drag) $('pg-inv-cv').setPointerCapture(ev.pointerId);
@@ -234,7 +265,7 @@ export function initInv(context) {
   ['x0', 'y0', 'x1', 'y1'].forEach(k => $('pg-inv-' + k).addEventListener('change', readBox));
   $('pg-inv-n').addEventListener('change', () => { rebase(); draw(); });
   $('pg-inv-run').addEventListener('click', run);
-  $('pg-inv-add').addEventListener('click', () => { if (!S) return; const sp = S.scene.source && S.scene.source.port, p = S.scene.ports.find(x => x.name !== sp); S.goals.push({ port: p.name, mode: 0, lam: S.goals[0].lam, weight: 1 }); fillGoals(); });
+  $('pg-inv-add').addEventListener('click', () => { if (!S) return; const sp = S.beam ? null : S.scene.source && S.scene.source.port, p = S.scene.ports.find(x => x.name !== sp && !x.flux); S.goals.push({ port: p.name, mode: 0, lam: S.goals[0].lam, weight: 1 }); fillGoals(); });
   $('pg-inv-open').addEventListener('click', openInFdtd); $('pg-inv-gds').addEventListener('click', gds);
   $('pg-inv-field').addEventListener('change', () => { showField = $('pg-inv-field').checked; draw(); });
   $('pg-inv-reset').addEventListener('click', () => { if (!busy) setTemplate(TPL); });

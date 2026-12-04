@@ -6,6 +6,7 @@
 import { XPF, pdNumbers as pdNums } from './pg-active.js';
 import { cellOf } from './pg-fde.js';
 import { lineChart, LUT_MAG, LUT_HZ } from './pg-chart.js';
+import { addPinch } from './pg-touch.js';
 
 const $ = id => document.getElementById(id);
 const css = name => getComputedStyle(document.documentElement).getPropertyValue(name).trim();
@@ -364,23 +365,26 @@ export function initAct(context) {
   document.querySelectorAll('[data-acm]').forEach(b => b.addEventListener('click', () => { view = b.dataset.acm; resetZoom(); document.querySelectorAll('[data-acm]').forEach(x => x.setAttribute('aria-pressed', x === b ? 'true' : 'false')); redrawAct(); }));
   document.querySelectorAll('[data-acz]').forEach(b => b.addEventListener('click', () => { zoom = b.dataset.acz; resetZoom(); document.querySelectorAll('[data-acz]').forEach(x => x.setAttribute('aria-pressed', x === b ? 'true' : 'false')); picture(); }));
   const cv = $('pg-ac-map');
-  // scroll to zoom about the pointer, drag to pan, double-click to fit
-  cv.addEventListener('wheel', ev => {
-    if (!MAPV || !R) return; ev.preventDefault();
-    const r = cv.getBoundingClientRect(), M = MAPV, px = (ev.clientX - r.left) * M.dpr, py = (ev.clientY - r.top) * M.dpr;
+  // scroll or pinch to zoom about the pointer, drag to pan, double-click to fit: scale by f, the point under (ax, ay)
+  // moving to (bx, by) (client pixels)
+  const zoomAt = (f, ax, ay, bx = ax, by = ay) => {
+    if (!MAPV || !R) return;
+    const r = cv.getBoundingClientRect(), M = MAPV, px = (ax - r.left) * M.dpr, py = (ay - r.top) * M.dpr, qx = (bx - r.left) * M.dpr, qy = (by - r.top) * M.dpr;
     const wx = M.win[0] + (px - M.ox) / M.sc, wy = M.win[2] + (M.oy - py) / M.sc;
-    const s2 = Math.max(1, Math.min(40, ZV.s * Math.exp(-ev.deltaY * (ev.deltaMode ? 0.05 : 0.0015)))); if (s2 === 1) { resetZoom(); picture(); return; }
+    const s2 = Math.max(1, Math.min(40, ZV.s * f)); if (s2 === 1) { resetZoom(); picture(); return; }
     const sc2 = M.sc * s2 / ZV.s, cxp = M.ox + M.sc * (M.win[1] - M.win[0]) / 2, cyp = M.oy - M.sc * (M.win[3] - M.win[2]) / 2;   // the box centre stays put
-    ZV.cx = wx - (px - cxp) / sc2; ZV.cy = wy + (py - cyp) / sc2; ZV.s = s2;
+    ZV.cx = wx - (qx - cxp) / sc2; ZV.cy = wy + (qy - cyp) / sc2; ZV.s = s2;
     $('pg-ac-fit').hidden = false; cv.classList.add('pg-zoomed'); picture();
-  }, { passive: false });
-  cv.addEventListener('pointerdown', ev => { if (ev.button !== 0 || ZV.s === 1 || !MAPV) return; panAc = { x: ev.clientX, y: ev.clientY, cx: ZV.cx, cy: ZV.cy }; cv.setPointerCapture(ev.pointerId); cv.classList.add('pg-panning'); });
+  };
+  cv.addEventListener('wheel', ev => { if (!MAPV || !R) return; ev.preventDefault(); zoomAt(Math.exp(-ev.deltaY * (ev.deltaMode ? 0.05 : 0.0015)), ev.clientX, ev.clientY); }, { passive: false });
+  const pinch = addPinch(cv, zoomAt);
+  cv.addEventListener('pointerdown', ev => { if (ev.button !== 0 || ZV.s === 1 || !MAPV || pinch.active()) { panAc = null; return; } panAc = { x: ev.clientX, y: ev.clientY, cx: ZV.cx, cy: ZV.cy }; cv.setPointerCapture(ev.pointerId); cv.classList.add('pg-panning'); });
   const endPan = () => { panAc = null; cv.classList.remove('pg-panning'); };
   cv.addEventListener('pointerup', endPan); cv.addEventListener('pointercancel', endPan);
   cv.addEventListener('dblclick', () => { resetZoom(); picture(); });
   $('pg-ac-fit').addEventListener('click', () => { resetZoom(); picture(); });
   $('pg-ac-png').addEventListener('click', () => { if (R) ctx.savePng(cv, 'cross-section-' + R.kind + '-' + view); });
-  cv.addEventListener('pointermove', ev => { if (panAc && MAPV) { const M = MAPV; ZV.cx = panAc.cx - (ev.clientX - panAc.x) * M.dpr / M.sc; ZV.cy = panAc.cy + (ev.clientY - panAc.y) * M.dpr / M.sc; } });
+  cv.addEventListener('pointermove', ev => { if (panAc && MAPV && !pinch.active()) { const M = MAPV; ZV.cx = panAc.cx - (ev.clientX - panAc.x) * M.dpr / M.sc; ZV.cy = panAc.cy + (ev.clientY - panAc.y) * M.dpr / M.sc; } });
   cv.addEventListener('pointermove', ev => { const r = cv.getBoundingClientRect(); hover = [ev.clientX - r.left, ev.clientY - r.top]; picture(); });
   cv.addEventListener('pointerleave', () => { hover = null; picture(); });
   new ResizeObserver(() => { if (!$('pg-p-act').hidden) { picture(); charts(); } }).observe(cv.parentElement);

@@ -64,6 +64,7 @@ description: A full-screen 2D and 3D FDTD playground for integrated photonics th
       <div class="pg-seg" role="group" aria-label="What the picture shows">
         <button type="button" data-view="hz" aria-pressed="true">H<sub>z</sub> now</button>
         <button type="button" data-view="dft" aria-pressed="false">|H<sub>z</sub>| at λ<sub>0</sub></button>
+        <button type="button" data-view="e" aria-pressed="false">|E| at λ<sub>0</sub></button>
         <button type="button" data-view="eps" aria-pressed="false">index</button>
       </div>
       <button type="button" class="pg-btn pg-small-btn" id="pg-ed-toggle" aria-pressed="false">Edit layout</button>
@@ -79,7 +80,7 @@ description: A full-screen 2D and 3D FDTD playground for integrated photonics th
       <p class="pg-ed-help" id="pg-ed-help"></p>
     </div>
     <div class="pg-canvas-wrap" id="pg-wrap">
-      <canvas id="pg-field" role="img" aria-label="The simulation region. Scroll on it to zoom, drag to pan, double-click to fit." title="Scroll to zoom, drag to pan, double-click to fit"></canvas>
+      <canvas id="pg-field" role="img" aria-label="The simulation region. Scroll or pinch on it to zoom, drag to pan, double-click to fit." title="Scroll or pinch to zoom, drag to pan, double-click to fit"></canvas>
       <canvas id="pg-edit" class="pg-edit" tabindex="0" aria-label="Layout editor: the structures, ports and source of the scene. Use the panel below the picture to choose and change them with the keyboard." hidden></canvas>
       <div class="pg-hover" id="pg-hover" hidden></div>
     </div>
@@ -158,7 +159,7 @@ description: A full-screen 2D and 3D FDTD playground for integrated photonics th
         <div class="pg-inv-main">
         <div class="pg-statusbar"><div class="pg-progress" aria-hidden="true"><div id="pg-inv-bar"></div></div><p class="pg-status" id="pg-inv-status" aria-live="polite"></p></div>
         <section class="pg-card"><div class="pg-card-h"><h3>The design</h3><label class="pg-ed-f"><input type="checkbox" id="pg-inv-field" checked> show the field</label></div>
-          <div class="pg-scope pg-scope3" id="pg-inv-wrap"><canvas id="pg-inv-cv" role="img" aria-label="The design region in the device" style="touch-action: none"></canvas></div>
+          <div class="pg-scope pg-scope3" id="pg-inv-wrap"><canvas id="pg-inv-cv" role="img" aria-label="The design region in the device"></canvas></div>
           <p class="pg-note">Before a run, drag the dashed region to move it and its corners to resize it.</p></section>
         </div>
       </div>
@@ -219,7 +220,7 @@ description: A full-screen 2D and 3D FDTD playground for integrated photonics th
           <div class="pg-seg pg-small" role="group" aria-label="Zoom" id="pg-ac-zseg" hidden><button type="button" data-acz="all" aria-pressed="true">Whole</button><button type="button" data-acz="near" aria-pressed="false">Near the guide</button></div>
           <div class="pg-seg pg-small" role="group" aria-label="Picture"><button type="button" data-acm="effect" aria-pressed="true" id="pg-ac-m1">Effect</button><button type="button" data-acm="mode" aria-pressed="false">Mode</button></div>
           <button type="button" class="pg-btn pg-small-btn" id="pg-ac-fit" title="Back to the whole picture (or double-click it)" hidden>Fit</button><button type="button" class="pg-btn pg-small-btn" id="pg-ac-png" title="Save the picture as it is drawn">PNG</button></div>
-          <div class="pg-scope pg-scope-x"><canvas id="pg-ac-map" role="img" aria-label="Cross-section" title="Scroll to zoom, drag to pan, double-click to fit" style="touch-action: none"></canvas><div class="pg-tip" id="pg-ac-mtip" hidden></div></div>
+          <div class="pg-scope pg-scope-x"><canvas id="pg-ac-map" role="img" aria-label="Cross-section" title="Scroll or pinch to zoom, drag to pan, double-click to fit"></canvas><div class="pg-tip" id="pg-ac-mtip" hidden></div></div>
           <div class="pg-field pg-inline" id="pg-ac-vwrap" hidden><label for="pg-ac-v">bias</label><input type="range" id="pg-ac-v" min="0" max="4" step="0.25" value="0"><output id="pg-ac-vout" for="pg-ac-v">0 V</output></div>
           <p class="pg-note" id="pg-ac-map-note"></p></section>
         <section class="pg-card"><h3>Numbers</h3><dl class="pg-dl" id="pg-ac-dl"></dl><p class="pg-note" id="pg-ac-cmp"></p></section>
@@ -423,7 +424,7 @@ description: A full-screen 2D and 3D FDTD playground for integrated photonics th
         <textarea id="pg-py-code" spellcheck="false"></textarea>
         <div class="pg-py-out" id="pg-py-out" role="log" aria-live="polite" tabindex="0"></div>
       </div>
-      <p class="pg-note">Python 3 with NumPy, SciPy, Matplotlib and femwell, running in your browser (Pyodide). <code>import playground as pg</code> gives you <code>pg.preset(...)</code>, <code>await pg.scene()</code>, <code>await pg.run(scene)</code> for the FDTD on your GPU, <code>pg.waveguide(...)</code> for femwell and <code>pg.n('Si', 1.55)</code> for the material library; <code>plt.show()</code> draws here and <code>help(pg)</code> lists it all. The menu also opens the Hands-On Labs’ own scripts, which run here as they would on your computer.</p>
+      <p class="pg-note">Python 3 with NumPy, SciPy, Matplotlib and femwell, running in your browser (Pyodide). <code>import playground as pg</code> gives you <code>pg.preset(...)</code>, <code>await pg.scene()</code>, <code>await pg.run(scene)</code> for the FDTD on your GPU, <code>pg.waveguide(...)</code> for femwell, <code>pg.active('pd')</code> and <code>pg.photodiode(r, L)</code> for the Active devices tab’s heaters, junctions, Pockels sections and photodiodes, <code>pg.circuit('mzi')</code> with <code>pg.spectrum(net)</code>, <code>pg.eye(net)</code> and <code>pg.laser(net)</code> for the Circuits tab, and <code>pg.n('Si', 1.55)</code> for the material library; <code>plt.show()</code> draws here and <code>help(pg)</code> lists it all. The menu also opens the Hands-On Labs’ own scripts, which run here as they would on your computer.</p>
     </div>
   </section>
 

@@ -15,7 +15,7 @@ function fit(cv) {
 export function niceTicks(lo, hi, n) {
   const span = hi - lo || 1, raw = span / Math.max(1, n), mag = Math.pow(10, Math.floor(Math.log10(raw))), f = raw / mag;
   const step = (f < 1.5 ? 1 : f < 3 ? 2 : f < 7 ? 5 : 10) * mag, out = [];
-  for (let v = Math.ceil(lo / step - 1e-9) * step; v <= hi + 1e-9 * span; v += step) out.push(+v.toPrecision(12));
+  for (let k = Math.ceil(lo / step - 1e-9); k * step <= hi + 1e-9 * span; k++) out.push(+(k * step).toPrecision(12));   // k × step, not a running sum: zero stays 0
   return out;
 }
 const fmtTick = v => minus(Math.abs(v) >= 100 ? String(Math.round(v)) : Math.abs(v) < 0.01 && v !== 0 ? v.toPrecision(2) : String(+v.toPrecision(4)));

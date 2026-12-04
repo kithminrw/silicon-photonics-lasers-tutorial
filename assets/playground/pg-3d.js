@@ -12,7 +12,8 @@ import { slab3 } from './pg-materials.js';
 const clampv = (v, a, b) => v < a ? a : v > b ? b : v;
 
 // ---------------------------------------------------------------- the grid
-// scene: the 2D scene (every structure is core material; a GDS slab layer becomes the uniform slab of the stack);
+// scene: the 2D scene (every structure is core material, except one in the scene's background index, a hole or a slot,
+// which is cladding; a GDS slab layer becomes the uniform slab of the stack);
 // st: { nCore, nBox, nClad, t, slab, below, above }
 export function build3D(scene, st, opts) {
   const o = Object.assign({ d0: 0.04, P: 10, courant: 0.5, nf: 41, window: 0.6 }, opts || {});
@@ -20,7 +21,7 @@ export function build3D(scene, st, opts) {
   const t = st.t, s = st.slab > 0 ? st.slab : 0, kt = Math.max(3, Math.round(t / o.d0)), d = t / kt, P = o.P;
   const eC = st.nCore ** 2, eB = st.nBox ** 2, eL = st.nClad ** 2;
   // the in-plane smoothing of the core layer: the 2D scene with core material in cladding, on this grid
-  const sc2 = Object.assign({}, scene, { background: st.nClad, materials: undefined, structures: scene.structures.filter(x => x.layer !== 'slab').map(x => Object.assign({}, x, { n: st.nCore, material: undefined })),
+  const sc2 = Object.assign({}, scene, { background: st.nClad, materials: undefined, structures: scene.structures.filter(x => x.layer !== 'slab').map(x => Object.assign({}, x, { n: x.n === scene.background ? st.nClad : st.nCore, material: undefined })),
     grid: { dx: d }, pml: P, courant: o.courant, wavelength: { min: lmin, max: lmax, n: 3 }, run: {} });
   const G2 = buildGrid(sc2);
   const nx = G2.nx, ny = G2.ny, Wx = G2.W, Hy = G2.H;

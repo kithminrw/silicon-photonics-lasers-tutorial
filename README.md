@@ -26,18 +26,22 @@ across the **Si, SiN, thin-film LiNbO₃ (TFLN), BaTiO₃ (BTO) and InP** platfo
   [demos page](https://www.kithminrw.com/silicon-photonics-lasers-tutorial/demos/).
 - **A photonics playground.** The [Photonics Playground](https://www.kithminrw.com/silicon-photonics-lasers-tutorial/playground/)
   is a full-screen 2D FDTD solver that runs on the graphics card through WebGPU (or on the CPU): bends, directional
-  couplers, rings, MMIs, Y-branches, crossings, Bragg gratings, tapers and scenes of your own written as JSON, with a
+  couplers, rings, MMIs, Y-branches, crossings, Bragg gratings, tapers, slot and subwavelength-grating waveguides, a
+  photonic-crystal nanobeam cavity (Q ≈ 670 at 1551 nm) and scenes of your own written as JSON, with a
   one-way mode source, port monitors that split the power into the guide's modes, a whole spectrum from one pulse,
   and the set-up shared as a link. It reproduces converged MEEP results for a 90° bend to 0.1 %. Real layer stacks
   (SOI strip and rib, SiN, thin-film LiNbO₃) set the 2D indices and their dispersion; parameter sweeps; the 3D
-  cross-section solved by femwell running in Python in the browser; and a Python tab that scripts it all. GDS
+  cross-section solved by femwell running in Python in the browser; and a Python tab that scripts it all (the
+  FDTD, femwell, the active devices and the circuits: `pg.active('pd')` then `pg.photodiode(r, L)` sweeps a
+  detector's length against its bandwidth). It works on a phone: pinch to zoom the pictures. GDS
   layouts import straight into a scene (a SiEPIC Y-branch splits 48 % / 48 %), and any scene exports as a MEEP, beamz
   or Tidy3D script or opens in a Colab notebook (`notebooks/`). A 3D tab runs the same device in a full-vector 3D
   FDTD on the layer stack (a 1.4-million-cell bend in under a minute on a laptop GPU), with a normalization run so
   that transmission and reflection are exact fractions, shows the device and its field as a 3D scene you can turn and
   zoom, and sets the result beside the 2D model's. A layout editor draws and reshapes devices with the mouse; an
   inverse-design tab shapes a region by the adjoint method (a 2 × 2 µm bend to 93 %, a TE0-to-TE1 converter to 98 %,
-  a 1310/1550 nm splitter to 94 % in under a minute on the GPU) and exports GDS; and a circuits tab wires compact
+  a 1310/1550 nm splitter to 94 % in under a minute on the GPU; from the side, the teeth of a shallow-etched grating
+  coupler, −2.2 dB into the fibre against the uniform grating's −2.7 dB) and exports GDS; and a circuits tab wires compact
   models, or the FDTD device's measured S-matrix, into rings, Mach–Zehnders and lattice filters. An active-devices
   tab solves a waveguide cross-section with a heater (heat equation, steady and in time), a PN junction (Poisson's
   equation and Soref–Bennett) or Pockels electrodes on thin-film LiNbO₃, weighted by a full-vector mode solver
