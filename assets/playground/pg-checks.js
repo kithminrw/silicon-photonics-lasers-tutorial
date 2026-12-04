@@ -22,6 +22,21 @@ const layoutAll = once(async () => CIRCUITS.map(pr => { const net = pr.build(), 
 const fpDyn = once(async () => { const net = circuitPreset('fp').build(); net.comps.find(c => c.id === 'g').params.drive = 50; return laserAnalysis(net, { lam0: 1.5, lam1: 1.6 }); });
 const heater = once(async () => { const m = await import('./pg-active.js'); return m.solveActive({ effect: 'heater', platform: 'rib', w: m.XPF.rib.w, lam: 1.55, heater: { type: 'metal', width: 2, height: 1.68, iso: 'none', trench: 3 } }); });
 
+// Worked Example 21.1's photodiode: 15 × 4 µm, 0.5 µm of intrinsic germanium, 3000 /cm, 70 Ω and 5 fF, its mode solved
+const geDiode = once(async () => { const m = await import('./pg-active.js'); const r = m.solveActive({ effect: 'pd', platform: 'gepd', w: 4, lam: 1.55, pd: { d: 0.5, alpha: 3000, eta: 0.9, cpl: 0.92, Rl: 70, Cp: 5, dark: 10 } }); return { r, n: m.pdNumbers(r, 15), half: m.pdNumbers(r, 15, null, 0.5) }; });
+// a 220 nm silicon slab seen from the side (the grating coupler's TE view), silicon and oxide following n(λ): its group
+// index from the phase between two ports 8 µm apart, at 1550 nm
+const sideSlabNg = once(async () => {
+  const yc = 1.6, sc = { size: [12, 3.2], background: 'SiO2', pol: 'TE', structures: [{ type: 'box', center: [6, yc], size: [16, 0.22], n: 'Si' }],
+    source: { center: [1.0, yc], normal: 'x', dir: '+', span: 2.6, port: 'in' }, ports: [{ name: 'in', center: [2, yc], normal: 'x', dir: '+', span: 2.6 }, { name: 'out', center: [10, yc], normal: 'x', dir: '+', span: 2.6 }],
+    wavelength: { min: 1.53, max: 1.57, n: 5 }, grid: { cellsPerWavelength: 24 }, run: { decay: 1e-7, maxTime: 4000 } };
+  const res = await runHeadless(sc, {}), A = res.A, G = res.G, ph = [];
+  for (let f = 0; f < G.nf; f++) { const a = A.amps(0, f, 0), b = A.amps(1, f, 0); ph.push(Math.atan2(b.pi, b.pr) - Math.atan2(a.pi, a.pr)); }
+  for (let f = 1; f < G.nf; f++) { while (ph[f] - ph[f - 1] > Math.PI) ph[f] -= 2 * Math.PI; while (ph[f] - ph[f - 1] < -Math.PI) ph[f] += 2 * Math.PI; }
+  const k0 = Array.from(G.lam, l => 2 * Math.PI / l), c = 2;   // n_g = (1/L) dφ/dk0, the centre difference at 1550 nm
+  return Math.abs((ph[c + 1] - ph[c - 1]) / (k0[c + 1] - k0[c - 1])) / 8;
+});
+
 // Worked Example 21.2's receiver: 0.9 A/W, 20 pA/√Hz over 35 GHz, 4 dB extinction, no ISI
 function sensitivity(er, Id, shot, target) {
   const q = 1.602e-19, R = 0.9, Bn = 35e9, inz = 20e-12, n = 200, li = Array.from({ length: n }, (_, k) => k % 2);
@@ -76,6 +91,7 @@ export const CHECKS = [
   C('2D FDTD', 'Grating coupler: 1 dB bandwidth', 43.0, 1.0, 'nm', 1, 'Lab 6, MEEP converged (Table L6.1)', 'labs/lab-06/', async () => (await gcRun()).gc.bw_nm),
   C('2D FDTD', 'Grating coupler: directionality', 65.9, 1.0, '%', 1, 'Lab 6, MEEP converged (Table L6.1)', 'labs/lab-06/', async () => 100 * (await gcRun()).gc.directionality),
   C('2D FDTD', 'Grating coupler: overlap with the fibre', 83.5, 1.0, '%', 1, 'Lab 6, MEEP converged (Table L6.1)', 'labs/lab-06/', async () => 100 * (await gcRun()).gc.eta),
+  C('2D FDTD', 'Side view, silicon and oxide following n(λ): 220 nm slab TE0 group index', 3.70, 0.03, '', 3, 'Lab 1, Checkpoint C', 'labs/lab-01/', async () => sideSlabNg()),
   C('Layout', 'Euler bend, 10 µm footprint, p = 0.5: length', 16.637, 0.001, 'µm', 3, 'Chapter 35', 'part-8/ch35/', async () => 10 * eulerUnit(0.5).length),
   C('Layout', 'Euler bend, 10 µm footprint, p = 0.5: tightest radius', 7.061, 0.001, 'µm', 3, 'Chapter 35', 'part-8/ch35/', async () => 10 * eulerUnit(0.5).rmin),
   C('Layout', 'Circuit presets drawn with no design-rule marker', CIRCUITS.length, 0, '', 0, 'every preset should lay out clean', 'part-8/ch36/', async () => (await layoutAll()).filter(x => !x.L.drc.length).length),
@@ -96,6 +112,10 @@ export const CHECKS = [
   C('Lasers', 'Chapter 24 laser at 50 mA: linewidth', 2.1, 0.05, 'MHz', 2, 'Worked Example 25.1', 'part-6/ch25/', async () => (await fpDyn()).dyn.linewidth / 1e6),
   C('Active devices', 'TiN heater over a rib guide: P_π', 25.6, 0.3, 'mW', 2, 'Table 18.1', 'part-5/ch18/', async () => (await heater()).Ppi),
   C('Active devices', 'TiN heater over a rib guide: 10–90 % rise', 16, 0.5, 'µs', 1, 'Table 18.1', 'part-5/ch18/', async () => { const r = await heater(); return (r.t90 - r.t10) * 1e6; }),
+  C('Active devices', 'Ge photodiode, 15 × 4 µm: capacitance with 5 fF of parasitics', 22, 0.5, 'fF', 1, 'Worked Example 21.1', 'part-5/ch21/', async () => (await geDiode()).n.C * 1e15),
+  C('Active devices', 'Ge photodiode, 15 × 4 µm: 3 dB bandwidth (RC and transit)', 48, 0.5, 'GHz', 1, 'Worked Example 21.1', 'part-5/ch21/', async () => (await geDiode()).n.f3 / 1e9),
+  C('Active devices', 'Ge photodiode, Γ = 0.5: absorbed in 15 µm at 3000 cm⁻¹', 89.5, 0.1, '%', 1, 'Figure 21.1', 'part-5/ch21/', async () => 100 * (await geDiode()).half.absb),
+  C('Active devices', 'Ge photodiode, Γ = 0.5: responsivity', 0.93, 0.005, 'A/W', 3, 'Worked Example 21.1', 'part-5/ch21/', async () => (await geDiode()).half.resp),
   C('Variability', 'Strip ring on 1000 dies: resonance spread (3σ)', 9.0, 0.5, 'nm', 2, 'Section 31.5', 'part-8/ch31/', async () => ringMonteCarlo()),
   C('Mode solver', '500 × 220 nm strip: TE0 effective index (femwell)', 2.446, 0.002, '', 4, 'Chapter 6', 'part-2/ch06/', async () => (await femwellRun()).neff[0], true),
   C('Mode solver', '500 × 220 nm strip: TE0 group index (femwell)', 4.18, 0.02, '', 3, 'Chapter 6', 'part-2/ch06/', async () => (await femwellRun()).ng[0], true)

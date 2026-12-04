@@ -41,7 +41,8 @@ across the **Si, SiN, thin-film LiNbO₃ (TFLN), BaTiO₃ (BTO) and InP** platfo
   models, or the FDTD device's measured S-matrix, into rings, Mach–Zehnders and lattice filters. An active-devices
   tab solves a waveguide cross-section with a heater (heat equation, steady and in time), a PN junction (Poisson's
   equation and Soref–Bennett) or Pockels electrodes on thin-film LiNbO₃, weighted by a full-vector mode solver
-  (femwell's 500 × 220 nm strip to 0.02 %), and turns it into a circuit part: drag heaters, PN and Pockels phase
+  (femwell's 500 × 220 nm strip to 0.02 %), or a germanium photodiode on the waveguide (its mode's absorption, then its
+  responsivity, capacitance and bandwidth, as in Chapter 21), and turns it into a circuit part: drag heaters, PN and Pockels phase
   shifters, gain sections and mirrors from a palette, tune them with sliders, run a modulator's eye diagram in the
   time domain, or build a laser (Fabry–Pérot, Bragg or Vernier-ring external cavity) and get its lasing mode,
   threshold, L–I curve and side-mode suppression from the rate equations of Chapter 24, with its modulation response,
@@ -127,7 +128,7 @@ assets/playground/                    its code: pg-core.js (2D FDTD, dispersion,
                                       (circuits, eye diagrams, lasers, links, yield; pg-yield.js and pg-yield-worker.js run
                                       the dies off the main thread), pg-layout.js / pg-laytab.js (netlist to routed layout,
                                       DRC and LVS, and their tab), pg-fde.js (mode solver), pg-active.js /
-                                      pg-active-worker.js / pg-acttab.js (heat, carrier and Pockels cross-sections and their
+                                      pg-active-worker.js / pg-acttab.js (heat, carrier, Pockels and photodiode cross-sections and their
                                       tab), pg-headless.js, pg-sweep.js, pg-chart.js, pg-py.js and pg-py-worker.js
                                       (Pyodide + femwell; pg-labs.js lists the Hands-On Labs that run there), pg-gc.js (a grating coupler's
                                       fibre coupling from its side-view run), pg-checks.js (the self-check page,

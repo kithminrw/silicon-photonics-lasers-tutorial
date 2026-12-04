@@ -4,6 +4,8 @@
 // (Laplace's equation with the anisotropic permittivity). Each map is weighted by the waveguide's own TE0 mode
 // (pg-fde.js), so the result is the change of n_eff, and from it the phase and loss against the drive.
 // The models are those of Chapters 18 and 19 (figsrc/ch18_heater.py, figsrc/ch19_pn.py), solved here on 2D grids.
+// A germanium photodiode (Chapter 21) is the fourth: the mode of the germanium-loaded waveguide gives how much of its
+// absorption is in the germanium, and the page turns that into responsivity, capacitance and bandwidth.
 // Units: µm for lengths unless stated; temperatures in K per (W/m) of heater; densities in cm⁻³.
 import { gridLines, cellOf, solveTE } from './pg-fde.js';
 import { LIB, slab3 } from './pg-materials.js';
@@ -26,7 +28,8 @@ export const XPF = {
   rib: { name: 'SOI rib: 220 nm, 90 nm slab', core: 'si', t: 0.22, slab: 0.09, w: 0.5, box: 2, clad: 'ox', cladT: 2.3, effects: ['heater', 'pn'] },
   strip: { name: 'SOI strip: 220 nm', core: 'si', t: 0.22, slab: 0, w: 0.5, box: 2, clad: 'ox', cladT: 2.3, effects: ['heater'] },
   sin: { name: 'SiN strip: 400 nm', core: 'sin', t: 0.4, slab: 0, w: 1.0, box: 2, clad: 'ox', cladT: 2.3, effects: ['heater'] },
-  tfln: { name: 'Thin-film LiNbO₃ rib, x-cut: 600 nm film, 300 nm slab', core: 'ln', t: 0.6, slab: 0.3, w: 1.2, box: 2, clad: 'air', cladT: 0, effects: ['eo'] }
+  tfln: { name: 'Thin-film LiNbO₃ rib, x-cut: 600 nm film, 300 nm slab', core: 'ln', t: 0.6, slab: 0.3, w: 1.2, box: 2, clad: 'air', cladT: 0, effects: ['eo'] },
+  gepd: { name: 'Ge on 220 nm Si: vertical PIN', core: 'si', t: 0.22, slab: 0, w: 4, box: 2, clad: 'ox', cladT: 2.3, effects: ['pd'] }
 };
 
 // ---------------------------------------------------------------- shared numerics
@@ -303,10 +306,46 @@ export function solvePockels(spec, M) {
     map: { xs: xs.slice(i0, i1 + 2), ys: ys.slice(j0, j1 + 2), v: mv, E: mE, mats: mM }, grid: [nx, ny] };
 }
 
+// ---------------------------------------------------------------- germanium photodiodes (Chapter 21)
+// A vertical PIN on a silicon waveguide, as in Worked Example 21.1 and Figure 21.1(a): p-doped silicon, 220 nm thick
+// and 1 µm wider than the germanium on each side (its contacts sit there), intrinsic germanium of thickness d and an
+// n⁺ germanium cap of 100 nm, in oxide. Germanium's index is about 4.3 (Appendix B), above silicon's, so the mode is
+// pulled up into it. The share of the mode's absorption that is in the germanium is
+//   Γ = Σ_Ge 2 n_Ge ∂n_eff/∂ε,
+// from the same perturbation weights as the other effects, so that the mode loses Γ α_Ge (α_Ge: germanium's own).
+export const N_GE = 4.3, PD_CAP = 0.1;
+function solvePD(spec) {
+  const lam = spec.lam, w = spec.w, d = spec.pd.d, t = 0.22, top = t + d + PD_CAP, sx = w / 2 + 1, N = {}, NG = {}, mats = {};
+  ['si', 'ox', 'air'].forEach(k => { N[k] = nOf(k, lam); NG[k] = ngOf(k, lam); });
+  N.ge = [N_GE, N_GE, N_GE]; NG.ge = N.ge;
+  Object.keys(N).forEach(k => { mats[k] = N[k].map(v => v * v); });
+  const rects = [{ x0: -99, x1: 99, y0: -99, y1: 0, mat: 'ox' }, { x0: -sx, x1: sx, y0: 0, y1: t, mat: 'si' }, { x0: -w / 2, x1: w / 2, y0: t, y1: top, mat: 'ge' }];
+  const xs = gridLines(0, sx + 1.5, [w / 2, sx], [[0, w / 2 + 0.1]], Math.min(0.04, w / 40), 0.15, 1.15);
+  const ys = gridLines(-1.2, top + 1.2, [0, t, t + d, top], [[-0.05, top + 0.05]], 0.012, 0.12, 1.15);
+  const guess = slab3(N.ox[0], N_GE, N.ox[0], top, lam, 'TE', 0);   // above the mode: the stack as if all germanium
+  const m = solveTE({ xs, ys, half: true, bg: 'ox', rects }, mats, lam, { nGuess: guess + 0.02, wx: w / 2, wy: (top - t) / 2, cy: (t + top) / 2 });
+  const ng = m.dneff((x, y, mt, c) => 2 * N[mt][c] * NG[mt][c])[0];
+  const Gamma = m.dneff((x, y, mt, c) => mt === 'ge' ? 2 * N_GE : null)[0];
+  return { M: { m, N, NG, ng, dndT: 0, rects }, Gamma };
+}
+
+// Section 21.3, from the mode's Γ and the set-up: absorbed share and responsivity over L (µm), the diode's capacitance
+// (ε A / d plus the parasitics), and its RC, transit (0.45 v_sat / d) and combined bandwidths; germanium ε_r = 16.2 and
+// v_sat = 6 × 10⁴ m/s, as in Worked Example 21.1. d and gamma override the set-up's (for curves and comparisons).
+const EPSR_GE = 16.2, VSAT_GE = 6e4;
+export function pdNumbers(r, L, d, gamma) {
+  const s = r.spec, p = s.pd, dd = d || p.d, a = (gamma == null ? r.Gamma : gamma) * p.alpha;   // modal absorption, 1/cm
+  const absb = 1 - Math.exp(-a * L * 1e-4), resp = p.eta * p.cpl * absb * s.lam / 1.23984;
+  const Cj = EPS0 * EPSR_GE * (s.w * L * 1e-12) / (dd * 1e-6), C = Cj + p.Cp * 1e-15;
+  const fRC = 1 / (2 * Math.PI * p.Rl * C), ft = 0.45 * VSAT_GE / (dd * 1e-6), f3 = 1 / Math.sqrt(1 / (fRC * fRC) + 1 / (ft * ft));
+  return { a, absb, resp, Cj, C, fRC, ft, f3, L95: -Math.log(0.05) / a * 1e4 };
+}
+
 // ---------------------------------------------------------------- a part for the Circuits tab
 // a waveguide section whose n_eff moves with its drive: neff and ng of the undriven guide, Δn_eff against the drive
 // (a table, or P/Pπ for a heater), and its loss; bw (GHz) is the drive's own bandwidth for time-domain runs
 export function circuitPart(r) {
+  if (r.kind === 'pd') return null;   // its numbers depend on the length set on the page, which makes the part (pg-acttab.js)
   const s = r.spec, pf = XPF[s.platform], m = r.mode;
   if (r.kind === 'heater') return { kind: 'heater', unit: 'mW', name: 'heater, ' + (s.heater.type === 'doped' ? 'doped Si' : 'TiN') + (s.heater.iso && s.heater.iso !== 'none' ? ', ' + s.heater.iso : ''),
     lam0: s.lam, neff: +m.neff.toFixed(6), ng: +m.ng.toFixed(5), Ppi: +r.Ppi.toFixed(4), loss0: 2, dmax: +(2.2 * r.Ppi).toFixed(1), bw: +(0.35 / (r.t90 - r.t10) / 1e9).toFixed(7), src: pf.name };
@@ -319,6 +358,12 @@ export function circuitPart(r) {
 // ---------------------------------------------------------------- everything for one spec (the worker's entry)
 export function solveActive(spec, progress) {
   const t0 = Date.now();
+  if (spec.effect === 'pd') {
+    progress && progress('solving the mode of the germanium-loaded waveguide');
+    const P = solvePD(spec), m = P.M.m;
+    return { kind: 'pd', Gamma: P.Gamma, grid: [m.nx, m.ny], spec, ms: Date.now() - t0,
+      mode: { neff: m.neff, ng: P.M.ng, te: m.te, dndT: 0, residual: m.residual, unknowns: m.unknowns, pic: modePicture(P.M) } };
+  }
   progress && progress('solving the waveguide mode');
   const M = solveMode(spec);
   const mode = { neff: M.m.neff, ng: M.ng, te: M.m.te, dndT: M.dndT, residual: M.m.residual, unknowns: M.m.unknowns, pic: modePicture(M) };

@@ -4,7 +4,7 @@ const STEPS = [
   { sel: '.pg-top', title: 'Pick a device, press Run',
     text: 'Choose a device: bends, couplers, rings, MMIs, Bragg gratings, or a grating coupler seen from the side. Run steps Maxwell’s equations on your graphics card, and the spectrum fills in on the right as the pulse goes through.' },
   { sel: '[role="tablist"]', title: 'Nine tools',
-    text: 'The tabs are the tools: 2D and 3D FDTD, sweeps, a femwell mode solver, Python (with the book’s labs), inverse design, heaters and modulators, circuits with lasers and links, and a layout with its design-rule and LVS checks.' },
+    text: 'The tabs are the tools: 2D and 3D FDTD, sweeps, a femwell mode solver, Python (with the book’s labs), inverse design, heaters, modulators and detectors, circuits with lasers and links, and a layout with its design-rule and LVS checks.' },
   { sel: '#pg-controls', title: 'Settings and results',
     text: 'The side columns hold the device, its materials and the run settings, and the results. Fold a card by its heading; hide a whole column with Controls or Results at the top.' },
   { sel: '#pg-share', title: 'Keep it, share it',

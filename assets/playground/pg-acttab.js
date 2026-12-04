@@ -1,7 +1,9 @@
 // Photonics Playground: the Active devices tab. Pick a waveguide and an effect (heater, PN junction, Pockels
 // electrodes), solve the cross-section in a worker (pg-active.js), and read the change of n_eff as phase and loss
-// against the drive; the result goes to the Circuits tab as a part.
-import { XPF } from './pg-active.js';
+// against the drive; the result goes to the Circuits tab as a part. A germanium photodiode (Chapter 21) is solved for
+// its mode's absorption Γ; its responsivity, capacitance and bandwidth follow on the page (Section 21.3), and it goes
+// to the Circuits tab as a photodiode with its receiver.
+import { XPF, pdNumbers as pdNums } from './pg-active.js';
 import { cellOf } from './pg-fde.js';
 import { lineChart, LUT_MAG, LUT_HZ } from './pg-chart.js';
 
@@ -11,15 +13,22 @@ let ctx = null, worker = null, busy = false, R = null, view = 'effect', zoom = '
 // the mouse zoom over the picture: a scale and the centre of the window (µm); MAPV is the last drawn mapping
 const ZV = { s: 1, cx: 0, cy: 0 }; let MAPV = null, panAc = null;
 function resetZoom() { ZV.s = 1; const f = $('pg-ac-fit'); if (f) f.hidden = true; const cv = $('pg-ac-map'); if (cv) cv.classList.remove('pg-zoomed'); }
-const PFS = { heater: ['rib', 'strip', 'sin'], pn: ['rib'], eo: ['tfln'] }, LDEF = { heater: 300, pn: 3000, eo: 10000 };
+const PFS = { heater: ['rib', 'strip', 'sin'], pn: ['rib'], eo: ['tfln'], pd: ['gepd'] }, LDEF = { heater: 300, pn: 3000, eo: 10000, pd: 15 };
+const pdGeo = s => { const t = 0.22, top = t + s.pd.d + 0.1; return { t, top, hw: s.w / 2, sx: s.w / 2 + 1 }; };
+function pdPart(R) {   // the Circuits tab's photodiode + receiver, with this diode's numbers (its TIA and filter as there)
+  const n = pdNums(R, R.L), s = R.spec;
+  return { kind: 'pd', name: 'Ge photodiode, ' + R.L + ' × ' + s.w + ' µm, ' + s.pd.d + ' µm i-Ge', params: { R: +n.resp.toFixed(3), bw: +(n.f3 / 1e9).toFixed(1), dark: s.pd.dark } };
+}
 
 // ---------------------------------------------------------------- the set-up
 function num(id, lo, hi, def) { const v = parseFloat($(id).value); return isFinite(v) ? Math.min(hi, Math.max(lo, v)) : def; }
 function spec() {
-  const effect = $('pg-ac-eff').value, platform = $('pg-ac-pf').value, s = { effect, platform, w: num('pg-ac-w', 0.25, 3, XPF[platform].w), lam: num('pg-ac-lam', 1200, 2000, 1550) / 1000 };
+  const effect = $('pg-ac-eff').value, platform = $('pg-ac-pf').value, s = { effect, platform, w: num('pg-ac-w', 0.25, effect === 'pd' ? 10 : 3, XPF[platform].w), lam: num('pg-ac-lam', 1200, 2000, 1550) / 1000 };
   if (effect === 'heater') s.heater = { type: platform === 'sin' ? 'metal' : $('pg-ac-ht').value, width: num('pg-ac-hw', 0.5, 6, 2), height: num('pg-ac-hh', 0.3, 3, 1.68), iso: $('pg-ac-iso').value, trench: num('pg-ac-td', 1, 10, 3) };
   if (effect === 'pn') s.pn = { shape: $('pg-ac-js').value, Na: num('pg-ac-na', 1e15, 1e19, 5e17), Nd: num('pg-ac-nd', 1e15, 1e19, 5e17), xj: num('pg-ac-xj', -200, 200, 0) / 1000, xc: num('pg-ac-xc', 0.5, 3, 1.2), Vmax: num('pg-ac-vm', 1, 8, 4) };
   if (effect === 'eo') s.eo = { gap: num('pg-ac-gap', 2, 15, 5), r33: num('pg-ac-r33', 1, 1000, 30.9), pushpull: $('pg-ac-pp').value === '1' };
+  if (effect === 'pd') s.pd = { d: num('pg-ac-pdd', 0.1, 2, 0.5), alpha: num('pg-ac-pda', 10, 20000, 3000), eta: num('pg-ac-pde', 0.1, 1, 0.9), cpl: num('pg-ac-pdc', 0.1, 1, 0.92),
+    Rl: num('pg-ac-pdr', 1, 1000, 70), Cp: num('pg-ac-pdp', 0, 100, 5), dark: num('pg-ac-pdk', 0, 1e5, 10) };
   return s;
 }
 function syncControls(effectChanged) {
@@ -28,7 +37,8 @@ function syncControls(effectChanged) {
   PFS[e].forEach(k => { const o = document.createElement('option'); o.value = k; o.textContent = XPF[k].name; pf.appendChild(o); });
   if (PFS[e].includes(prev)) pf.value = prev;
   if (effectChanged || !PFS[e].includes(prev)) { $('pg-ac-w').value = XPF[pf.value].w; $('pg-ac-L').value = LDEF[e]; }
-  $('pg-ac-heat').hidden = e !== 'heater'; $('pg-ac-pn').hidden = e !== 'pn'; $('pg-ac-eo').hidden = e !== 'eo';
+  $('pg-ac-heat').hidden = e !== 'heater'; $('pg-ac-pn').hidden = e !== 'pn'; $('pg-ac-eo').hidden = e !== 'eo'; $('pg-ac-pd').hidden = e !== 'pd';
+  $('pg-ac-w').max = e === 'pd' ? 10 : 3; document.querySelector('label[for="pg-ac-w"]').textContent = e === 'pd' ? 'Ge width (µm)' : 'width (µm)';
   const sin = pf.value === 'sin'; $('pg-ac-ht').disabled = sin; if (sin) $('pg-ac-ht').value = 'metal';
   $('pg-ac-hw').disabled = $('pg-ac-hh').disabled = $('pg-ac-ht').value !== 'metal';
   $('pg-ac-td').disabled = $('pg-ac-iso').value !== 'trench';
@@ -48,7 +58,8 @@ function onMsg(ev) {
   if (d.error) { $('pg-ac-status').textContent = 'The solve failed: ' + d.error; return; }
   R = d.result; resetZoom(); R.L = num('pg-ac-L', 1, 1e5, LDEF[R.kind === 'eo' ? 'eo' : R.kind]);
   $('pg-ac-send').disabled = false; $('pg-ac-csv').disabled = false;
-  $('pg-ac-status').textContent = 'Solved in ' + (R.ms / 1000).toFixed(1) + ' s: the mode (' + R.mode.unknowns.toLocaleString('en') + ' unknowns) and the ' + (R.kind === 'heater' ? 'heat equation on ' + R.grid[0] + ' × ' + R.grid[1] + ' cells, steady and in time' : R.kind === 'pn' ? 'carriers on ' + R.grid[0] + ' × ' + R.grid[1] + ' cells at ' + R.V.length + ' biases' : 'electric field on ' + R.grid[0] + ' × ' + R.grid[1] + ' cells') + '.';
+  if (R.kind === 'pd') $('pg-ac-status').textContent = 'Solved in ' + (R.ms / 1000).toFixed(1) + ' s: the mode of the germanium-loaded waveguide (' + R.mode.unknowns.toLocaleString('en') + ' unknowns); the responsivity and bandwidth follow from it (Section 21.3), for any length.';
+  else $('pg-ac-status').textContent = 'Solved in ' + (R.ms / 1000).toFixed(1) + ' s: the mode (' + R.mode.unknowns.toLocaleString('en') + ' unknowns) and the ' + (R.kind === 'heater' ? 'heat equation on ' + R.grid[0] + ' × ' + R.grid[1] + ' cells, steady and in time' : R.kind === 'pn' ? 'carriers on ' + R.grid[0] + ' × ' + R.grid[1] + ' cells at ' + R.V.length + ' biases' : 'electric field on ' + R.grid[0] + ' × ' + R.grid[1] + ' cells') + '.';
   if (R.kind === 'pn') { const v = $('pg-ac-v'); v.max = R.V[R.V.length - 1]; v.value = Math.min(+v.value, +v.max); }
   c2view = null; redrawAct();
 }
@@ -94,7 +105,8 @@ function picture() {
   // the window, to scale
   const pad = 26 * dpr, bw = w - 2 * pad, bh = h - 2 * pad;
   let win;
-  if (mode) { const mx = R.kind === 'eo' ? 1.6 : 1.0; win = [-hw - mx, hw + mx, -0.7, t + 0.7]; }
+  if (R.kind === 'pd') { const q = pdGeo(s); win = [-q.sx - 0.7, q.sx + 0.7, -0.6, q.top + 0.9]; }
+  else if (mode) { const mx = R.kind === 'eo' ? 1.6 : 1.0; win = [-hw - mx, hw + mx, -0.7, t + 0.7]; }
   else if (R.kind === 'heater' && zoom === 'near') {   // the guide, the heater and any trenches, without the far cladding and substrate
     let hx = Math.max(hw, R.heaterBox ? Math.max(Math.abs(R.heaterBox[0]), Math.abs(R.heaterBox[1])) : 0);
     R.rects.forEach(r => { if (r.mat === 'air' && r.x0 > 0 && r.x0 < 12) hx = Math.max(hx, r.x0 + 0.8); });
@@ -136,7 +148,13 @@ function picture() {
   };
   g.save(); g.beginPath(); g.rect(X(win[0]), Y(win[3]), sc * (win[1] - win[0]), sc * (win[3] - win[2])); g.clip();   // lines stay inside the window
   let note = '';
-  if (mode) {
+  if (R.kind === 'pd') {   // the mode, and (Absorption) where it is absorbed: bright in the germanium, dimmed elsewhere
+    const q = pdGeo(s), P = R.mode.pic, xl = nodeLines(P.xs), yl = nodeLines(P.ys), nc = P.xs.length;
+    paint(xl, yl, (i, j) => { const v = Math.sqrt(P.I[j * nc + i]), inGe = Math.abs(P.xs[i]) <= q.hw && P.ys[j] >= q.t && P.ys[j] <= q.top; return lut(LUT_MAG, mode || inGe ? v : 0.3 * v); });
+    const n = pdNums(R, R.L);
+    note = mode ? 'The mode’s |E|² (square-root scale): n_eff ' + R.mode.neff.toFixed(4) + '. Germanium’s index, about 4.3, pulls the light up out of the silicon into it.'
+      : 'Where the light is absorbed: the mode’s |E|² in the germanium (dimmed elsewhere). Γ = ' + R.Gamma.toFixed(3) + ', so at α = ' + s.pd.alpha + ' cm⁻¹ the mode loses ' + n.a.toFixed(0) + ' cm⁻¹, ' + (4.343e-4 * n.a).toFixed(3) + ' dB/µm. Gold: the contacts, on the n⁺ cap and on the p silicon beside the germanium.';
+  } else if (mode) {
     const P = R.mode.pic, xl = nodeLines(P.xs), yl = nodeLines(P.ys), nc = P.xs.length;
     paint(xl, yl, (i, j) => lut(LUT_MAG, Math.sqrt(P.I[j * nc + i])));
     note = 'The TE0 mode’s |E|² (square-root scale): n_eff ' + R.mode.neff.toFixed(4) + ', n_g ' + R.mode.ng.toFixed(3) + ', ' + (100 * R.mode.te).toFixed(1) + ' % of |E_t|² in E_x.';
@@ -163,6 +181,14 @@ function picture() {
     note = 'The horizontal field |E_x| for 1 V across the ' + R.gap + ' µm gap, as a multiple of V/g (colour up to 1.6); gold: the electrodes. It reaches ' + R.Ecentre.toFixed(2) + ' V/g at the ridge centre.';
   }
   // the waveguide's outline, and the mode's contours over the effect
+  if (R.kind === 'pd') {   // the silicon, the germanium with its n⁺ cap, and the contacts
+    const q = pdGeo(s);
+    g.strokeStyle = ink; g.lineWidth = 1 * dpr; g.beginPath();
+    g.rect(X(-q.sx), Y(q.t), sc * 2 * q.sx, sc * q.t); g.rect(X(-q.hw), Y(q.top), sc * 2 * q.hw, sc * (q.top - q.t));
+    g.moveTo(X(-q.hw), Y(q.top - 0.1)); g.lineTo(X(q.hw), Y(q.top - 0.1)); g.moveTo(X(win[0]), Y(0)); g.lineTo(X(win[1]), Y(0)); g.stroke();
+    g.fillStyle = 'rgba(214, 170, 72, 0.85)';
+    [[-0.4, 0.4, q.top, q.top + 0.45], [-q.sx + 0.2, -q.sx + 0.6, q.t, q.t + 0.45], [q.sx - 0.6, q.sx - 0.2, q.t, q.t + 0.45]].forEach(([x0, x1, y0, y1]) => g.fillRect(X(x0), Y(y1), sc * (x1 - x0), sc * (y1 - y0)));
+  } else {
   g.strokeStyle = ink; g.lineWidth = 1 * dpr; g.beginPath();
   if (sl > 0) { g.moveTo(X(win[0]), Y(sl)); g.lineTo(X(-hw), Y(sl)); g.lineTo(X(-hw), Y(t)); g.lineTo(X(hw), Y(t)); g.lineTo(X(hw), Y(sl)); g.lineTo(X(win[1]), Y(sl)); }
   else { g.rect(X(-hw), Y(t), sc * 2 * hw, sc * t); }
@@ -178,6 +204,7 @@ function picture() {
     [0.5, 0.1].forEach(L => contour(P.xs, P.ys, P.I, L, (a, b) => { g.moveTo(X(a[0]), Y(a[1])); g.lineTo(X(b[0]), Y(b[1])); }));
     g.stroke(); g.setLineDash([]);
   }
+  }
   g.restore();
   // a scale bar
   const span = win[1] - win[0], bar = span > 10 ? 5 : span > 4 ? 1 : span > 1.5 ? 0.5 : 0.2;
@@ -190,7 +217,8 @@ function picture() {
   if (hover) {
     const x = WX(hover[0] * dpr), y = WY(hover[1] * dpr); let txt = '';
     if (x >= win[0] && x <= win[1] && y >= win[2] && y <= win[3]) {
-      if (mode) { const P = R.mode.pic, i = cellOf(nodeLines(P.xs), x), j = cellOf(nodeLines(P.ys), y); txt = '|E|² ' + (100 * P.I[j * P.xs.length + i]).toFixed(1) + ' % of the peak'; }
+      if (mode || R.kind === 'pd') { const P = R.mode.pic, i = cellOf(nodeLines(P.xs), x), j = cellOf(nodeLines(P.ys), y); txt = '|E|² ' + (100 * P.I[j * P.xs.length + i]).toFixed(1) + ' % of the peak';
+        if (R.kind === 'pd') { const q = pdGeo(s); txt += Math.abs(x) <= q.hw && y >= q.t && y <= q.top ? (y > q.top - 0.1 ? ', n⁺ germanium' : ', intrinsic germanium') : Math.abs(x) <= q.sx && y >= 0 && y <= q.t ? ', p silicon' : ', oxide'; } }
       else if (R.kind === 'heater') { const M = R.map, i = cellOf(M.xs, x), j = cellOf(M.ys, y), v = M.v[j * (M.xs.length - 1) + i]; txt = v.toFixed(2) + ' × the waveguide’s rise; ' + (v * R.Ppi * 1e-3 * R.dTcore / (R.L * 1e-6)).toFixed(1) + ' K at P_π over ' + R.L + ' µm'; }
       else if (R.kind === 'pn') { if (x >= R.xs[0] && x <= R.xs[R.xs.length - 1] && y >= 0 && y <= t) { const nx = R.xs.length - 1, ny = R.ys.length - 1, i = cellOf(R.xs, x), j = cellOf(R.ys, y), q = R.fastY ? i * ny + j : j * nx + i, S = R.sols[Math.max(0, R.V.indexOf(+$('pg-ac-v').value))]; if (R.isSi[q]) txt = 'holes ' + S.p[q].toExponential(1) + ', electrons ' + S.n[q].toExponential(1) + ' cm⁻³'; } }
       else { const M = R.map, i = cellOf(M.xs, x), j = cellOf(M.ys, y); txt = 'E_x ' + M.E[j * (M.xs.length - 1) + i].toFixed(2) + ' × V/g'; }
@@ -204,7 +232,7 @@ function picture() {
 function charts() {
   if (!R || $('pg-p-act').hidden) return;
   const col = k => css('--s' + k), L = R.L, lam = R.spec.lam;
-  const seg = $('pg-ac-c2seg'), opts = R.kind === 'heater' ? [['step', 'Step'], ['xt', 'Crosstalk']] : R.kind === 'pn' ? [['vpil', 'V_πL'], ['loss', 'Loss'], ['cap', 'Capacitance']] : [['field', 'Field']];
+  const seg = $('pg-ac-c2seg'), opts = R.kind === 'heater' ? [['step', 'Step'], ['xt', 'Crosstalk']] : R.kind === 'pn' ? [['vpil', 'V_πL'], ['loss', 'Loss'], ['cap', 'Capacitance']] : R.kind === 'pd' ? [['bw', 'Bandwidth']] : [['field', 'Field']];
   if (!c2view || !opts.some(o => o[0] === c2view)) c2view = opts[0][0];
   if (seg.dataset.k !== R.kind) {
     seg.textContent = ''; seg.dataset.k = R.kind;
@@ -214,10 +242,15 @@ function charts() {
   seg.hidden = opts.length < 2;
   // chart 1: the phase over this length against the drive
   let c1;
-  if (R.kind === 'heater') { const x = []; for (let k = 0; k <= 40; k++) x.push(+(2 * R.Ppi * k / 40).toFixed(3)); c1 = { x, series: [{ name: 'phase', color: col(1), y: x.map(P => P / R.Ppi) }], xlabel: 'heater power (mW)', xname: 'P', xunit: 'mW', fmt: v => v.toFixed(3) + ' π' }; $('pg-ac-c1-h').textContent = 'Phase against heater power (any length)'; }
+  if (R.kind === 'pd') {   // responsivity against length: this cross-section's Γ, and Worked Example 21.1's assumed 0.5
+    const Lm = Math.max(40, 3 * L), x = []; for (let k = 0; k <= 40; k++) x.push(+(Lm * k / 40).toFixed(2));
+    c1 = { x, series: [{ name: 'this cross-section, Γ = ' + R.Gamma.toFixed(2), color: col(1), y: x.map(l => pdNums(R, l).resp) }, { name: 'Γ = 0.5 (Worked Example 21.1)', color: col(2), y: x.map(l => pdNums(R, l, null, 0.5).resp) }],
+      xlabel: 'germanium length (µm)', xname: 'L', xunit: 'µm', ylabel: 'A/W', fmt: v => v.toFixed(3) + ' A/W' };
+    $('pg-ac-c1-h').textContent = 'Responsivity against length at ' + Math.round(1000 * lam) + ' nm';
+  } else if (R.kind === 'heater') { const x = []; for (let k = 0; k <= 40; k++) x.push(+(2 * R.Ppi * k / 40).toFixed(3)); c1 = { x, series: [{ name: 'phase', color: col(1), y: x.map(P => P / R.Ppi) }], xlabel: 'heater power (mW)', xname: 'P', xunit: 'mW', fmt: v => v.toFixed(3) + ' π' }; $('pg-ac-c1-h').textContent = 'Phase against heater power (any length)'; }
   else if (R.kind === 'pn') { c1 = { x: R.V, series: [{ name: 'phase', color: col(1), y: R.dneff.map(d => 2 * (d - R.dneff[0]) * L / lam) }], xlabel: 'reverse bias (V)', xname: 'V', xunit: 'V', fmt: v => v.toFixed(3) + ' π' }; $('pg-ac-c1-h').textContent = 'Phase over ' + L + ' µm against reverse bias'; }
   else { const x = [], k = (R.pushpull ? 2 : 1) * Math.abs(R.dneffPerV); for (let v = 0; v <= 10; v += 0.5) x.push(v); c1 = { x, series: [{ name: R.pushpull ? 'phase difference' : 'phase', color: col(1), y: x.map(v => 2 * k * v * L / lam) }], xlabel: 'voltage (V)', xname: 'V', xunit: 'V', fmt: v => v.toFixed(3) + ' π' }; $('pg-ac-c1-h').textContent = (R.pushpull ? 'Phase difference' : 'Phase') + ' over ' + (L / 10000) + ' cm against voltage'; }
-  c1.ymin = 0; c1.ylabel = 'phase (π)';
+  c1.ymin = 0; if (R.kind !== 'pd') c1.ylabel = 'phase (π)';
   lineChart($('pg-ac-c1'), $('pg-ac-t1'), $('pg-ac-l1'), c1);
   // chart 2
   let c2 = null; const h2 = $('pg-ac-c2-h');
@@ -226,6 +259,13 @@ function charts() {
   else if (c2view === 'vpil') { const k = R.V.map((v, i) => i).filter(i => i > 0); c2 = { x: k.map(i => R.V[i]), series: [{ name: 'V_πL', color: col(1), y: k.map(i => R.VpiL[i]) }], xlabel: 'reverse bias driven to (V)', xname: 'V', xunit: 'V', ylabel: 'V·cm', fmt: v => v.toFixed(3) + ' V·cm' }; h2.textContent = 'V_πL from 0 V to the bias'; }
   else if (c2view === 'loss') { c2 = { x: R.V, series: [{ name: 'loss', color: col(1), y: R.loss }], xlabel: 'reverse bias (V)', xname: 'V', xunit: 'V', ylabel: 'dB/cm', fmt: v => v.toFixed(2) + ' dB/cm' }; h2.textContent = 'Free-carrier loss against bias'; }
   else if (c2view === 'cap') { c2 = { x: R.V, series: [{ name: 'capacitance', color: col(1), y: R.C }], xlabel: 'reverse bias (V)', xname: 'V', xunit: 'V', ymin: 0, ylabel: 'fF/µm', fmt: v => v.toFixed(3) + ' fF/µm' }; h2.textContent = 'Junction capacitance per length'; }
+  else if (c2view === 'bw') {   // Figure 21.2(a) for this diode: thin layers are RC-limited, thick ones transit-limited
+    const x = []; for (let k = 0; k <= 28; k++) x.push(+(0.1 + 0.05 * k).toFixed(2));
+    const nn = x.map(d => pdNums(R, L, d));
+    c2 = { x, series: [{ name: '3 dB', color: col(1), y: nn.map(n => n.f3 / 1e9) }, { name: 'RC limit', color: col(2), y: nn.map(n => n.fRC / 1e9) }, { name: 'transit limit', color: col(3), y: nn.map(n => n.ft / 1e9) }],
+      xlabel: 'intrinsic germanium thickness (µm)', xname: 'd', xunit: 'µm', ymin: 0, ymax: 150, ylabel: 'GHz', fmt: v => v.toFixed(1) + ' GHz' };
+    h2.textContent = 'Bandwidth against thickness (' + L + ' × ' + R.spec.w + ' µm)';
+  }
   else if (c2view === 'field') {
     const M = R.map, ncx = M.xs.length - 1, j = cellOf(M.ys, (XPF.tfln.slab + XPF.tfln.t) / 2), x = [], y = [];
     for (let i = 0; i < ncx; i++) { const cx = (M.xs[i] + M.xs[i + 1]) / 2; if (Math.abs(cx) <= R.gap / 2) { x.push(+cx.toFixed(3)); y.push(M.E[j * ncx + i]); } }
@@ -265,6 +305,19 @@ function numbers() {
     const book = { 2e17: [106, 2.05, 4.7], 5e17: [69, 1.37, 13], 1e18: [50, 1.13, 28] }[s.pn.Na];
     if (book && s.pn.Na === s.pn.Nd && s.pn.shape === 'lateral' && !s.pn.xj && Math.abs(s.pn.xc - 1.2) < 1e-6 && Math.abs(s.w - 0.5) < 1e-6 && Math.abs(s.lam - 1.55) < 1e-6)
       $('pg-ac-cmp').textContent = 'Chapter 19, Table 19.1 (the depletion approximation with binned femwell weights) gives ' + book[0] + ' nm, ' + book[1] + ' V·cm at 2 V and ' + book[2] + ' dB/cm. Here Poisson’s equation is solved and the mode weights every cell, so the depletion edges are not abrupt.';
+  } else if (R.kind === 'pd') {
+    const n = pdNums(R, L), p = s.pd;
+    row('Γ (absorption in the Ge)', R.Gamma.toFixed(3));
+    row('modal absorption', n.a.toFixed(0) + ' cm⁻¹, ' + (4.343e-4 * n.a).toFixed(3) + ' dB/µm');
+    row('absorbed in ' + L + ' µm', (100 * n.absb).toFixed(1) + ' %'); row('95 % absorbed in', n.L95.toFixed(1) + ' µm');
+    row('responsivity', n.resp.toFixed(3) + ' A/W');
+    row('capacitance', (1e15 * n.Cj).toFixed(1) + ' + ' + p.Cp + ' fF');
+    row('RC / transit limit', (n.fRC / 1e9).toFixed(0) + ' / ' + (n.ft / 1e9).toFixed(0) + ' GHz'); row('3 dB bandwidth', (n.f3 / 1e9).toFixed(1) + ' GHz');
+    row('dark current', p.dark + ' nA');
+    if (Math.abs(s.w - 4) < 1e-6 && Math.abs(p.d - 0.5) < 1e-6 && Math.abs(L - 15) < 1e-6 && p.alpha === 3000 && p.eta === 0.9 && p.cpl === 0.92 && p.Rl === 70 && p.Cp === 5 && Math.abs(s.lam - 1.55) < 1e-6) {
+      const b = pdNums(R, L, null, 0.5);
+      $('pg-ac-cmp').textContent = 'Worked Example 21.1 assumes half of the mode in the germanium (Γ = 0.5): ' + (100 * b.absb).toFixed(0) + ' % absorbed in 15 µm and ' + b.resp.toFixed(2) + ' A/W; 17 + 5 fF, 102 GHz RC, 54 GHz transit, 48 GHz together. This cross-section’s own mode gives Γ = ' + R.Gamma.toFixed(2) + ': germanium’s index is above silicon’s, so this mode is in effect a germanium mode (Γ weighs the field by n_Ge/n_eff, so it can pass 1). Light arriving from the silicon waveguide starts in a mix of it and slower-absorbing modes, so the book’s 0.5 is the cautious figure; the chart shows both.';
+    }
   } else {
     row('V_πL, one arm', R.VpiL1.toFixed(2) + ' V·cm'); row('V_πL, push-pull', (R.VpiL1 / 2).toFixed(2) + ' V·cm');
     row('overlap Γ', R.Gamma.toFixed(3)); row('field at the ridge centre', R.Ecentre.toFixed(3) + ' × V/g');
@@ -278,6 +331,12 @@ function csv() {
   const L = R.L, lam = R.spec.lam; let lines;
   if (R.kind === 'heater') { lines = ['time_s,core_rise_fraction,mode_rise_fraction']; R.step.t.forEach((t, i) => lines.push(t.toExponential(4) + ',' + R.step.core[i].toFixed(5) + ',' + R.step.mode[i].toFixed(5))); lines.push('', 'distance_um,crosstalk_fraction'); R.crosstalk.x.forEach((x, i) => lines.push(x.toFixed(4) + ',' + R.crosstalk.f[i].toFixed(5))); }
   else if (R.kind === 'pn') { lines = ['reverse_bias_V,dneff_re,dneff_im,phase_pi_over_' + L + 'um,loss_dB_per_cm,VpiL_Vcm,capacitance_fF_per_um']; R.V.forEach((v, i) => lines.push([v, R.dneff[i].toExponential(6), R.dk[i].toExponential(6), (2 * (R.dneff[i] - R.dneff[0]) * L / lam).toFixed(5), R.loss[i].toFixed(4), isFinite(R.VpiL[i]) ? R.VpiL[i].toFixed(4) : '', R.C[i].toFixed(5)].join(','))); }
+  else if (R.kind === 'pd') {
+    lines = ['length_um,absorbed_fraction,responsivity_A_per_W'];
+    for (let k = 0; k <= 60; k++) { const l = Math.max(40, 3 * L) * k / 60, n = pdNums(R, l); lines.push([l.toFixed(2), n.absb.toFixed(5), n.resp.toFixed(5)].join(',')); }
+    lines.push('', 'intrinsic_Ge_um,f3dB_GHz,fRC_GHz,ftransit_GHz,capacitance_fF');
+    for (let k = 0; k <= 28; k++) { const d = 0.1 + 0.05 * k, n = pdNums(R, L, d); lines.push([d.toFixed(2), (n.f3 / 1e9).toFixed(3), (n.fRC / 1e9).toFixed(3), (n.ft / 1e9).toFixed(3), (1e15 * n.C).toFixed(3)].join(',')); }
+  }
   else { lines = ['dneff_per_V_one_arm,VpiL_one_arm_Vcm,Gamma,field_at_centre_over_V_per_g', [R.dneffPerV.toExponential(6), R.VpiL1.toFixed(4), R.Gamma.toFixed(4), R.Ecentre.toFixed(4)].join(',')]; }
   ctx.saveFile('active-' + R.kind + '.csv', lines.join('\n') + '\n', 'text/csv');
 }
@@ -287,7 +346,7 @@ export function redrawAct() {
   if (!started) { started = true; run(); }
   $('pg-ac-vwrap').hidden = !(R && R.kind === 'pn' && view === 'effect');
   if (R && R.kind === 'pn') $('pg-ac-vout').textContent = (+$('pg-ac-v').value).toFixed(2) + ' V';
-  $('pg-ac-m1').textContent = R ? (R.kind === 'heater' ? 'Temperature' : R.kind === 'pn' ? 'Carriers' : 'Field') : 'Effect';
+  $('pg-ac-m1').textContent = R ? (R.kind === 'heater' ? 'Temperature' : R.kind === 'pn' ? 'Carriers' : R.kind === 'pd' ? 'Absorption' : 'Field') : 'Effect';
   picture(); charts(); numbers();
 }
 export function actBusy() { return busy; }
@@ -299,7 +358,7 @@ export function initAct(context) {
   syncControls(true);
   $('pg-ac-run').addEventListener('click', run);
   $('pg-ac-L').addEventListener('change', () => { if (R) { R.L = num('pg-ac-L', 1, 1e5, R.L); redrawAct(); } });
-  $('pg-ac-send').addEventListener('click', () => { if (R) ctx.addActive(R.part, R.L); });
+  $('pg-ac-send').addEventListener('click', () => { if (R) ctx.addActive(R.kind === 'pd' ? pdPart(R) : R.part, R.L); });
   $('pg-ac-csv').addEventListener('click', csv);
   $('pg-ac-v').addEventListener('input', () => { $('pg-ac-vout').textContent = (+$('pg-ac-v').value).toFixed(2) + ' V'; picture(); });
   document.querySelectorAll('[data-acm]').forEach(b => b.addEventListener('click', () => { view = b.dataset.acm; resetZoom(); document.querySelectorAll('[data-acm]').forEach(x => x.setAttribute('aria-pressed', x === b ? 'true' : 'false')); redrawAct(); }));

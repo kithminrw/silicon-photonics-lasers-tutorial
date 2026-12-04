@@ -397,7 +397,7 @@ function fillTable() {
   }
   // a reference result, where the preset has one
   // (references are for the plain 2D indices: with a layer stack the run sees other, dispersive indices)
-  const pr = !state.custom && state.mat !== 'stack' && presetById(state.preset), rf = pr && pr.reference && pr.reference(Object.assign(defaultParams(pr), state.p), state.core, state.clad, G.lmin, G.lmax);
+  const pr = !state.custom && state.mat !== 'stack' && !(presetById(state.preset).side && state.sideDisp) && presetById(state.preset), rf = pr && pr.reference && pr.reference(Object.assign(defaultParams(pr), state.p), state.core, state.clad, G.lmin, G.lmax);
   if (S.sc.gc && !G.cw) {   // a grating coupler: this run's numbers for a fibre, and Lab 6's MEEP run where it applies
     const c = S.gc, sc = S.sc.gc, pct = v => (100 * v).toFixed(1) + ' %';
     let txt = c ? 'Fibre at ' + sc.angle + '° in air (' + c.thC.toFixed(1) + '° in the cladding), ' + c.xf.toFixed(1) + ' µm from the start of the grating: peak ' + minus(c.peak.db.toFixed(2)) + ' dB (' + pct(Math.pow(10, c.peak.db / 10)) + ') at ' + (1000 * c.peak.lam).toFixed(1) + ' nm, 1 dB bandwidth ' + (isFinite(c.peak.bw) ? (1000 * c.peak.bw).toFixed(1) + ' nm' : 'wider than the band') + '. At the peak: ' + pct(c.up) + ' up and ' + pct(c.down) + ' down (directionality ' + pct(c.dir) + '), ' + pct(c.T) + ' through, reflection ' + fmtDb(c.R) + ' dB; ' + pct(c.eta) + ' of the light going up enters the fibre; α = ' + c.alpha.toFixed(3) + ' /µm.'
@@ -613,6 +613,7 @@ function buildMaterials() {
   $('pg-pf-t').addEventListener('input', () => { state.stack.t = +$('pg-pf-t').value; if (state.stack.slab > state.stack.t - 0.01) state.stack.slab = Math.max(0, state.stack.t - 0.01); syncMaterials(); changed(); });
   $('pg-pf-s').addEventListener('input', () => { state.stack.slab = Math.min(+$('pg-pf-s').value, state.stack.t - 0.01); syncMaterials(); changed(); });
   $('pg-pf-d').addEventListener('change', () => { state.stack.disp = $('pg-pf-d').checked; syncMaterials(); changed(); });
+  $('pg-side-d').addEventListener('change', () => { state.sideDisp = $('pg-side-d').checked; syncMaterials(); changed(); });
   syncMaterials();
 }
 function syncMaterials() {
@@ -624,6 +625,7 @@ function syncMaterials() {
   });
   seg('mat', () => state.mat, v => { state.mat = v; syncMaterials(); changed(); });
   $('pg-mat-2d').hidden = state.mat === 'stack' && !side; $('pg-mat-stack').hidden = state.mat !== 'stack' || side;
+  $('pg-mat-2d-note').hidden = side; $('pg-side-mat').hidden = !side; $('pg-side-d').checked = !!state.sideDisp; $('pg-side-d').disabled = !!state.custom;
   document.querySelectorAll('[data-mat]').forEach(b => { b.disabled = !!state.custom || side; });
   const st = state.stack, pf = stackOf(st);
   $('pg-pf').value = st.id; $('pg-pf-t').value = pf.t; $('pg-pf-s').value = pf.slab; $('pg-pf-d').checked = !!st.disp;
@@ -759,6 +761,7 @@ async function exportColab() {
 function stateObject(full) {
   const o = { v: 1, preset: state.preset, p: state.p, core: state.core, clad: state.clad, mat: state.mat, stack: state.stack, sim: state.sim, s3: state.s3, view: state.view, speed: state.speed, auto: state.auto };
   if (state.custom) o.custom = state.custom;
+  if (state.sideDisp) o.sideDisp = true;
   const tab = currentTab(); if (tab !== 'fdtd') o.tab = tab;
   const ci = circShare(full || tab === 'circ'); if (ci) o.ci = ci;
   return o;
@@ -803,6 +806,7 @@ function applyState(o) {
     if (o.p && typeof o.p === 'object') Object.keys(o.p).forEach(k => { if (isFinite(+o.p[k])) state.p[k] = +o.p[k]; });
     if (+o.core >= 1) state.core = +o.core; if (+o.clad >= 1) state.clad = +o.clad;
     if (o.mat === 'stack') state.mat = 'stack';
+    state.sideDisp = o.sideDisp === true;
     if (o.stack && PLATFORMS.some(p => p.id === o.stack.id)) state.stack = { id: o.stack.id, t: +o.stack.t || 0, slab: +o.stack.slab || 0, disp: o.stack.disp !== false };
     if (o.sim) Object.keys(DEFAULT_SIM).forEach(k => { if (o.sim[k] !== undefined) state.sim[k] = typeof DEFAULT_SIM[k] === 'number' ? +o.sim[k] : o.sim[k]; });
     if (o.s3) { if (+o.s3.d >= 0.02 && +o.s3.d <= 0.1) state.s3.d = +o.s3.d; if (+o.s3.pad >= 0.3 && +o.s3.pad <= 3) state.s3.pad = +o.s3.pad; }
@@ -837,7 +841,7 @@ async function openProject(file) {
   } catch (e) { toast('Could not open ' + file.name + ': ' + e.message); }
 }
 // readable links, as the book's worked examples use: ?device=gc&per=0.6 (a 2D FDTD device and its sliders), ?circuit=mzi,
-// ?layout=ring, ?active=heater (or pn, eo), ?tab=xsec, ?lab=12. They apply once and leave the address, so that a
+// ?layout=ring, ?active=heater (or pn, eo, pd), ?tab=xsec, ?lab=12. They apply once and leave the address, so that a
 // reload keeps what was changed since (in the #link, as always).
 const QUERY = new URLSearchParams(location.search);
 function readQuery() {

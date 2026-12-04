@@ -1,5 +1,6 @@
 {%- comment -%}
   The end of a worked example that the Photonics Playground can run: a link that opens the same set-up there.
-  Parameters: q (the playground's query: device=gc, circuit=mzi, layout=ring, active=heater, tab=xsec) and text.
+  Parameters: q (the playground's query: device=gc, circuit=mzi, layout=ring, active=heater, tab=xsec; join two with
+  &amp;, as device=gc&amp;Na=16) and text.
 {%- endcomment -%}
 <p class="try-pg"><a href="{{ '/playground/' | relative_url }}?{{ include.q }}">▶ {{ include.text }}</a></p>

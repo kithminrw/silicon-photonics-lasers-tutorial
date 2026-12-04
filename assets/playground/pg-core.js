@@ -12,8 +12,9 @@
 // modes (a grating coupler seen from the side). It is the same update by duality: the arrays named Hz, Ex, Ey hold E_z,
 // -H_x and -H_y, the permittivity moves to the Hz update (G.iz = 1/eps there, averaged over the cell: E_z is parallel to
 // every interface) and the in-plane nodes are vacuum. The PML stays matched, the monitors' Et Hz product is still the
-// Poynting flux, and the mode solver puts eps on its w^2 term. TE scenes use each material's index at the centre
-// wavelength (no dispersion).
+// Poynting flux, and the mode solver puts eps on its w^2 term. Dispersion works as in the in-plane case: the same
+// shared Lorentz pole, here on the E_z (Hz-array) nodes, each with its own epsInf and dEps from its cell's average eps
+// at the band edges; in the PML each split part of E_z carries its own share of the polarisation.
 
 import { materialFn } from './pg-materials.js';
 
@@ -195,9 +196,18 @@ export function colMode(ex, ey, n, wt2, kmode, mu) {   // mu: eps on the w^2 ter
 // y-normal at Ex row k (columns a..b-1): between-nodes are Ey at (i, k+½), Et nodes Ex at (i+½, k).
 function cutEps(G, normal, k, a, b) {
   if (G.te) {   // vacuum on the in-plane nodes; eps at the Et node from the two E_z (Hz-array) nodes either side
-    const L = b - a, W = G.W, ex = new Float64Array(L + 1).fill(1), ey = new Float64Array(L).fill(1), mu = new Float64Array(L);
-    for (let m = 0; m < L; m++) { const p1 = normal === 'x' ? (a + m) * W + k - 1 : (k - 1) * W + a + m, p2 = normal === 'x' ? p1 + 1 : p1 + W; mu[m] = 0.5 * (G.ezz[p1] + G.ezz[p2]); }
-    return { exInf: ex, eyInf: ey, L, mu, at: () => ({ ex, ey, mu }) };
+    const L = b - a, W = G.W, ex = new Float64Array(L + 1).fill(1), ey = new Float64Array(L).fill(1), ei = new Float64Array(L), de = new Float64Array(L);
+    for (let m = 0; m < L; m++) {
+      const p1 = normal === 'x' ? (a + m) * W + k - 1 : (k - 1) * W + a + m, p2 = normal === 'x' ? p1 + 1 : p1 + W;
+      ei[m] = 0.5 * (1 / G.iz[p1] + 1 / G.iz[p2]); if (G.dez) de[m] = 0.5 * (G.dez[p1] + G.dez[p2]);
+    }
+    const muAt = om => {   // eps(w) = epsInf + dEps w0^2 / (w0^2 - w~^2) on the grid's own frequency axis
+      if (!G.disp) return ei;
+      const w0 = G.disp.w0, wt = 2 / G.dt * Math.sin(om * G.dt / 2), Lw = w0 * w0 / (w0 * w0 - wt * wt), mu = new Float64Array(L);
+      for (let m = 0; m < L; m++) mu[m] = ei[m] + de[m] * Lw;
+      return mu;
+    };
+    return { exInf: ex, eyInf: ey, L, mu: muAt(G.om0), at: om => ({ ex, ey, mu: muAt(om) }) };
   }
   const L = b - a, W = G.W, ex = new Float64Array(L + 1), ey = new Float64Array(L), dx = new Float64Array(L + 1), dy = new Float64Array(L);
   for (let m = 0; m <= L; m++) { const p = normal === 'x' ? Math.min(a + m, G.ny) * W + k : k * W + Math.min(a + m, G.nx); ex[m] = normal === 'x' ? G.eix[p] : G.eiy[p]; if (G.disp) dx[m] = normal === 'x' ? G.dex[p] : G.dey[p]; }
@@ -252,7 +262,7 @@ export function buildGrid(sc) {
   const G = { sc, d, P, nx, ny, nxi, nyi, W, H, NN, dt, S, Lx: Lxi, Ly: Lyi, lmin, lmax, lc, nf, nmax, nbg, cw, te, Ncpw: lc / (nmax * d) };
   // dispersion: if any material changes over the band, fit them all with the shared Lorentz pole
   let dispersive = false;
-  if (!cw && !te) mats.forEach(m => { const a = m.fn(lmin), b = m.fn(lmax), c = m.fn(lc); if (Math.max(a, b, c) - Math.min(a, b, c) > 1e-6) dispersive = true; });
+  if (!cw) mats.forEach(m => { const a = m.fn(lmin), b = m.fn(lmax), c = m.fn(lc); if (Math.max(a, b, c) - Math.min(a, b, c) > 1e-6) dispersive = true; });
   if (dispersive) {
     const fit = fitMaterials(mats, lmin, lmax, d, dt);
     mats.forEach((m, k) => { m.einf = fit.out[k][0]; m.deps = fit.out[k][1]; });
@@ -320,16 +330,28 @@ export function buildGrid(sc) {
   }
   G.eix = eix; G.eiy = eiy; G.dex = dex; G.dey = dey;
   if (te) {   // E_z (the Hz array) sees the plain average of eps over its cell; the in-plane nodes are vacuum
-    const ezz = new Float32Array(NN).fill(mats[0].epsC), iz = new Float32Array(NN).fill(1 / mats[0].epsC);
+    // per node: 1/epsInf (iz), dEps (dez, dispersive scenes) and eps at the centre wavelength (ezz, for pictures)
+    const m0e = mats[0], ezz = new Float32Array(NN).fill(m0e.epsC), iz = new Float32Array(NN).fill(1 / m0e.einf), dez = G.disp ? new Float32Array(NN).fill(m0e.deps) : null;
     for (let j = 0; j < ny; j++) for (let i = 0; i < nx; i++) {
       const p = j * W + i, lx = 4 * i + 2, ly = 4 * j + 2, m0 = lat[ly * LW + lx];
       let pure = true;
       for (let jj = ly - 2; jj <= ly + 2 && pure; jj++) for (let ii = lx - 2; ii <= lx + 2; ii++) if (lat[jj * LW + ii] !== m0) { pure = false; break; }
-      let e = mats[m0].epsC;
-      if (!pure) { e = 0; for (let a = 0; a < KF; a++) for (let b = 0; b < KF; b++) e += mats[idAt((i + 0.5 + (a + 0.5) / KF - 0.5 - P) * d, (j + 0.5 + (b + 0.5) / KF - 0.5 - P) * d)].epsC; e /= KF * KF; }
-      ezz[p] = e; iz[p] = 1 / e;
+      let ei = mats[m0].einf, de = mats[m0].deps;
+      if (!pure) {   // the cell's average eps at the two band edges, from which its own epsInf and dEps follow
+        let eA = 0, eB = 0;
+        for (let a = 0; a < KF; a++) for (let b = 0; b < KF; b++) { const m = mats[idAt((i + 0.5 + (a + 0.5) / KF - 0.5 - P) * d, (j + 0.5 + (b + 0.5) / KF - 0.5 - P) * d)]; eA += m.epsA; eB += m.epsB; }
+        eA /= KF * KF; eB /= KF * KF;
+        if (!G.disp) { ei = eA; de = 0; }
+        else {
+          de = (eB - eA) / (LB - LA); ei = eA - de * LA;
+          if (!(de >= 0)) { de = 0; ei = eA + (eB - eA) * (LC - LA) / (LB - LA); }
+          if (ei < 1) { ei = 1; de = Math.max(0, (eA - 1) / LA); }
+        }
+      }
+      ezz[p] = ei + de * LC; iz[p] = 1 / ei; if (dez) dez[p] = de;
     }
-    eix.fill(1); eiy.fill(1); G.ezz = ezz; G.iz = iz;
+    eix.fill(1); eiy.fill(1); if (G.dex) { G.dex.fill(0); G.dey.fill(0); }
+    G.ezz = ezz; G.iz = iz; G.dez = dez;
   }
   // eps at the centre wavelength on the Ey nodes (TE scenes: at the E_z nodes), for pictures
   G.epsCY = new Float32Array(NN);
@@ -461,12 +483,33 @@ export class CpuEngine {
     const src = G.src, hIdx = src.hIdx, hCoef = src.hCoef, eIdx = src.eIdx, eCoef = src.eCoef, srcEy = src.comp === 'Ey', ns = hIdx.length;
     const M = G.M, rec = new Float32Array(Math.max(1, nRec * M * 2)), monE = G.monE, monEy = G.monEy, monH1 = G.monH1, monH2 = G.monH2;
     const disp = !!G.disp, dex = G.dex, dey = G.dey, eix = G.eix, eiy = G.eiy, Px = this.Px, Py = this.Py, Pxp = this.Pxp, Pyp = this.Pyp;
-    const c1 = disp ? G.disp.c1 : 0, c3 = disp ? G.disp.c3 : 0, iz = G.iz;
+    const c1 = disp ? G.disp.c1 : 0, c3 = disp ? G.disp.c3 : 0, iz = G.iz, teD = disp && !!G.te, dez = G.dez;
     let i, j, p, row, hx, hy, z = 1;
     for (let s = 0; s < k; s++) {
       const o = 6 * s, sH = tab[o], sE = tab[o + 1];
       // H to (n + ½) dt: split in the PML, direct inside
-      for (j = 0; j < ny; j++) {
+      if (teD) {
+        // TE with dispersion: the Hz array is E_z, eps0 E_z = (D - P) / epsInf with the Lorentz ADE on each node,
+        // P(n+1) = c1 P(n) - P(n-1) + c3 dEps E_z(n); in the PML each split part carries its own share of P (Px, Py)
+        for (j = 0; j < ny; j++) {
+          row = j * W; const ay = PM[oAH + j], by = PM[oBH + j], pmlRow = j < P || j >= ny - P;
+          for (i = 0; i < nx; i++) {
+            p = row + i; z = iz[p]; const de = dez[p], dEy = Ey[p + 1] - Ey[p], dEx = Ex[p + W] - Ex[p];
+            if (!pmlRow && i >= P && i < nx - P) {
+              let corr = 0;
+              if (de !== 0) { const p0 = Px[p], pn = c1 * p0 - Pxp[p] + c3 * de * Hz[p]; corr = z * (pn - p0); Pxp[p] = p0; Px[p] = pn; }
+              Hz[p] += dt * z * (dEx - dEy) - corr;
+            } else {
+              const ax = PM[i]; let cx = 0, cy = 0;
+              if (de !== 0) {
+                const x0 = Px[p], xn = c1 * x0 - Pxp[p] + c3 * de * Hx[p]; cx = z * (xn - ax * x0); Pxp[p] = x0; Px[p] = xn;
+                const y0 = Py[p], yn = c1 * y0 - Pyp[p] + c3 * de * Hy[p]; cy = z * (yn - ay * y0); Pyp[p] = y0; Py[p] = yn;
+              }
+              hx = ax * Hx[p] - PM[oDB + i] * z * dEy - cx; hy = ay * Hy[p] + by * z * dEx - cy; Hx[p] = hx; Hy[p] = hy; Hz[p] = hx + hy;
+            }
+          }
+        }
+      } else for (j = 0; j < ny; j++) {
         row = j * W; const ay = PM[oAH + j], by = PM[oBH + j];
         if (j < P || j >= ny - P) {
           for (i = 0; i < nx; i++) { p = row + i; if (iz) z = iz[p]; hx = PM[i] * Hx[p] - PM[oDB + i] * z * (Ey[p + 1] - Ey[p]); hy = ay * Hy[p] + by * z * (Ex[p + W] - Ex[p]); Hx[p] = hx; Hy[p] = hy; Hz[p] = hx + hy; }
@@ -479,8 +522,8 @@ export class CpuEngine {
       }
       if (sH !== 0) for (let m = 0; m < ns; m++) { const q = hIdx[m], v = hCoef[m] * sH; Hz[q] += v; Hx[q] += v; }
       if (tab[o + 4]) { const c = tab[o + 2], sn = tab[o + 3]; for (j = 0; j < ny; j++) { row = j * W; for (i = 0; i < nx; i++) { p = row + i; const h = Hz[p]; DR[p] += h * c; DI[p] += h * sn; } } }
-      // E to (n + 1) dt
-      if (!disp) {
+      // E to (n + 1) dt (TE scenes: the in-plane nodes are vacuum, whatever the materials)
+      if (!disp || G.te) {
         for (j = 1; j < ny; j++) {
           row = j * W; const ae = PM[oAEy + j];
           if (ae === 1) { for (i = 0; i < nx; i++) { p = row + i; Ex[p] += cex[p] * (Hz[p] - Hz[p - W]); } }

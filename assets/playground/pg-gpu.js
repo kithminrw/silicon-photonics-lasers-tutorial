@@ -7,7 +7,7 @@ struct Params { nx: u32, ny: u32, W: u32, N: u32, nMon: u32, H: u32, P: u32, nSr
 struct Step { srcH: f32, srcE: f32, c: f32, s: f32, dft: u32, slot: u32, p0: u32, p1: u32 };
 @group(0) @binding(0) var<uniform> P: Params;
 @group(0) @binding(1) var<storage, read_write> F: array<f32>;   // Ex | Ey | Hz | Hzx | Hzy (split only in the PML) | Px | Py | Px old | Py old
-@group(0) @binding(2) var<storage, read> CO: array<f32>;        // cex | cey, then for dispersive scenes dEps at Ex | at Ey | 1/epsInf at Ex | at Ey, for TE scenes 1/eps at the E_z (Hz) nodes
+@group(0) @binding(2) var<storage, read> CO: array<f32>;        // cex | cey, then for dispersive scenes dEps at Ex | at Ey | 1/epsInf at Ex | at Ey; for TE scenes 1/epsInf at the E_z (Hz) nodes | (dispersive) dEps there
 @group(0) @binding(3) var<storage, read> PM: array<f32>;        // axh dbxh axe (W each) | ayh dbyh aye (H each)
 @group(0) @binding(4) var<storage, read> MO: array<u32>;        // per monitor cell: E index into F, two Hz nodes
 @group(0) @binding(5) var<storage, read_write> REC: array<f32>;
@@ -30,6 +30,35 @@ fn updH(@builtin(global_invocation_id) g: vec3<u32>) {
   } else {                                                          // in the PML: split H_z and damp each part
     let hx = PM[i] * F[3u * N + p] - PM[W + i] * iz * dEy;
     let hy = PM[3u * W + j] * F[4u * N + p] + PM[3u * W + P.H + j] * iz * dEx;
+    F[3u * N + p] = hx; F[4u * N + p] = hy;
+    hz = hx + hy;
+  }
+  F[2u * N + p] = hz;
+}
+
+// TE scenes with dispersion: the Hz array is E_z, and its update carries the Lorentz ADE, as updED does for Ex and Ey;
+// inside, F[5N] holds P; in the PML the two split parts of E_z carry their own P (F[5N], F[6N]; the old ones F[7N], F[8N])
+@compute @workgroup_size(16, 16)
+fn updHD(@builtin(global_invocation_id) g: vec3<u32>) {
+  let i = g.x; let j = g.y;
+  if (i >= P.nx || j >= P.ny) { return; }
+  let W = P.W; let N = P.N; let p = j * W + i;
+  let dEy = F[N + p + 1u] - F[N + p];
+  let dEx = F[p + W] - F[p];
+  let iz = CO[2u * N + p]; let de = CO[3u * N + p];
+  var hz: f32;
+  if (i >= P.P && i < P.nx - P.P && j >= P.P && j < P.ny - P.P) {
+    let ez = F[2u * N + p]; var corr = 0.0;
+    if (de != 0.0) { let p0 = F[5u * N + p]; let pn = P.c1 * p0 - F[7u * N + p] + P.c3 * de * ez; corr = iz * (pn - p0); F[7u * N + p] = p0; F[5u * N + p] = pn; }
+    hz = ez + P.dt * iz * (dEx - dEy) - corr;
+  } else {
+    let ax = PM[i]; let ay = PM[3u * W + j]; let hxo = F[3u * N + p]; let hyo = F[4u * N + p]; var cx = 0.0; var cy = 0.0;
+    if (de != 0.0) {
+      let x0 = F[5u * N + p]; let xn = P.c1 * x0 - F[7u * N + p] + P.c3 * de * hxo; cx = iz * (xn - ax * x0); F[7u * N + p] = x0; F[5u * N + p] = xn;
+      let y0 = F[6u * N + p]; let yn = P.c1 * y0 - F[8u * N + p] + P.c3 * de * hyo; cy = iz * (yn - ay * y0); F[8u * N + p] = y0; F[6u * N + p] = yn;
+    }
+    let hx = ax * hxo - PM[W + i] * iz * dEy - cx;
+    let hy = ay * hyo + PM[3u * W + P.H + j] * iz * dEx - cy;
     F[3u * N + p] = hx; F[4u * N + p] = hy;
     hz = hx + hy;
   }
@@ -142,9 +171,10 @@ export class GpuEngine {
     const buf = (size, usage) => dev.createBuffer({ size: Math.max(16, Math.ceil(size / 4) * 4), usage });
     this.F = buf((G.disp ? 9 : 5) * NN * 4, U.STORAGE | U.COPY_SRC | U.COPY_DST);
     // coefficients cex, cey (and the dispersive strengths); the source as a list of nodes
-    const CO = new Float32Array((G.disp ? 6 : G.te ? 3 : 2) * NN);
-    CO.set(G.cex, 0); CO.set(G.cey, NN); if (G.te) CO.set(G.iz, 2 * NN);
-    if (G.disp) { CO.set(G.dex, 2 * NN); CO.set(G.dey, 3 * NN); CO.set(G.eix, 4 * NN); CO.set(G.eiy, 5 * NN); }
+    const CO = new Float32Array((G.te ? (G.disp ? 4 : 3) : G.disp ? 6 : 2) * NN);
+    CO.set(G.cex, 0); CO.set(G.cey, NN);
+    if (G.te) { CO.set(G.iz, 2 * NN); if (G.disp) CO.set(G.dez, 3 * NN); }
+    else if (G.disp) { CO.set(G.dex, 2 * NN); CO.set(G.dey, 3 * NN); CO.set(G.eix, 4 * NN); CO.set(G.eiy, 5 * NN); }
     this.CO = buf(CO.byteLength, U.STORAGE | U.COPY_DST); dev.queue.writeBuffer(this.CO, 0, CO);
     const s = G.src, ns = s.hIdx.length, eo = s.comp === 'Ey' ? NN : 0, SRb = new ArrayBuffer(16 * ns), su = new Uint32Array(SRb), sf = new Float32Array(SRb);
     for (let m = 0; m < ns; m++) { su[4 * m] = s.hIdx[m]; sf[4 * m + 1] = s.hCoef[m]; su[4 * m + 2] = eo + s.eIdx[m]; sf[4 * m + 3] = s.eCoef[m]; }
@@ -177,7 +207,7 @@ export class GpuEngine {
     const bgl1 = dev.createBindGroupLayout({ entries: [{ binding: 0, visibility: GPUShaderStage.COMPUTE, buffer: { type: 'uniform', hasDynamicOffset: true, minBindingSize: 32 } }] });
     const layout = dev.createPipelineLayout({ bindGroupLayouts: [bgl0, bgl1] });
     const pipe = (entryPoint) => dev.createComputePipeline({ layout, compute: { module: mod, entryPoint } });
-    this.pH = pipe('updH'); this.pE = pipe(G.disp ? 'updED' : 'updE'); this.pR = pipe('rec'); this.pSH = pipe('srcH'); this.pSE = pipe('srcE'); this.pD = pipe('dft');
+    this.pH = pipe(G.te && G.disp ? 'updHD' : 'updH'); this.pE = pipe(G.disp && !G.te ? 'updED' : 'updE'); this.pR = pipe('rec'); this.pSH = pipe('srcH'); this.pSE = pipe('srcE'); this.pD = pipe('dft');
     this.bg0 = dev.createBindGroup({ layout: bgl0, entries: [this.PAR, this.F, this.CO, this.PMb, this.MOb, this.REC, this.DF, this.SR].map((b, k) => ({ binding: k, resource: { buffer: b } })) });
     this.bg1 = dev.createBindGroup({ layout: bgl1, entries: [{ binding: 0, resource: { buffer: this.STEP, size: 32 } }] });
     this.gx = Math.ceil(G.nx / 16); this.gy = Math.ceil(G.ny / 16); this.gm = Math.ceil(Math.max(1, G.M) / 64); this.gs = Math.ceil(Math.max(1, ns) / 64);

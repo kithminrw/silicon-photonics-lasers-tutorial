@@ -591,6 +591,14 @@ function drawWave() {
 
 export function addActive(data, L) {
   if (!net) load('ring');
+  if (data.kind === 'pd') {   // a photodiode from the Active devices tab: it becomes the circuit's photodiode (the chosen one,
+    // else the first, keeping its wiring, its TIA and its filter), or a new photodiode + receiver if there is none
+    const pds = net.comps.filter(x => x.type === 'pd'), old = pds.find(x => sel && sel.comp === x.id) || pds[0];
+    const c = old || addComp('pd');
+    Object.assign(c.params, data.params); sel = { comp: c.id }; props(); compute();
+    $('pg-ci-status').textContent = (old ? 'Gave ' + c.id + ' the numbers of the ' : 'Added ' + c.id + ': the ') + data.name + ', ' + data.params.R + ' A/W, ' + data.params.bw + ' GHz and ' + data.params.dark + ' nA of dark current. ' + (old ? 'Run the eye to see the link with it.' : 'Join the circuit’s output to its port, then run the eye.');
+    return c;
+  }
   const c = addComp('act', data);
   if (L > 0) { c.params.L = L; props(); compute(); }
   $('pg-ci-status').textContent = 'Added ' + c.id + ': ' + data.name + '. Join its ports (white dots) into the circuit; choose it to set its length and drive.';

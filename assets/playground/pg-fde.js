@@ -226,7 +226,7 @@ export function solveTE(geo, mats, lam, opt) {
   const I = new Float64Array(NN);
   for (let i = 0; i <= nx; i++) for (let j = 0; j <= ny; j++) {
     const q = node(i, j); let s = Ez[q] * Ez[q];
-    s += 0.5 * ((i < nx ? Ex[q] ** 2 : 0) + (i > 0 ? Ex[node(i - 1, j)] ** 2 : 0));
+    s += 0.5 * ((i < nx ? Ex[q] ** 2 : 0) + (i > 0 ? Ex[node(i - 1, j)] ** 2 : geo.half ? Ex[q] ** 2 : 0));   // on the symmetry line, E_x's mirror image
     s += 0.5 * ((j < ny ? Ey[q] ** 2 : 0) + (j > 0 ? Ey[node(i, j - 1)] ** 2 : 0));
     I[q] = s;
   }

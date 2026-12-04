@@ -326,6 +326,25 @@
 > *Save* / *Open* in the header write and read a project file (`stateObject(true)`, `applyState`: the share-link state
 > with the circuit always, plus the Python editor's code and lab). `pg-tour.js`: a four-stop tour on a first visit with
 > no link (localStorage `oph-tour`), replayed from About. The self-check now has 30 checks (all pass).
+> **Side views follow n(λ); apodised gratings; a germanium photodiode (3 Dec).** TE (side-view) scenes now take part
+> in the shared-Lorentz-pole dispersion (`pg-core.js` header): per E_z node 1/epsInf (`G.iz`), dEps (`G.dez`) and eps at
+> the centre (`G.ezz`) from the cell's average eps at the band edges; the CPU H loop and the GPU's `updHD` carry the ADE,
+> one P inside and one per split part in the PML (F[5N..8N]); `cutEps` gives the TE cut eps(ω). Checked on a 220 nm Si
+> slab in SiO2 from the side, ports 8 µm apart: n_g 3.713 against the exact 3.695 (constant indices: 3.594 / 3.577, the
+> same grid offset), dispersion's share 0.119 against 0.118, T 1.0000 across 1450–1650 nm, CPU = GPU to 1e-6; Lab 1's
+> 3.70 is now a self-check. The grating preset takes 'Si'/'SiO2' when `state.sideDisp` (the Materials card's "silicon and
+> oxide follow n(λ)", in links and project files) and then drops Lab 6's comparison; its peak stays 1551.8 nm and
+> −2.69 dB, the 1 dB band narrows 43.0 → 41.5 nm. Apodisation: `Na` periods ramp the fill factor from `ff0` (0.9) to ff
+> at a constant period; 16 from 0.9: 1550.1 nm, −2.33 dB, overlap 91.1 %, up 64.3 % (uniform: −2.70, 83.7, 64.1); a
+> period chirp from Lab 6's slab model moved the peak 24 nm blue, longer ramps drift red (20: 1557.5, 30: 1569.6 nm).
+> Active devices → Germanium photodiode (`solvePD`, `pdNumbers` in `pg-active.js`): Figure 21.1(a)'s vertical PIN (p-Si
+> 220 nm, 1 µm wider than the Ge each side; i-Ge d; 100 nm n⁺ cap; Ge n = 4.3 from Appendix B), the mode solved, Γ =
+> Σ_Ge 2 n_Ge ∂n_eff/∂ε (1.00 for 4 µm × 0.5 µm: the mode is a Ge mode; the chart also draws Worked Example 21.1's
+> Γ = 0.5), then Section 21.3 on the page for any length. Worked Example 21.1 reproduced: 17.2 + 5 fF, 102 / 54 GHz,
+> 47.8 GHz, and at Γ = 0.5 89.5 % and 0.926 A/W (four self-checks). *Use in the Circuits tab* puts R, bw and dark into
+> the circuit's photodiode (the chosen or first one, keeping its wiring and receiver), else adds one: the reference link
+> at 1.024 A/W gains 0.56 dB of sensitivity (−9.37 → −9.93 dBm). `?active=pd` and `?device=gc&Na=16` open them; Chapters
+> 15 and 21 link there. pg-fde.js: the mode picture's |E|² on the symmetry line now mirrors E_x (it was half there).
 > **All nineteen labs in the browser (3 Dec).** The four labs whose tools have no browser build run a version of their
 > script beside the original (the originals are unchanged; `pg-labs.js` `orig`, the lab box's `script`/`swap`/`what`):
 > `lab02_femwell_playground.py` meshes with `mesh_from_boxes` (a graded scikit-fem tensor grid, femwell's own spacing

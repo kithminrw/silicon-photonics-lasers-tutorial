@@ -138,17 +138,30 @@ export const PRESETS = [
     // Chapter 15 and Lab 6: a shallow-etched grating seen from the side, E_z (TE) normal to the picture. The slab's mode
     // is launched from the waveguide; the light the grating sends up is overlapped with the fibre's mode (pg-gc.js).
     id: 'gc', name: 'Grating coupler (side view)', side: true,
-    blurb: 'A grating coupler seen from the side: the chip’s silicon (220 nm, 70 nm grooves) on 2 µm of buried oxide over the substrate, with the cladding above. The waveguide’s TE mode runs into the grating, which sends most of it up and some down into the substrate; the light going up, overlapped with a fibre’s mode at the fibre’s angle, is what a fibre would collect (by reciprocity, the same as fibre to chip). Thicken the buried oxide to watch the light reflected from the substrate add up or cancel; change the period to move the peak. Silicon 3.476 and oxide 1.444; the cladding menu sets what is above the chip.',
+    blurb: 'A grating coupler seen from the side: the chip’s silicon (220 nm, 70 nm grooves) on 2 µm of buried oxide over the substrate, with the cladding above. The waveguide’s TE mode runs into the grating, which sends most of it up and some down into the substrate; the light going up, overlapped with a fibre’s mode at the fibre’s angle, is what a fibre would collect (by reciprocity, the same as fibre to chip). Thicken the buried oxide to watch the light reflected from the substrate add up or cancel; change the period to move the peak. Apodise it by ramping the fill factor over the first periods: 16 periods from 0.9 keep the peak at 1550 nm and lift the coupling from −2.70 to −2.33 dB, the overlap with the fibre from 84 to 91 %, while the share going up stays at 64 % (Chapter 15: apodising fixes the overlap, not the directionality). Silicon 3.476 and oxide 1.444, as in Lab 6, or each following its n(λ) (the Materials card); the cladding menu sets what is above the chip.',
     sim: { lmin: 1.45, lmax: 1.65, points: 101, maxPs: 4, N: 24 },
     params: [{ k: 'per', label: 'period Λ', min: 0.45, max: 0.8, step: 0.001, value: 0.607, unit: 'µm' }, { k: 'ff', label: 'fill factor', min: 0.2, max: 0.8, step: 0.01, value: 0.5, unit: '' },
       { k: 'etch', label: 'etch depth', min: 0.02, max: 0.22, step: 0.005, value: 0.07, unit: 'µm' }, { k: 'Np', label: 'periods', min: 5, max: 60, step: 1, value: 30, unit: '' },
-      { k: 'box', label: 'buried oxide', min: 1, max: 3.5, step: 0.01, value: 2, unit: 'µm' }, { k: 'angle', label: 'fibre angle (air)', min: 0, max: 20, step: 0.5, value: 8, unit: '°' }],
-    build(p, nc, nb) {
-      const nSi = 3.476, nOx = 1.444, xg = 2, L = r2(p.Np * p.per), Lx = r2(xg + L + 1), yb = 0.4, ys = r2(yb + p.box), yt = r2(ys + 0.22), Ly = r2(yt + 1);
+      { k: 'box', label: 'buried oxide', min: 1, max: 3.5, step: 0.01, value: 2, unit: 'µm' }, { k: 'angle', label: 'fibre angle (air)', min: 0, max: 20, step: 0.5, value: 8, unit: '°' },
+      { k: 'Na', label: 'apodised periods', min: 0, max: 30, step: 1, value: 0, unit: '' }, { k: 'ff0', label: 'first fill factor (apodised)', min: 0.5, max: 0.9, step: 0.01, value: 0.9, unit: '' }],
+    // disp: silicon and oxide from the library, following n(λ) (an oxide cladding too); else Lab 6's constant indices
+    build(p, nc, nb, disp) {
+      // apodisation (Chapter 15, Section 15.3): the first Na teeth ramp the fill factor linearly from ff0 down to ff,
+      // narrow grooves first, a weak start that shapes the emitted beam towards the fibre's Gaussian. The period stays
+      // the same: chirping it by Lab 6's slab model (n = ff n_220 + (1 − ff) n_150) moved the peak 24 nm to the blue in
+      // these runs, while at a constant period 16 teeth from 0.9 keep it at 1550 nm (3 Dec 2026, 24 cells per λ)
+      const xg = 2, Na = Math.max(0, Math.min(p.Np, Math.round(p.Na || 0))), ff0 = p.ff0 == null ? 0.9 : p.ff0, teeth = [];
+      let xk = xg;
+      for (let k = 0; k < p.Np; k++) {
+        const f = k < Na ? ff0 + (p.ff - ff0) * k / Na : p.ff;
+        teeth.push([r2(xk + f * p.per), r2(xk + p.per)]); xk += p.per;
+      }
+      const nSi = disp ? 'Si' : 3.476, nOx = disp ? 'SiO2' : 1.444, L = r2(xk - xg), Lx = r2(xg + L + 1), yb = 0.4, ys = r2(yb + p.box), yt = r2(ys + 0.22), Ly = r2(yt + 1);
       const st = [box(-1, Lx + 1, -1, yb, nSi), box(-1, Lx + 1, yb, ys, nOx), box(-1, Lx + 1, ys, yt, nSi)];
-      for (let k = 0; k < p.Np; k++) st.push(box(r2(xg + (k + p.ff) * p.per), r2(xg + (k + 1) * p.per), r2(yt - p.etch), yt + 0.1, nb));
+      const ncl = disp && Math.abs(nb - 1.444) < 1e-6 ? 'SiO2' : nb;
+      teeth.forEach(([a, b]) => st.push(box(a, b, r2(yt - p.etch), yt + 0.1, ncl)));
       const x0 = xg - 0.6, x1 = Lx - 0.05;
-      return { size: [Lx, Ly], background: nb, pol: 'TE', structures: st, source: { center: [xg - 1.6, ys], normal: 'x', dir: '+', span: 2, port: 'in' },
+      return { size: [Lx, Ly], background: ncl, pol: 'TE', structures: st, source: { center: [xg - 1.6, ys], normal: 'x', dir: '+', span: 2, port: 'in' },
         ports: [port('in', xg - 1, ys, 'x', '-', 2), Object.assign(port('up', r2((x0 + x1) / 2), yt + 0.6, 'y', '+', r2(x1 - x0)), { flux: true }), Object.assign(port('down', r2((x0 + x1) / 2), yb / 2, 'y', '-', r2(x1 - x0)), { flux: true }), port('through', r2(xg + L + 0.5), ys, 'x', '+', 2)],
         gc: { xg, L, nc: nb, angle: p.angle } };
     },
@@ -157,8 +170,8 @@ export const PRESETS = [
     // 1551.8 / 1551.1 nm and give −2.69 / −2.70 / −2.70 dB, 42.9 / 43.0 / 43.0 nm, directionality 65.8 / 65.7 / 65.8 %,
     // overlap 83.8 / 83.7 / 83.7 %, fibre 4.26 µm from the start, α 0.127 / 0.126 / 0.124 /µm
     reference(p, nc, nb, lo, hi) {
-      const q = Object.assign({ per: 0.607, ff: 0.5, etch: 0.07, Np: 30, box: 2, angle: 8 }, p);
-      if (Math.abs(nb - 1.444) > 1e-6 || Math.abs(q.per - 0.607) > 1e-9 || Math.abs(q.ff - 0.5) > 1e-9 || Math.abs(q.etch - 0.07) > 1e-9 || +q.Np !== 30 || Math.abs(q.box - 2) > 1e-9 || Math.abs(q.angle - 8) > 1e-9 || !(lo <= 1.5 && hi >= 1.6)) return null;
+      const q = Object.assign({ per: 0.607, ff: 0.5, etch: 0.07, Np: 30, box: 2, angle: 8, Na: 0 }, p);
+      if (Math.abs(nb - 1.444) > 1e-6 || Math.round(q.Na) !== 0 || Math.abs(q.per - 0.607) > 1e-9 || Math.abs(q.ff - 0.5) > 1e-9 || Math.abs(q.etch - 0.07) > 1e-9 || +q.Np !== 30 || Math.abs(q.box - 2) > 1e-9 || Math.abs(q.angle - 8) > 1e-9 || !(lo <= 1.5 && hi >= 1.6)) return null;
       return { lam: 1.5505, port: 'up', kind: 'gc', text: 'Lab 6 ran this grating in MEEP on grids up to 100 pixels per µm (Table L6.1): converged, it peaks at 1550.2–1550.9 nm with −2.68 dB into the fibre, a 1 dB bandwidth of 43.0 nm, directionality 65.9 % and an overlap of 83.5 % (MEEP’s default 30 pixels per µm puts the peak 9 nm redder, at 1559.2 nm). More cells per λ here move the peak towards 1551 nm the same way.' };
     }
   },
@@ -199,7 +212,7 @@ export function makeScene(state) {
   if (state.custom) geo = state.custom;
   else {
     const pr = presetById(state.preset), p = Object.assign(defaultParams(pr), state.p);
-    if (pr.side) geo = pr.build(p, null, +state.clad);   // a side view has its own silicon and oxide; the cladding is the user's
+    if (pr.side) geo = pr.build(p, null, +state.clad, !!state.sideDisp);   // a side view has its own silicon and oxide; the cladding is the user's
     else if (state.mat === 'stack') {
       const pf = stackOf(state.stack), lc = (s.lmin + s.lmax) / 2;
       let materials;
