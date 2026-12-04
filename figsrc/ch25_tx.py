@@ -135,21 +135,24 @@ def bessel4(x, dt, f3):
     return np.real(np.fft.ifft(np.fft.fft(x) * H))
 
 
-def eye(P, spb):
+def eye(P, spb, step=None):
+    """Worst-case eye opening at the best sampling instant, trying every `step`-th sample (default: about 60 a bit) over
+    two bits: the transmitter's and the receiver's filters delay the eye's centre by up to about a bit, and a search
+    over one bit only would cut off the top of an eye that opens just after the next bit starts."""
     n = len(BITS); best = (-1e9, 0); one = BITS == 1
-    for tau in range(0, spb, max(1, spb // 60)):
+    for tau in range(0, 2 * spb, step or max(1, spb // 60)):
         v = P[(np.arange(n) * spb + tau) % (n * spb)]
         h = v[one].min() - v[~one].max()
         if h > best[0]: best = (h, tau)
     return best
 
 
-def penalties(E, spb, dt, BR, DLs, lam_um=1.55):
+def penalties(E, spb, dt, BR, DLs, lam_um=1.55, step=None):
     rx = lambda x: bessel4(x, dt, 0.75 * BR)
-    b2b = eye(rx(abs(E) ** 2), spb)[0]
+    b2b = eye(rx(abs(E) ** 2), spb, step)[0]
     out = []
     for DL in DLs:
-        h = eye(rx(abs(fibre(E, dt, DL, lam_um)) ** 2), spb)[0]
+        h = eye(rx(abs(fibre(E, dt, DL, lam_um)) ** 2), spb, step)[0]
         out.append(10 * np.log10(b2b / h) if h > 0 else np.inf)
     return b2b, np.array(out)
 
@@ -235,9 +238,18 @@ def numbers():
         a = RESULTS[(BR, CASES[2][0])]; m = a["DL"] >= 0
         print(f"chirp-free tolerance x (B/10G)^2: 1 dB {crossing(a['DL'][m], a['pen'][m], 1.0)*(BR/10e9)**2:.0f},"
               f" 2 dB {crossing(a['DL'][m], a['pen'][m])*(BR/10e9)**2:.0f} ps/nm (Chapter 2: 1000-1600 ps/nm at 10 Gb/s)")
+    # the reference link's 34 ps/nm at 50 Gb/s, run at 50 Gb/s itself. The EAM's RC pole stays at 56 GHz when the bit
+    # rate doubles, so 136 ps/nm at 25 Gb/s (the same B^2 DL) stands in only for a transmitter much faster than the
+    # bit rate.
     a = RESULTS[(25e9, CASES[2][0])]
     b2b, pen = penalties(a["E"], a["spb"], DT, 25e9, [34 * (50 / 25) ** 2])
-    print(f"chirp-free, the reference link's 34 ps/nm at 50 Gb/s = 136 ps/nm at 25 Gb/s: penalty {pen[0]:.2f} dB")
+    print(f"chirp-free, 136 ps/nm at 25 Gb/s (the same B^2 DL as 34 ps/nm at 50 Gb/s): penalty {pen[0]:.2f} dB")
+    oma = 10 ** (EAM["T1"] / 10) - 10 ** (EAM["T0"] / 10)
+    for lab, fRC in (("this EAM, 56 GHz RC pole", None), ("an ideal chirp-free transmitter, no pole", 1e15)):
+        P, ch, E, spb = eam_sim(50e9, DT, 0.0, fRC)
+        b2b, pen = penalties(E, spb, DT, 50e9, [34.0], step=1)
+        print(f"chirp-free at 50 Gb/s, the reference link's 34 ps/nm, {lab}: penalty {pen[0]:.2f} dB"
+              f" (back-to-back eye {100*b2b/oma:.0f} % of OMA)")
     # the DML in the O band (25 Gb/s): the CWDM4 corners and 10 km
     r = RESULTS[(25e9, CASES[0][0])]
     pts = {"1310 nm, 10 km (lambda0 1324)": 10 * d_fibre(1310, 1324), "1310 nm, 10 km (lambda0 1300)": 10 * d_fibre(1310, 1300),

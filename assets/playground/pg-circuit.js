@@ -534,6 +534,34 @@ export function berOf(v, li, nl, sig) {
   return nl === 2 ? errs / n : errs / n / 2;
 }
 
+// The worst-case eye (lowest of the upper level minus highest of the lower, over every symbol) at sampling instant tau,
+// in samples and fractional: the record is periodic and smooth after the receiver, so it is read between samples by
+// linear interpolation, and every symbol counts (the last ones wrap round to the start of the record). The eye peaks in
+// a sharp corner when dispersion closes it, so whole samples alone can miss its top by a few per cent; eyeTop finds the
+// top within a sample of the best whole one, to 1/32 of a sample.
+function eyeAt(P, li, nl, S, k0, tau) {
+  const n = P.length, ns = li.length, i0 = Math.floor(tau), f = tau - i0, lo = new Array(nl).fill(Infinity), hi = new Array(nl).fill(-Infinity), sm = new Array(nl).fill(0), c = new Array(nl).fill(0);
+  for (let m = 0; m < ns; m++) {
+    const a = (((m + k0) * S + i0) % n + n) % n, v = (1 - f) * P[a] + f * P[(a + 1) % n], q = li[m];
+    if (v < lo[q]) lo[q] = v; if (v > hi[q]) hi[q] = v; sm[q] += v; c[q]++;
+  }
+  const ord = lo.map((_, q) => q).filter(q => c[q]).sort((p, q) => sm[p] / c[p] - sm[q] / c[q]);
+  let o = Infinity; for (let q = 0; q + 1 < ord.length; q++) o = Math.min(o, lo[ord[q + 1]] - hi[ord[q]]); return o;
+}
+function eyeTop(P, lev, S, pam, K) {
+  const st = eyeStats(P, lev, S, pam, K), nl = pam ? 4 : 2, li = lev.map(v => Math.round(v * (nl - 1)));
+  let best = eyeAt(P, li, nl, S, st.delaySym, st.phase);
+  for (let j = -32; j <= 32; j++) best = Math.max(best, eyeAt(P, li, nl, S, st.delaySym, st.phase + j / 32));
+  return best;
+}
+// the dispersion penalty: the eye through the reference receiver (a fourth-order Bessel–Thomson at 0.75 × the symbol
+// rate) after the fibre (fr, fi), against the same light back to back (Er, Ei), in dB; the field records are periodic
+export function dispersionPenalty(Er, Ei, fr, fi, dts, symRate, lev, S, pam, K) {
+  const n = Er.length, ref = (re, im) => { const p = new Float64Array(n); for (let k = 0; k < n; k++) p[k] = re[k] * re[k] + im[k] * im[k]; return filterRecord(p, new Float64Array(n), dts, bessel4(0.75 * symRate))[0]; };
+  const e0 = eyeTop(ref(Er, Ei), lev, S, pam, K), e1 = eyeTop(ref(fr, fi), lev, S, pam, K);
+  return e1 > 0 ? 10 * Math.log10(e0 / e1) : Infinity;
+}
+
 // ---------------------------------------------------------------- the received signal: fibre, photodiode, receiver, BER
 // The record is one whole period of the pattern, so filters act on it exactly through the FFT. Fibre dispersion acts on
 // the field (as if the fibres came just before the output); a photodiode turns power into current through its own pole
@@ -546,12 +574,7 @@ function finishWave(Er, Ei, o) {
   const n = fr.length, Popt = new Float64Array(n); for (let k = 0; k < n; k++) Popt[k] = fr[k] * fr[k] + fi[k] * fi[k];
   let Pavg = 0; for (let k = 0; k < n; k++) Pavg += Popt[k]; Pavg /= n;
   // what dispersion costs: the eye height through the reference receiver, against the same light back to back
-  let dispPen = null;
-  if (DL) {
-    const ref = (re, im) => { const p = new Float64Array(n); for (let k = 0; k < n; k++) p[k] = re[k] * re[k] + im[k] * im[k]; return filterRecord(p, new Float64Array(n), dts, bessel4(0.75 * symRate))[0]; };
-    const e0 = Math.min(...eyeStats(ref(Er, Ei), lev, S, pam, o.K).eyes), e1 = Math.min(...eyeStats(ref(fr, fi), lev, S, pam, o.K).eyes);
-    dispPen = { DL, dB: e1 > 0 ? 10 * Math.log10(e0 / e1) : Infinity };
-  }
+  const dispPen = DL ? { DL, dB: dispersionPenalty(Er, Ei, fr, fi, dts, symRate, lev, S, pam, o.K) } : null;
   const res = { lev, S, dt, Tsym, nsym, warm: o.warm, pam, steps: o.steps, drive: o.drive, chirp: o.chirp || null, DL, dispPen, Pavg };
   if (o.out && o.out.type === 'pd') {
     const p = paramsOf(o.out), Id = p.dark * 1e-9, Hp = pole(p.bw * 1e9), Hb = bessel4(p.rx * symRate), H = f => { const a = Hp(f), b = Hb(f); return [a[0] * b[0] - a[1] * b[1], a[0] * b[1] + a[1] * b[0]]; };

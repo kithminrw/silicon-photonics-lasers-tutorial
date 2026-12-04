@@ -221,9 +221,16 @@ def received_waveform(disp_ps_nm, bits=BITS, er_db=ER_DB, f_tx=F_TX, f_rx=F_RX, 
 
 
 def eye_opening(wave, bits=BITS, best_sample=False):
-    """Vertical eye opening at the best sampling time: the lowest "1" minus the highest "0"."""
-    eye = wave.reshape(len(bits), SPB)
-    openings = [eye[bits == 1, k].min() - eye[bits == 0, k].max() for k in range(SPB)]
+    """Vertical eye opening at the best sampling time: the lowest "1" minus the highest "0".
+
+    The receiver (and a drop ring) delay the signal, so the eye of bit b can open a little after bit b + 1 has
+    started: the sampling time is searched over two bits, not one, or the top of a delayed eye would be cut off.
+    """
+    start = np.arange(len(bits)) * SPB
+    openings = []
+    for k in range(2 * SPB):
+        v = wave[(start + k) % len(wave)]
+        openings.append(v[bits == 1].min() - v[bits == 0].max())
     return (max(openings), int(np.argmax(openings))) if best_sample else max(openings)
 
 
