@@ -54,6 +54,8 @@ which fixes the trade between passband and crosstalk.
 
 **Bandwidth and crosstalk.** For −20 dB of rejection of the neighbouring channel 3.2 nm away, $$(2 \times 3.2/\Delta\lambda_\mathrm{FWHM})^2 = 99$$, so $$\Delta\lambda_\mathrm{FWHM} \le 0.64$$ nm, a loaded Q of about 2400. A 50 Gb/s NRZ signal occupies about 0.4 nm, so a 0.6 nm passband passes it, though not for free: the narrow drop ring slows the edges enough to close the eye by about 1 dB, which the driver's equalisation recovers ([Lab 12]({% link labs/lab12_link.md %})). Such a low Q means a strongly over-coupled ring: 14.5 % of the power must cross each coupler, which a ring touching a straight bus would reach only with a gap of about 37 nm, so the couplers are racetracks or pulley couplers ([Chapter 9]({% link chapters/09_couplers.md %})). The strong coupling also keeps the drop loss low.
 
+
+{% include try-playground.html q="circuit=adddrop" text="Tune an add-drop ring in the Photonics Playground (Circuits tab)" %}
 </div>
 
 <figure id="fig-14-2">

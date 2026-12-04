@@ -98,6 +98,8 @@ $$L_\pi = \frac{4 \times 2.85 \times 6.052^2}{3 \times 1.55} = 89.8\ \mu\mathrm{
 
 A centred input gives two images at $$3L_\pi/8 = 33.7$$ µm, at $$\pm W_e/4 = \pm1.51$$ µm from the centre, where the two output waveguides start. A 2 × 2 MMI by general interference needs $$3L_\pi/2 = 135$$ µm; by paired interference, with inputs at $$\pm W_e/6$$, $$L_\pi/2 = 45$$ µm ([Figure 10.4](#fig-10-4)). Taking $$\sigma = 0$$ by mistake would give $$W_e = 6.20$$ µm and a 1 × 2 MMI 35.4 µm long, 1.7 µm too long, which costs about 1 dB ([Lab 3]({% link labs/lab03_couplers.md %})).
 
+
+{% include try-playground.html q="device=mmi" text="Run a 1 × 2 MMI in the Photonics Playground (2D FDTD tab)" %}
 </div>
 
 <figure id="fig-10-4">

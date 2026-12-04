@@ -61,6 +61,8 @@ p.chapterlead, .chapterlead p { font-family: $heading-font; font-style: italic; 
   .katex-display { margin: 0.6em 0; } }
 .tbox-example { background: $atint; border-left: 4px solid $amber;
   > .tbox-title { background: $amber; text-transform: none; letter-spacing: 0.02em; font-size: 0.8rem; } }
+// the end of a worked example the Photonics Playground can run (_includes/try-playground.html)
+.try-pg { margin: 0.9rem 0 0.4rem; font-size: 0.92rem; a { font-weight: 600; text-decoration: none; border-bottom: 1px solid currentColor; } }
 .tbox-insight { background: #fff; border: 1.5px solid $graphite; padding-top: 1.35rem;
   > .tbox-title { position: static; display: block; margin: -1.35rem -1.1rem 0.75rem; padding: 0.4rem 1.1rem;
     border-radius: 2px 2px 0 0; text-transform: none; letter-spacing: 0.01em; font-size: 0.86rem;

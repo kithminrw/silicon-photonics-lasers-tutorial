@@ -204,6 +204,8 @@ Ring C1 has a centre radius of 5 µm and a width of 500 nm, with a vertex every 
 
 Snapping every vertex to 5 nm removes the 272 markers but moves each vertex by up to 2.5 nm in x and in y. On the pulley coupler C2, drawn at the 200 nm minimum, the gap at the ring's vertices then ranges from 197.8 to 202.2 nm, and the deck reports 58 space violations. Does a 2.2 nm dip matter? The coupling of two waveguides falls off with the gap roughly as $$e^{-\gamma g}$$, with $$\gamma \approx k_0\sqrt{n_\mathrm{eff}^2-n_\mathrm{clad}^2} = (2\pi/1.55\ \mu\mathrm{m})\sqrt{2.446^2-1.444^2} = 8.0\ \mu\mathrm{m}^{-1}$$ for the 500 × 220 nm strip of [Chapter 6]({% link chapters/06_soi.md %}). A 2.2 nm dip raises the local coupling by about $$8.0 \times 0.0022 = 1.8$$ %, at a few isolated points. Averaged over ±30° around the coupling point, where most of the coupling happens, the gap is 199.90 nm both for exact and for snapped vertices: snapping moves the average by less than 0.01 nm, far below the 1.5 nm die-to-die width variation of [Chapter 38]({% link chapters/38_variation.md %}). The violations are false. A 2 nm tolerance in the rule leaves 8 of the 58, a 5 nm tolerance none.
 
+
+{% include try-playground.html q="layout=ring" text="Move a ring by 50 nm and watch the checks in the Photonics Playground (Layout tab)" %}
 </div>
 
 There are four ways to deal with false errors, and they can be combined:

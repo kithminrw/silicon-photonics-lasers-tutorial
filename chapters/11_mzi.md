@@ -66,6 +66,8 @@ which is infinite only when the couplers are equal, $$\kappa_1^2 = \kappa_2^2$$;
 
 With a perfect first coupler (50/50) and a second at 55/45, the cross port has $$t_1\kappa_2 = \sqrt{0.5}\sqrt{0.55} = 0.524$$ and $$\kappa_1t_2 = \sqrt{0.5}\sqrt{0.45} = 0.474$$, so ER = $$(0.998/0.050)^2 = 398$$, or 26 dB. At 60/40, ER drops to 20 dB. A switch that must block a channel by 30 dB needs couplers matched to within a few per cent, or a calibration, which is what tunable couplers and the "double MZI" are for.
 
+
+{% include try-playground.html q="circuit=mzi" text="Build this Mach–Zehnder in the Photonics Playground and unbalance its splitters (Circuits tab)" %}
 </div>
 
 <figure id="fig-11-2">

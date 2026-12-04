@@ -102,6 +102,8 @@ The strip and the rib of the table are drawn to scale in [Figure 6.2](#fig-6-2),
 
 The 500 × 220 nm strip has $$n_\mathrm{eff} = 2.446$$ but $$n_g = 4.18$$ at 1550 nm. Light takes $$n_gL/c = 4.18 \times 1\ \mathrm{cm}/c = 139$$ ps to cross a centimetre, and an interferometer with an arm-length difference $$\Delta L$$ has a free spectral range $$\lambda^2/(n_g\Delta L)$$: 100 µm gives $$1.55^2/(4.18 \times 100) = 5.7$$ nm ([Chapter 11]({% link chapters/11_mzi.md %})). Using $$n_\mathrm{eff}$$ by mistake would predict 9.8 nm, a 70 % error. Whenever a spectrum's period matters, use the group index.
 
+
+{% include try-playground.html q="tab=xsec" text="Solve the 500 × 220 nm strip’s modes with femwell in the Photonics Playground (Mode solver tab)" %}
 </div>
 
 ## <span class="secnum">6.5</span>Single-mode conditions and polarisation

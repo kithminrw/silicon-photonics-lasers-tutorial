@@ -77,6 +77,8 @@ A 3 mm phase shifter is as long as the wavelength of a 25 GHz signal on its elec
 
 With $$V_\pi L = 1.4$$ V·cm ([Chapter 19]({% link chapters/19_eo.md %})), a 3 mm modulator has $$V_\pi = 4.7$$ V. Driven with 2 Vpp at quadrature, it gives an extinction ratio of 6.3 dB (6.1 dB once a 30 GHz drive bandwidth is included, as in the demo), and its insertion loss is 6.3 dB: 3.3 dB of free-carrier and waveguide loss over 3 mm, plus 3 dB for sitting at quadrature. With $$n_g = 3.9$$ and $$n_\mathrm{RF} \approx 3.6$$, velocity mismatch alone would allow about 150 GHz; RF loss in the junction-loaded line is what limits real silicon MZMs to around 30–50 GHz at this length. The 50 Ω termination burns $$V_{pp}^2/(4R) = 20$$ mW: 0.4 pJ/bit at 50 Gb/s, before the driver's own losses.
 
+
+{% include try-playground.html q="circuit=mzm" text="Drive this modulator and see its eye in the Photonics Playground (Circuits tab)" %}
 </div>
 
 <figure id="fig-20-2">
@@ -114,6 +116,8 @@ In return, rings are wavelength-selective: four rings on one bus, each on its ow
 
 The target is an extinction of at least 4 dB with a 2 Vpp drive and at most 3 dB of insertion loss, at 50 Gb/s ([Chapter 1]({% link chapters/01_why.md %})). The lateral 10¹⁸ cm⁻³ junction of Table 19.1 changes $$n_\mathrm{eff}$$ by $$5.6\times10^{-5}$$ per volt around 2 V. Covering 80 % of a 7.2 µm ring, it shifts the resonance by $$1550 \times 0.8 \times 5.6\times10^{-5}/3.89 = 18$$ pm/V. That is too little: with $$Q_i = 15\,000$$ and $$Q_L = 8000$$ it gives under 2 dB of extinction within the loss budget. An L- or U-shaped junction doubles the efficiency to about 40 pm/V and reaches 3.8 dB, but at 3.2 dB of loss, just over the budget. About 50 pm/V meets the target: 4.3 dB at 3.0 dB. Even then the photon lifetime sets a 24 GHz linewidth, and on resonance the optical response would fall off from 12 GHz. For 50 Gb/s NRZ the bandwidth comes from the peaking that a detuned ring shows (38 GHz at the operating point, Section 20.8) and from equalisation in the driver. The target is achievable but tight, and [Chapter 41]({% link chapters/41_links.md %}) checks the whole budget again.
 
+
+{% include try-playground.html q="circuit=rmod" text="Drive this ring modulator in the Photonics Playground (Circuits tab)" %}
 </div>
 
 **Try it.** Find a junction efficiency, intrinsic and loaded Q, and laser detuning that meet the reference-link target, and see what it costs in bandwidth. [Lab 16]({% link labs/lab16_ringmod.md %}) works through the same ring in Python, from its operating point to NRZ eyes and PAM4.

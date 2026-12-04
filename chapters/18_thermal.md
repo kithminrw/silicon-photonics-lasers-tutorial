@@ -90,6 +90,8 @@ $$P_\pi = \frac{1.55\times10^{-6} \times 6.24}{2 \times 1.89\times10^{-4}} = 25.
 
 A π shift needs $$\Delta T\,L = \lambda/(2\,\mathrm{d}n_\mathrm{eff}/\mathrm{d}T) = 4.1$$ K·mm: 14 K over 300 µm, or 4 K over a millimetre, for the same 25.6 mW. The 10–90 % rise time is 16 µs.
 
+
+{% include try-playground.html q="active=heater" text="Solve this heater’s cross-section in the Photonics Playground (Active devices tab)" %}
 </div>
 
 **Table 18.1. Thermo-optic phase shifters on 220 nm SOI (2D heat-equation solutions, 1550 nm).** Rib 500 × 220 nm with a 90 nm slab, 2 µm BOX, 2.3 µm oxide cladding. Trenches run through cladding and BOX 3 µm from the waveguide; the undercut removes the substrate beneath a 24 µm wide oxide membrane.
@@ -148,6 +150,8 @@ Two design rules follow from the physics. A heater can only heat, which moves a 
 
 A 7.2 µm ring has an FSR of 13.7 nm (rib, $$n_g = 3.89$$). With $$2P_\pi = 51$$ mW for a full FSR, the tuning efficiency is $$13.7/51 \approx 0.27$$ nm/mW. To follow a 50 K range at 75 pm/K, 3.75 nm, plus up to ±1.6 nm of fabrication error (half a channel), a ring needs up to about 5.4 nm, or 20 mW. Eight rings (four modulators, four drop filters) then need up to 160 mW: at 200 Gb/s, 0.8 pJ/bit, a sixth of the link's 5 pJ/bit target ([Chapter 1]({% link chapters/01_why.md %})). Undercut heaters would cut it to about 0.13 pJ/bit; letting each ring lock to the nearest channel and reordering the channels electronically ([Chapter 14]({% link chapters/14_wdm.md %})) cuts the fabrication term. Worked Example 31.3 checks this budget against the wafer-to-wafer spread of [Chapter 40]({% link chapters/40_analysis.md %}): 20 mW per ring covers 99 % of dies only if each ring re-locks to the nearest channel as the chip warms ([Chapter 31]({% link chapters/31_design.md %}), Section 31.5).
 
+
+{% include try-playground.html q="circuit=tring" text="Tune a ring with a heater in the Photonics Playground (Circuits tab)" %}
 </div>
 
 **Try it.** Lock a drop ring to its laser while the room temperature swings.

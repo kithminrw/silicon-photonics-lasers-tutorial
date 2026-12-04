@@ -93,6 +93,8 @@ $$\Delta\lambda = \frac{\lambda}{n_g}\left(\frac{\partial n_\mathrm{eff}}{\parti
 
 If the silicon thickness varies by 6 nm from the centre of a wafer to its edge, and the width by another 6 nm through the lithography dose, the ring resonances spread by up to $$1.4 \times 6 + 0.6 \times 6 \approx 12$$ nm where the two add, more than three channel spacings of the reference link. Random die-to-die width variation of 1.5 nm adds ±0.9 nm. Every ring must be tuned, and since heaters only red-shift ([Chapter 18]({% link chapters/18_thermal.md %})), the reddest die sets the design offset (it needs no heating) and the bluest die, a full spread away, sets the heater budget. The demo turns such maps into numbers.
 
+
+{% include try-playground.html q="circuit=ring" text="Run a ring over hundreds of dies in the Photonics Playground (Circuits tab, Variability and yield)" %}
 </div>
 
 <figure id="fig-38-2">

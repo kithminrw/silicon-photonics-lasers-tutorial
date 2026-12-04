@@ -110,6 +110,8 @@ and at critical coupling $$Q_c = Q_i$$, so $$Q_L = Q_i/2$$. Near resonance the c
 
 For a 10 µm radius silicon ring with 2 dB/cm of loss ($$a = 0.99855$$, $$Q_i = 3.7\times10^5$$) and the coupler model of Chapter 9, [Table 12.1](#tab-12-1) shows three gaps. A 200 nm gap over-couples (κ² = 1.2 %, $$t = 0.9938 < a$$): a broad 22 pm resonance only 4 dB deep. At 250 nm (κ² = 0.52 %) the ring is still slightly over-coupled, with an 11 dB dip and $$Q_L = 1.3\times10^5$$. At 300 nm (κ² = 0.22 %, $$t = 0.99892 > a$$) it is slightly under-coupled: a 7.4 pm resonance, 17 dB deep, with $$Q_L = 2.1\times10^5$$. Critical coupling at 250 nm would need 3.6 dB/cm of loss. Because the loss is not known until the chip is measured, test chips sweep the gap ([Figure 12.5](#fig-12-5)).
 
+
+{% include try-playground.html q="circuit=ring" text="Change a 10 µm ring’s coupling in the Photonics Playground (Circuits tab)" %}
 </div>
 
 **Table 12.1. A 10 µm silicon ring at 1550 nm, 2 dB/cm loss.** Coupling from the femwell-fitted coupler model of Chapter 9.

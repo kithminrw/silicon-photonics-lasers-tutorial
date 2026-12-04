@@ -99,6 +99,8 @@ Heating one ring slides its comb against the other, and the coincidence jumps fr
 
 With $$n_g = 4.18$$, rings of 10 and 11 µm radius have FSRs of 9.148 and 8.316 nm, so $$\mathrm{FSR}_V = 9.148 \times 8.316/0.832 \approx 91$$ nm: one coincidence across more than the gain bandwidth, which covers a 40 nm range with margin. Shifting ring 2 by 0.83 nm, about 5 mW with the TiN heaters of Chapter 18 (8.32 nm per 51 mW, or 0.16 nm/mW, for ring 2), moves the lasing wavelength by 9.15 nm, a gearing of 11. The price of such a large gearing is selectivity: the neighbouring coincidences, one FSR away, are only slightly misaligned, so the rings' resonances must be narrow (low coupling) for a good SMSR. The demo shows the trade.
 
+
+{% include try-playground.html q="circuit=ecl" text="Tune a Vernier-ring external-cavity laser in the Photonics Playground (Circuits tab)" %}
 </div>
 
 **Try it.** Change the two radii and the heaters, and watch the combined filter pick one cavity mode under the gain.

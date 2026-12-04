@@ -306,6 +306,8 @@ A Lumerical set-up with mesh accuracy 2 (10 points per wavelength, so 104 nm cel
 
 Two costs hide behind these counts. The absorbing layers are not free: Tidy3D's 12 PML cells per side almost double its grid, and MEEP's 1 µm of PML is three quarters of its cells at resolution 25 (2.86 million in all). And memory is modest for a device this small: six field components in double precision take at least 48 bytes per cell, 40 MB for Tidy3D's 0.82 million (a whole MEEP run needs about 160 bytes per cell, [Chapter 33]({% link chapters/33_simulators.md %})); MEEP estimated 101 MB for its resolution-25 run, and the process peaked at 389 MB with Python and its libraries. Time is the real cost. On one core of a shared, busy workstation MEEP managed about 10⁷ cell updates per second (on an idle core [Chapter 33]({% link chapters/33_simulators.md %}) measured 5.6 × 10⁷), so its resolution-30 run took 21 minutes of CPU time, and the work grows as the fourth power of the resolution (three powers for the cells, one for the steps): halving the cells costs 16 times more.
 
+
+{% include try-playground.html q="device=bend" text="Run the bend in the Photonics Playground and compare with MEEP (2D FDTD tab)" %}
 </div>
 
 <figure id="fig-34-7">

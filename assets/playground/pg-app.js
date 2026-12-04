@@ -257,7 +257,7 @@ function draw() {
   else if (state.view === 'dft') label('|H_z| at ' + (1000 * G.lc).toFixed(0) + ' nm (DFT of the run)', x0, y0 + bh + 18, 'rgba(200, 214, 235, 0.85)');
   else label('index: ' + Math.sqrt(IMG.emin).toFixed(3) + ' (dark) to ' + Math.sqrt(IMG.emax).toFixed(3) + ' (light)', x0, y0 + bh + 18, 'rgba(200, 214, 235, 0.85)');
   const tfs = S.n * G.dt * G.d / C_UM_FS;
-  cv.setAttribute('aria-label', (state.custom ? 'Custom scene' : presetById(state.preset).name) + ': ' + (state.view === 'eps' ? 'refractive index map' : state.view === 'dft' ? 'field magnitude at the centre wavelength' : 'the magnetic field H_z') + ' after ' + Math.round(tfs) + ' fs. Results are listed beside the picture.');
+  cv.setAttribute('aria-label', (state.custom ? 'Custom scene' : presetById(state.preset).name) + ': ' + (state.view === 'eps' ? 'refractive index map' : state.view === 'dft' ? 'field magnitude at the centre wavelength' : (S.G.te ? 'the electric field E_z' : 'the magnetic field H_z')) + ' after ' + Math.round(tfs) + ' fs. Results are listed beside the picture.');
   editorDraw();
 }
 function drawEmpty() { const cv = $('pg-field'); const { g, w, h } = fitCanvas(cv); g.clearRect(0, 0, w, h); IMG = null; }
@@ -803,6 +803,30 @@ async function readHash() {
     if (TABS.includes(o.tab)) hashTab = o.tab;
   } catch (e) { toast('The link could not be read; starting from the default set-up.'); }
 }
+// readable links, as the book's worked examples use: ?device=gc&per=0.6 (a 2D FDTD device and its sliders), ?circuit=mzi,
+// ?layout=ring, ?active=heater (or pn, eo), ?tab=xsec, ?lab=12. They apply once and leave the address, so that a
+// reload keeps what was changed since (in the #link, as always).
+const QUERY = new URLSearchParams(location.search);
+function readQuery() {
+  const dev = QUERY.get('device');
+  if (dev && PRESETS.some(p => p.id === dev)) {
+    const pr = presetById(dev), ps = pr.sim || {};
+    state.custom = null; state.preset = dev; state.p = {};
+    pr.params.forEach(q => { const v = QUERY.get(q.k); if (v != null && v !== '' && isFinite(+v)) state.p[q.k] = clamp(+v, q.min, q.max); });
+    state.sim.points = ps.points || DEFAULT_SIM.points; state.sim.maxPs = ps.maxPs || DEFAULT_SIM.maxPs;
+    ['lmin', 'lmax', 'N'].forEach(k => { state.sim[k] = ps[k] != null ? ps[k] : DEFAULT_SIM[k]; });
+    hashTab = 'fdtd'; hashCirc = null;
+  }
+  const tab = QUERY.get('tab'); if (TABS.includes(tab)) hashTab = tab;
+}
+function applyQuery() {   // the tabs' own links, once every tab has started
+  const pick = (selId, v) => { const s = $(selId); if (!s || ![...s.options].some(o => o.value === v)) return false; s.value = v; s.dispatchEvent(new Event('change', { bubbles: true })); return true; };
+  const c = QUERY.get('circuit'), l = QUERY.get('layout'), a = QUERY.get('active');
+  if (c && pick('pg-ci-preset', c)) selectTab('circ');
+  if (l && pick('pg-ci-preset', l)) selectTab('lay');
+  if (a && pick('pg-ac-eff', a)) selectTab('act');
+  if ([...QUERY.keys()].length) history.replaceState(null, '', location.pathname + location.hash);
+}
 async function copyLink() {
   const h = await encodeState(); history.replaceState(null, '', '#' + h);
   try { await navigator.clipboard.writeText(location.href); toast('Link copied: it opens this exact set-up.'); }
@@ -822,6 +846,7 @@ function setThemeButton() {
 // ---------------------------------------------------------------- start-up
 async function init() {
   await readHash();
+  readQuery();
   buildPresetSelect(); buildParams(); buildMaterials(); wireSim(); syncSim(); fillJson(); wireTabs();
   const ctx = { state, makeScene, toast, saveFile, savePng, solveWaveguide: o => { selectTab('xsec'); return solveWaveguide(o); }, pauseMain: () => { if (running) pause(); pausedByTab = false; },
     stackChanged: () => { syncMaterials(); changed(); }, saveState: updateHash,
@@ -847,11 +872,12 @@ async function init() {
   if (hashCirc) circRestore(hashCirc);   // a link that carries a circuit, or opens another tab
   if (hashTab && hashTab !== 'fdtd') selectTab(hashTab);
   // ?lab=12 (the Hands-On Labs' button): the Python tab with that lab's script in the editor
-  const labQ = new URLSearchParams(location.search).get('lab');
+  const labQ = QUERY.get('lab');
   // (a lab that needs tools with no browser build opens the tab that comes closest, with a note)
   const labL = labQ && LABS.find(l => l.n === +labQ);
   if (labL && !labL.file) { selectTab(labL.tab); toast('Lab ' + labL.n + ' needs ' + labL.local + ', so it runs on your computer; the ' + labL.tabName + ' tab is the nearest thing here.'); }
   else if (labQ) { selectTab('py'); openLab(labQ); }
+  applyQuery();
   seg('view', () => state.view, v => { state.view = v; updateHash(); if (S && v === 'dft' && !running && S.n) refreshFields(); else draw(); });
   seg('spec', () => state.spec, v => { state.spec = v; TIPX = -1; drawSpec(); fillTable(); });
   seg('db', () => state.db ? '1' : '0', v => { state.db = v === '1'; drawSpec(); });

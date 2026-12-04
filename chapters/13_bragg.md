@@ -76,6 +76,8 @@ So $$\kappa L$$ sets the reflectivity, and $$\kappa$$ alone sets the width of th
 
 With $$\kappa = 12.6$$ mm⁻¹ and 300 periods ($$L = 95$$ µm), $$\kappa L = 1.2$$ and $$R_\mathrm{peak} = \tanh^2(1.2) = 69\ \%$$, with a null-to-null bandwidth of $$2.4025/(4.18 \times 95) \times \sqrt{0.146 + 1} \approx 6.5$$ nm. For 99 % reflection, $$\tanh^2(\kappa L) = 0.99$$ needs $$\kappa L = 3.0$$, so 238 µm, or 750 periods, at the same κ. The PDK documents coupling coefficients up to about $$1.4\times10^5\ \mathrm{m^{-1}}$$ (140 mm⁻¹) for 50 nm sidewall corrugations, which gives a stop-band of order $$\lambda^2\kappa/(\pi n_g) \approx 25$$ nm {% include cite.html keys="ebeampdk" %}.
 
+
+{% include try-playground.html q="device=bragg" text="Run a Bragg grating in the Photonics Playground and add periods (2D FDTD tab)" %}
 </div>
 
 <figure id="fig-13-3">

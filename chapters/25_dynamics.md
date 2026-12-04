@@ -51,6 +51,8 @@ The **relaxation-oscillation frequency** $$f_r$$ is set by the differential gain
 
 With $$a = 4.6\times10^{-16}$$ cm² at threshold ($$g_0/N_\mathrm{th}$$), $$\tau_p = 2.76$$ ps and $$\varepsilon = 2\times10^{-17}$$ cm³, the laser has $$f_r = 4.7$$ GHz and a 3 dB bandwidth of 7.2 GHz at 50 mA. At 120 mA these are 8.4 and 12.6 GHz. Its K-factor is 314 ps, so no bias can take its bandwidth beyond about 28 GHz. Lasers built for direct modulation at 25–50 Gb/s use quantum wells with several times this differential gain, short cavities and small active volumes.
 
+
+{% include try-playground.html q="circuit=fp" text="See this laser’s modulation response, noise and linewidth in the Photonics Playground (Circuits tab)" %}
 </div>
 
 A VCSEL reaches such speeds at a few milliamperes ([Figure 25.1](#fig-25-1)). Substituting the steady-state photon density into $$f_r$$ gives $$f_r \approx D\sqrt{I - I_\mathrm{th}}$$, with the **D-factor** $$D = \frac{1}{2\pi}\sqrt{\Gamma v_g a\eta_i/(qV)}$$: the smaller the active volume, the more photons per unit volume each milliampere buys. The VCSEL of [Section 24.8]({% link chapters/24_fp.md %}#248the-vertical-cavity-surface-emitting-laser), with 59 times less volume, has $$D = 6.1$$ GHz/√mA against 0.85 GHz/√mA for the Chapter 24 laser. At 8 mA it has $$f_r = 17.5$$ GHz and a 3 dB bandwidth of 20.7 GHz, including the electrical parasitics of Section 25.8 (25.1 GHz without them). Two effects end the climb. The damping grows as $$Kf_r^2$$, with $$K = 0.23$$ ns for this VCSEL, which caps the bandwidth near 38 GHz. Self-heating acts first: above 12 mA the warm active region loses gain, and $$f_r$$ peaks at 20.2 GHz and falls. At low bias the response is weakly damped: at 1 mA it peaks 10.2 dB high at 5.2 GHz, which matters when the zero level of a modulated laser is set low (Section 25.7).
@@ -242,6 +244,8 @@ Send the DML above and an EML through standard fibre, and compare them with a ch
 
 Why the DML fails first {% include cite.html keys="koch1984,agrawal2021" %}: its rising edges are blue-shifted and its falling edges red-shifted, and at 1550 nm blue light travels faster. Each 1 spreads into its neighbours, and on top, runs of ones, 66 pm bluer than runs of zeros, arrive $$66\ \mathrm{pm}\times425\ \mathrm{ps/nm} = 28$$ ps earlier after 25 km, more than a quarter of a 100 ps bit. Below the zero-dispersion wavelength the signs reverse, and the 10 Gb/s DML stays within 1 dB to at least −600 ps/nm; at 25 Gb/s its steep, strongly chirped edges limit it on both sides (1 dB at −79 and +40 ps/nm). This is why DMLs live in the O band, and why longer reaches at 1550 nm call for EMLs or MZMs.
 
+
+{% include try-playground.html q="circuit=dmlink" text="Send a directly modulated laser through 25 km of fibre in the Photonics Playground (Circuits tab)" %}
 </div>
 
 <figure id="fig-25-9">

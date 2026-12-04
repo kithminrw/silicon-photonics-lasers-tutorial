@@ -103,6 +103,8 @@ Take the receiver of Worked Example 21.2 (0.9 A/W, 20 pA/√Hz over a 35 GHz noi
 
 Apart from the extinction penalty, which the sensitivity already contains, none of these is among Table 41.1's allowances. With the RIN at −140 dB/Hz and the offset trimmed to half a noise rms they add 0.5 dB, which the 5.9 dB margin absorbs; the bandwidth penalty has to be equalised away.
 
+
+{% include try-playground.html q="circuit=reflink" text="Run the reference lane in the Photonics Playground, with its penalties (Circuits tab)" %}
 </div>
 
 <figure id="fig-41-2">
