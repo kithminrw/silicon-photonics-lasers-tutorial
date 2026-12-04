@@ -496,20 +496,21 @@ function lvs(L) {
   const itemById = new Map(L.items.filter(it => it.kind === 'cell').map(it => [it.id, it]));
   const comp = id => L.net.comps.find(c => c.id === id);
   const follow = (id, pn) => {   // from a port of a splitter: the path's drawn and circuit lengths, and where it ends
-    let drawn = 0, circuit = 0, k = idx.get(id + '.' + pn), guard = 0; const wgs = [];
+    let drawn = 0, circuit = 0, k = idx.get(id + '.' + pn), guard = 0; const wgs = [], paths = [];   // paths: the arm's drawn centre lines
     while (k != null && guard++ < 30) {
       const j = adj.get(k); if (j == null) return null; const q = P[j];
-      if (q.route) { const r = L.routes.find(x => x.id === q.owner); drawn += r.len; if (r.wg) { circuit += r.circuitL; } wgs.push(r.key); const other = idx.get(q.owner + (q.key.endsWith('.a') ? '.b' : '.a')); const m = adj.get(other); if (m == null) return null; const e = P[m]; return step(e); }
+      if (q.route) { const r = L.routes.find(x => x.id === q.owner); drawn += r.len; if (r.wg) { circuit += r.circuitL; } wgs.push(r.key); paths.push(r.line); const other = idx.get(q.owner + (q.key.endsWith('.a') ? '.b' : '.a')); const m = adj.get(other); if (m == null) return null; const e = P[m]; return step(e); }
       return step(q);
     }
     return null;
     function step(e) {
-      const it = itemById.get(e.owner); if (!it) return { end: e.owner, drawn, circuit, wgs };
-      const c = comp(e.owner); if (!c || !TWO[c.type]) return { end: e.owner, endPort: e.key, drawn, circuit, wgs };
+      const it = itemById.get(e.owner); if (!it) return { end: e.owner, drawn, circuit, wgs, paths };
+      const c = comp(e.owner); if (!c || !TWO[c.type]) return { end: e.owner, endPort: e.key, drawn, circuit, wgs, paths };
       drawn += it.len || 0; circuit += c.type === 'ps' ? 0 : (+paramsOf(c).L || 0);
       const other = TWO[c.type].find(n => e.key !== c.id + '.' + n); k = idx.get(c.id + '.' + other);
+      if (k != null && (it.len || 0) > 0) paths.push([[e.x, e.y], [P[k].x, P[k].y]]);   // a two-port cell: straight through
       const j = adj.get(k); if (j == null) return null; const q = P[j];
-      if (q.route) { const r = L.routes.find(x => x.id === q.owner); drawn += r.len; if (r.wg) { circuit += r.circuitL; } wgs.push(r.key); const o2 = idx.get(q.owner + (q.key.endsWith('.a') ? '.b' : '.a')); const m = adj.get(o2); if (m == null) return null; return step(P[m]); }
+      if (q.route) { const r = L.routes.find(x => x.id === q.owner); drawn += r.len; if (r.wg) { circuit += r.circuitL; } wgs.push(r.key); paths.push(r.line); const o2 = idx.get(q.owner + (q.key.endsWith('.a') ? '.b' : '.a')); const m = adj.get(o2); if (m == null) return null; return step(P[m]); }
       return step(q);
     }
   };
@@ -517,7 +518,7 @@ function lvs(L) {
     const pairs = it.c.type === 'ybr' ? [['out1', 'out2']] : [['out1', 'out2'], ['in1', 'in2']];
     pairs.forEach(([p1, p2]) => {
       const A = follow(it.id, p1), B = follow(it.id, p2);
-      if (A && B && A.end === B.end && A.end !== it.id) arms.push({ from: it.id, to: A.end, drawn: [A.drawn, B.drawn], circuit: [A.circuit, B.circuit], wgs: [A.wgs, B.wgs], ports: [p1, p2] });
+      if (A && B && A.end === B.end && A.end !== it.id) arms.push({ from: it.id, to: A.end, drawn: [A.drawn, B.drawn], circuit: [A.circuit, B.circuit], wgs: [A.wgs, B.wgs], ports: [p1, p2], paths: [A.paths, B.paths] });
     });
   });
   const seenArm = new Set(); const armsU = arms.filter(a => { const k = [a.from, a.to].sort().join('|'); if (seenArm.has(k)) return false; seenArm.add(k); return true; });
@@ -568,6 +569,34 @@ function drc(L) {
   return out;
 }
 function edges(s) { const e = [], add2 = pts => { for (let i = 0; i < pts.length; i++) e.push([pts[i], pts[(i + 1) % pts.length]]); }; add2(s.pts); if (s.hole) add2(s.hole); return e; }
+
+// ---------------------------------------------------------------- fabrication variation on the drawn arms (Chapter 38)
+// The phase error between two arms from the width errors along their drawn paths: the die's own offset (common to
+// both, so it counts through their length difference), a smooth within-die field with a Gaussian correlation, and edge
+// roughness, short-correlated along each arm:
+//   var(dphi) = kW^2 [ sd^2 (L1 - L2)^2 + sl^2 (G11 + G22 - 2 G12) + ss^2 (I(L1, ls) + I(L2, ls)) ],
+// Gab the double integral of exp(-r^2 / 2 l^2) over arm a and arm b, sampled along the drawn centre lines, and
+// I(L, l) its value for one straight arm. For two straight parallel arms d apart it is Section 38.4's formula.
+export const VAR38 = { sd: 1.5, sl: 0.5, l: 1000, ss: 2.8, ls: 0.05, kW: 2 * Math.PI / 1.55 * 1.58e-3, ng: 4.18, lam: 1.55 };
+function erf(x) { const t = 1 / (1 + 0.5 * Math.abs(x)), y = 1 - t * Math.exp(-x * x - 1.26551223 + t * (1.00002368 + t * (0.37409196 + t * (0.09678418 + t * (-0.18628806 + t * (0.27886807 + t * (-1.13520398 + t * (1.48851587 + t * (-0.82215223 + t * 0.17087277))))))))); return x >= 0 ? y : -y; }
+export const Ipair = (L, l) => L * Math.sqrt(2 * Math.PI) * l * erf(L / (Math.SQRT2 * l)) - 2 * l * l * (1 - Math.exp(-L * L / (2 * l * l)));
+function samples(paths, ds) {   // points along the polylines, each with its share of length
+  const out = [];
+  (paths || []).forEach(line => { for (let i = 0; i + 1 < line.length; i++) { const a = line[i], b = line[i + 1], L = Math.hypot(b[0] - a[0], b[1] - a[1]); if (!(L > 0)) continue; const n = Math.max(1, Math.ceil(L / ds)); for (let k = 0; k < n; k++) { const t = (k + 0.5) / n; out.push([a[0] + t * (b[0] - a[0]), a[1] + t * (b[1] - a[1]), L / n]); } } });
+  return out;
+}
+export function armVariation(arm, p) {
+  const P = Object.assign({}, VAR38, p || {}), ds = Math.min(2, P.l / 20);
+  const A = samples(arm.paths[0], ds), B = samples(arm.paths[1], ds), L1 = A.reduce((s, q) => s + q[2], 0), L2 = B.reduce((s, q) => s + q[2], 0);
+  const G = (X, Y) => { let s = 0; const k = 1 / (2 * P.l * P.l); for (const a of X) for (const b of Y) { const dx = a[0] - b[0], dy = a[1] - b[1]; s += a[2] * b[2] * Math.exp(-(dx * dx + dy * dy) * k); } return s; };
+  const die = P.sd * P.sd * (L1 - L2) * (L1 - L2), field = P.sl * P.sl * Math.max(0, G(A, A) + G(B, B) - 2 * G(A, B)), rough = P.ss * P.ss * (Ipair(L1, P.ls) + Ipair(L2, P.ls));
+  const k2 = P.kW * P.kW, sig = Math.sqrt(k2 * (die + field + rough));
+  // the mean distance between the arms, for the report
+  let dsum = 0; A.forEach(a => { let m = Infinity; B.forEach(b => { m = Math.min(m, Math.hypot(a[0] - b[0], a[1] - b[1])); }); dsum += m * a[2]; });
+  const dL = Math.abs(arm.circuit[0] - arm.circuit[1]);
+  return { sigma: sig, die: Math.sqrt(k2 * die), field: Math.sqrt(k2 * field), rough: Math.sqrt(k2 * rough), L: [L1, L2], dMean: L1 > 0 ? dsum / L1 : NaN,
+    shift: dL > 0.01 ? sig / (2 * Math.PI) * P.lam * P.lam / (P.ng * dL) * 1000 : null };   // nm, when the arms make a filter
+}
 
 // ---------------------------------------------------------------- a GDS file of your own, checked as drawn
 // The polygons of a flattened cell (pg-gds.js), on the layers this tab knows (the rest counted), and the design rules

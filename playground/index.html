@@ -347,6 +347,16 @@ description: A full-screen 2D and 3D FDTD playground for integrated photonics th
         <section class="pg-card"><h3>Layout versus schematic (LVS)</h3>
           <table class="pg-table pg-ly-table" id="pg-ly-lvs"><caption class="pg-vh">The drawing compared with the circuit</caption><tbody></tbody></table>
           <p class="pg-note">Joins are read from the drawing (two pins that coincide, face each other and are equally wide), then compared with the circuit’s; lengths are measured along the drawn centre lines, bends included.</p></section>
+        <section class="pg-card pg-span2"><h3>Fabrication variation on the drawn arms (<a href="../part-9/ch38/">Chapter 38</a>)</h3>
+          <div class="pg-ctl">
+            <div class="pg-field pg-num"><label for="pg-ly-vsd">width error of the die σ (nm)</label><input id="pg-ly-vsd" type="number" value="1.5" min="0" step="0.1"></div>
+            <div class="pg-field pg-num"><label for="pg-ly-vsl">within the die σ (nm)</label><input id="pg-ly-vsl" type="number" value="0.5" min="0" step="0.1"></div>
+            <div class="pg-field pg-num"><label for="pg-ly-vl">over (µm)</label><input id="pg-ly-vl" type="number" value="1000" min="10" step="10"></div>
+            <div class="pg-field pg-num"><label for="pg-ly-vss">roughness σ (nm)</label><input id="pg-ly-vss" type="number" value="2.8" min="0" step="0.1"></div>
+            <div class="pg-field pg-num"><label for="pg-ly-vls">over (nm)</label><input id="pg-ly-vls" type="number" value="50" min="1" step="5"></div>
+          </div>
+          <table class="pg-table pg-ly-table" id="pg-ly-var"><caption class="pg-vh">The phase error between each pair of arms, from the width errors along their drawn paths</caption><tbody></tbody></table>
+          <p class="pg-note">The phase error between two arms from the width errors along the paths as drawn here (500 nm strips, 1.58 × 10⁻³ per nm of width, Section 38.3): the die’s own error, common to both arms, counts through their length difference; the smooth field within the die, through how far apart they run; the roughness, through their lengths alone. Move the cells to bring the arms closer or spread them, and watch the middle term. The defaults are Chapter 38’s illustrative model.</p></section>
       </div>
     </div>
 

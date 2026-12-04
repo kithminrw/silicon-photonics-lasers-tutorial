@@ -2,7 +2,7 @@
 // EBeam layers, rings of the circuit's length, routes with Euler bends and meanders, then the design-rule check and the
 // layout-versus-schematic comparison of Chapter 36. Drag a cell to move it (the routes follow), R turns it, the arrow keys
 // nudge it by 50 nm; GDS writes the file a foundry would take.
-import { buildLayout, compactScale, LAYERS, gdsPolys, eulerUnit, checkGds } from './pg-layout.js';
+import { buildLayout, compactScale, LAYERS, gdsPolys, eulerUnit, checkGds, armVariation } from './pg-layout.js';
 import { writeGds, parseGds, flatten } from './pg-gds.js';
 import { currentNet, setLayoutPos, setLayoutAll, circuitName } from './pg-circtab.js';
 
@@ -264,6 +264,20 @@ function report() {
   V.lengths.forEach(x => row(lt, ['Waveguide ' + x.id, 'circuit ' + x.circuit.toFixed(2) + ' µm, drawn ' + x.drawn.toFixed(2) + ' µm' + (Math.abs(x.drawn - x.circuit) < 0.02 ? ' (' + ok(true) + ')' : x.balanced ? ' (lengthened to keep the arm difference)' : ' (' + ok(false) + ': ' + (x.drawn - x.circuit > 0 ? 'no route between these ports with ' + Rb + ' µm bends is that short; move the parts closer, Compact, or use smaller bends' : 'the difference is less than a meander can add with ' + Rb + ' µm bends') + ')') + (x.meander ? '; meander ' + x.meander.toFixed(1) + ' µm high' : '')]));
   V.rings.forEach(x => row(lt, ['Ring at ' + x.id, 'circuit loop ' + x.target.toFixed(2) + ' µm, drawn ' + x.drawn.toFixed(2) + ' µm (' + ok(Math.abs(x.drawn - x.target) < 0.05) + '); radius ' + x.r.toFixed(2) + ' µm with ' + x.Lc.toFixed(2) + ' µm coupling straights']));
   V.arms.forEach(a => { const dc = a.circuit[0] - a.circuit[1], dd = a.drawn[0] - a.drawn[1]; row(lt, ['Arms ' + a.from + '→' + a.to, 'ΔL drawn ' + dd.toFixed(3) + ' µm, circuit ' + dc.toFixed(3) + ' µm (' + ok(Math.abs(dd - dc) < 0.02) + '); arms ' + a.drawn.map(v => v.toFixed(2)).join(' and ') + ' µm']); });
+  variation();
+}
+// Chapter 38 on the drawn arms: the phase error each pair of arms gets from the width errors along its paths
+function variation() {
+  const tb = $('pg-ly-var').tBodies[0]; tb.textContent = '';
+  const row = (h, t) => { const tr = document.createElement('tr'), a = document.createElement('th'), b = document.createElement('td'); a.scope = 'row'; a.textContent = h; b.textContent = t; tr.append(a, b); tb.appendChild(tr); };
+  if (!LAY || LAY.gds) { row('—', 'Draw a circuit with two arms (a Mach–Zehnder) from the Circuits tab.'); return; }
+  if (!LAY.lvs.arms.length) { row('No arms', 'This circuit has no pair of arms between the same two parts: open a Mach–Zehnder (or a switch, a modulator, a lattice filter) in the Circuits tab.'); return; }
+  const v = id => { const x = parseFloat($(id).value); return isFinite(x) && x >= 0 ? x : 0; };
+  const p = { sd: v('pg-ly-vsd'), sl: v('pg-ly-vsl'), l: Math.max(1, v('pg-ly-vl')), ss: v('pg-ly-vss'), ls: Math.max(0.001, v('pg-ly-vls') / 1000) };
+  LAY.lvs.arms.forEach(a => {
+    const r = armVariation(a, p), f = x => x.toFixed(3);
+    row('Arms ' + a.from + '→' + a.to, 'σ(Δφ) = ' + f(r.sigma) + ' rad: the die ' + f(r.die) + ', within the die ' + f(r.field) + ', roughness ' + f(r.rough) + ' rad (each alone). The arms are ' + r.L.map(x => x.toFixed(1)).join(' and ') + ' µm long and ' + r.dMean.toFixed(1) + ' µm apart on average' + (r.shift != null ? '; the fringes move by σ ' + r.shift.toFixed(2) + ' nm (3σ ±' + (3 * r.shift).toFixed(2) + ' nm).' : '; balanced arms, so the bias point moves by that phase.'));
+  });
 }
 
 function reportGds(L) {
@@ -276,6 +290,7 @@ function reportGds(L) {
   if (L.drc.length > 200) row(dt, ['…', (L.drc.length - 200) + ' more']);
   $('pg-ly-drcnote').textContent = 'Your file’s silicon (1/0), checked as drawn: the narrowest width of every polygon, and the gap between regions that do not touch (polygons that touch or overlap merge into one, as a DRC engine merges a layer). A bend radius cannot be read back from polygons, so WG.R.1 does not run on a file. Choose a row to see the place.';
   const lt = $('pg-ly-lvs').tBodies[0]; lt.textContent = '';
+  variation();
   row(lt, ['Not run', 'Layout versus schematic compares a drawing with its circuit: a file on its own has none. Draw a circuit from the Circuits tab to compare the two.']);
 }
 
@@ -374,6 +389,7 @@ export function initLay(context) {
   $('pg-ly-png').addEventListener('click', () => { if (LAY) ctx.savePng($('pg-ly-cv'), 'layout-' + (circuitName() || 'circuit')); });
   $('pg-ly-fit').addEventListener('click', () => { mark = null; fitView(); draw(); });
   ['pg-ly-w', 'pg-ly-rw', 'pg-ly-r', 'pg-ly-p', 'pg-ly-gap', 'pg-ly-rwid', 'pg-ly-rsp', 'pg-ly-rb'].forEach(id => $(id).addEventListener('change', () => build()));
+  ['pg-ly-vsd', 'pg-ly-vsl', 'pg-ly-vl', 'pg-ly-vss', 'pg-ly-vls'].forEach(id => $(id).addEventListener('change', variation));
   const cv = $('pg-ly-cv');
   ['pointerdown', 'pointermove', 'pointerup', 'pointercancel'].forEach(t => cv.addEventListener(t, pointer));
   cv.addEventListener('pointerleave', () => { hover = null; draw(); });
