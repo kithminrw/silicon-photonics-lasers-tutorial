@@ -444,10 +444,10 @@ Q = {
    ("Nothing", F, "It is very useful for tapers and MMIs.")]),
 ],
 34: [
- ("What should you do before sweeping a design in any tool?", [
-   ("Converge the simulation", T, "Check grid and settings; differences between tools are usually set-up differences."),
-   ("Sweep first, check later", F, "Unconverged sweeps mislead."),
-   ("Nothing", F, "Convergence is the first habit.")]),
+ ("In Section 34.7's benchmark, which settled sooner as the grid was refined, the 2 × 2 MMI or the directional coupler?", [
+   ("The coupler, because it is shorter", F, "Its coupling hangs on a 0.236 µm gap, three cells wide at 6 cells per wavelength, and changes by about 0.9 % per nanometre of gap."),
+   ("The MMI, because its imaging depends on a section many cells wide", T, "From 10 cells per wavelength every solver put the MMI within 0.03 of its converged 0.49; the coupler's results still spread over 0.03 at 25."),
+   ("Neither: FDTD results never settle", F, "Both do; the coupler needs a finer grid. Converge the number you need before you sweep.")]),
  ("Which open tools cover mode solving and FDTD?", [
    ("MEEP, MPB and femwell", T, "With SAX for circuits and gdsfactory as glue."),
    ("Only commercial tools", F, "Open tools cover much of the work."),

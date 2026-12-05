@@ -47,6 +47,7 @@ input[type="range"] { width: 100%; accent-color: var(--accent); }
   padding: 6px 12px; min-height: 32px; cursor: pointer; white-space: nowrap;
 }
 .pg-btn:hover { background: var(--btn-hover); }
+a.pg-btn { display: inline-flex; align-items: center; text-decoration: none; box-sizing: border-box; }   /* a link that looks like the header's buttons */
 .pg-btn.pg-primary { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); min-width: 76px; }
 .pg-btn.pg-primary:hover { filter: brightness(1.08); }
 .pg-btn.pg-icon { min-width: 36px; padding: 6px 8px; }

@@ -326,6 +326,23 @@
 > *Save* / *Open* in the header write and read a project file (`stateObject(true)`, `applyState`: the share-link state
 > with the circuit always, plus the Python editor's code and lab). `pg-tour.js`: a four-stop tour on a first visit with
 > no link (localStorage `oph-tour`), replayed from About. The self-check now has 30 checks (all pass).
+> **Section 34.7, benchmarks (4 Dec).** Liu & Poon's FDTD benchmark (arXiv:2506.16665; their scripts
+> JPPhotonics/fdtd-pipeline, commit 622e0a9, key `fdtdpipeline`) repeated beside their Lumerical 2025 R1 and Tidy3D
+> 2.7.7 numbers: Tidy3D 2.13.0 through their scripts (all six devices, 6–25 cells/λ; contour-path averaging), the
+> playground's 3D FDTD (coupler, MMI at 6.1/10.1/14.2, mode converter at 6.1/10.1, ring at 6.1), MEEP 1.35.1 MPI
+> (coupler and MMI at 6 and 10, mode converter at 6) and femwell mode models (coupled-mode theory for the coupler and
+> mode converter, mode propagation for the MMI). Lumerical could not run here (Ansys sign-in licence), so its numbers
+> and Tidy3D 2.7.7's are read from the paper's figures (`figsrc/bench/reference.json`, ±0.002–0.005). Everything in
+> `figsrc/bench/`: layouts (`gds/`), each solver's results (`tidy3d/`, `playground/`, `meep/`, `femwell.json`),
+> `results.json` (`figsrc/ch34_bench_collect.py`; `--from <fdtd-benchmark checkout>` copies the Tidy3D and playground
+> files in, without the cloud task ids), Figure 34.9 (`figsrc/ch34_bench_figs.py`), the playground harness
+> (`playground_harness.html/.js`: `?run=device:k,...`, POSTs to `/__save/`), the Tidy3D runner (`run_tidy3d.py`, run
+> inside their checkout). The playground's `build3D` takes `maxCells` (the tab keeps 9e6; the harness used 4e7). The
+> playground header has a Benchmarks link (`#pg-bench`, `a.pg-btn`) to `../part-8/ch34/#benchmarks`. Choosing a tool is
+> now 34.8 and its table 34.3; the ch34 quiz's first question is now about the benchmark. Findings: MMI and crossing
+> agree from 10–15 cells/λ; the coupler spreads ±0.02 even at 25; the mode converter is detuned as drawn (femwell:
+> δ = 0.053 ≈ κ = 0.054 /µm, ceiling 0.51) and scatters 0.24–0.96 below 15 cells/λ; the ring's λ0 moves ±1 nm with the
+> grid; the playground on the Radeon 840M runs 0.21–0.29 Gcell-updates/s, Tidy3D 4.9.
 > **Circuits: lasers and links rebuilt from the new parts (3 Dec).** A part `rsoa` (reflective SOA: L, drive, R of
 > the HR rear facet; one port, `out`; c.data a gain medium). `expandNet(net)` (pg-circuit.js, run first by `solve`,
 > `simulate` and `laserAnalysis`) turns each into a `gain` part of the same id (so the eye still drives its current)

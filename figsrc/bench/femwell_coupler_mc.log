@@ -1,0 +1,59 @@
+  coupler x  -5.12: wa 0.526 wb 0.526 gap 1.923  na 2.4800 nb 2.4800  supermodes 2.4800 2.4800  kappa 0.0000/um delta -0.0000/um
+  coupler x  -4.88: wa 0.526 wb 0.526 gap 1.760  na 2.4800 nb 2.4800  supermodes 2.4800 2.4800  kappa 0.0000/um delta -0.0000/um
+  coupler x  -4.62: wa 0.524 wb 0.524 gap 1.601  na 2.4773 nb 2.4773  supermodes 2.4773 2.4773  kappa 0.0000/um delta 0.0000/um
+  coupler x  -4.38: wa 0.523 wb 0.523 gap 1.445  na 2.4759 nb 2.4759  supermodes 2.4759 2.4759  kappa 0.0000/um delta -0.0000/um
+  coupler x  -4.12: wa 0.521 wb 0.521 gap 1.295  na 2.4731 nb 2.4731  supermodes 2.4731 2.4731  kappa 0.0000/um delta -0.0000/um
+  coupler x  -3.88: wa 0.518 wb 0.518 gap 1.157  na 2.4688 nb 2.4689  supermodes 2.4689 2.4688  kappa 0.0000/um delta -0.0000/um
+  coupler x  -3.62: wa 0.516 wb 0.516 gap 1.026  na 2.4660 nb 2.4660  supermodes 2.4660 2.4660  kappa 0.0000/um delta 0.0000/um
+  coupler x  -3.38: wa 0.513 wb 0.513 gap 0.908  na 2.4616 nb 2.4616  supermodes 2.4616 2.4616  kappa 0.0001/um delta 0.0000/um
+  coupler x  -3.12: wa 0.511 wb 0.511 gap 0.799  na 2.4586 nb 2.4586  supermodes 2.4587 2.4586  kappa 0.0002/um delta 0.0000/um
+  coupler x  -2.88: wa 0.508 wb 0.508 gap 0.703  na 2.4541 nb 2.4541  supermodes 2.4543 2.4540  kappa 0.0005/um delta 0.0000/um
+  coupler x  -2.62: wa 0.507 wb 0.507 gap 0.615  na 2.4526 nb 2.4526  supermodes 2.4529 2.4524  kappa 0.0011/um delta 0.0000/um
+  coupler x  -2.38: wa 0.506 wb 0.506 gap 0.539  na 2.4511 nb 2.4511  supermodes 2.4516 2.4506  kappa 0.0021/um delta 0.0000/um
+  coupler x  -2.12: wa 0.504 wb 0.504 gap 0.472  na 2.4480 nb 2.4480  supermodes 2.4490 2.4471  kappa 0.0038/um delta -0.0000/um
+  coupler x  -1.88: wa 0.502 wb 0.502 gap 0.417  na 2.4449 nb 2.4449  supermodes 2.4465 2.4434  kappa 0.0062/um delta 0.0000/um
+  coupler x  -1.62: wa 0.502 wb 0.502 gap 0.368  na 2.4449 nb 2.4449  supermodes 2.4473 2.4426  kappa 0.0095/um delta -0.0000/um
+  coupler x  -1.38: wa 0.502 wb 0.502 gap 0.328  na 2.4449 nb 2.4449  supermodes 2.4483 2.4417  kappa 0.0134/um delta -0.0000/um
+  coupler x  -1.12: wa 0.501 wb 0.501 gap 0.296  na 2.4433 nb 2.4433  supermodes 2.4479 2.4391  kappa 0.0178/um delta 0.0000/um
+  coupler x  -0.88: wa 0.500 wb 0.500 gap 0.272  na 2.4418 nb 2.4418  supermodes 2.4475 2.4366  kappa 0.0222/um delta 0.0000/um
+  coupler x  -0.62: wa 0.500 wb 0.500 gap 0.254  na 2.4418 nb 2.4418  supermodes 2.4486 2.4358  kappa 0.0260/um delta -0.0000/um
+  coupler x  -0.38: wa 0.500 wb 0.500 gap 0.243  na 2.4418 nb 2.4418  supermodes 2.4493 2.4352  kappa 0.0286/um delta 0.0000/um
+  coupler x  -0.12: wa 0.500 wb 0.500 gap 0.238  na 2.4418 nb 2.4418  supermodes 2.4497 2.4350  kappa 0.0299/um delta 0.0000/um
+  coupler x   0.12: wa 0.500 wb 0.500 gap 0.236  na 2.4418 nb 2.4418  supermodes 2.4498 2.4349  kappa 0.0304/um delta -0.0000/um
+coupler: cross 0.4033 (944 s)
+  mode_converter x  -5.88: wa 0.660 wb 1.047 gap 1.842  na 2.6118 nb 2.4544  supermodes 2.6118 2.4544  kappa 0.0000/um delta 0.3190/um
+  mode_converter x  -5.62: wa 0.642 wb 1.045 gap 1.644  na 2.5987 nb 2.4529  supermodes 2.5987 2.4529  kappa 0.0000/um delta 0.2956/um
+  mode_converter x  -5.38: wa 0.623 wb 1.043 gap 1.461  na 2.5836 nb 2.4513  supermodes 2.5836 2.4513  kappa 0.0000/um delta 0.2682/um
+  mode_converter x  -5.12: wa 0.604 wb 1.041 gap 1.293  na 2.5671 nb 2.4498  supermodes 2.5671 2.4498  kappa 0.0000/um delta 0.2379/um
+  mode_converter x  -4.88: wa 0.588 wb 1.039 gap 1.140  na 2.5520 nb 2.4482  supermodes 2.5520 2.4482  kappa 0.0000/um delta 0.2105/um
+  mode_converter x  -4.62: wa 0.573 wb 1.037 gap 1.001  na 2.5367 nb 2.4466  supermodes 2.5367 2.4466  kappa 0.0000/um delta 0.1826/um
+  mode_converter x  -4.38: wa 0.561 wb 1.035 gap 0.875  na 2.5235 nb 2.4450  supermodes 2.5235 2.4450  kappa 0.0001/um delta 0.1591/um
+  mode_converter x  -4.12: wa 0.549 wb 1.033 gap 0.761  na 2.5095 nb 2.4434  supermodes 2.5095 2.4434  kappa 0.0002/um delta 0.1340/um
+  mode_converter x  -3.88: wa 0.540 wb 1.031 gap 0.659  na 2.4984 nb 2.4418  supermodes 2.4984 2.4418  kappa 0.0005/um delta 0.1147/um
+  mode_converter x  -3.62: wa 0.532 wb 1.029 gap 0.567  na 2.4881 nb 2.4402  supermodes 2.4881 2.4402  kappa 0.0011/um delta 0.0970/um
+  mode_converter x  -3.38: wa 0.525 wb 1.027 gap 0.487  na 2.4787 nb 2.4386  supermodes 2.4787 2.4386  kappa 0.0024/um delta 0.0812/um
+  mode_converter x  -3.12: wa 0.519 wb 1.025 gap 0.416  na 2.4703 nb 2.4369  supermodes 2.4703 2.4369  kappa 0.0045/um delta 0.0675/um
+  mode_converter x  -2.88: wa 0.514 wb 1.023 gap 0.355  na 2.4631 nb 2.4353  supermodes 2.4632 2.4352  kappa 0.0078/um delta 0.0563/um
+  mode_converter x  -2.62: wa 0.509 wb 1.021 gap 0.305  na 2.4557 nb 2.4336  supermodes 2.4562 2.4334  kappa 0.0124/um delta 0.0446/um
+  mode_converter x  -2.38: wa 0.506 wb 1.019 gap 0.263  na 2.4511 nb 2.4320  supermodes 2.4524 2.4313  kappa 0.0180/um delta 0.0387/um
+  mode_converter x  -2.12: wa 0.504 wb 1.017 gap 0.229  na 2.4480 nb 2.4303  supermodes 2.4504 2.4290  kappa 0.0245/um delta 0.0359/um
+  mode_converter x  -1.88: wa 0.502 wb 1.015 gap 0.203  na 2.4449 nb 2.4286  supermodes 2.4489 2.4265  kappa 0.0312/um delta 0.0330/um
+  mode_converter x  -1.62: wa 0.502 wb 1.013 gap 0.183  na 2.4449 nb 2.4269  supermodes 2.4502 2.4243  kappa 0.0378/um delta 0.0365/um
+  mode_converter x  -1.38: wa 0.500 wb 1.011 gap 0.168  na 2.4418 nb 2.4252  supermodes 2.4489 2.4217  kappa 0.0435/um delta 0.0335/um
+  mode_converter x  -1.12: wa 0.501 wb 1.009 gap 0.159  na 2.4433 nb 2.4235  supermodes 2.4510 2.4201  kappa 0.0480/um delta 0.0402/um
+  mode_converter x  -0.88: wa 0.500 wb 1.007 gap 0.153  na 2.4418 nb 2.4218  supermodes 2.4503 2.4181  kappa 0.0509/um delta 0.0405/um
+  mode_converter x  -0.62: wa 0.500 wb 1.005 gap 0.150  na 2.4418 nb 2.4200  supermodes 2.4505 2.4165  kappa 0.0529/um delta 0.0440/um
+  mode_converter x  -0.38: wa 0.500 wb 1.003 gap 0.149  na 2.4418 nb 2.4183  supermodes 2.4503 2.4150  kappa 0.0536/um delta 0.0476/um
+  mode_converter x  -0.12: wa 0.500 wb 1.001 gap 0.150  na 2.4418 nb 2.4165  supermodes 2.4501 2.4135  kappa 0.0539/um delta 0.0511/um
+  mode_converter x   0.12: wa 0.500 wb 1.000 gap 0.150  na 2.4418 nb 2.4157  supermodes 2.4499 2.4127  kappa 0.0538/um delta 0.0529/um
+mode converter: TE1 0.4789 (1588 s)
+Traceback (most recent call last):
+  File "/repo/figsrc/ch34_bench_femwell.py", line 146, in <module>
+    T_x, T_b, info = mmi()
+                     ^^^^^
+  File "/repo/figsrc/ch34_bench_femwell.py", line 124, in mmi
+    ramp = [np.trapz([neff[w][m] for w in widths], dx=2.0 / (len(widths) - 1)) for m in range(M)]
+            ^^^^^^^^
+  File "/opt/conda/envs/labs/lib/python3.12/site-packages/numpy/__init__.py", line 792, in __getattr__
+    raise AttributeError(f"module {__name__!r} has no attribute {attr!r}")
+AttributeError: module 'numpy' has no attribute 'trapz'. Did you mean: 'trace'?

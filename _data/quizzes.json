@@ -1923,22 +1923,22 @@
  ],
  "34": [
   {
-   "q": "What should you do before sweeping a design in any tool?",
+   "q": "In Section 34.7's benchmark, which settled sooner as the grid was refined, the 2 × 2 MMI or the directional coupler?",
    "options": [
     {
-     "t": "Converge the simulation",
+     "t": "The coupler, because it is shorter",
+     "ok": false,
+     "why": "Its coupling hangs on a 0.236 µm gap, three cells wide at 6 cells per wavelength, and changes by about 0.9 % per nanometre of gap."
+    },
+    {
+     "t": "The MMI, because its imaging depends on a section many cells wide",
      "ok": true,
-     "why": "Check grid and settings; differences between tools are usually set-up differences."
+     "why": "From 10 cells per wavelength every solver put the MMI within 0.03 of its converged 0.49; the coupler's results still spread over 0.03 at 25."
     },
     {
-     "t": "Sweep first, check later",
+     "t": "Neither: FDTD results never settle",
      "ok": false,
-     "why": "Unconverged sweeps mislead."
-    },
-    {
-     "t": "Nothing",
-     "ok": false,
-     "why": "Convergence is the first habit."
+     "why": "Both do; the coupler needs a finer grid. Converge the number you need before you sweep."
     }
    ]
   },

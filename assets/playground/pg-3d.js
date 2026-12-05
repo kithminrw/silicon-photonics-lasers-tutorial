@@ -16,7 +16,7 @@ const clampv = (v, a, b) => v < a ? a : v > b ? b : v;
 // which is cladding; a GDS slab layer becomes the uniform slab of the stack);
 // st: { nCore, nBox, nClad, t, slab, below, above }
 export function build3D(scene, st, opts) {
-  const o = Object.assign({ d0: 0.04, P: 10, courant: 0.5, nf: 41, window: 0.6 }, opts || {});
+  const o = Object.assign({ d0: 0.04, P: 10, courant: 0.5, nf: 41, window: 0.6, maxCells: 9e6 }, opts || {});   // maxCells: the 3D tab's limit; the benchmark harness raises it
   const wl = scene.wavelength, lmin = Math.min(wl.min, wl.max), lmax = Math.max(wl.min, wl.max), lc = (lmin + lmax) / 2;
   const t = st.t, s = st.slab > 0 ? st.slab : 0, kt = Math.max(3, Math.round(t / o.d0)), d = t / kt, P = o.P;
   const eC = st.nCore ** 2, eB = st.nBox ** 2, eL = st.nClad ** 2;
@@ -27,7 +27,7 @@ export function build3D(scene, st, opts) {
   const nx = G2.nx, ny = G2.ny, Wx = G2.W, Hy = G2.H;
   const zb = Math.round(st.below / d), za = Math.round(st.above / d), nzi = zb + kt + za, nz = nzi + 2 * P, Dz = nz + 1;
   const Sz = Wx * Hy, N = Sz * Dz;
-  if (N > 9e6) throw new Error('the 3D grid would have ' + (N / 1e6).toFixed(1) + ' million cells; choose a coarser grid or a smaller device');
+  if (N > o.maxCells) throw new Error('the 3D grid would have ' + (N / 1e6).toFixed(1) + ' million cells; choose a coarser grid or a smaller device');
   const k0 = P + zb;   // grid plane index of z = 0 (the top of the box)
   const zOf = k => (k - k0) * d;   // z (um) of plane k
   // eps of the layers at a column: z < 0 box; 0 < z < s slab (core material); s < z < t core or cladding; z > t cladding

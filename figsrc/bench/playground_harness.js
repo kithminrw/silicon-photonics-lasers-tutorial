@@ -1,0 +1,91 @@
+// The Photonics Playground's 3D FDTD on Liu & Poon's benchmark layouts (GDSFactory's generic PDK cells, as their
+// pipeline reads them). The scene comes from the playground's own GDS import (pg-gds.js: each waveguide end found on
+// the layout's edge, run on through the absorbing layers, a port 0.45 µm beyond it); the run is the 3D tab's loop:
+// a normalization run of the input guide alone, then the device, until the field energy has decayed by decayDb.
+// Results are POSTed to /__save/<device>_k<k>.json: serve the repository's root with a server that writes such a POST's
+// body to a file (Section 34.7's runs wrote them to figsrc/bench/playground), and open
+// /figsrc/bench/playground_harness.html?run=coupler:3,mmi2x2:5 (device:k, the cell 220/k nm) in a browser with WebGPU.
+import { build3D, buildRef3D, stepTable3D, Analyzer3D, energy3D, C_UM_FS } from '/assets/playground/pg-3d.js';
+import { Gpu3D, MAX_STEPS_3D } from '/assets/playground/pg-3d-gpu.js';
+import { parseGds, flatten, sceneFromLayers } from '/assets/playground/pg-gds.js';
+
+const GDS = { coupler: 'gds/coupler.gds', mmi2x2: 'gds/mmi2x2_with_sbend.gds', mode_converter: 'gds/mode_converter.gds', ring: 'gds/ring.gds' };
+const log = t => { const el = document.getElementById('log'); el.textContent += t + '\n'; console.log(t); };
+
+export async function sceneOf(device, o) {
+  const buf = await (await fetch(GDS[device])).arrayBuffer(), lib = parseGds(buf);
+  const top = [...lib.cells.keys()][0], flat = flatten(lib, top);
+  const r = sceneFromLayers(flat, '1/0', { core: o.nCore, background: o.nClad, margin: o.margin });
+  r.scene.wavelength = { min: o.lmin, max: o.lmax, n: o.nf };
+  // the mode converter's narrow guide ends inside the layout's box (o1 at x = -14.14, o4 at 34.14, y = 6.76), so the
+  // import finds only the wide guide's ends. As in the paper's pipeline, run the narrow guide on 10 um past each end
+  // (still inside the region), put ports o1 and o4 0.45 um beyond the device's ends like the others, and launch at o1
+  if (device === 'mode_converter') {
+    const x0 = -25, y0 = -0.6, m = o.margin, sx = x => +(x - x0 + m).toFixed(4), y = +(6.76 - y0 + m).toFixed(4);
+    r.scene.structures.push({ type: 'box', n: o.nCore, center: [sx(-19.14), y], size: [10.01, 0.5] }, { type: 'box', n: o.nCore, center: [sx(39.14), y], size: [10.01, 0.5] });
+    r.scene.ports.push({ name: 'o1', center: [+(sx(-14.14) - 0.45).toFixed(4), y], normal: 'x', dir: '-', span: 2.3 },
+                       { name: 'o4', center: [+(sx(34.14) + 0.45).toFixed(4), y], normal: 'x', dir: '+', span: 2.3 });
+    r.scene.source = { center: [+(sx(-14.14) - 0.7).toFixed(4), y], normal: 'x', dir: '+', span: 2.3, port: 'o1' };
+  }
+  return r.scene;
+}
+
+async function loop(G, A, o, label) {
+  const E = await Gpu3D.create(G), dec = Math.pow(10, -o.decayDb / 10), tMax = o.maxPs * 1000;
+  let n = 0, eMax = 0, low = 0, k = Math.max(4, Math.min(200, Math.round(4e7 / G.N))), why = '', gpuMs = 0, lastLog = 0;
+  try {
+    for (;;) {
+      const tb = performance.now(), T = stepTable3D(G, n, k), r = await E.run(T.tab, k, T.steps.length, { slices: true, vol: false }), dtb = performance.now() - tb;
+      A.add(r.rec, T.steps); n += k; gpuMs += dtb;
+      k = Math.max(4, Math.min(MAX_STEPS_3D, Math.round(k * Math.min(2, 250 / Math.max(1, dtb)))));
+      const sl = E.slices(), e = energy3D(G, sl.top); eMax = Math.max(eMax, e);
+      const fs = n * G.dt * G.d / C_UM_FS, past = n * G.dt > G.tEnd;
+      if (past && e < dec * eMax) low++; else low = 0;
+      if (performance.now() - lastLog > 15000) { lastLog = performance.now(); log(`  ${label}: ${Math.round(fs)} fs, ${n} steps, energy down ${(eMax > 0 && e > 0 ? -10 * Math.log10(e / eMax) : 0).toFixed(0)} dB, ${(G.N * n / (gpuMs / 1000) / 1e9).toFixed(2)} Gcells/s`); }
+      if (low >= 2) { why = 'decayed'; break; }
+      if (fs >= tMax) { why = 'time'; break; }
+    }
+  } finally { E.dispose(); }
+  return { n, why, gpu_s: gpuMs / 1000, fs: n * G.dt * G.d / C_UM_FS };
+}
+
+// one case: device at k cells across the 220 nm core (d = 0.22 / k µm)
+export async function runCase(device, k, opts) {
+  const o = Object.assign({ nCore: 3.4729, nClad: 1.4425, t: 0.22, below: 1.0, above: 1.0, margin: 1.0, lmin: 1.54, lmax: 1.56, nf: 41,
+    decayDb: 50, maxPs: 8, maxCells: 4e7, save: true }, opts || {});
+  const t0 = performance.now(), scene = await sceneOf(device, o), d = o.t / k;
+  const st = { nCore: o.nCore, nBox: o.nClad, nClad: o.nClad, t: o.t, slab: 0, below: o.below, above: o.above };
+  const G = build3D(scene, st, { d0: d, P: 10, nf: o.nf, maxCells: o.maxCells }), Gr = buildRef3D(G);
+  const cpw = 1.55 / o.nCore / G.d;
+  log(`${device}, k = ${k}: d = ${(1000 * G.d).toFixed(1)} nm (${cpw.toFixed(1)} cells per wavelength in Si), grid ${G.nx} × ${G.ny} × ${G.nz} = ${(G.N / 1e6).toFixed(1)} M cells`);
+  const A = new Analyzer3D(G), Ar = Gr ? new Analyzer3D(Gr) : null;
+  const ref = Gr ? await loop(Gr, Ar, o, 'normalization') : null;
+  const dev = await loop(G, A, o, 'device');
+  const sp = A.spectra(Ar);
+  const i0 = sp.lam.reduce((b, l, i) => Math.abs(l - 1.55) < Math.abs(sp.lam[b] - 1.55) ? i : b, 0);
+  const out = { device, k, d_um: G.d, cells_per_wavelength: cpw, grid: [G.nx, G.ny, G.nz], cells: G.N, opts: o,
+    ports_geo: scene.ports, source: scene.source, size_um: scene.size, ref, dev, wall_s: (performance.now() - t0) / 1000,
+    speed_cells_per_s: G.N * dev.n / dev.gpu_s, lam_um: Array.from(sp.lam), R: Array.from(sp.R),
+    ports: sp.ports.map(p => ({ name: p.name, isSource: p.isSource, T: Array.from(p.T), Tmode: Array.from(p.Tmode), T1550: p.T[i0], Tmode1550: p.Tmode[i0] })) };
+  log(`  done in ${out.wall_s.toFixed(0)} s (${dev.why}): ` + out.ports.map(p => `${p.name} T ${p.T1550.toFixed(4)} (fundamental ${p.Tmode1550.toFixed(4)})`).join(', '));
+  if (o.save) {
+    const r = await fetch(`/__save/${device}_k${k}.json`, { method: 'POST', body: JSON.stringify(out) });
+    log('  saved: ' + r.status);
+  }
+  return out;
+}
+
+// a queue from the page's query: ?run=coupler:3,mmi2x2:3
+export async function runQueue(list, opts) {
+  for (const item of list) {
+    const [dev, k] = item.split(':');
+    // the ring as the paper ran it: 0.2 nm steps across the band, 6.40 ps whatever the decay
+    const o = dev === 'ring' ? Object.assign({ nf: 101, maxPs: 6.4, decayDb: 300 }, opts || {}) : opts;
+    try { await runCase(dev, +k, o); } catch (e) { log(`${item} failed: ${e.message}`); await fetch(`/__save/${dev}_k${k}.error.json`, { method: 'POST', body: JSON.stringify({ error: String(e && e.message || e) }) }); }
+  }
+  log('queue finished');
+  await fetch('/__save/queue_done.json', { method: 'POST', body: JSON.stringify({ list, at: new Date().toISOString() }) });
+}
+window.bench = { runCase, runQueue, sceneOf };
+const q = new URLSearchParams(location.search).get('run');
+if (q) runQueue(q.split(','));

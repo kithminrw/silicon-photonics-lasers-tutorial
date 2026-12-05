@@ -1,0 +1,530 @@
+Using MPI version 4.1, 6 processes
+-----------
+Initializing structure...
+Padding z to even number of grid points.
+Halving computational cell along direction z
+Splitting into 6 chunks by voxels
+Warning: grid volume is not an integer number of pixels; cell size will be rounded to nearest pixel.
+time for choose_chunkdivision = 0.0121817 s
+Working in 3D dimensions.
+Computational cell is 74.0136 x 12.4968 x 4.23997 with resolution 13.4435
+     prism, center = (-29.142,3.728,0)
+          height 0.22, axis (0,0,1), sidewall angle: 0 radians, 4 vertices:
+          (-34.142,3.478,-0.11)
+          (-24.142,3.478,-0.11)
+          (-24.142,3.978,-0.11)
+          (-34.142,3.978,-0.11)
+          dielectric constant epsilon diagonal = (12.061,12.061,12.061)
+     prism, center = (-40,-3.03,0)
+          height 0.22, axis (0,0,1), sidewall angle: 0 radians, 4 vertices:
+          (-45,-3.63,-0.11)
+          (-35,-3.63,-0.11)
+          (-35,-2.43,-0.11)
+          (-45,-2.43,-0.11)
+          dielectric constant epsilon diagonal = (12.061,12.061,12.061)
+     prism, center = (40,-3.03,0)
+          height 0.22, axis (0,0,1), sidewall angle: 0 radians, 4 vertices:
+          (45,-2.43,-0.11)
+          (35,-2.43,-0.11)
+          (35,-3.63,-0.11)
+          (45,-3.63,-0.11)
+          dielectric constant epsilon diagonal = (12.061,12.061,12.061)
+     prism, center = (29.142,3.728,0)
+          height 0.22, axis (0,0,1), sidewall angle: 0 radians, 4 vertices:
+          (34.142,3.978,-0.11)
+          (24.142,3.978,-0.11)
+          (24.142,3.478,-0.11)
+          (34.142,3.478,-0.11)
+          dielectric constant epsilon diagonal = (12.061,12.061,12.061)
+     prism, center = (0,-2.13,0)
+          height 0.22, axis (0,0,1), sidewall angle: 0 radians, 4 vertices:
+          (-10,-2.38,-0.11)
+          (10,-2.38,-0.11)
+          (10,-1.88,-0.11)
+          (-10,-1.88,-0.11)
+          dielectric constant epsilon diagonal = (12.061,12.061,12.061)
+     prism, center = (0,-3.03,0)
+          height 0.22, axis (0,0,1), sidewall angle: 0 radians, 4 vertices:
+          (-10,-3.53,-0.11)
+          (10,-3.53,-0.11)
+          (10,-2.53,-0.11)
+          (-10,-2.53,-0.11)
+          dielectric constant epsilon diagonal = (12.061,12.061,12.061)
+     prism, center = (-22.5,-3.03,0)
+          height 0.22, axis (0,0,1), sidewall angle: 0 radians, 4 vertices:
+          (-10,-3.53,-0.11)
+          (-35,-3.63,-0.11)
+          (-35,-2.43,-0.11)
+          (-10,-2.53,-0.11)
+          dielectric constant epsilon diagonal = (12.061,12.061,12.061)
+     prism, center = (22.5,-3.03,0)
+          height 0.22, axis (0,0,1), sidewall angle: 0 radians, 4 vertices:
+          (10,-2.53,-0.11)
+          (35,-2.43,-0.11)
+          (35,-3.63,-0.11)
+          (10,-3.53,-0.11)
+          dielectric constant epsilon diagonal = (12.061,12.061,12.061)
+     prism, center = (13.7662,-1.22233,1.38778e-16)
+          height 0.22, axis (0,0,1), sidewall angle: 0 radians, 118 vertices:
+          (10,-2.38,-0.11)
+          (10.133,-2.38,-0.11)
+          (10.266,-2.38,-0.11)
+          (10.399,-2.379,-0.11)
+          (10.533,-2.379,-0.11)
+          (10.667,-2.377,-0.11)
+          (10.801,-2.375,-0.11)
+          (10.935,-2.372,-0.11)
+          (11.069,-2.369,-0.11)
+          (11.204,-2.364,-0.11)
+          (11.339,-2.358,-0.11)
+          (11.474,-2.351,-0.11)
+          (11.609,-2.342,-0.11)
+          (11.744,-2.331,-0.11)
+          (11.88,-2.319,-0.11)
+          (12.015,-2.305,-0.11)
+          (12.151,-2.289,-0.11)
+          (12.286,-2.271,-0.11)
+          (12.422,-2.25,-0.11)
+          (12.557,-2.228,-0.11)
+          (12.692,-2.202,-0.11)
+          (12.842,-2.171,-0.11)
+          (12.991,-2.136,-0.11)
+          (13.139,-2.098,-0.11)
+          (13.286,-2.057,-0.11)
+          (13.432,-2.012,-0.11)
+          (13.578,-1.965,-0.11)
+          (13.722,-1.914,-0.11)
+          (13.865,-1.86,-0.11)
+          (14.007,-1.803,-0.11)
+          (14.147,-1.743,-0.11)
+          (14.287,-1.68,-0.11)
+          (14.424,-1.614,-0.11)
+          (14.561,-1.545,-0.11)
+          (14.696,-1.473,-0.11)
+          (14.829,-1.398,-0.11)
+          (14.96,-1.32,-0.11)
+          (15.09,-1.239,-0.11)
+          (15.218,-1.156,-0.11)
+          (15.332,-1.078,-0.11)
+          (15.444,-0.999,-0.11)
+          (15.554,-0.918,-0.11)
+          (15.663,-0.835,-0.11)
+          (15.77,-0.75,-0.11)
+          (15.876,-0.664,-0.11)
+          (15.98,-0.577,-0.11)
+          (16.083,-0.489,-0.11)
+          (16.185,-0.399,-0.11)
+          (16.286,-0.309,-0.11)
+          (16.385,-0.218,-0.11)
+          (16.484,-0.126,-0.11)
+          (16.582,-0.034,-0.11)
+          (16.678,0.059,-0.11)
+          (16.775,0.153,-0.11)
+          (16.87,0.246,-0.11)
+          (16.965,0.34,-0.11)
+          (17.06,0.434,-0.11)
+          (17.154,0.528,-0.11)
+          (17.248,0.622,-0.11)
+          (16.894,0.976,-0.11)
+          (16.801,0.882,-0.11)
+          (16.707,0.789,-0.11)
+          (16.613,0.695,-0.11)
+          (16.519,0.603,-0.11)
+          (16.425,0.511,-0.11)
+          (16.331,0.419,-0.11)
+          (16.237,0.328,-0.11)
+          (16.142,0.239,-0.11)
+          (16.046,0.15,-0.11)
+          (15.95,0.062,-0.11)
+          (15.853,-0.025,-0.11)
+          (15.755,-0.111,-0.11)
+          (15.657,-0.195,-0.11)
+          (15.558,-0.278,-0.11)
+          (15.458,-0.36,-0.11)
+          (15.356,-0.439,-0.11)
+          (15.254,-0.517,-0.11)
+          (15.151,-0.594,-0.11)
+          (15.046,-0.668,-0.11)
+          (14.941,-0.74,-0.11)
+          (14.822,-0.817,-0.11)
+          (14.701,-0.892,-0.11)
+          (14.579,-0.965,-0.11)
+          (14.455,-1.034,-0.11)
+          (14.33,-1.101,-0.11)
+          (14.203,-1.166,-0.11)
+          (14.075,-1.227,-0.11)
+          (13.946,-1.286,-0.11)
+          (13.815,-1.341,-0.11)
+          (13.684,-1.394,-0.11)
+          (13.551,-1.444,-0.11)
+          (13.417,-1.491,-0.11)
+          (13.282,-1.535,-0.11)
+          (13.146,-1.577,-0.11)
+          (13.009,-1.615,-0.11)
+          (12.872,-1.65,-0.11)
+          (12.734,-1.682,-0.11)
+          (12.595,-1.712,-0.11)
+          (12.469,-1.735,-0.11)
+          (12.343,-1.757,-0.11)
+          (12.216,-1.776,-0.11)
+          (12.088,-1.793,-0.11)
+          (11.96,-1.808,-0.11)
+          (11.832,-1.822,-0.11)
+          (11.703,-1.833,-0.11)
+          (11.574,-1.843,-0.11)
+          (11.444,-1.852,-0.11)
+          (11.314,-1.859,-0.11)
+          (11.184,-1.864,-0.11)
+          (11.053,-1.869,-0.11)
+          (10.923,-1.873,-0.11)
+          (10.792,-1.875,-0.11)
+          (10.66,-1.877,-0.11)
+          (10.529,-1.879,-0.11)
+          (10.397,-1.879,-0.11)
+          (10.265,-1.88,-0.11)
+          (10.133,-1.88,-0.11)
+          (10,-1.88,-0.11)
+          dielectric constant epsilon diagonal = (12.061,12.061,12.061)
+     prism, center = (20.376,2.82027,1.38778e-16)
+          height 0.22, axis (0,0,1), sidewall angle: 0 radians, 118 vertices:
+          (16.894,0.976,-0.11)
+          (16.988,1.07,-0.11)
+          (17.082,1.164,-0.11)
+          (17.177,1.257,-0.11)
+          (17.272,1.352,-0.11)
+          (17.368,1.445,-0.11)
+          (17.464,1.539,-0.11)
+          (17.561,1.631,-0.11)
+          (17.658,1.724,-0.11)
+          (17.757,1.816,-0.11)
+          (17.857,1.907,-0.11)
+          (17.957,1.998,-0.11)
+          (18.059,2.087,-0.11)
+          (18.162,2.174,-0.11)
+          (18.267,2.262,-0.11)
+          (18.372,2.348,-0.11)
+          (18.48,2.432,-0.11)
+          (18.588,2.515,-0.11)
+          (18.699,2.596,-0.11)
+          (18.81,2.676,-0.11)
+          (18.924,2.753,-0.11)
+          (19.052,2.838,-0.11)
+          (19.182,2.918,-0.11)
+          (19.313,2.996,-0.11)
+          (19.446,3.071,-0.11)
+          (19.581,3.142,-0.11)
+          (19.718,3.212,-0.11)
+          (19.856,3.278,-0.11)
+          (19.995,3.341,-0.11)
+          (20.136,3.401,-0.11)
+          (20.277,3.458,-0.11)
+          (20.421,3.512,-0.11)
+          (20.564,3.562,-0.11)
+          (20.71,3.61,-0.11)
+          (20.856,3.655,-0.11)
+          (21.003,3.696,-0.11)
+          (21.151,3.733,-0.11)
+          (21.3,3.768,-0.11)
+          (21.449,3.8,-0.11)
+          (21.585,3.825,-0.11)
+          (21.72,3.849,-0.11)
+          (21.855,3.869,-0.11)
+          (21.991,3.888,-0.11)
+          (22.127,3.903,-0.11)
+          (22.263,3.917,-0.11)
+          (22.398,3.929,-0.11)
+          (22.533,3.94,-0.11)
+          (22.668,3.948,-0.11)
+          (22.804,3.956,-0.11)
+          (22.938,3.962,-0.11)
+          (23.073,3.967,-0.11)
+          (23.207,3.971,-0.11)
+          (23.341,3.973,-0.11)
+          (23.476,3.975,-0.11)
+          (23.609,3.977,-0.11)
+          (23.743,3.977,-0.11)
+          (23.876,3.978,-0.11)
+          (24.009,3.978,-0.11)
+          (24.142,3.978,-0.11)
+          (24.142,3.478,-0.11)
+          (24.01,3.478,-0.11)
+          (23.878,3.478,-0.11)
+          (23.745,3.478,-0.11)
+          (23.613,3.476,-0.11)
+          (23.482,3.475,-0.11)
+          (23.35,3.473,-0.11)
+          (23.219,3.471,-0.11)
+          (23.089,3.467,-0.11)
+          (22.958,3.462,-0.11)
+          (22.828,3.456,-0.11)
+          (22.698,3.449,-0.11)
+          (22.568,3.441,-0.11)
+          (22.439,3.431,-0.11)
+          (22.311,3.42,-0.11)
+          (22.182,3.407,-0.11)
+          (22.054,3.391,-0.11)
+          (21.927,3.374,-0.11)
+          (21.799,3.355,-0.11)
+          (21.673,3.333,-0.11)
+          (21.548,3.31,-0.11)
+          (21.409,3.28,-0.11)
+          (21.271,3.248,-0.11)
+          (21.133,3.213,-0.11)
+          (20.996,3.174,-0.11)
+          (20.86,3.133,-0.11)
+          (20.725,3.089,-0.11)
+          (20.591,3.042,-0.11)
+          (20.458,2.992,-0.11)
+          (20.327,2.939,-0.11)
+          (20.196,2.884,-0.11)
+          (20.067,2.825,-0.11)
+          (19.939,2.763,-0.11)
+          (19.812,2.699,-0.11)
+          (19.687,2.633,-0.11)
+          (19.563,2.563,-0.11)
+          (19.441,2.49,-0.11)
+          (19.321,2.415,-0.11)
+          (19.202,2.338,-0.11)
+          (19.096,2.266,-0.11)
+          (18.992,2.192,-0.11)
+          (18.888,2.116,-0.11)
+          (18.786,2.037,-0.11)
+          (18.685,1.957,-0.11)
+          (18.584,1.877,-0.11)
+          (18.485,1.793,-0.11)
+          (18.387,1.709,-0.11)
+          (18.289,1.623,-0.11)
+          (18.192,1.537,-0.11)
+          (18.096,1.448,-0.11)
+          (18,1.359,-0.11)
+          (17.905,1.27,-0.11)
+          (17.811,1.179,-0.11)
+          (17.717,1.087,-0.11)
+          (17.623,0.996,-0.11)
+          (17.529,0.902,-0.11)
+          (17.435,0.81,-0.11)
+          (17.342,0.716,-0.11)
+          (17.248,0.622,-0.11)
+          dielectric constant epsilon diagonal = (12.061,12.061,12.061)
+     ...(+ 2 objects not shown)...
+time for set_epsilon = 43.9054 s
+-----------
+Warning: grid volume is not an integer number of pixels; cell size will be rounded to nearest pixel.
+MPB solved for frequency_1(1,0,0) = 0.528283 after 25 iters
+MPB solved for frequency_1(1.44753,0,0) = 0.640797 after 74 iters
+MPB solved for frequency_1(1.46506,0,0) = 0.645161 after 23 iters
+MPB solved for frequency_1(1.46506,0,0) = 0.645161 after 1 iters
+MPB solved for frequency_1(1.46506,0,0) = 0.645161 after 1 iters
+mode_converter at 6 cells/lambda: resolution 13.44/um, 74.00 x 12.46 x 4.22 um, 9.5 M cells (4.8 M computed) on 6 process(es)
+on time step 1 (time=0.0371927), 19.6913 s/step
+on time step 31 (time=1.15297), 0.135072 s/step
+on time step 64 (time=2.38034), 0.124879 s/step
+on time step 1611 (time=59.9175), 0.132733 s/step
+on time step 3219 (time=119.723), 0.123368 s/step
+on time step 4804 (time=178.674), 0.145218 s/step
+on time step 6430 (time=239.149), 0.115597 s/step
+on time step 8046 (time=299.253), 0.123373 s/step
+on time step 9677 (time=359.914), 0.126594 s/step
+on time step 11328 (time=421.319), 0.122676 s/step
+on time step 12948 (time=481.572), 0.121387 s/step
+on time step 14539 (time=540.745), 0.125833 s/step
+on time step 16156 (time=600.886), 0.128293 s/step
+on time step 17792 (time=661.733), 0.124679 s/step
+on time step 19332 (time=719.01), 0.124216 s/step
+on time step 20903 (time=777.44), 0.125454 s/step
+on time step 22509 (time=837.171), 0.128689 s/step
+on time step 24121 (time=897.126), 0.137109 s/step
+on time step 25762 (time=958.159), 0.122875 s/step
+on time step 27367 (time=1017.85), 0.121337 s/step
+on time step 28988 (time=1078.14), 0.127145 s/step
+on time step 30643 (time=1139.7), 0.119074 s/step
+on time step 32280 (time=1200.58), 0.128331 s/step
+on time step 32597 (time=1212.37), 0.122246 s/step
+on time step 32630 (time=1213.6), 0.122325 s/step
+on time step 32663 (time=1214.83), 0.124304 s/step
+Warning: grid volume is not an integer number of pixels; cell size will be rounded to nearest pixel.
+run 0 finished at t = 1215.3471642335414 (32677 timesteps)
+MPB solved for frequency_1(2.25513,0,0) = 0.84794 after 16 iters
+MPB solved for frequency_1(1.48499,0,0) = 0.652462 after 13 iters
+MPB solved for frequency_1(1.47256,0,0) = 0.649351 after 5 iters
+MPB solved for frequency_1(1.47256,0,0) = 0.649351 after 1 iters
+MPB solved for frequency_1(1.47256,0,0) = 0.649351 after 1 iters
+Dominant planewave for band 1: (1.472556,-0.000000,0.000000)
+Warning: grid volume is not an integer number of pixels; cell size will be rounded to nearest pixel.
+MPB solved for frequency_1(1.46416,0,0) = 0.647249 after 13 iters
+MPB solved for frequency_1(1.46416,0,0) = 0.647249 after 1 iters
+MPB solved for frequency_1(1.46416,0,0) = 0.647249 after 1 iters
+Dominant planewave for band 1: (1.464158,-0.000000,0.000000)
+Warning: grid volume is not an integer number of pixels; cell size will be rounded to nearest pixel.
+MPB solved for frequency_1(1.45582,0,0) = 0.645162 after 13 iters
+MPB solved for frequency_1(1.45581,0,0) = 0.645161 after 1 iters
+MPB solved for frequency_1(1.45581,0,0) = 0.645161 after 1 iters
+Dominant planewave for band 1: (1.455814,-0.000000,0.000000)
+Warning: grid volume is not an integer number of pixels; cell size will be rounded to nearest pixel.
+MPB solved for frequency_1(1.44752,0,0) = 0.643087 after 13 iters
+MPB solved for frequency_1(1.44752,0,0) = 0.643087 after 1 iters
+MPB solved for frequency_1(1.44752,0,0) = 0.643087 after 1 iters
+Dominant planewave for band 1: (1.447523,-0.000000,0.000000)
+Warning: grid volume is not an integer number of pixels; cell size will be rounded to nearest pixel.
+MPB solved for frequency_1(1.43929,0,0) = 0.641026 after 13 iters
+MPB solved for frequency_1(1.43929,0,0) = 0.641026 after 1 iters
+MPB solved for frequency_1(1.43929,0,0) = 0.641026 after 1 iters
+Dominant planewave for band 1: (1.439285,-0.000000,0.000000)
+Warning: grid volume is not an integer number of pixels; cell size will be rounded to nearest pixel.
+MPB solved for frequency_1(2.25513,0,0) = 0.792197 after 87 iters
+MPB solved for frequency_1(1.73473,0,0) = 0.64907 after 15 iters
+MPB solved for frequency_1(1.73575,0,0) = 0.649351 after 7 iters
+MPB solved for frequency_1(1.73575,0,0) = 0.649351 after 1 iters
+Dominant planewave for band 1: (1.735750,-0.000000,0.000000)
+Warning: grid volume is not an integer number of pixels; cell size will be rounded to nearest pixel.
+MPB solved for frequency_1(1.72813,0,0) = 0.647249 after 20 iters
+MPB solved for frequency_1(1.72813,0,0) = 0.647249 after 1 iters
+Dominant planewave for band 1: (1.728134,-0.000000,0.000000)
+Warning: grid volume is not an integer number of pixels; cell size will be rounded to nearest pixel.
+MPB solved for frequency_1(1.72057,0,0) = 0.645161 after 20 iters
+MPB solved for frequency_1(1.72057,0,0) = 0.645161 after 1 iters
+Dominant planewave for band 1: (1.720568,-0.000000,0.000000)
+Warning: grid volume is not an integer number of pixels; cell size will be rounded to nearest pixel.
+MPB solved for frequency_1(1.71305,0,0) = 0.643087 after 20 iters
+MPB solved for frequency_1(1.71305,0,0) = 0.643087 after 1 iters
+Dominant planewave for band 1: (1.713051,-0.000000,0.000000)
+Warning: grid volume is not an integer number of pixels; cell size will be rounded to nearest pixel.
+MPB solved for frequency_1(1.70558,0,0) = 0.641026 after 20 iters
+MPB solved for frequency_1(1.70558,0,0) = 0.641026 after 1 iters
+Dominant planewave for band 1: (1.705584,-0.000000,0.000000)
+Warning: grid volume is not an integer number of pixels; cell size will be rounded to nearest pixel.
+MPB solved for frequency_2(1.70558,0,0) = 0.683134 after 22 iters
+MPB solved for frequency_2(1.57322,0,0) = 0.649482 after 39 iters
+MPB solved for frequency_2(1.5727,0,0) = 0.649351 after 4 iters
+MPB solved for frequency_2(1.5727,0,0) = 0.649351 after 1 iters
+Dominant planewave for band 2: (1.572701,-0.576923,0.000000)
+Warning: grid volume is not an integer number of pixels; cell size will be rounded to nearest pixel.
+MPB solved for frequency_2(1.5644,0,0) = 0.64725 after 21 iters
+MPB solved for frequency_2(1.5644,0,0) = 0.647249 after 1 iters
+MPB solved for frequency_2(1.5644,0,0) = 0.647249 after 1 iters
+Dominant planewave for band 2: (1.564399,-0.576923,0.000000)
+Warning: grid volume is not an integer number of pixels; cell size will be rounded to nearest pixel.
+MPB solved for frequency_2(1.55615,0,0) = 0.645162 after 21 iters
+MPB solved for frequency_2(1.55615,0,0) = 0.645161 after 1 iters
+MPB solved for frequency_2(1.55615,0,0) = 0.645161 after 1 iters
+Dominant planewave for band 2: (1.556147,-0.576923,0.000000)
+Warning: grid volume is not an integer number of pixels; cell size will be rounded to nearest pixel.
+MPB solved for frequency_2(1.54795,0,0) = 0.643087 after 21 iters
+MPB solved for frequency_2(1.54794,0,0) = 0.643087 after 1 iters
+MPB solved for frequency_2(1.54794,0,0) = 0.643087 after 1 iters
+Dominant planewave for band 2: (1.547944,-0.576923,0.000000)
+Warning: grid volume is not an integer number of pixels; cell size will be rounded to nearest pixel.
+MPB solved for frequency_2(1.53979,0,0) = 0.641026 after 21 iters
+MPB solved for frequency_2(1.53979,0,0) = 0.641026 after 1 iters
+MPB solved for frequency_2(1.53979,0,0) = 0.641026 after 1 iters
+Dominant planewave for band 2: (1.539789,-0.576923,0.000000)
+Warning: grid volume is not an integer number of pixels; cell size will be rounded to nearest pixel.
+MPB solved for frequency_1(2.25513,0,0) = 0.792197 after 83 iters
+MPB solved for frequency_1(1.73473,0,0) = 0.64907 after 15 iters
+MPB solved for frequency_1(1.73575,0,0) = 0.649351 after 6 iters
+MPB solved for frequency_1(1.73575,0,0) = 0.649351 after 1 iters
+Dominant planewave for band 1: (1.735750,-0.000000,0.000000)
+Warning: grid volume is not an integer number of pixels; cell size will be rounded to nearest pixel.
+MPB solved for frequency_1(1.72813,0,0) = 0.647249 after 20 iters
+MPB solved for frequency_1(1.72813,0,0) = 0.647249 after 1 iters
+Dominant planewave for band 1: (1.728134,-0.000000,0.000000)
+Warning: grid volume is not an integer number of pixels; cell size will be rounded to nearest pixel.
+MPB solved for frequency_1(1.72057,0,0) = 0.645161 after 20 iters
+MPB solved for frequency_1(1.72057,0,0) = 0.645161 after 1 iters
+Dominant planewave for band 1: (1.720568,-0.000000,0.000000)
+Warning: grid volume is not an integer number of pixels; cell size will be rounded to nearest pixel.
+MPB solved for frequency_1(1.71305,0,0) = 0.643087 after 20 iters
+MPB solved for frequency_1(1.71305,0,0) = 0.643087 after 1 iters
+Dominant planewave for band 1: (1.713051,-0.000000,0.000000)
+Warning: grid volume is not an integer number of pixels; cell size will be rounded to nearest pixel.
+MPB solved for frequency_1(1.70558,0,0) = 0.641026 after 20 iters
+MPB solved for frequency_1(1.70558,0,0) = 0.641026 after 1 iters
+Dominant planewave for band 1: (1.705584,-0.000000,0.000000)
+Warning: grid volume is not an integer number of pixels; cell size will be rounded to nearest pixel.
+MPB solved for frequency_2(1.70558,0,0) = 0.683134 after 22 iters
+MPB solved for frequency_2(1.57322,0,0) = 0.649482 after 39 iters
+MPB solved for frequency_2(1.5727,0,0) = 0.649351 after 4 iters
+MPB solved for frequency_2(1.5727,0,0) = 0.649351 after 1 iters
+Dominant planewave for band 2: (1.572701,0.576923,0.000000)
+Warning: grid volume is not an integer number of pixels; cell size will be rounded to nearest pixel.
+MPB solved for frequency_2(1.5644,0,0) = 0.64725 after 21 iters
+MPB solved for frequency_2(1.5644,0,0) = 0.647249 after 1 iters
+MPB solved for frequency_2(1.5644,0,0) = 0.647249 after 1 iters
+Dominant planewave for band 2: (1.564399,-0.576923,0.000000)
+Warning: grid volume is not an integer number of pixels; cell size will be rounded to nearest pixel.
+MPB solved for frequency_2(1.55615,0,0) = 0.645162 after 21 iters
+MPB solved for frequency_2(1.55615,0,0) = 0.645161 after 1 iters
+MPB solved for frequency_2(1.55615,0,0) = 0.645161 after 1 iters
+Dominant planewave for band 2: (1.556147,-0.576923,0.000000)
+Warning: grid volume is not an integer number of pixels; cell size will be rounded to nearest pixel.
+MPB solved for frequency_2(1.54795,0,0) = 0.643087 after 21 iters
+MPB solved for frequency_2(1.54794,0,0) = 0.643087 after 1 iters
+MPB solved for frequency_2(1.54794,0,0) = 0.643087 after 1 iters
+Dominant planewave for band 2: (1.547944,-0.576923,0.000000)
+Warning: grid volume is not an integer number of pixels; cell size will be rounded to nearest pixel.
+MPB solved for frequency_2(1.53979,0,0) = 0.641026 after 21 iters
+MPB solved for frequency_2(1.53979,0,0) = 0.641026 after 1 iters
+MPB solved for frequency_2(1.53979,0,0) = 0.641026 after 1 iters
+Dominant planewave for band 2: (1.539789,-0.576923,0.000000)
+Warning: grid volume is not an integer number of pixels; cell size will be rounded to nearest pixel.
+MPB solved for frequency_1(2.25513,0,0) = 0.845169 after 16 iters
+MPB solved for frequency_1(1.49481,0,0) = 0.652575 after 16 iters
+MPB solved for frequency_1(1.48188,0,0) = 0.649352 after 9 iters
+MPB solved for frequency_1(1.48188,0,0) = 0.649351 after 1 iters
+MPB solved for frequency_1(1.48188,0,0) = 0.649351 after 1 iters
+Dominant planewave for band 1: (1.481875,-0.000000,0.000000)
+Warning: grid volume is not an integer number of pixels; cell size will be rounded to nearest pixel.
+MPB solved for frequency_1(1.47344,0,0) = 0.647249 after 13 iters
+MPB solved for frequency_1(1.47344,0,0) = 0.647249 after 1 iters
+MPB solved for frequency_1(1.47344,0,0) = 0.647249 after 1 iters
+Dominant planewave for band 1: (1.473441,-0.000000,0.000000)
+Warning: grid volume is not an integer number of pixels; cell size will be rounded to nearest pixel.
+MPB solved for frequency_1(1.46506,0,0) = 0.645162 after 14 iters
+MPB solved for frequency_1(1.46506,0,0) = 0.645161 after 1 iters
+MPB solved for frequency_1(1.46506,0,0) = 0.645161 after 1 iters
+Dominant planewave for band 1: (1.465059,-0.000000,0.000000)
+Warning: grid volume is not an integer number of pixels; cell size will be rounded to nearest pixel.
+MPB solved for frequency_1(1.45673,0,0) = 0.643087 after 13 iters
+MPB solved for frequency_1(1.45673,0,0) = 0.643087 after 1 iters
+MPB solved for frequency_1(1.45673,0,0) = 0.643087 after 1 iters
+Dominant planewave for band 1: (1.456729,-0.000000,0.000000)
+Warning: grid volume is not an integer number of pixels; cell size will be rounded to nearest pixel.
+MPB solved for frequency_1(1.44845,0,0) = 0.641026 after 13 iters
+MPB solved for frequency_1(1.44845,0,0) = 0.641026 after 1 iters
+MPB solved for frequency_1(1.44845,0,0) = 0.641026 after 1 iters
+Dominant planewave for band 1: (1.448451,-0.000000,0.000000)
+Warning: grid volume is not an integer number of pixels; cell size will be rounded to nearest pixel.
+MPB solved for frequency_2(1.44845,0,0) = 0.8272 after 16 iters
+MPB solved for frequency_2(0.699394,0,0) = 0.491791 after 98 iters
+MPB solved for frequency_2(0.937942,0,0) = 0.652898 after 167 iters
+MPB solved for frequency_2(0.931793,0,0) = 0.64897 after 78 iters
+MPB solved for frequency_2(0.932356,0,0) = 0.649351 after 12 iters
+MPB solved for frequency_2(0.932356,0,0) = 0.649351 after 1 iters
+MPB solved for frequency_2(0.932356,0,0) = 0.649351 after 1 iters
+Dominant planewave for band 2: (0.932356,-0.000000,0.000000)
+Warning: grid volume is not an integer number of pixels; cell size will be rounded to nearest pixel.
+MPB solved for frequency_2(0.929245,0,0) = 0.647241 after 81 iters
+MPB solved for frequency_2(0.929258,0,0) = 0.647249 after 2 iters
+MPB solved for frequency_2(0.929258,0,0) = 0.647249 after 1 iters
+MPB solved for frequency_2(0.929258,0,0) = 0.647249 after 1 iters
+MPB solved for frequency_2(0.929258,0,0) = 0.647249 after 1 iters
+Dominant planewave for band 2: (0.929258,-0.000000,0.000000)
+Warning: grid volume is not an integer number of pixels; cell size will be rounded to nearest pixel.
+MPB solved for frequency_2(0.92619,0,0) = 0.645158 after 76 iters
+MPB solved for frequency_2(0.926195,0,0) = 0.645161 after 2 iters
+MPB solved for frequency_2(0.926195,0,0) = 0.645161 after 1 iters
+MPB solved for frequency_2(0.926195,0,0) = 0.645161 after 1 iters
+Dominant planewave for band 2: (0.926195,-0.000000,0.000000)
+Warning: grid volume is not an integer number of pixels; cell size will be rounded to nearest pixel.
+MPB solved for frequency_2(0.923156,0,0) = 0.643086 after 82 iters
+MPB solved for frequency_2(0.923157,0,0) = 0.643087 after 81 iters
+MPB solved for frequency_2(0.923157,0,0) = 0.643087 after 1 iters
+MPB solved for frequency_2(0.923157,0,0) = 0.643087 after 1 iters
+Dominant planewave for band 2: (0.923157,-0.000000,0.000000)
+Warning: grid volume is not an integer number of pixels; cell size will be rounded to nearest pixel.
+MPB solved for frequency_2(0.92014,0,0) = 0.641025 after 72 iters
+MPB solved for frequency_2(0.92014,0,0) = 0.641026 after 1 iters
+Dominant planewave for band 2: (0.920140,-0.000000,0.000000)
+done in 4189 s: o2 TE0 0.0000 TE1 0.0049, o3 TE0 0.0001 TE1 0.7948, o4 TE0 0.2084 TE1 0.0000
+
+Elapsed run time = 4277.1779 s

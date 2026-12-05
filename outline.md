@@ -308,7 +308,7 @@ Demos: FDTD in the browser
 
 *You need the loss of a 2 µm-radius silicon bend to within 0.01 dB. Which tool, which settings, and how do you know the answer is right?*
 
-34.1 From a solver to a tool · 34.2 Ansys Lumerical · 34.3 Tidy3D · 34.4 Open tools · 34.5 Setting up a run, step by step · 34.6 One problem, three tools: a 2 µm bend · 34.7 Choosing a tool
+34.1 From a solver to a tool · 34.2 Ansys Lumerical · 34.3 Tidy3D · 34.4 Open tools · 34.5 Setting up a run, step by step · 34.6 One problem, three tools: a 2 µm bend · 34.7 Benchmarks: six devices, five tools · 34.8 Choosing a tool
 
 ### [35. Layout with KLayout and GDSII]({% link chapters/35_layout.md %})
 

@@ -155,6 +155,8 @@ assets/models/*.glb                   3D models: open-PDK devices and the generi
 _data/stacks3d.json                   legends and captions of the concept models (written by the exporters)
 _data/quizzes.json                    the end-of-chapter quizzes (written by tools/make_quizzes.py)
 figsrc/                               Python scripts that draw the figures (style: figstyle.py)
+figsrc/bench/                         Section 34.7's benchmark: the layouts, the paper's numbers, every solver's results,
+                                      the playground harness and the Tidy3D runner (ch34_bench_*.py collect and draw them)
 tools/export_3d.py                    exports PDK devices to glTF with gdsfactory
 tools/export_stacks.py, export_devices.py   generic device and layer-stack models (numpy, trimesh, shapely)
 tools/a11y_audit.py                   static accessibility check of the built site
@@ -199,6 +201,8 @@ python3 -I tools/export_devices.py               # generic passive and active de
 python3 -I tools/make_quizzes.py                 # end-of-chapter quizzes -> _data/quizzes.json
 python3 -I tools/make_demos_page.py              # the demos page -> demos.md
 python3 -I tools/a11y_audit.py _site             # after a build: accessibility check of every page
+python3 -I figsrc/ch34_bench_collect.py          # Section 34.7: gather figsrc/bench/*/ into results.json (needs NumPy, SciPy)
+python3 -I figsrc/ch34_bench_figs.py             # ... and draw Figure 34.9
 ```
 
 Each figure script prints the numbers its figure and caption use. A few solves need SciPy (the facet
