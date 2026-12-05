@@ -134,7 +134,8 @@ _includes/demos/*.html                the interactive demos (plain JavaScript, n
 playground/index.html                 the Photonics Playground: a full-screen page with its own layout
 assets/playground/                    its code: pg-core.js (2D FDTD, dispersion, modes, monitors, CPU engine), pg-gpu.js
                                       (WebGPU engine), pg-3d.js / pg-3d-gpu.js / pg-3dtab.js / pg-3dview.js (the 3D FDTD,
-                                      its WebGPU engine, its tab and the three.js view), pg-materials.js (Sellmeier library,
+                                      its WebGPU engine, its tab and the three.js view), pg-3drun.js and run3d.html (a 3D
+                                      run in a browser with no window, from a terminal), pg-materials.js (Sellmeier library,
                                       slab solver, layer stacks), pg-presets.js (the devices), pg-editor.js (layout editor),
                                       pg-inverse.js / pg-invtab.js (adjoint inverse design), pg-circuit.js / pg-circtab.js
                                       (circuits, eye diagrams, lasers, links, yield; pg-yield.js and pg-yield-worker.js run

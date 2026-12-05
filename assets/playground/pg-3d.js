@@ -16,7 +16,7 @@ const clampv = (v, a, b) => v < a ? a : v > b ? b : v;
 // which is cladding; a GDS slab layer becomes the uniform slab of the stack);
 // st: { nCore, nBox, nClad, t, slab, below, above }
 export function build3D(scene, st, opts) {
-  const o = Object.assign({ d0: 0.04, P: 10, courant: 0.5, nf: 41, window: 0.6, maxCells: 9e6 }, opts || {});   // maxCells: the 3D tab's limit; the benchmark harness raises it
+  const o = Object.assign({ d0: 0.04, P: 10, courant: 0.5, nf: 41, window: 0.6, maxCells: 9e6, mirrorZ: false, localSlab: false }, opts || {});   // maxCells: the 3D tab's limit; the benchmark harness raises it
   const wl = scene.wavelength, lmin = Math.min(wl.min, wl.max), lmax = Math.max(wl.min, wl.max), lc = (lmin + lmax) / 2;
   const t = st.t, s = st.slab > 0 ? st.slab : 0, kt = Math.max(3, Math.round(t / o.d0)), d = t / kt, P = o.P;
   const eC = st.nCore ** 2, eB = st.nBox ** 2, eL = st.nClad ** 2;
@@ -25,7 +25,22 @@ export function build3D(scene, st, opts) {
     grid: { dx: d }, pml: P, courant: o.courant, wavelength: { min: lmin, max: lmax, n: 3 }, run: {} });
   const G2 = buildGrid(sc2);
   const nx = G2.nx, ny = G2.ny, Wx = G2.W, Hy = G2.H;
-  const zb = Math.round(st.below / d), za = Math.round(st.above / d), nzi = zb + kt + za, nz = nzi + 2 * P, Dz = nz + 1;
+  // localSlab: the slab only where the scene's slab-layer structures are (a partly etched region, as in a crossing's
+  // tapers), with its own in-plane smoothing; elsewhere the slab layer has the core layer's pattern. The ports are then
+  // taken to be on strip guides. Without it, a slab is uniform under the whole device (a rib everywhere)
+  const slabStr = scene.structures.filter(x => x.layer === 'slab'), local = s > 0 && o.localSlab && slabStr.length > 0;
+  const S2 = local ? buildGrid(Object.assign({}, sc2, { structures: slabStr.map(x => Object.assign({}, x, { n: st.nCore, material: undefined, layer: undefined })).concat(sc2.structures) })) : null;
+  // mirrorZ: a mirror plane at the core's mid-height, for quasi-TE light in a stack symmetric about it (E_x, E_y, H_z
+  // even, E_z, H_x, H_y odd), so that only the lower half is stepped and there is no absorbing layer at its top. With an
+  // odd number of cells across the core the plane lies at half-integer height, where E_z, H_x and H_y vanish (mz 1);
+  // with an even number it is the integer plane kM, whose E_x and E_y see the image of the H_x, H_y below it (mz 2)
+  const zb = Math.round(st.below / d), za = Math.round(st.above / d), nzi = zb + kt + za;
+  let mz = 0, kM = -1;
+  if (o.mirrorZ) {
+    if (st.nBox !== st.nClad || s > 0 || zb !== za) throw new Error('a mirror plane needs a stack symmetric about the core');
+    mz = kt % 2 ? 1 : 2; kM = P + zb + Math.floor(kt / 2);
+  }
+  const nz = mz ? kM + 1 : nzi + 2 * P, Dz = nz + 1, kHi = mz ? nz : nz - P;   // kHi: the top of the interior (no PML above it)
   const Sz = Wx * Hy, N = Sz * Dz;
   if (N > o.maxCells) throw new Error('the 3D grid would have ' + (N / 1e6).toFixed(1) + ' million cells; choose a coarser grid or a smaller device');
   const k0 = P + zb;   // grid plane index of z = 0 (the top of the box)
@@ -33,13 +48,17 @@ export function build3D(scene, st, opts) {
   // eps of the layers at a column: z < 0 box; 0 < z < s slab (core material); s < z < t core or cladding; z > t cladding
   const layers = [[-Infinity, 0, 'box'], [0, s, 'slab'], [s, t, 'core'], [t, Infinity, 'clad']].filter(L => L[1] > L[0]);
   const frac = (z0, z1) => layers.map(L => [L[2], Math.max(0, Math.min(z1, L[1]) - Math.max(z0, L[0])) / (z1 - z0)]);
-  const epsLayer = (name, epsCoreLayer) => name === 'box' ? eB : name === 'slab' ? eC : name === 'clad' ? eL : epsCoreLayer;
+  const epsLayer = (name, epsCoreLayer, epsSlabLayer) => name === 'box' ? eB : name === 'slab' ? epsSlabLayer : name === 'clad' ? eL : epsCoreLayer;
   // corner fill (for Ez, tangential to the side walls: arithmetic): eps at (i, j) averaged over the cell around it
-  const corner = new Float32Array(Sz);
-  for (let j = 0; j < Hy; j++) for (let i = 0; i < Wx; i++) {
-    let sum = 0; for (let a = 0; a < 4; a++) for (let b = 0; b < 4; b++) sum += G2.epsAt((i - 0.5 + (a + 0.5) / 4 - P) * d, (j - 0.5 + (b + 0.5) / 4 - P) * d);
-    corner[j * Wx + i] = sum / 16;
-  }
+  const cornerOf = g => {
+    const c = new Float32Array(Sz);
+    for (let j = 0; j < Hy; j++) for (let i = 0; i < Wx; i++) {
+      let sum = 0; for (let a = 0; a < 4; a++) for (let b = 0; b < 4; b++) sum += g.epsAt((i - 0.5 + (a + 0.5) / 4 - P) * d, (j - 0.5 + (b + 0.5) / 4 - P) * d);
+      c[j * Wx + i] = sum / 16;
+    }
+    return c;
+  };
+  const corner = cornerOf(G2), cornerS = S2 ? cornerOf(S2) : null;
   const eix = new Float32Array(N), eiy = new Float32Array(N), eiz = new Float32Array(N);
   const fz = []; for (let k = 0; k < Dz; k++) fz.push(frac(zOf(k - 0.5), zOf(k + 0.5)));
   const fzh = []; for (let k = 0; k < Dz; k++) fzh.push(frac(zOf(k), zOf(k + 1)));
@@ -48,15 +67,16 @@ export function build3D(scene, st, opts) {
     for (let q = 0; q < Sz; q++) {
       let ex = 0, ey = 0, iz = 0;
       const exC = 1 / G2.eix[q], eyC = 1 / G2.eiy[q], ezC = corner[q];
-      for (let m = 0; m < F.length; m++) { const [nm, f] = F[m]; if (f) { ex += f * epsLayer(nm, exC); ey += f * epsLayer(nm, eyC); } }
-      for (let m = 0; m < Fh.length; m++) { const [nm, f] = Fh[m]; if (f) iz += f / epsLayer(nm, ezC); }
+      const exS = S2 ? 1 / S2.eix[q] : eC, eyS = S2 ? 1 / S2.eiy[q] : eC, ezS = S2 ? cornerS[q] : eC;
+      for (let m = 0; m < F.length; m++) { const [nm, f] = F[m]; if (f) { ex += f * epsLayer(nm, exC, exS); ey += f * epsLayer(nm, eyC, eyS); } }
+      for (let m = 0; m < Fh.length; m++) { const [nm, f] = Fh[m]; if (f) iz += f / epsLayer(nm, ezC, ezS); }
       eix[base + q] = 1 / ex; eiy[base + q] = 1 / ey; eiz[base + q] = iz;
     }
   }
   // PML: the same graded damping rate as in 2D, on every face
   const dt = o.courant, smax = 0.8 * 4 / st.nClad, prof = n => pmlProfile(n, P, smax, dt);
-  const G = { scene, st, d, P, nx, ny, nz, Wx, Hy, Dz, Sz, N, dt, k0, kt, zb, za, lmin, lmax, lc, eix, eiy, eiz, G2, smax,
-    px: prof(nx), py: prof(ny), pz: prof(nz), om0: 2 * Math.PI * d / lc, zOf, nf: o.nf };
+  const G = { scene, st, d, P, nx, ny, nz, Wx, Hy, Dz, Sz, N, dt, k0, kt, zb, za, lmin, lmax, lc, eix, eiy, eiz, G2, corner, smax, mz, kM, kHi, localSlab: local,
+    px: prof(nx), py: prof(ny), pz: mz ? pmlProfile(nz, P, smax, dt, true) : prof(nz), om0: 2 * Math.PI * d / lc, zOf, nf: o.nf };
   G.lam = new Float64Array(o.nf); G.om = new Float64Array(o.nf);
   for (let f = 0; f < o.nf; f++) { G.lam[f] = o.nf === 1 ? lc : lmin + (lmax - lmin) * f / (o.nf - 1); G.om[f] = 2 * Math.PI * d / G.lam[f]; }
   const omMax = 2 * Math.PI * d / lmin, omMin = 2 * Math.PI * d / lmax;
@@ -69,10 +89,10 @@ export function build3D(scene, st, opts) {
   return G;
 }
 
-// per axis: the PML's a and b*dt at integer (I) and half-integer (H) positions
-function pmlProfile(n, P, smax, dt) {
+// per axis: the PML's a and b*dt at integer (I) and half-integer (H) positions (lowOnly: no layer at the high end)
+function pmlProfile(n, P, smax, dt, lowOnly) {
   const aI = new Float32Array(n + 1), bI = new Float32Array(n + 1), aH = new Float32Array(n + 1), bH = new Float32Array(n + 1);
-  const sg = pos => { const u = Math.max(P - pos, pos - (n - P), 0) / P; return P ? smax * u * u * u : 0; };
+  const sg = pos => { const u = Math.max(P - pos, lowOnly ? 0 : pos - (n - P), 0) / P; return P ? smax * u * u * u : 0; };
   const co = sv => { const a = Math.exp(-sv * dt); return [a, (sv > 0 ? (1 - a) / (sv * dt) : 1) * dt]; };
   for (let i = 0; i <= n; i++) { const c1 = co(sg(i)), c2 = co(sg(i + 0.5)); aI[i] = c1[0]; bI[i] = c1[1]; aH[i] = c2[0]; bH[i] = c2[1]; }
   return { aI, bI, aH, bH };
@@ -123,7 +143,7 @@ function planeIdx(G, d, normal, c, span, win) {
   let k, a, b;
   if (normal === 'x') { k = Math.round(c[0] / G.d) + P; a = Math.ceil((c[1] - span / 2) / G.d + P - 0.5); b = Math.floor((c[1] + span / 2) / G.d + P - 0.5) + 1; a = Math.max(1, a); b = Math.min(G.ny - 1, b); }
   else { k = Math.round(c[1] / G.d) + P; a = Math.ceil((c[0] - span / 2) / G.d + P - 0.5); b = Math.floor((c[0] + span / 2) / G.d + P - 0.5) + 1; a = Math.max(1, a); b = Math.min(G.nx - 1, b); }
-  const ka = Math.max(1, G.k0 - Math.round(win / G.d)), kb = Math.min(G.nz - 1, G.k0 + G.kt + Math.round(win / G.d) + 1);
+  const ka = Math.max(1, G.k0 - Math.round(win / G.d)), kb = Math.min(G.mz ? G.nz : G.nz - 1, G.k0 + G.kt + Math.round(win / G.d) + 1);
   return { k, a, b, ka, kb };
   void d;
 }
@@ -134,7 +154,7 @@ function planeMode(G, pl, normal, om) {
   const st = G.st, lam = 2 * Math.PI * G.d / om, L = pl.b - pl.a, nzp = pl.kb - pl.ka, W2 = G.G2.W;
   const vert = slabProfile(st, lam, Array.from({ length: nzp }, (_, m) => G.zOf(pl.ka + m)));
   // lateral: the 2D cut with the core's slab index in the side material (strip: cladding; rib: the slab's index)
-  const nSide = st.slab > 0 ? slab3(st.nBox, st.nCore, st.nClad, st.slab, lam, 'TE', 0) : st.nClad, e1 = vert.n ** 2, e2 = nSide ** 2;
+  const nSide = st.slab > 0 && !G.localSlab ? slab3(st.nBox, st.nCore, st.nClad, st.slab, lam, 'TE', 0) : st.nClad, e1 = vert.n ** 2, e2 = nSide ** 2;
   const eC = st.nCore ** 2, eL = st.nClad ** 2;
   const map = inv => { const e = 1 / inv, f = clampv((e - eL) / (eC - eL), 0, 1); return 1 / (e2 + f * (e1 - e2)); };
   const ex = new Float64Array(L + 1), ey = new Float64Array(L);
@@ -155,8 +175,46 @@ function planeMode(G, pl, normal, om) {
   return { hz, et, beta, bt, wt, neff: beta / om, L, nzp };
 }
 
+// the quasi-TM mode on an x-normal plane (E_z dominant): the vertical TM slab profile of H_y times a lateral profile of
+// E_z, which is tangential to the side walls, so the lateral operator has no 1/eps (d2/dy2 + w~2 eps_eff, eps_eff from
+// the corner fill as planeMode maps the core to the slab's index). H_y and E_z = -beta~ H_y / (w~ eps) on the plane's
+// half-integer heights, at the integer lateral nodes a..b-1
+function planeModeTM(G, pl, om) {
+  const st = G.st, lam = 2 * Math.PI * G.d / om, L = pl.b - pl.a, nzp = pl.kb - pl.ka, W2 = G.G2.W;
+  const eB = st.nBox ** 2, eC = st.nCore ** 2, eL = st.nClad ** 2, ns = slab3(st.nBox, st.nCore, st.nClad, st.t, lam, 'TM', 0), k0 = 2 * Math.PI / lam;
+  const kk = k0 * Math.sqrt(eC - ns * ns), gs = k0 * Math.sqrt(ns * ns - eB), gc = k0 * Math.sqrt(ns * ns - eL), ph = Math.atan(eC * gs / (eB * kk));
+  const vert = Array.from({ length: nzp }, (_, m) => { const z = G.zOf(pl.ka + m + 0.5); return z < 0 ? Math.cos(ph) * Math.exp(gs * z) : z > st.t ? Math.cos(kk * st.t - ph) * Math.exp(-gc * (z - st.t)) : Math.cos(kk * z - ph); });
+  const e1 = ns * ns, e2 = eL, epsLat = new Float64Array(L), ones = new Float64Array(L + 1).fill(1);
+  for (let m = 0; m < L; m++) { const e = G.corner[(pl.a + m) * W2 + pl.k], f = clampv((e - eL) / (eC - eL), 0, 1); epsLat[m] = e2 + f * (e1 - e2); }
+  const dt = G.dt, wt = 2 / dt * Math.sin(om * dt / 2), r = colMode(ones, ones, L, wt * wt, 0, epsLat);
+  const lat = new Float64Array(L); let pk = 0;
+  for (let m = 0; m < L; m++) { lat[m] = r.u[m]; if (Math.abs(lat[m]) > Math.abs(pk)) pk = lat[m]; }
+  for (let m = 0; m < L; m++) lat[m] /= pk;
+  const bt = Math.sqrt(Math.max(0, r.b2)), beta = 2 * Math.asin(Math.min(1, bt / 2));
+  let vpk = 0; vert.forEach(v => { vpk = Math.max(vpk, Math.abs(v)); });
+  const hy = new Float64Array(L * nzp), ez = new Float64Array(L * nzp);
+  for (let kz = 0; kz < nzp; kz++) for (let m = 0; m < L; m++) {
+    const q = kz * L + m, node = (pl.ka + kz) * G.Sz + (pl.a + m) * G.Wx + pl.k;
+    hy[q] = lat[m] * vert[kz] / vpk;
+    ez[q] = -bt * hy[q] * G.eiz[node] / wt;
+  }
+  return { hy, ez, beta, bt, wt, neff: beta / om, L, nzp, tm: true };
+}
+
 function setupSource3D(G, src, win) {
   const normal = src.normal === 'y' ? 'y' : 'x', s = src.dir === '-' ? -1 : 1, pl = planeIdx(G, G.d, normal, src.center, +src.span || 2, win);
+  if (src.pol === 'TM') {   // TF/SF on (H_y, E_z): H_y at k - 1/2 takes -dt E_z,inc(k); E_z at k takes -dt/eps H_y,inc(k - 1/2)
+    if (normal !== 'x' || s < 0) throw new Error('a TM source must launch along +x');
+    const md = planeModeTM(G, pl, G.om0), n = md.L * md.nzp, dt = G.dt;
+    const hIdx = new Uint32Array(n), eIdx = new Uint32Array(n), hCoef = new Float32Array(n), eCoef = new Float32Array(n);
+    for (let kz = 0; kz < md.nzp; kz++) for (let m = 0; m < md.L; m++) {
+      const q = kz * md.L + m, row = (pl.ka + kz) * G.Sz + (pl.a + m) * G.Wx;
+      hIdx[q] = row + pl.k - 1; eIdx[q] = row + pl.k;
+      hCoef[q] = -dt * md.ez[q]; eCoef[q] = -dt * G.eiz[eIdx[q]] * md.hy[q];
+    }
+    G.src = { normal, dir: s, pl, comp: 'Ez', tm: true, hIdx, eIdx, hCoef, eCoef, mode: md, delay: (md.beta / 2) / G.om0, port: src.port };
+    return;
+  }
   const md = planeMode(G, pl, normal, G.om0), L = md.L, nzp = md.nzp, n = L * nzp, dt = G.dt;
   const hIdx = new Uint32Array(n), eIdx = new Uint32Array(n), hCoef = new Float32Array(n), eCoef = new Float32Array(n), cE = normal === 'x' ? s : -s;
   for (let kz = 0; kz < nzp; kz++) for (let m = 0; m < L; m++) {
@@ -188,11 +246,13 @@ function setupPorts3D(G, ports, win) {
 function portIndex(G) {
   const M = G.M;
   // x-normal: S_x = Ey Hz - Ez Hy;  y-normal: S_y = Ez Hx - Ex Hz = (-Ex) Hz - (-Ez) Hx  (sign folded into monS)
-  const idx = new Uint32Array(Math.max(1, M) * 6), sgn = new Float32Array(Math.max(1, M));
+  // with a mirror plane at the integer plane kM (mz 2) its nodes stand for themselves alone, the others for a pair: weight 1/2
+  const idx = new Uint32Array(Math.max(1, M) * 6), sgn = new Float32Array(Math.max(1, M)), wgt = new Float32Array(Math.max(1, M));
   G.ports.forEach(o => {
     const { a, b, ka, kb, k } = o.pl, L = b - a;
     for (let kz = ka; kz < kb; kz++) for (let m = 0; m < L; m++) {
       const q = o.off + (kz - ka) * L + m, base = kz * G.Sz;
+      wgt[q] = G.mz === 2 && kz === G.kM ? 0.5 : 1;
       // indices into the six fields laid end to end: Ex 0, Ey 1, Ez 2, Hx 3, Hy 4, Hz 5 (times N)
       if (o.normal === 'x') {
         const p = base + (a + m) * G.Wx + k;
@@ -205,7 +265,13 @@ function portIndex(G) {
       }
     }
   });
-  G.monIdx = idx; G.monS = sgn;
+  G.monIdx = idx; G.monS = sgn; G.monW = wgt;
+}
+
+// the cells of the absorbing layers, where the GPU engine keeps the split parts (packed slab by slab, see sIdx there)
+export function pmlCells(G) {
+  const P = G.P, nzm = G.kHi - P;
+  return G.nx * G.ny * (P + G.nz - G.kHi) + 2 * G.nx * P * nzm + 2 * P * (G.ny - 2 * P) * nzm;
 }
 
 export function stepTable3D(G, n0, k) {
@@ -221,6 +287,7 @@ export function stepTable3D(G, n0, k) {
 // ---------------------------------------------------------------- the CPU engine (for small grids and as the reference)
 export class Cpu3D {
   constructor(G) {
+    if (G.mz || G.src.tm) throw new Error('the CPU engine has no mirror plane and no TM source');
     this.G = G; this.kind = 'cpu'; const N = G.N;
     this.E = [new Float32Array(N), new Float32Array(N), new Float32Array(N)]; this.H = [new Float32Array(N), new Float32Array(N), new Float32Array(N)];
     this.SE = Array.from({ length: 6 }, () => new Float32Array(N)); this.SH = Array.from({ length: 6 }, () => new Float32Array(N));
@@ -298,17 +365,17 @@ export class Analyzer3D {
     }
   }
   flux(pi, f) {   // power along +normal through the port plane (in units of the source's)
-    const G = this.G, o = G.ports[pi], acc = this.acc, b = f * G.M * 8 + 8 * o.off; let s = 0;
-    for (let m = 0; m < o.L; m++) { const q = b + 8 * m; s += acc[q] * acc[q + 4] + acc[q + 1] * acc[q + 5] - (acc[q + 2] * acc[q + 6] + acc[q + 3] * acc[q + 7]); }
+    const G = this.G, o = G.ports[pi], acc = this.acc, b = f * G.M * 8 + 8 * o.off, w = G.monW; let s = 0;
+    for (let m = 0; m < o.L; m++) { const q = b + 8 * m; s += w[o.off + m] * (acc[q] * acc[q + 4] + acc[q + 1] * acc[q + 5] - (acc[q + 2] * acc[q + 6] + acc[q + 3] * acc[q + 7])); }
     return 0.5 * s;
   }
   amps(pi, f) {   // the quasi-TE mode's amplitudes along +/- normal, from the dominant pair (Et1, Ht1)
-    const G = this.G, o = G.ports[pi];
+    const G = this.G, o = G.ports[pi], w = G.monW.subarray(o.off, o.off + o.L);
     if (!this.modes) this.modes = G.ports.map(() => []);
     let md = this.modes[pi][f];
-    if (!md) { const MG = G.modeOf ? G.modeOf.G : G; md = planeMode(MG, G.modeOf ? MG.ports[G.modeOf.pi].pl : o.pl, o.normal, G.om[f]); const cb = Math.cos(md.beta / 2); md.ha = md.hz.map(v => v * cb); md.N = md.et.reduce((s, v, q) => s + v * md.ha[q], 0); this.modes[pi][f] = md; }
+    if (!md) { const MG = G.modeOf ? G.modeOf.G : G; md = planeMode(MG, G.modeOf ? MG.ports[G.modeOf.pi].pl : o.pl, o.normal, G.om[f]); const cb = Math.cos(md.beta / 2); md.ha = md.hz.map(v => v * cb); md.N = md.et.reduce((s, v, q) => s + w[q] * v * md.ha[q], 0); this.modes[pi][f] = md; }
     const acc = this.acc, b = f * G.M * 8 + 8 * o.off; let Ar = 0, Ai = 0, Br = 0, Bi = 0;
-    for (let m = 0; m < o.L; m++) { const q = b + 8 * m; Ar += acc[q] * md.ha[m]; Ai += acc[q + 1] * md.ha[m]; Br += md.et[m] * acc[q + 4]; Bi += md.et[m] * acc[q + 5]; }
+    for (let m = 0; m < o.L; m++) { const q = b + 8 * m, wm = w[m]; Ar += wm * acc[q] * md.ha[m]; Ai += wm * acc[q + 1] * md.ha[m]; Br += wm * md.et[m] * acc[q + 4]; Bi += wm * md.et[m] * acc[q + 5]; }
     const n2 = 2 * md.N;
     return { pr: (Ar + Br) / n2, pi: (Ai + Bi) / n2, mr: (Ar - Br) / n2, mi: (Ai - Bi) / n2, N: md.N, neff: md.neff };
   }
@@ -336,11 +403,12 @@ export class Analyzer3D {
       else { out.Pin[f] = own.P[f] + own.back[f]; Min[f] = own.Pm[f]; out.R[f] = own.back[f] / own.Pm[f]; }
     }
     G.ports.forEach((o, pi) => {
-      const r = { name: o.name, T: new Float64Array(nf), Tmode: new Float64Array(nf), isSource: pi === sp };
+      const r = { name: o.name, T: new Float64Array(nf), Tmode: new Float64Array(nf), TmodeP: new Float64Array(nf), isSource: pi === sp };
       for (let f = 0; f < nf; f++) {
         r.T[f] = o.dir * this.flux(pi, f) / out.Pin[f];
         const a = this.amps(pi, f), xr = o.dir > 0 ? a.pr : a.mr, xi = o.dir > 0 ? a.pi : a.mi;
         r.Tmode[f] = 0.5 * (xr * xr + xi * xi) * a.N / Min[f];
+        r.TmodeP[f] = 0.5 * (xr * xr + xi * xi) * a.N / out.Pin[f];
       }
       out.ports.push(r);
     });

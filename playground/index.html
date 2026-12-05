@@ -100,9 +100,14 @@ description: A full-screen 2D and 3D FDTD playground for integrated photonics th
         <div class="pg-field pg-num"><label for="pg-3d-s">slab (µm)</label><input id="pg-3d-s" type="number" min="0" max="1" step="0.005"></div>
         <div class="pg-field pg-num"><label for="pg-3d-pad">box, cladding (µm)</label><input id="pg-3d-pad" type="number" min="0.3" max="3" step="0.05"></div>
         <div class="pg-field"><label for="pg-3d-d">grid</label><select id="pg-3d-d"></select></div>
-        <div class="pg-btnrow"><button type="button" id="pg-3d-run" class="pg-btn pg-primary">Run in 3D</button></div>
+        <div class="pg-btnrow"><button type="button" id="pg-3d-run" class="pg-btn pg-primary">Run in 3D</button><button type="button" id="pg-3d-open" class="pg-btn">Open result…</button><input type="file" id="pg-3d-file" accept=".json,application/json" hidden></div>
       </div>
       <p class="pg-note" id="pg-3d-est"></p>
+      <section class="pg-card pg-3d-hlbox pg-folded" id="pg-3d-hlbox"><div class="pg-card-h pg-card-top"><h3><button type="button" class="pg-fold" id="pg-3d-hl" aria-expanded="false" aria-controls="pg-3d-hlbody"><span class="pg-fold-ic" aria-hidden="true"></span>Run it headless: grids beyond 9 million cells</button></h3><div class="pg-field pg-inline"><label for="pg-3d-hlos" class="pg-vh">system and browser</label><select id="pg-3d-hlos"><option value="win-edge">Windows · Edge</option><option value="win-chrome">Windows · Chrome</option><option value="mac-chrome">macOS · Chrome</option><option value="mac-edge">macOS · Edge</option><option value="linux-chrome">Linux · Chrome</option></select></div></div>
+        <div id="pg-3d-hlbody"><p class="pg-note">A browser with no window, started from a terminal, runs this device: it takes grids beyond this page’s 9 million cells, as far as the graphics card’s memory goes, and carries on whether this page is open or not. Paste the command into a terminal (PowerShell on Windows). It prints its progress, saves the result in your downloads as <code>pg3d-….json</code> and closes; open that file here with <em>Open result…</em>. The command carries the set-up as it is now, so copy it again after a change.</p>
+        <pre class="pg-cmd" id="pg-3d-hlcmd" tabindex="0" aria-label="The command for a run headless"></pre>
+        <div class="pg-btnrow"><button type="button" id="pg-3d-hlcopy" class="pg-btn">Copy the command</button><a id="pg-3d-hllink" class="pg-btn" target="_blank" rel="noopener">Run in a new tab instead</a></div>
+        <p class="pg-note" id="pg-3d-hlnote"></p></div></section>
       <div class="pg-statusbar"><div class="pg-progress" aria-hidden="true"><div id="pg-3d-bar"></div></div><p class="pg-status" id="pg-3d-status" aria-live="polite"></p></div>
       <p class="pg-ref" id="pg-3d-stale" hidden>The set-up has changed since this run: run it again to update the results.</p>
       <section class="pg-card"><div class="pg-card-h"><h3>The device in 3D</h3>

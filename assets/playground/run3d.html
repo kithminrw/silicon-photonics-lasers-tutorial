@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Photonics Playground: a 3D run</title>
+<style>
+  :root { color-scheme: light dark; }
+  body { font: 15px/1.55 system-ui, sans-serif; margin: 2rem auto; max-width: 46rem; padding: 0 1rem; }
+  h1 { font-size: 1.3rem; }
+  pre { font: 13px/1.5 ui-monospace, Consolas, monospace; white-space: pre-wrap; background: rgba(128, 128, 128, 0.12); padding: 0.75rem 1rem; border-radius: 6px; }
+</style>
+</head>
+<body>
+<h1>Photonics Playground: a 3D run</h1>
+<p>This page runs a device from the playground’s 3D tab and saves the result as a file in your downloads, which the 3D tab opens with <em>Open result…</em>. It is meant for a browser with no window, started from a terminal with the command the 3D tab gives, but it runs in an ordinary tab as well: keep the tab open until it has finished.</p>
+<pre id="log" aria-live="polite">Starting…</pre>
+<script type="module">
+import { unpackSetup, runSetup, packResult } from './pg-3drun.js';
+const el = document.getElementById('log'), lines = [], t0 = performance.now();
+// each line also goes to the console, which a browser started with --enable-logging=stderr prints in the terminal
+function log(t) {
+  const m = (performance.now() - t0) / 60000, line = (m < 1 ? Math.round(m * 60) + ' s' : m.toFixed(1) + ' min') + '  ' + t;
+  lines.push(line); el.textContent = lines.join('\n'); console.log('PG3D ' + line.replace(/"/g, "'"));
+}
+const q = new URLSearchParams(location.hash.slice(1)), close = q.get('close') === '1';
+try {
+  if (!q.get('s')) throw new Error('no set-up in this link: start the run from the 3D tab of the Photonics Playground');
+  if (!navigator.gpu) throw new Error('this browser has no WebGPU');
+  const o = await unpackSetup(q.get('s')), a = await navigator.gpu.requestAdapter({ powerPreference: 'high-performance' });
+  if (!a) throw new Error('no WebGPU adapter (the graphics card or its driver is not supported)');
+  const gpuName = a.info ? [a.info.vendor, a.info.architecture, a.info.description].filter(Boolean).join(' ') : '';
+  document.title = 'Running: ' + o.name;
+  log(o.name + ' on ' + (gpuName || 'the graphics card'));
+  const R = await runSetup(o, log, 10000);
+  const text = JSON.stringify(packResult(R, o, { gpuName })), file = 'pg3d-' + o.name.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') + '-' + Math.round(1000 * R.G.d) + 'nm.json';
+  // ?save=1 on a local server posts the file to it instead (the repository's test server takes /__save/)
+  if (q.get('save') === '1' && ['localhost', '127.0.0.1'].includes(location.hostname)) await fetch('/__save/' + file, { method: 'POST', body: text });
+  else { const u = URL.createObjectURL(new Blob([text], { type: 'application/json' })), l = document.createElement('a'); l.href = u; l.download = file; document.body.appendChild(l); l.click(); }
+  log('done in ' + (R.wall / 60).toFixed(1) + ' min: saved ' + file + ' (' + (text.length / 1e6).toFixed(1) + ' MB) in the downloads folder');
+  document.title = 'Done: ' + o.name;
+} catch (err) {
+  log('error: ' + err.message);
+  document.title = 'Stopped';
+}
+// a browser started for this run closes once the file is written
+if (close) setTimeout(() => window.close(), 3000);
+</script>
+</body>
+</html>

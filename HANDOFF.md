@@ -343,6 +343,40 @@
 > agree from 10–15 cells/λ; the coupler spreads ±0.02 even at 25; the mode converter is detuned as drawn (femwell:
 > δ = 0.053 ≈ κ = 0.054 /µm, ceiling 0.51) and scatters 0.24–0.96 below 15 cells/λ; the ring's λ0 moves ±1 nm with the
 > grid; the playground on the Radeon 840M runs 0.21–0.29 Gcell-updates/s, Tidy3D 4.9.
+> **Section 34.7, more playground points (5–6 Dec).** The 3D engine gained what the finer and harder cases needed, all
+> off by default (the tab uses none of it): `build3D(..., { mirrorZ })`, a mirror plane at the core's mid-height for
+> TE-like light in a symmetric stack (odd kt: `mz` 1, the plane at a half-integer height where Ez, Hx, Hy vanish; even
+> kt: `mz` 2, the plane on layer `kM`, with the image dHy/dz = −2 Hy(below), and monitors weigh that layer ½, `G.monW`);
+> `localSlab`, the slab of `st.slab` drawn only where layer 2/0 is (a second `buildGrid`; the crossing's 150 nm slab);
+> a TM source (`scene.source.pol = 'TM'`, `planeModeTM`: the TM slab profile of Hy times a lateral Ez profile; +x
+> only). That source radiates about 7 % of its power in the first 5 µm (the TE one 0.8 %), so the harness's `tmref`
+> pseudo-device (a straight 0.542 µm guide under the nitride, ports at 0.55, 5.55, 15.55 µm) measures the guided
+> share at each k and `ch34_bench_collect.py` divides the splitter-rotator's result by it (`T_raw`, `guided`). GPU
+> storage: split-field parts only in the PML (`pmlCells(G)`, `sIdx`; S holds 12·nS floats), E and H in separate
+> buffers (`F`, `H`, each under the 2 GiB binding limit), so the Radeon 840M's shared memory takes about 170 M cells;
+> `Gpu3D.wg` sets the workgroup (the harness uses 32×4×2, 5–9 % faster than 8×8×4). The CPU engine refuses a mirror
+> or a TM source. Harness: `?run=dev:k[:m]` (`m` for the mirror), `&log=name.txt`, `&tag=` (checkpoint files),
+> `maxCells` 1.7e8, per-device options in `DEV` (crossing slab; splitter-rotator nitride and TM),
+> `window.bench.speed(device, k, wg, n)`. The runs went through headless Edge (`msedge --headless=new
+> --enable-unsafe-webgpu --user-data-dir=<scratch profile>` on the harness page), one at a time: 0.4–0.5
+> Gcell-updates/s, about twice the browser pane, while two GPU jobs at once starve each other.
+> **3D tab: runs headless (5 Dec).** The *Run it headless* section under the grid estimate folds like the side cards
+> (starts folded, remembers being opened in localStorage `oph-hl`) and holds a one-line terminal command (Windows Edge or
+> Chrome in PowerShell, macOS Chrome or Edge, Linux Chrome with `--enable-unsafe-webgpu --enable-features=Vulkan`):
+> the browser with `--headless=new`, a profile of its own (`$env:TEMP\pg-headless`, `/tmp/pg-headless`),
+> `--enable-logging=stderr --v=0`, on `assets/playground/run3d.html#close=1&s=<set-up>`, piped through a filter that
+> keeps the `PG3D …` console lines. `pg-3drun.js`: `packSetup` (the tab's scene, stack, grid, decay and time limit as
+> deflate-raw JSON in base64url), `runSetup` (normalization then device, as the tab's loop; `HEADLESS_MAX` 2e8 cells,
+> below which the card's memory decides), `packResult` / `unpackResult` (a `pg3d-result` v1 JSON: a grid holding only
+> what the drawing reads, the permittivity of the core plane and of each port plane, the monitors' sums at λ0 only
+> (`A.fcOnly`), the spectra, the slices as base64 Float32, the view's volume at most 1.5 M samples as bytes). The page
+> logs every 10 s, downloads `pg3d-<device>-<d>nm.json` and, with `close=1`, closes itself (`window.close()` works on
+> a tab the command line opened, and the browser then exits, so the command returns). `&save=1` on localhost POSTs to
+> `/__save/` instead (the test server). *Open result…* draws a file as a run of the tab (`openResult`; `R.loaded`
+> keeps the 3D view on its device, and the stale note says so if the set-up differs). Two finer grids (22, 18 nm) for
+> it. Tested on Windows Edge: WebGPU works headless without the unsafe flag, the download lands in the Downloads
+> folder without any setting (a `download.default_directory` seeded into a new profile was overwritten), the bend at
+> 55 nm round trip gave 97.7 % out, 96.1 % in the mode. The macOS and Linux commands are untested.
 > **Circuits: lasers and links rebuilt from the new parts (3 Dec).** A part `rsoa` (reflective SOA: L, drive, R of
 > the HR rear facet; one port, `out`; c.data a gain medium). `expandNet(net)` (pg-circuit.js, run first by `solve`,
 > `simulate` and `laserAnalysis`) turns each into a `gain` part of the same id (so the eye still drives its current)

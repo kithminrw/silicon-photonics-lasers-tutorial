@@ -3,14 +3,16 @@
 // device in 3D (pg-3dview.js: turn it with the mouse, the field as a glowing volume or a slice through the core; a flat
 // top view as before), the power flowing through a port's cross-section, the spectra, and a table at the centre
 // wavelength beside the 2D result when the FDTD tab has one for the same device.
-import { build3D, buildRef3D, stepTable3D, Analyzer3D, energy3D, C_UM_FS } from './pg-3d.js';
+import { build3D, buildRef3D, stepTable3D, Analyzer3D, energy3D, C_UM_FS, pmlCells } from './pg-3d.js';
 import { Gpu3D, MAX_STEPS_3D, volDims } from './pg-3d-gpu.js';
 import { PLATFORMS, platformIndices } from './pg-materials.js';
 import { stackOf } from './pg-presets.js';
 import { lineChart, LUT_HZ, LUT_MAG } from './pg-chart.js';
+import { packSetup, unpackResult, HEADLESS_MAX } from './pg-3drun.js';
 
 export const DEFAULT_3D = { d: 0.044, pad: 0.7 };
-const GRIDS = [[0.055, 'coarse: 55 nm'], [0.044, 'medium: 44 nm'], [0.037, 'fine: 37 nm'], [0.0275, 'finer: 28 nm']];
+// the last two are mostly for runs headless (the Run it headless section), beyond the page's 9 million cells
+const GRIDS = [[0.055, 'coarse: 55 nm'], [0.044, 'medium: 44 nm'], [0.037, 'fine: 37 nm'], [0.0275, 'finer: 28 nm'], [0.022, 'very fine: 22 nm'], [0.0183, 'finest: 18 nm']];
 const MAX_CELLS = 9e6, PML = 10, NF = 41;
 const $ = id => document.getElementById(id);
 const css = name => getComputedStyle(document.documentElement).getPropertyValue(name).trim();
@@ -19,6 +21,9 @@ const fmtDb = v => !(v > 0) ? '–' : (10 * Math.log10(v)).toFixed(2).replace('-
 let ctx = null, R = null, busy = false, cancel = false, view = 'dft', spec = 'total', db = false, speed = 0;
 // the 3D view: look is 'volume', 'slice' or 'flat'; V the View3D once three.js has loaded
 let look = 'volume', V = null, vState = '', vTimer = 0;
+// a run headless: the command's set-up is rebuilt a moment after each change; cardMax the largest grid this graphics
+// card's buffers allow (its memory may allow fewer)
+let hlTimer = 0, hlSeq = 0, cardMax = 0;
 
 // ---------------------------------------------------------------- the set-up
 function stack3() {
@@ -34,7 +39,9 @@ function estimate() {
   const { st } = stack3(), d0 = ctx.state.s3.d, kt = Math.max(3, Math.round(st.t / d0)), d = st.t / kt;
   const nx = Math.max(8, Math.round(sc.size[0] / d)) + 2 * PML, ny = Math.max(8, Math.round(sc.size[1] / d)) + 2 * PML;
   const nz = Math.round(st.below / d) + kt + Math.round(st.above / d) + 2 * PML, N = (nx + 1) * (ny + 1) * (nz + 1);
-  return { d, nx, ny, nz, N, mb: (N * 84 + 16 * volDims({ nx, ny, nz, P: PML }).Nv) / 1e6 };
+  // six field components and three of 1/eps per cell, twelve split parts in the absorbing layers, the view's volume
+  const g = { nx, ny, nz, P: PML, kHi: nz - PML };
+  return { d, nx, ny, nz, N, mb: (N * 36 + 48 * pmlCells(g) + 16 * volDims(g).Nv) / 1e6 };
 }
 
 export function refresh3D() {
@@ -47,9 +54,15 @@ export function refresh3D() {
   if (!e) { el.textContent = 'The scene has an error: see the JSON panel.'; return; }
   const big = e.N > MAX_CELLS, sec = speed ? e.N * 7000 / speed : e.N * 7000 / 2e8;
   el.textContent = 'Grid ' + e.nx + ' × ' + e.ny + ' × ' + e.nz + ' = ' + (e.N / 1e6).toFixed(2) + ' million cells of ' + (1000 * e.d).toFixed(1) + ' nm, about ' + Math.round(e.mb) + ' MB on the graphics card. ' +
-    (big ? 'That is more than this page runs (9 million): choose a coarser grid or a smaller device.' : 'A run takes about ' + (sec < 90 ? Math.max(5, Math.round(sec / 5) * 5) + ' s' : Math.round(sec / 60) + ' min') + (speed ? ' on this graphics card.' : ' on a laptop graphics card.'));
+    (e.N > HEADLESS_MAX ? 'That is more than even a run headless takes (200 million): choose a coarser grid or a smaller device.'
+      : big ? 'That is more than this page runs (9 million): choose a coarser grid, or open Run it headless below, which goes as far as the graphics card’s memory.'
+      : 'A run takes about ' + (sec < 90 ? Math.max(5, Math.round(sec / 5) * 5) + ' s' : Math.round(sec / 60) + ' min') + (speed ? ' on this graphics card.' : ' on a laptop graphics card.'));
   $('pg-3d-run').disabled = big && !busy;
-  if (R && !busy) $('pg-3d-stale').hidden = R.key === keyOf();
+  if (R && !busy) {
+    $('pg-3d-stale').hidden = R.key === keyOf();
+    $('pg-3d-stale').textContent = R.loaded ? 'This result was opened from a file, and the set-up here is not the same as its device.' : 'The set-up has changed since this run: run it again to update the results.';
+  }
+  if (hlOpen()) { clearTimeout(hlTimer); hlTimer = setTimeout(updateHl, 150); }
   if (!busy && look !== 'flat' && !$('pg-p-3d').hidden) { clearTimeout(vTimer); vTimer = setTimeout(updateView, 60); }
 }
 
@@ -122,9 +135,10 @@ function setBtn() { $('pg-3d-run').textContent = busy ? 'Stop' : 'Run in 3D'; }
 
 // ---------------------------------------------------------------- the top view
 function prepare(G) {   // the index of the plane through the middle of the core: a faint fill, a grey map, the outlines
-  const nx = G.nx, ny = G.ny, Wx = G.Wx, base = (G.k0 + Math.floor(G.kt / 2)) * G.Sz, eps = new Float32Array(nx * ny);
-  let emin = Infinity, emax = -Infinity;
-  for (let j = 0; j < ny; j++) for (let i = 0; i < nx; i++) { const e = 1 / G.eiy[base + j * Wx + i]; eps[j * nx + i] = e; emin = Math.min(emin, e); emax = Math.max(emax, e); }
+  const nx = G.nx, ny = G.ny;
+  let eps = G.coreEps, emin = Infinity, emax = -Infinity;   // a result opened from a file brings its own
+  if (!eps) { const Wx = G.Wx, base = (G.k0 + Math.floor(G.kt / 2)) * G.Sz; eps = new Float32Array(nx * ny); for (let j = 0; j < ny; j++) for (let i = 0; i < nx; i++) eps[j * nx + i] = 1 / G.eiy[base + j * Wx + i]; }
+  for (let p = 0; p < nx * ny; p++) { emin = Math.min(emin, eps[p]); emax = Math.max(emax, eps[p]); }
   const span = emax - emin || 1, mk = () => { const c = document.createElement('canvas'); c.width = nx; c.height = ny; return c; };
   const fill = mk(), map = mk(), edge = mk(), fld = mk();
   const fi = fill.getContext('2d').createImageData(nx, ny), mi = map.getContext('2d').createImageData(nx, ny), ei = edge.getContext('2d').createImageData(nx, ny);
@@ -188,7 +202,7 @@ function ensureView() {
 }
 // what the 3D view draws: the run's device while it is current, else the set-up as it is now
 function viewModel() {
-  const live = R && (busy || R.key === keyOf());
+  const live = R && (busy || R.loaded || R.key === keyOf());
   let sc, st;
   if (live) { sc = R.sc; st = R.st; } else { try { sc = ctx.makeScene(ctx.state); } catch (e) { return null; } st = stack3().st; }
   const src = sc.source ? { normal: sc.source.normal === 'y' ? 'y' : 'x', center: sc.source.center, span: +sc.source.span || 2, dir: sc.source.dir === '-' ? '-' : '+' } : null;
@@ -281,13 +295,15 @@ function fillPorts() {
 }
 const nearest = (lam, l) => { let b = 0; for (let f = 1; f < lam.length; f++) if (Math.abs(lam[f] - l) < Math.abs(lam[b] - l)) b = f; return b; };
 
-// S along port pi's outward normal on each node of its plane at λ0, and the index there
+// S along port pi's outward normal on each node of its plane at λ0, and the index there (a result opened from a file
+// keeps the monitors' sums at λ0 alone, and the index on each port's plane)
 function portPower(pi) {
-  const G = R.G, o = G.ports[pi], pl = o.pl, L = pl.b - pl.a, nzp = pl.kb - pl.ka, fc = nearest(G.lam, G.lc), acc = R.A.acc, b0 = fc * G.M * 8 + 8 * o.off;
+  const G = R.G, o = G.ports[pi], pl = o.pl, L = pl.b - pl.a, nzp = pl.kb - pl.ka, fc = nearest(G.lam, G.lc), acc = R.A.acc, b0 = (R.A.fcOnly ? 0 : fc * G.M * 8) + 8 * o.off;
   const S = new Float32Array(L * nzp), eps = new Float32Array(L * nzp); let mx = 0;
   for (let kz = 0; kz < nzp; kz++) for (let m = 0; m < L; m++) {
     const q = b0 + 8 * (kz * L + m), v = 0.5 * o.dir * (acc[q] * acc[q + 4] + acc[q + 1] * acc[q + 5] - (acc[q + 2] * acc[q + 6] + acc[q + 3] * acc[q + 7]));
     S[kz * L + m] = v; if (v > mx) mx = v;
+    if (o.eps) { eps[kz * L + m] = o.eps[kz * L + m]; continue; }
     const kk = pl.ka + kz, node = o.normal === 'x' ? kk * G.Sz + (pl.a + m) * G.Wx + pl.k : kk * G.Sz + pl.k * G.Wx + pl.a + m;
     eps[kz * L + m] = 1 / (o.normal === 'x' ? G.eiy[node] : G.eix[node]);
   }
@@ -394,7 +410,62 @@ function showGrid() {
   add('indices at λ0', R.st.nCore.toFixed(3) + ' / ' + R.st.nBox.toFixed(3) + ' / ' + R.st.nClad.toFixed(3));
   if (R.Gr) add('normalization run', R.Gr.nx + ' × ' + R.Gr.ny + ' × ' + R.Gr.nz + ', ' + R.nr + ' steps');
   if (R.n) add('device run', R.n + ' steps, ' + Math.round(R.n * G.dt * G.d / C_UM_FS) + ' fs');
-  if (R.wall) add('time', R.wall.toFixed(1) + ' s' + (R.speed ? ', ' + Math.round(R.speed / 1e6) + ' M cell updates/s' : ''));
+  if (R.wall) add('time', (R.wall < 600 ? R.wall.toFixed(1) + ' s' : (R.wall / 60).toFixed(0) + ' min') + (R.speed ? ', ' + Math.round(R.speed / 1e6) + ' M cell updates/s' : ''));
+  if (R.loaded) add('run', 'headless, ' + new Date(R.loaded.saved).toLocaleString() + (R.loaded.gpuName ? ', on ' + R.loaded.gpuName : ''));
+}
+
+// ---------------------------------------------------------------- a run headless, and its result
+// the browsers a run headless can use: the program, a profile of its own (so it starts apart from a browser already
+// open), any switches WebGPU needs there, and a filter that keeps the run's own lines of the browser's log
+const PS_FILTER = " 2>&1 | Select-String 'PG3D [^\"]*' | ForEach-Object { $_.Matches[0].Value }", SH_FILTER = " 2>&1 | grep --line-buffered -o 'PG3D [^\"]*'";
+const HL = {
+  'win-edge': { exe: '& "${env:ProgramFiles(x86)}\\Microsoft\\Edge\\Application\\msedge.exe"', prof: '"$env:TEMP\\pg-headless"', extra: '', filt: PS_FILTER },
+  'win-chrome': { exe: '& "$env:ProgramFiles\\Google\\Chrome\\Application\\chrome.exe"', prof: '"$env:TEMP\\pg-headless"', extra: '', filt: PS_FILTER },
+  'mac-chrome': { exe: "'/Applications/Google Chrome.app/Contents/MacOS/Google Chrome'", prof: '/tmp/pg-headless', extra: '', filt: SH_FILTER },
+  'mac-edge': { exe: "'/Applications/Microsoft Edge.app/Contents/MacOS/Microsoft Edge'", prof: '/tmp/pg-headless', extra: '', filt: SH_FILTER },
+  'linux-chrome': { exe: 'google-chrome', prof: '/tmp/pg-headless', extra: ' --enable-unsafe-webgpu --enable-features=Vulkan', filt: SH_FILTER }
+};
+function headlessSetup() {
+  const s = ctx.state, sc = ctx.makeScene(s), { pf, st } = stack3();
+  return { name: s.custom ? 'custom device' : ctx.presetName ? ctx.presetName() : 'device', scene: sc, st, pf: { name: pf.name }, d0: s.s3.d, P: PML, nf: NF, decayDb: s.sim.decayDb, maxPs: s.sim.maxPs, key: keyOf(), geo: geoKey(sc) };
+}
+async function updateHl() {
+  if (!hlOpen()) return;
+  const seq = ++hlSeq, e = estimate(), cmd = $('pg-3d-hlcmd'), note = $('pg-3d-hlnote');
+  if (!e) { cmd.textContent = ''; note.textContent = 'The scene has an error: see the JSON panel.'; return; }
+  let s;
+  try { s = await packSetup(headlessSetup()); } catch (err) { note.textContent = 'This browser cannot pack the set-up into a link (' + err.message + ').'; return; }
+  if (seq !== hlSeq) return;
+  const url = new URL('run3d.html', import.meta.url).href, b = HL[$('pg-3d-hlos').value] || HL['win-edge'];
+  const line = b.exe + ' --headless=new --user-data-dir=' + b.prof + ' --no-first-run --enable-logging=stderr --v=0' + b.extra + " '" + url + '#close=1&s=' + s + "'" + b.filt;
+  cmd.textContent = line; $('pg-3d-hllink').href = url + '#s=' + s;
+  const hrs = e.N * 7000 * (0.044 / e.d) / 4e8 / 3600;
+  note.textContent = (e.N / 1e6).toFixed(1) + ' million cells of ' + (1000 * e.d).toFixed(1) + ' nm, about ' + (e.mb < 1000 ? Math.round(e.mb) + ' MB' : (e.mb / 1000).toFixed(1) + ' GB') + ' on the graphics card' +
+    (e.N > HEADLESS_MAX ? ': too large even for a run headless.' : cardMax && e.N > cardMax ? ': more than this graphics card’s largest buffer allows (' + Math.floor(cardMax / 1e6) + ' million cells).' :
+      '; at 0.4 G cell updates a second, a laptop’s integrated graphics, it takes roughly ' + (hrs < 1 ? Math.max(1, Math.round(hrs * 60)) + ' min.' : hrs.toFixed(1) + ' h.')) +
+    (line.length > 30000 && $('pg-3d-hlos').value.startsWith('win') ? ' The command is longer than Windows takes (32 767 characters): simplify the device.' : '');
+}
+// the section folds up under its heading like the side cards, starts folded, and remembers being opened
+const hlOpen = () => !$('pg-3d-hlbox').classList.contains('pg-folded');
+function toggleHl(open = !hlOpen(), keep = true) {
+  $('pg-3d-hlbox').classList.toggle('pg-folded', !open); $('pg-3d-hl').setAttribute('aria-expanded', String(open));
+  if (keep) try { localStorage.setItem('oph-hl', open ? '1' : '0'); } catch (e) { /* private mode */ }
+  if (open) {
+    if (!cardMax && navigator.gpu) navigator.gpu.requestAdapter().then(a => { if (a) { cardMax = Math.floor(a.limits.maxStorageBufferBindingSize / 12); updateHl(); } }).catch(() => {});
+    updateHl();
+  }
+}
+// a result saved by run3d.html: drawn as a run of this tab would be
+export function openResult(json, fname) {
+  if (busy) { status('Stop the run first.'); return; }
+  let r;
+  try { r = unpackResult(json); } catch (err) { status('Could not open ' + fname + ': ' + err.message); return; }
+  const v = r.vol;
+  R = Object.assign(r, { img: prepare(r.G), amp: 0, ampPk: 0, vol: null, volAmp: 0, volPk: 0, pm: null, phase: 'dev', t0: 0 });
+  takeVol(v);
+  fillPorts(); draw(); drawXs(); drawSpec(); fillTable(); showGrid(); refresh3D();
+  $('pg-3d-bar').style.width = '100%';
+  status('Opened ' + fname + ': ' + r.loaded.name + ', ' + (r.why === 'decayed' ? 'run until the energy decayed' : r.why === 'time' ? 'stopped by the time limit before the energy decayed, so the spectra are rough' : 'stopped early') + '.');
 }
 
 // ---------------------------------------------------------------- set-up
@@ -426,6 +497,20 @@ export function init3D(context) {
   dsel.addEventListener('change', () => { s.s3.d = +dsel.value; ctx.saveState(); refresh3D(); });
   $('pg-3d-pad').addEventListener('change', () => { const v = +$('pg-3d-pad').value; if (v >= 0.3 && v <= 3) s.s3.pad = v; ctx.saveState(); refresh3D(); });
   $('pg-3d-run').addEventListener('click', run);
+  $('pg-3d-hl').addEventListener('click', () => toggleHl());
+  $('pg-3d-hlos').value = /Mac/.test(navigator.platform) ? 'mac-chrome' : /Linux/.test(navigator.platform) ? 'linux-chrome' : 'win-edge';
+  $('pg-3d-hlos').addEventListener('change', updateHl);
+  try { if (localStorage.getItem('oph-hl') === '1') toggleHl(true, false); } catch (e) { /* private mode */ }
+  $('pg-3d-hlcopy').addEventListener('click', () => {
+    navigator.clipboard.writeText($('pg-3d-hlcmd').textContent).then(() => { if (ctx.toast) ctx.toast('Command copied: paste it into a terminal.'); }, () => { if (ctx.toast) ctx.toast('Could not copy: select the command and copy it.'); });
+  });
+  $('pg-3d-open').addEventListener('click', () => $('pg-3d-file').click());
+  $('pg-3d-file').addEventListener('change', async ev => {
+    const f = ev.target.files && ev.target.files[0]; ev.target.value = '';
+    if (!f) return;
+    let json; try { json = JSON.parse(await f.text()); } catch (err) { status('Could not read ' + f.name + ': ' + err.message); return; }
+    openResult(json, f.name);
+  });
   $('pg-3d-port').addEventListener('change', () => { if (V) V.select($('pg-3d-port').value); draw(); drawXs(); });
   segAll();
   document.querySelectorAll('[data-cam3]').forEach(b => b.addEventListener('click', () => { if (V) V.preset(b.dataset.cam3); }));

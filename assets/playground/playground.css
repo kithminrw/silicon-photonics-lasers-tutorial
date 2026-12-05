@@ -154,6 +154,8 @@ details summary { cursor: pointer; font-weight: 600; color: var(--ink); font-siz
   font: 11px "IBM Plex Mono", monospace; color: rgba(200, 214, 235, 0.85); text-shadow: 0 0 3px #0a0f1c; }
 .pg-3d-help { position: absolute; right: 10px; bottom: 8px; margin: 0; pointer-events: none; font: 10.5px "IBM Plex Mono", monospace; color: rgba(200, 214, 235, 0.55); }
 #pg-3d-top[hidden] { display: none; }
+.pg-cmd { margin: 6px 0; max-height: 7.5em; overflow: auto; background: var(--panel); border: 1px solid var(--line); border-radius: 6px; padding: 6px 10px;
+  font: 11.5px/1.45 "IBM Plex Mono", monospace; white-space: pre-wrap; word-break: break-all; color: var(--text); }
 .pg-py { flex: 1; min-height: 0; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 10px; }
 .pg-py textarea { height: 100%; min-height: 260px; resize: none; font-size: 12.5px; line-height: 1.5; tab-size: 4; }
 .pg-py-out {

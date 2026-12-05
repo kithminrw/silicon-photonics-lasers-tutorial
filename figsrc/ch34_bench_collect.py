@@ -29,7 +29,8 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 B = os.path.join(HERE, 'bench')
 REF = json.load(open(os.path.join(HERE, 'bench', 'reference.json'), encoding='utf-8'))['devices']
 # the playground's port names from the GDS import (ports sorted west, south, north, east, then by position)
-PG_PORT = {'coupler': ('east4', 'te0'), 'mmi2x2': ('east4', 'te0'), 'mode_converter': ('east2', 'te1'), 'ring': ('east2', 'te0')}
+PG_PORT = {'coupler': ('east4', 'te0'), 'mmi2x2': ('east4', 'te0'), 'mode_converter': ('east2', 'te1'), 'ring': ('east2', 'te0'),
+           'crossing': ('east4', 'te0'), 'psr': ('east3', 'psr')}
 
 
 def at1550(lam, T):
@@ -81,12 +82,24 @@ def playground():
             continue
         r = json.load(open(f, encoding='utf-8'))
         dev = r['device']
+        if dev == 'tmref':   # the TM source's guided share, used by the splitter-rotator's entries
+            continue
         port, kind = PG_PORT[dev]
         p = next(q for q in r['ports'] if q['name'] == port)
         e = {'cells_per_wavelength': r['cells_per_wavelength'], 'd_nm': 1000 * r['d_um'], 'cells': r['cells'], 'steps': r['dev']['n'],
-             'gpu_s': r['dev']['gpu_s'] + (r['ref']['gpu_s'] if r.get('ref') else 0), 'wall_s': r['wall_s'], 'speed': r['speed_cells_per_s'], 'stopped': r['dev']['why']}
+             'gpu_s': r['dev']['gpu_s'] + (r['ref']['gpu_s'] if r.get('ref') else 0), 'wall_s': r['wall_s'], 'speed': r['speed_cells_per_s'], 'stopped': r['dev']['why'],
+             'mirror': r.get('mirror', 0)}
         if dev == 'ring':
             e.update(resonance(r['lam_um'], p['Tmode']) or {})
+        elif kind == 'psr':   # fed TM0: the upper port's power (nearly all TE0) over the source's guided share (tmref)
+            e['T_raw'] = at1550(r['lam_um'], p['T']); e['T_te0_raw'] = at1550(r['lam_um'], p['TmodeP'])
+            g = os.path.join(B, 'playground', f"tmref_k{r['k']}.json")
+            if os.path.exists(g):
+                q = json.load(open(g, encoding='utf-8'))
+                e['guided'] = at1550(q['lam_um'], next(x for x in q['ports'] if x['name'] == 'far')['T'])
+                e['T'] = e['T_raw'] / e['guided']; e['T_te0'] = e['T_te0_raw'] / e['guided']
+            else:
+                e['T'] = e['T_raw']
         elif kind == 'te1':   # the wide guide's end: everything but its TE0 is (nearly all) TE1
             e['T_total'] = at1550(r['lam_um'], p['T']); e['T_te0'] = at1550(r['lam_um'], p['Tmode']); e['T'] = e['T_total'] - e['T_te0']
         else:

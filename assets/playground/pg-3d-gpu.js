@@ -1,30 +1,54 @@
 // Photonics Playground: the 3D FDTD on WebGPU. The same update as Cpu3D in pg-3d.js: totals inside, split parts in the
-// PML; the TF/SF source; records of the port planes; two slices for the pictures (H_z across the core layer, |E|^2
+// PML (stored only there); optionally a mirror plane at the core's mid-height (build3D's mirrorZ); the TF/SF source; records of the port planes; two slices for the pictures (H_z across the core layer, |E|^2
 // in a cross-section); and, for the 3D view, H_z in the whole volume between the absorbing layers (every vf-th node)
 // with its running DFT at the centre wavelength.
 import { getDevice } from './pg-gpu.js';
+import { pmlCells } from './pg-3d.js';
 
 const WGSL = /* wgsl */`
 struct Par { nx: u32, ny: u32, nz: u32, Wx: u32, Sz: u32, N: u32, P: u32, nMon: u32, nSrc: u32, dt: f32, srcY: u32, oPy: u32, oPz: u32, kTop: u32, iSide: u32, Hy: u32,
-  vx: u32, vy: u32, vz: u32, vf: u32, oV: u32, Nv: u32, q1: u32, q2: u32 };
+  vx: u32, vy: u32, vz: u32, vf: u32, oV: u32, Nv: u32, mz: u32, kM: u32, kHi: u32, nS: u32, tm: u32, r2: u32 };
 struct Step { srcH: f32, srcE: f32, slot: u32, pad: u32, c: f32, s: f32, pad2: u32, pad3: u32 };
 @group(0) @binding(0) var<uniform> A: Par;
-@group(0) @binding(1) var<storage, read_write> F: array<f32>;    // Ex Ey Ez Hx Hy Hz (N each)
-@group(0) @binding(2) var<storage, read_write> S: array<f32>;    // Exy Exz Eyz Eyx Ezx Ezy | Hxy Hxz Hyz Hyx Hzx Hzy (N each)
+@group(0) @binding(1) var<storage, read_write> F: array<f32>;    // Ex Ey Ez (N each)
+@group(0) @binding(2) var<storage, read_write> S: array<f32>;    // Exy Exz Eyz Eyx Ezx Ezy | Hxy Hxz Hyz Hyx Hzx Hzy (nS each, PML only)
 @group(0) @binding(3) var<storage, read> EI: array<f32>;         // 1/eps at Ex, Ey, Ez
 @group(0) @binding(4) var<storage, read> PC: array<f32>;         // per axis aI bI aH bH (n+1 each): x, then y at oPy, z at oPz
 @group(0) @binding(5) var<storage, read> AUX: array<u32>;        // monitors: 6 indices each; then the source: hIdx, hCoef, eIdx, eCoef
 @group(0) @binding(6) var<storage, read_write> REC: array<f32>;
 @group(0) @binding(7) var<storage, read_write> SL: array<f32>;   // H_z at plane kTop | |E|^2 at column iSide | DFT of H_z at kTop (re | im)
                                                                  // | from oV the volume: DFT re | im | H_z now | |DFT| (Nv each)
+@group(0) @binding(8) var<storage, read_write> H: array<f32>;    // Hx Hy Hz (N each): apart from F, so that each buffer stays under 2 GiB
 @group(1) @binding(0) var<uniform> T: Step;
+// a field by its index in the six laid end to end (Ex 0, Ey 1, Ez 2, Hx 3, Hy 4, Hz 5, times N), as the monitors give it
+fn fld(ix: u32) -> f32 { if (ix < 3u * A.N) { return F[ix]; } return H[ix - 3u * A.N]; }
 
-fn inside(i: u32, j: u32, k: u32) -> bool { return i >= A.P && i < A.nx - A.P && j >= A.P && j < A.ny - A.P && k >= A.P && k < A.nz - A.P; }
+fn inside(i: u32, j: u32, k: u32) -> bool { return i >= A.P && i < A.nx - A.P && j >= A.P && j < A.ny - A.P && k >= A.P && k < A.kHi; }
+// the split parts live only in the absorbing layers, packed slab by slab: z low, z high (none under a mirror plane),
+// then between those y low, y high, then between those x low, x high (pmlCells in pg-3d.js counts them)
+fn sIdx(i: u32, j: u32, k: u32) -> u32 {
+  let P = A.P; let nx = A.nx; let ny = A.ny; let kh = A.kHi; let nzm = kh - P; let nym = ny - 2u * P;
+  if (k < P) { return (k * ny + j) * nx + i; }
+  var o = nx * ny * P;
+  if (k >= kh) { return o + ((k - kh) * ny + j) * nx + i; }
+  o = o + nx * ny * (A.nz - kh);
+  let kk = k - P;
+  if (j < P) { return o + (kk * P + j) * nx + i; }
+  o = o + nx * P * nzm;
+  if (j >= ny - P) { return o + (kk * P + j - (ny - P)) * nx + i; }
+  o = o + nx * P * nzm;
+  let jj = j - P;
+  if (i < P) { return o + (kk * nym + jj) * P + i; }
+  o = o + P * nym * nzm;
+  return o + (kk * nym + jj) * P + i - (nx - P);
+}
+// the node q's split-part index, or nS if q is inside
+fn sOf(q: u32) -> u32 { let k = q / A.Sz; let r = q - k * A.Sz; let j = r / A.Wx; let i = r - j * A.Wx; if (inside(i, j, k)) { return A.nS; } return sIdx(i, j, k); }
 // a, b at integer (o = 0) or half-integer (o = 2) positions on axis with offset base and n = length - 1
 fn ax(base: u32, n: u32, idx: u32, o: u32) -> f32 { return PC[base + o * (n + 1u) + idx]; }
 fn bx(base: u32, n: u32, idx: u32, o: u32) -> f32 { return PC[base + (o + 1u) * (n + 1u) + idx]; }
 
-@compute @workgroup_size(8, 8, 4)
+@compute @workgroup_size(WG3)
 fn updH(@builtin(global_invocation_id) g: vec3<u32>) {
   let i = g.x; let j = g.y; let k = g.z;
   if (i >= A.nx || j >= A.ny || k >= A.nz) { return; }
@@ -32,34 +56,42 @@ fn updH(@builtin(global_invocation_id) g: vec3<u32>) {
   let dEzy = F[2u*N + p + Wx] - F[2u*N + p]; let dEyz = F[N + p + Sz] - F[N + p];
   let dExz = F[p + Sz] - F[p]; let dEzx = F[2u*N + p + 1u] - F[2u*N + p];
   let dEyx = F[N + p + 1u] - F[N + p]; let dExy = F[p + Wx] - F[p];
+  let top = A.mz > 0u && k == A.kM;   // H_x, H_y of the top row lie on the mirror plane (mz 1) or are its image (mz 2): kept 0
   if (inside(i, j, k)) {
-    F[3u*N + p] = F[3u*N + p] - A.dt * (dEzy - dEyz);
-    F[4u*N + p] = F[4u*N + p] - A.dt * (dExz - dEzx);
-    F[5u*N + p] = F[5u*N + p] - A.dt * (dEyx - dExy);
+    if (!top) {
+      H[p] = H[p] - A.dt * (dEzy - dEyz);
+      H[N + p] = H[N + p] - A.dt * (dExz - dEzx);
+    }
+    H[2u*N + p] = H[2u*N + p] - A.dt * (dEyx - dExy);
     return;
   }
-  let oy = A.oPy; let oz = A.oPz;
-  var a = ax(oy, A.ny, j, 2u) * S[6u*N + p] - bx(oy, A.ny, j, 2u) * dEzy;
-  var b = ax(oz, A.nz, k, 2u) * S[7u*N + p] + bx(oz, A.nz, k, 2u) * dEyz;
-  S[6u*N + p] = a; S[7u*N + p] = b; F[3u*N + p] = a + b;
-  a = ax(oz, A.nz, k, 2u) * S[8u*N + p] - bx(oz, A.nz, k, 2u) * dExz;
-  b = ax(0u, A.nx, i, 2u) * S[9u*N + p] + bx(0u, A.nx, i, 2u) * dEzx;
-  S[8u*N + p] = a; S[9u*N + p] = b; F[4u*N + p] = a + b;
-  a = ax(0u, A.nx, i, 2u) * S[10u*N + p] - bx(0u, A.nx, i, 2u) * dEyx;
-  b = ax(oy, A.ny, j, 2u) * S[11u*N + p] + bx(oy, A.ny, j, 2u) * dExy;
-  S[10u*N + p] = a; S[11u*N + p] = b; F[5u*N + p] = a + b;
+  let oy = A.oPy; let oz = A.oPz; let s = sIdx(i, j, k); let nS = A.nS;
+  var a = 0.0; var b = 0.0;
+  if (!top) {
+    a = ax(oy, A.ny, j, 2u) * S[6u*nS + s] - bx(oy, A.ny, j, 2u) * dEzy;
+    b = ax(oz, A.nz, k, 2u) * S[7u*nS + s] + bx(oz, A.nz, k, 2u) * dEyz;
+    S[6u*nS + s] = a; S[7u*nS + s] = b; H[p] = a + b;
+    a = ax(oz, A.nz, k, 2u) * S[8u*nS + s] - bx(oz, A.nz, k, 2u) * dExz;
+    b = ax(0u, A.nx, i, 2u) * S[9u*nS + s] + bx(0u, A.nx, i, 2u) * dEzx;
+    S[8u*nS + s] = a; S[9u*nS + s] = b; H[N + p] = a + b;
+  }
+  a = ax(0u, A.nx, i, 2u) * S[10u*nS + s] - bx(0u, A.nx, i, 2u) * dEyx;
+  b = ax(oy, A.ny, j, 2u) * S[11u*nS + s] + bx(oy, A.ny, j, 2u) * dExy;
+  S[10u*nS + s] = a; S[11u*nS + s] = b; H[2u*N + p] = a + b;
 }
 
-@compute @workgroup_size(8, 8, 4)
+@compute @workgroup_size(WG3)
 fn updE(@builtin(global_invocation_id) g: vec3<u32>) {
   let i = g.x; let j = g.y; let k = g.z;
   if (i >= A.nx || j >= A.ny || k >= A.nz) { return; }
   let N = A.N; let Wx = A.Wx; let Sz = A.Sz; let p = k * Sz + j * Wx + i;
-  let doX = j >= 1u && k >= 1u; let doY = i >= 1u && k >= 1u; let doZ = i >= 1u && j >= 1u;
+  let top = A.mz > 0u && k == A.kM;   // the top row: its E_z lies on the mirror plane or above it, kept 0
+  let doX = j >= 1u && k >= 1u; let doY = i >= 1u && k >= 1u; let doZ = i >= 1u && j >= 1u && !top;
   var dHzy = 0.0; var dHyz = 0.0; var dHxz = 0.0; var dHzx = 0.0; var dHyx = 0.0; var dHxy = 0.0;
-  if (j >= 1u) { dHzy = F[5u*N + p] - F[5u*N + p - Wx]; dHxy = F[3u*N + p] - F[3u*N + p - Wx]; }
-  if (k >= 1u) { dHyz = F[4u*N + p] - F[4u*N + p - Sz]; dHxz = F[3u*N + p] - F[3u*N + p - Sz]; }
-  if (i >= 1u) { dHzx = F[5u*N + p] - F[5u*N + p - 1u]; dHyx = F[4u*N + p] - F[4u*N + p - 1u]; }
+  if (j >= 1u) { dHzy = H[2u*N + p] - H[2u*N + p - Wx]; dHxy = H[p] - H[p - Wx]; }
+  if (k >= 1u) { dHyz = H[N + p] - H[N + p - Sz]; dHxz = H[p] - H[p - Sz]; }
+  if (top && A.mz == 2u) { dHyz = -2.0 * H[N + p - Sz]; dHxz = -2.0 * H[p - Sz]; }   // H_x, H_y above: minus those below
+  if (i >= 1u) { dHzx = H[2u*N + p] - H[2u*N + p - 1u]; dHyx = H[N + p] - H[N + p - 1u]; }
   let ex = EI[p]; let ey = EI[N + p]; let ez = EI[2u*N + p];
   if (inside(i, j, k)) {
     if (doX) { F[p] = F[p] + A.dt * ex * (dHzy - dHyz); }
@@ -67,39 +99,43 @@ fn updE(@builtin(global_invocation_id) g: vec3<u32>) {
     if (doZ) { F[2u*N + p] = F[2u*N + p] + A.dt * ez * (dHyx - dHxy); }
     return;
   }
-  let oy = A.oPy; let oz = A.oPz;
-  if (doX) { let a = ax(oy, A.ny, j, 0u) * S[p] + bx(oy, A.ny, j, 0u) * ex * dHzy; let b = ax(oz, A.nz, k, 0u) * S[N + p] - bx(oz, A.nz, k, 0u) * ex * dHyz; S[p] = a; S[N + p] = b; F[p] = a + b; }
-  if (doY) { let a = ax(oz, A.nz, k, 0u) * S[2u*N + p] + bx(oz, A.nz, k, 0u) * ey * dHxz; let b = ax(0u, A.nx, i, 0u) * S[3u*N + p] - bx(0u, A.nx, i, 0u) * ey * dHzx; S[2u*N + p] = a; S[3u*N + p] = b; F[N + p] = a + b; }
-  if (doZ) { let a = ax(0u, A.nx, i, 0u) * S[4u*N + p] + bx(0u, A.nx, i, 0u) * ez * dHyx; let b = ax(oy, A.ny, j, 0u) * S[5u*N + p] - bx(oy, A.ny, j, 0u) * ez * dHxy; S[4u*N + p] = a; S[5u*N + p] = b; F[2u*N + p] = a + b; }
+  let oy = A.oPy; let oz = A.oPz; let s = sIdx(i, j, k); let nS = A.nS;
+  if (doX) { let a = ax(oy, A.ny, j, 0u) * S[s] + bx(oy, A.ny, j, 0u) * ex * dHzy; let b = ax(oz, A.nz, k, 0u) * S[nS + s] - bx(oz, A.nz, k, 0u) * ex * dHyz; S[s] = a; S[nS + s] = b; F[p] = a + b; }
+  if (doY) { let a = ax(oz, A.nz, k, 0u) * S[2u*nS + s] + bx(oz, A.nz, k, 0u) * ey * dHxz; let b = ax(0u, A.nx, i, 0u) * S[3u*nS + s] - bx(0u, A.nx, i, 0u) * ey * dHzx; S[2u*nS + s] = a; S[3u*nS + s] = b; F[N + p] = a + b; }
+  if (doZ) { let a = ax(0u, A.nx, i, 0u) * S[4u*nS + s] + bx(0u, A.nx, i, 0u) * ez * dHyx; let b = ax(oy, A.ny, j, 0u) * S[5u*nS + s] - bx(oy, A.ny, j, 0u) * ez * dHxy; S[4u*nS + s] = a; S[5u*nS + s] = b; F[2u*N + p] = a + b; }
 }
 
 @compute @workgroup_size(64)
 fn srcH(@builtin(global_invocation_id) g: vec3<u32>) {
   let m = g.x; if (m >= A.nSrc) { return; }
   let o = 6u * A.nMon + 4u * m; let q = AUX[o]; let v = bitcast<f32>(AUX[o + 1u]) * T.srcH; let N = A.N;
-  F[5u*N + q] = F[5u*N + q] + v;
-  if (A.srcY == 0u) { S[10u*N + q] = S[10u*N + q] + v; } else { S[11u*N + q] = S[11u*N + q] + v; }
+  if (A.tm == 1u) { H[N + q] = H[N + q] + v; } else { H[2u*N + q] = H[2u*N + q] + v; }   // TM: H_y, else H_z
+  let s = sOf(q); if (s == A.nS) { return; }
+  if (A.tm == 1u) { S[9u*A.nS + s] = S[9u*A.nS + s] + v; }
+  else if (A.srcY == 0u) { S[10u*A.nS + s] = S[10u*A.nS + s] + v; } else { S[11u*A.nS + s] = S[11u*A.nS + s] + v; }
 }
 
 @compute @workgroup_size(64)
 fn srcE(@builtin(global_invocation_id) g: vec3<u32>) {
   let m = g.x; if (m >= A.nSrc) { return; }
   let o = 6u * A.nMon + 4u * m; let q = AUX[o + 2u]; let v = bitcast<f32>(AUX[o + 3u]) * T.srcE; let N = A.N;
-  if (A.srcY == 0u) { F[N + q] = F[N + q] + v; S[3u*N + q] = S[3u*N + q] + v; } else { F[q] = F[q] + v; S[q] = S[q] + v; }
+  let s = sOf(q); let pml = s < A.nS;
+  if (A.tm == 1u) { F[2u*N + q] = F[2u*N + q] + v; if (pml) { S[4u*A.nS + s] = S[4u*A.nS + s] + v; } return; }   // TM: E_z
+  if (A.srcY == 0u) { F[N + q] = F[N + q] + v; if (pml) { S[3u*A.nS + s] = S[3u*A.nS + s] + v; } } else { F[q] = F[q] + v; if (pml) { S[s] = S[s] + v; } }
 }
 
 @compute @workgroup_size(64)
 fn rec(@builtin(global_invocation_id) g: vec3<u32>) {
   let m = g.x; if (m >= A.nMon) { return; }
   let b = 6u * m; let o = (T.slot * A.nMon + m) * 4u;
-  REC[o] = F[AUX[b]]; REC[o + 1u] = F[AUX[b + 1u]];
-  REC[o + 2u] = 0.5 * (F[AUX[b + 2u]] + F[AUX[b + 3u]]); REC[o + 3u] = 0.5 * (F[AUX[b + 4u]] + F[AUX[b + 5u]]);
+  REC[o] = fld(AUX[b]); REC[o + 1u] = fld(AUX[b + 1u]);
+  REC[o + 2u] = 0.5 * (fld(AUX[b + 2u]) + fld(AUX[b + 3u])); REC[o + 3u] = 0.5 * (fld(AUX[b + 4u]) + fld(AUX[b + 5u]));
 }
 
 @compute @workgroup_size(16, 16)
 fn slice(@builtin(global_invocation_id) g: vec3<u32>) {
   let a = g.x; let b = g.y; let N = A.N;
-  if (a < A.Wx && b < A.Hy) { SL[b * A.Wx + a] = F[5u*N + A.kTop * A.Sz + b * A.Wx + a]; }
+  if (a < A.Wx && b < A.Hy) { SL[b * A.Wx + a] = H[2u*N + A.kTop * A.Sz + b * A.Wx + a]; }
   if (a < A.Hy && b <= A.nz) { let p = b * A.Sz + a * A.Wx + A.iSide; SL[A.Sz + b * A.Hy + a] = F[p] * F[p] + F[N + p] * F[N + p] + F[2u*N + p] * F[2u*N + p]; }
 }
 
@@ -108,7 +144,7 @@ fn slice(@builtin(global_invocation_id) g: vec3<u32>) {
 fn dft(@builtin(global_invocation_id) g: vec3<u32>) {
   let a = g.x; let b = g.y;
   if (a >= A.Wx || b >= A.Hy) { return; }
-  let q = b * A.Wx + a; let v = F[5u*A.N + A.kTop * A.Sz + q]; let o = A.Sz + A.Hy * (A.nz + 1u);
+  let q = b * A.Wx + a; let v = H[2u*A.N + A.kTop * A.Sz + q]; let o = A.Sz + A.Hy * (A.nz + 1u);
   SL[o + q] = SL[o + q] + v * T.c; SL[o + A.Sz + q] = SL[o + A.Sz + q] + v * T.s;
 }
 
@@ -117,22 +153,22 @@ fn vcell(v: u32) -> u32 { let ii = v % A.vx; let r = v / A.vx; let jj = r % A.vy
 @compute @workgroup_size(256)
 fn vdft(@builtin(global_invocation_id) g: vec3<u32>) {
   let v = g.x; if (v >= A.Nv) { return; }
-  let h = F[5u * A.N + vcell(v)];
+  let h = H[2u*A.N + vcell(v)];
   SL[A.oV + v] = SL[A.oV + v] + h * T.c; SL[A.oV + A.Nv + v] = SL[A.oV + A.Nv + v] + h * T.s;
 }
 @compute @workgroup_size(256)
 fn vout(@builtin(global_invocation_id) g: vec3<u32>) {
   let v = g.x; if (v >= A.Nv) { return; }
   let re = SL[A.oV + v]; let im = SL[A.oV + A.Nv + v];
-  SL[A.oV + 2u * A.Nv + v] = F[5u * A.N + vcell(v)]; SL[A.oV + 3u * A.Nv + v] = sqrt(re * re + im * im);
+  SL[A.oV + 2u * A.Nv + v] = H[2u*A.N + vcell(v)]; SL[A.oV + 3u * A.Nv + v] = sqrt(re * re + im * im);
 }
 `;
 
 // the volume sampling for the 3D view: every node inside the absorbing layers up to about 1.5 million of them, else
 // every second node along each axis
 export function volDims(G) {
-  const ni = (G.nx - 2 * G.P) * (G.ny - 2 * G.P) * (G.nz - 2 * G.P), vf = ni <= 1.5e6 ? 1 : 2;
-  const vx = Math.ceil((G.nx - 2 * G.P) / vf), vy = Math.ceil((G.ny - 2 * G.P) / vf), vz = Math.ceil((G.nz - 2 * G.P) / vf);
+  const nzi = G.kHi - G.P, ni = (G.nx - 2 * G.P) * (G.ny - 2 * G.P) * nzi, vf = ni <= 1.5e6 ? 1 : 2;
+  const vx = Math.ceil((G.nx - 2 * G.P) / vf), vy = Math.ceil((G.ny - 2 * G.P) / vf), vz = Math.ceil(nzi / vf);
   return { vx, vy, vz, vf, Nv: vx * vy * vz };
 }
 
@@ -140,17 +176,20 @@ const STRIDE = 256;
 export const MAX_STEPS_3D = 1024;
 
 export class Gpu3D {
+  // the workgroup of the field updates (x fastest in memory)
+  static wg = [8, 8, 4];
   static async create(G) {
     if (!navigator.gpu) throw new Error('WebGPU is not available in this browser');
-    const d = await getDevice(12 * G.N * 4);
+    const d = await getDevice(Math.max(3 * G.N, 12 * pmlCells(G)) * 4);
     const e = new Gpu3D(); e.G = G; e.kind = 'gpu'; e.dev = d; e.device = d.device; e.info = d.info; e._init(); return e;
   }
   _init() {
     const G = this.G, dev = this.device, U = GPUBufferUsage, N = G.N, M = Math.max(1, G.M);
     const buf = (size, usage) => dev.createBuffer({ size: Math.max(16, Math.ceil(size / 4) * 4), usage });
     const put = (b, data) => dev.queue.writeBuffer(b, 0, data);
-    this.F = buf(6 * N * 4, U.STORAGE | U.COPY_SRC);
-    this.S = buf(12 * N * 4, U.STORAGE);
+    this.F = buf(3 * N * 4, U.STORAGE | U.COPY_SRC); this.H = buf(3 * N * 4, U.STORAGE | U.COPY_SRC);
+    const nS = this.nS = pmlCells(G);
+    this.S = buf(12 * nS * 4, U.STORAGE);
     const EI = new Float32Array(3 * N); EI.set(G.eix, 0); EI.set(G.eiy, N); EI.set(G.eiz, 2 * N);
     this.EI = buf(EI.byteLength, U.STORAGE | U.COPY_DST); put(this.EI, EI);
     const pc = [], offs = [];
@@ -168,21 +207,21 @@ export class Gpu3D {
     const V = this.V = volDims(G); V.oV = 3 * G.Sz + G.Hy * G.Dz;
     this.SL = buf(this.slBytes + 16 * V.Nv, U.STORAGE | U.COPY_SRC);
     this.kTop = G.k0 + Math.floor(G.kt / 2); this.iSide = G.ports.length ? G.ports[G.ports.length - 1].pl.k : Math.floor(G.nx / 2);
-    const parB = new ArrayBuffer(96), pu = new Uint32Array(parB), pf = new Float32Array(parB);
+    const parB = new ArrayBuffer(112), pu = new Uint32Array(parB), pf = new Float32Array(parB);
     pu.set([G.nx, G.ny, G.nz, G.Wx, G.Sz, N, G.P, G.M, ns]); pf[9] = G.dt; pu[10] = s.normal === 'y' ? 1 : 0; pu[11] = offs[1]; pu[12] = offs[2]; pu[13] = this.kTop; pu[14] = this.iSide; pu[15] = G.Hy;
-    pu.set([V.vx, V.vy, V.vz, V.vf, V.oV, V.Nv], 16);
-    this.PAR = buf(96, U.UNIFORM | U.COPY_DST); put(this.PAR, parB);
+    pu.set([V.vx, V.vy, V.vz, V.vf, V.oV, V.Nv, G.mz || 0, G.mz ? G.kM : 0, G.kHi, nS, G.src.tm ? 1 : 0], 16);
+    this.PAR = buf(112, U.UNIFORM | U.COPY_DST); put(this.PAR, parB);
     this.STEP = buf(MAX_STEPS_3D * STRIDE, U.UNIFORM | U.COPY_DST);
     this.recStage = buf(this.recBytes, U.MAP_READ | U.COPY_DST); this.slStage = buf(this.slBytes, U.MAP_READ | U.COPY_DST); this.volStage = buf(8 * V.Nv, U.MAP_READ | U.COPY_DST);
-    this.bufs = [this.F, this.S, this.EI, this.PC, this.AUX, this.REC, this.SL, this.PAR, this.STEP, this.recStage, this.slStage, this.volStage];
-    const mod = dev.createShaderModule({ code: WGSL }), st = type => ({ visibility: GPUShaderStage.COMPUTE, buffer: { type } });
-    const bgl0 = dev.createBindGroupLayout({ entries: ['uniform', 'storage', 'storage', 'read-only-storage', 'read-only-storage', 'read-only-storage', 'storage', 'storage'].map((t, k) => Object.assign({ binding: k }, st(t))) });
+    this.bufs = [this.F, this.H, this.S, this.EI, this.PC, this.AUX, this.REC, this.SL, this.PAR, this.STEP, this.recStage, this.slStage, this.volStage];
+    const wg = Gpu3D.wg, mod = dev.createShaderModule({ code: WGSL.replaceAll('WG3', wg.join(', ')) }), st = type => ({ visibility: GPUShaderStage.COMPUTE, buffer: { type } });
+    const bgl0 = dev.createBindGroupLayout({ entries: ['uniform', 'storage', 'storage', 'read-only-storage', 'read-only-storage', 'read-only-storage', 'storage', 'storage', 'storage'].map((t, k) => Object.assign({ binding: k }, st(t))) });
     const bgl1 = dev.createBindGroupLayout({ entries: [{ binding: 0, visibility: GPUShaderStage.COMPUTE, buffer: { type: 'uniform', hasDynamicOffset: true, minBindingSize: 32 } }] });
     const layout = dev.createPipelineLayout({ bindGroupLayouts: [bgl0, bgl1] }), pipe = ep => dev.createComputePipeline({ layout, compute: { module: mod, entryPoint: ep } });
     this.p = { H: pipe('updH'), E: pipe('updE'), SH: pipe('srcH'), SE: pipe('srcE'), R: pipe('rec'), SL: pipe('slice'), D: pipe('dft'), VD: pipe('vdft'), VO: pipe('vout') };
-    this.bg0 = dev.createBindGroup({ layout: bgl0, entries: [this.PAR, this.F, this.S, this.EI, this.PC, this.AUX, this.REC, this.SL].map((b, k) => ({ binding: k, resource: { buffer: b } })) });
+    this.bg0 = dev.createBindGroup({ layout: bgl0, entries: [this.PAR, this.F, this.S, this.EI, this.PC, this.AUX, this.REC, this.SL, this.H].map((b, k) => ({ binding: k, resource: { buffer: b } })) });
     this.bg1 = dev.createBindGroup({ layout: bgl1, entries: [{ binding: 0, resource: { buffer: this.STEP, size: 32 } }] });
-    this.g3 = [Math.ceil(G.nx / 8), Math.ceil(G.ny / 8), Math.ceil(G.nz / 4)]; this.gm = Math.ceil(M / 64); this.gs = Math.ceil(Math.max(1, ns) / 64);
+    this.g3 = [Math.ceil(G.nx / wg[0]), Math.ceil(G.ny / wg[1]), Math.ceil(G.nz / wg[2])]; this.gm = Math.ceil(M / 64); this.gs = Math.ceil(Math.max(1, ns) / 64);
     this.gsl = [Math.ceil(Math.max(G.Wx, G.Hy) / 16), Math.ceil(Math.max(G.Hy, G.Dz) / 16)]; this.gtop = [Math.ceil(G.Wx / 16), Math.ceil(G.Hy / 16)]; this.gv = Math.ceil(V.Nv / 256);
     this.stepData = new ArrayBuffer(MAX_STEPS_3D * STRIDE);
     this.top = new Float32Array(G.Sz); this.side = new Float32Array(G.Hy * G.Dz); this.topRe = new Float32Array(G.Sz); this.topIm = new Float32Array(G.Sz);
