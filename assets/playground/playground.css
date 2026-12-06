@@ -106,6 +106,10 @@ details summary { cursor: pointer; font-weight: 600; color: var(--ink); font-siz
 .pg-card.pg-folded > .pg-card-top:not(h3) > :not(h3) { display: none; }   /* a header row's extras; never the heading's own button */
 .pg-card.pg-folded > .pg-card-top { margin-bottom: 0; }
 @media (prefers-reduced-motion: reduce) { .pg-fold-ic { transition: none; } }
+/* the tool tabs' long introductions: the first sentence or two, the rest behind Read more (pg-app.js) */
+.pg-more-btn { all: unset; margin-left: 0.35em; color: var(--link); font-weight: 600; cursor: pointer; white-space: nowrap; border-radius: 3px; }
+.pg-more-btn:hover { text-decoration: underline; }
+.pg-more-btn:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
 .pg-about p { font-size: 12.5px; color: var(--muted); margin: 0 0 8px; }
 
 /* ---- tabs and the tool panels */
@@ -330,6 +334,18 @@ details summary { cursor: pointer; font-weight: 600; color: var(--ink); font-siz
 .pg-ly-go { cursor: pointer; }
 .pg-ly-go:hover td, .pg-ly-go:focus td { color: var(--accent); }
 .pg-ly-follow { align-self: center; }
+/* the Layout tab's drawing tools (pg-laytab.js) */
+.pg-ly-tools { margin: 0 0 8px; }
+.pg-ly-tools .pg-ed-f[hidden] { display: none; }
+.pg-ly-tools .pg-ed-f select { max-width: 200px; }
+.pg-ly-tools .pg-check { font-size: 12px; color: var(--muted); }
+#pg-ly-wrap[data-tool="box"] canvas, #pg-ly-wrap[data-tool="poly"] canvas, #pg-ly-wrap[data-tool="path"] canvas, #pg-ly-wrap[data-tool="text"] canvas, #pg-ly-wrap[data-tool="ruler"] canvas { cursor: crosshair; }
+#pg-ly-wrap.pg-panning canvas { cursor: grabbing; }
+.pg-ly-arr { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; flex-basis: 100%; }
+.pg-ly-arr .pg-ed-f input[type="number"] { width: 64px; }
+.pg-ly-text { width: 220px; }
+#pg-ly-sel .pg-ed-f input[type="number"] { width: 92px; }
+
 /* tools that do not use the FDTD tab's side columns (Active devices, Circuits) take the whole width */
 .pg-main.pg-wide { grid-template-columns: minmax(0, 1fr); grid-template-areas: "stage"; grid-template-rows: minmax(0, 1fr); }
 .pg-main.pg-wide > .pg-side { display: none; }

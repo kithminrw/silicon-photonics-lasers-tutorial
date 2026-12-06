@@ -342,6 +342,8 @@ function fillet(cs, R, p) {
   out.push(cs[cs.length - 1]);
   return { line: dedupe(out), bends };
 }
+// a centre line through the corner points cs (90° corners) with Euler bends of footprint R: the Layout tab's paths
+export const eulerLine = (cs, R, p) => fillet(cs, R, p).line;
 const norm = v => { const d = Math.hypot(v[0], v[1]) || 1; return [v[0] / d, v[1] / d]; };
 const dedupe = pts => pts.filter((q, i) => i === 0 || Math.hypot(q[0] - pts[i - 1][0], q[1] - pts[i - 1][1]) > 1e-7);
 function routeLength(cs, R, p) { const u = eulerUnit(p); let s = 0; for (let i = 1; i < cs.length; i++) s += Math.hypot(cs[i][0] - cs[i - 1][0], cs[i][1] - cs[i - 1][1]); return s - (cs.length - 2) * (2 * R - u.length * R); }
@@ -545,6 +547,10 @@ function finish(L) {
   L.pins.forEach(pn => { const d = pn.fibre ? [0, 0] : dirOf(pn.P.a); pn.label = [pn.P.x + d[0] * 3, pn.P.y + d[1] * 3]; });
   // pin boxes (PinRec) and the floorplan
   ports.forEach(p => { if (p.fibre) return; const d = dirOf(p.a), n = [-d[1], d[0]], h = p.w / 2; shapes.push({ layer: 'pinrec', pts: [add(add([p.x, p.y], mul(d, -0.1)), mul(n, h)), add(add([p.x, p.y], mul(d, 0.1)), mul(n, h)), add(add([p.x, p.y], mul(d, 0.1)), mul(n, -h)), add(add([p.x, p.y], mul(d, -0.1)), mul(n, -h))], owner: p.owner }); });
+  // shapes drawn by hand in the Layout tab, already outlines (pg-layedit.js): on the chip and checked with the rest,
+  // not part of the circuit
+  L.texts = [];
+  (o.extra || []).forEach(e => { if (e.text != null) L.texts.push(e); else shapes.push(Object.assign({ grpKey: e.owner }, e)); });
   // the chip: everything on it (a reflective SOA is a die of its own, off it) and 10 µm more, but an edge coupler at
   // the outside has its tip on the chip's edge
   const dies = new Set(L.items.filter(it => it.c && it.c.type === 'rsoa').map(it => it.id)), drawn = s => s.layer !== 'pinrec' && s.layer !== 'devrec';
@@ -657,13 +663,22 @@ function drc(L) {
     const a = bb(A), b = bb(B), m = R.space; if (a[0] > b[2] + m || b[0] > a[2] + m || a[1] > b[3] + m || b[1] > a[3] + m) continue;
     const k = [find(A.grpKey), find(B.grpKey)].sort().join('|'); if (pairs.has(k)) continue;
     let best = Infinity, at = null; const ea = edges(A), eb = edges(B);
-    for (const e of ea) { for (const f of eb) { if (Math.min(e[0][0], e[1][0]) > Math.max(f[0][0], f[1][0]) + m || Math.min(f[0][0], f[1][0]) > Math.max(e[0][0], e[1][0]) + m) continue; const d = segDist(e[0], e[1], f[0], f[1]); if (d < best) { best = d; at = e[0]; } } }
+    for (const e of ea) { for (const f of eb) { if (Math.min(e[0][0], e[1][0]) > Math.max(f[0][0], f[1][0]) + m || Math.min(f[0][0], f[1][0]) > Math.max(e[0][0], e[1][0]) + m) continue; const d = segDist(e[0], e[1], f[0], f[1]); if (d < best) { best = d; at = [e, f]; } } }
     // shapes that touch or overlap merge into one, as a DRC engine merges a layer before it measures (an overlap of two
     // devices is the layout-versus-schematic check's to find)
-    if (best > 1e-6 && best < m - 1e-6) { pairs.add(k); out.push({ rule: 'SI.S.1', x: at[0], y: at[1], msg: A.owner + ' and ' + B.owner + ': ' + (best * 1000).toFixed(0) + ' nm apart, under ' + (m * 1000).toFixed(0) + ' nm' }); }
+    if (best > 1e-6 && best < m - 1e-6 && !inShape(B, A.pts[0][0], A.pts[0][1]) && !inShape(A, B.pts[0][0], B.pts[0][1])) { pairs.add(k); at = gapAt(at[0], at[1]); out.push({ rule: 'SI.S.1', x: at[0], y: at[1], msg: A.owner + ' and ' + B.owner + ': ' + (best * 1000).toFixed(0) + ' nm apart, under ' + (m * 1000).toFixed(0) + ' nm' }); }
   }
   return out;
 }
+// the middle of the shortest join between two segments that do not cross: where a gap's marker goes
+function gapAt(e, f) {
+  const proj = (q, a, b) => { const ab = [b[0] - a[0], b[1] - a[1]], t = Math.max(0, Math.min(1, ((q[0] - a[0]) * ab[0] + (q[1] - a[1]) * ab[1]) / ((ab[0] * ab[0] + ab[1] * ab[1]) || 1))); return [a[0] + t * ab[0], a[1] + t * ab[1]]; };
+  let best = e[0], bd = Infinity;
+  [[e[0], proj(e[0], f[0], f[1])], [e[1], proj(e[1], f[0], f[1])], [f[0], proj(f[0], e[0], e[1])], [f[1], proj(f[1], e[0], e[1])]].forEach(([p, q]) => { const d = Math.hypot(p[0] - q[0], p[1] - q[1]); if (d < bd) { bd = d; best = [(p[0] + q[0]) / 2, (p[1] + q[1]) / 2]; } });
+  return best;
+}
+// inside a shape, a ring's hole not counting (one shape inside another is one region, not a gap)
+function inShape(s, x, y) { return inPoly(s.pts, x, y) && !(s.hole && inPoly(s.hole, x, y)); }
 function edges(s) { const e = [], add2 = pts => { for (let i = 0; i < pts.length; i++) e.push([pts[i], pts[(i + 1) % pts.length]]); }; add2(s.pts); if (s.hole) add2(s.hole); return e; }
 
 // ---------------------------------------------------------------- fabrication variation on the drawn arms (Chapter 38)
@@ -702,7 +717,7 @@ export function armVariation(arm, p) {
 function inPoly(pts, x, y) { let c = false; for (let i = 0, j = pts.length - 1; i < pts.length; j = i++) { const a = pts[i], b = pts[j]; if ((a[1] > y) !== (b[1] > y) && x < (b[0] - a[0]) * (y - a[1]) / (b[1] - a[1]) + a[0]) c = !c; } return c; }
 // covered(x, y): inside another silicon polygon. An edge with silicon just beyond it is internal (a seam between two
 // polygons of one shape, as a ring cut in two halves has), so it neither starts a measurement nor ends one
-function minWidth(pts, covered) {
+export function minWidth(pts, covered) {
   const n = pts.length; let area = 0; for (let i = 0, j = n - 1; i < n; j = i++) area += (pts[j][0] - pts[i][0]) * (pts[j][1] + pts[i][1]);
   const ccw = area > 0;   // the sum above runs each edge backwards (previous minus this point): positive for counter-clockwise points
   let best = Infinity, at = pts[0];
@@ -728,7 +743,7 @@ export function checkGds(flat, rules) {
   flat.layers.forEach((list, key) => {
     const name = byGds.get(key);
     if (!name || name === 'text') { other.push(key + ' (' + list.length + ')'); return; }
-    list.forEach((pts, i) => shapes.push({ layer: name, pts, owner: 'polygon ' + (i + 1) + ' on ' + key }));
+    list.forEach((q, i) => shapes.push({ layer: name, pts: q.pts || q, owner: q.owner || 'polygon ' + (i + 1) + ' on ' + key }));   // bare points, or { pts, owner }
   });
   const si = shapes.filter(s => s.layer === 'si'), drc = [], bb = s => s._b || (s._b = bboxOf([s]));
   si.forEach((s, i) => {

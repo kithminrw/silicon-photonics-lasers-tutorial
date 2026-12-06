@@ -21,7 +21,7 @@ function load(id) {
 }
 // ---------------------------------------------------------------- undo and redo: snapshots of the netlist, taken once
 // a change has settled (a slider being dragged makes one step, not hundreds)
-const snap = () => JSON.stringify({ comps: net.comps, wires: net.wires });
+const snap = () => JSON.stringify({ comps: net.comps, wires: net.wires, shapes: net.shapes || null });   // shapes: drawn by hand in the Layout tab
 function resetHistory() { hist = []; fut = []; cur = net ? snap() : null; undoButtons(); }
 function undoButtons() { const u = $('pg-ci-undo'), r = $('pg-ci-redo'); if (u) u.disabled = !hist.length; if (r) r.disabled = !fut.length; }
 function commit(now) {
@@ -33,7 +33,7 @@ function commit(now) {
   };
   if (now) go(); else comT = setTimeout(go, 350);
 }
-function restoreSnap(s) { const o = JSON.parse(s); net.comps = o.comps; net.wires = o.wires; sel = null; las = null; fillPins(); props(); compute(); }
+function restoreSnap(s) { const o = JSON.parse(s); net.comps = o.comps; net.wires = o.wires; if (o.shapes) net.shapes = o.shapes; else delete net.shapes; sel = null; las = null; fillPins(); props(); compute(); }
 function undo() { commit(true); if (!hist.length) return; fut.push(cur); cur = hist.pop(); restoreSnap(cur); undoButtons(); if (ctx.saveState) ctx.saveState(); }
 function redo() { if (!fut.length) return; hist.push(cur); cur = fut.pop(); restoreSnap(cur); undoButtons(); if (ctx.saveState) ctx.saveState(); }
 // turn a part by 90° steps about its centre
@@ -50,7 +50,8 @@ function loadNet(o, quiet) {
   const ids = new Set(comps.map(c => c.id));
   const wires = o.wires.filter(w => Array.isArray(w) && w.length >= 4 && ids.has(w[0]) && ids.has(w[2])).map(w => w.slice(0, 4).map(String));
   if (!comps.length) throw new Error('none of its parts could be read');
-  net = { comps, wires }; about = 'A circuit loaded from a netlist.'; sel = null; res = null; eye = null; las = null; laserPin = null;
+  net = { comps, wires }; if (Array.isArray(o.shapes) && o.shapes.length) net.shapes = o.shapes.slice(0, 20000);   // the Layout tab reads them (pg-layedit.js sanitize)
+  about = 'A circuit loaded from a netlist.'; sel = null; res = null; eye = null; las = null; laserPin = null;
   nextId = comps.length + 1; $('pg-ci-about').textContent = about; $('pg-ci-preset').value = '';
   fillPins(); props(); compute(); eyePreset(null); mcReset(); swReset(); curPreset = null; dirty = true; resetHistory();
   if (!quiet) $('pg-ci-status').textContent += ' Loaded ' + comps.length + ' parts and ' + wires.length + ' joins' + (o.comps.length > comps.length ? ' (' + (o.comps.length - comps.length) + ' parts could not be read)' : '') + '.';
@@ -64,6 +65,11 @@ const SAVE_IDS = ['ci-l0', 'ci-l1', 'ci-n', 'ci-from', 'ey-mod', 'ey-pp', 'ey-fm
 export function currentNet() { if (!net) load('ring'); return net; }
 export function setLayoutAll(map) { if (!net) return; net.comps.forEach(c => { if (map[c.id]) c.lay = map[c.id]; }); commit(); }
 export function setLayoutPos(id, lay) { const c = net && net.comps.find(x => x.id === id); if (!c) return; if (lay) c.lay = lay; else delete c.lay; commit(); }
+// the shapes drawn by hand on the chip, kept in the netlist (and so in its file, the link and the undo history)
+export function setLayoutShapes(list) { if (!net) return; if (list && list.length) net.shapes = list; else delete net.shapes; commit(true); }
+// the Layout tab's undo and redo are the netlist's: moves on the chip and shapes drawn there are steps of it
+export function layoutUndo(back) { if (back) undo(); else redo(); }
+export function layoutHistory() { return { u: hist.length > 0 || (!!net && snap() !== cur), r: fut.length > 0 }; }
 export function circuitName() { return curPreset || 'circuit'; }
 export function circShare(onTab) {
   if (!net || (!onTab && !dirty && curPreset === 'ring')) return null;
@@ -72,6 +78,7 @@ export function circShare(onTab) {
   if (dirty || !curPreset) {
     const fd = new Set(net.comps.filter(c => c.type === 'fdtd').map(c => c.id));
     o.n = { comps: net.comps.filter(c => !fd.has(c.id)), wires: net.wires.filter(w => !fd.has(w[0]) && !fd.has(w[2])) };
+    if (net.shapes) o.n.shapes = net.shapes;
     if (fd.size) o.fd = fd.size;
   }
   return o;
@@ -771,7 +778,7 @@ export function initCirc(context) {
   ['pg-ci-l0', 'pg-ci-l1', 'pg-ci-n'].forEach(id => $(id).addEventListener('change', compute));
   $('pg-ci-from').addEventListener('change', () => { drawSpec(); fillTable(); fillEye(); });
   document.querySelectorAll('[data-cdb]').forEach(b => b.addEventListener('click', () => { gd = b.dataset.cdb === 'gd'; if (!gd) db = b.dataset.cdb === '1'; document.querySelectorAll('[data-cdb]').forEach(x => x.setAttribute('aria-pressed', x === b ? 'true' : 'false')); drawSpec(); }));
-  $('pg-ci-json').addEventListener('click', () => { const t = JSON.stringify({ comps: net.comps.map(c => Object.assign({}, c)), wires: net.wires.map(w => w.slice(0, 4)) }); ctx.saveFile('circuit.json', t, 'application/json'); });
+  $('pg-ci-json').addEventListener('click', () => { const t = JSON.stringify(Object.assign({ comps: net.comps.map(c => Object.assign({}, c)), wires: net.wires.map(w => w.slice(0, 4)) }, net.shapes ? { shapes: net.shapes } : {})); ctx.saveFile('circuit.json', t, 'application/json'); });
   const cv = $('pg-ci-cv'); ['pointerdown', 'pointermove', 'pointerup', 'pointercancel'].forEach(t => cv.addEventListener(t, pointer)); cv.addEventListener('keydown', key);
   cv.addEventListener('dblclick', ev => { const r = cv.getBoundingClientRect(), c = hitComp(ev.clientX - r.left, ev.clientY - r.top); if (c && c.type !== 'pin') mirrorPart(c); });
   $('pg-ci-undo').addEventListener('click', undo); $('pg-ci-redo').addEventListener('click', redo);

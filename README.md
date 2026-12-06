@@ -139,8 +139,8 @@ assets/playground/                    its code: pg-core.js (2D FDTD, dispersion,
                                       slab solver, layer stacks), pg-presets.js (the devices), pg-editor.js (layout editor),
                                       pg-inverse.js / pg-invtab.js (adjoint inverse design), pg-circuit.js / pg-circtab.js
                                       (circuits, eye diagrams, lasers, links, yield; pg-yield.js and pg-yield-worker.js run
-                                      the dies off the main thread), pg-layout.js / pg-laytab.js (netlist to routed layout,
-                                      DRC and LVS, and their tab), pg-fde.js (mode solver), pg-active.js /
+                                      the dies off the main thread), pg-layout.js / pg-laytab.js / pg-layedit.js (netlist to
+                                      routed layout, DRC and LVS, their tab and its layout editor), pg-fde.js (mode solver), pg-active.js /
                                       pg-active-worker.js / pg-acttab.js (heat, carrier, Pockels and photodiode cross-sections and their
                                       tab), pg-headless.js, pg-sweep.js, pg-chart.js, pg-py.js and pg-py-worker.js
                                       (Pyodide + femwell; pg-labs.js lists the Hands-On Labs that run there), pg-gc.js (a grating coupler's

@@ -337,7 +337,7 @@
 > `results.json` (`figsrc/ch34_bench_collect.py`; `--from <fdtd-benchmark checkout>` copies the Tidy3D and playground
 > files in, without the cloud task ids), Figure 34.9 (`figsrc/ch34_bench_figs.py`), the playground harness
 > (`playground_harness.html/.js`: `?run=device:k,...`, POSTs to `/__save/`), the Tidy3D runner (`run_tidy3d.py`, run
-> inside their checkout). The playground's `build3D` takes `maxCells` (the tab keeps 9e6; the harness used 4e7). The
+> inside their checkout). The playground's `build3D` takes `maxCells` (the tab keeps 9e6; the harness used 4e7 for the first runs, 1.7e8 since 5 Dec). The
 > playground header has a Benchmarks link (`#pg-bench`, `a.pg-btn`) to `../part-8/ch34/#benchmarks`. Choosing a tool is
 > now 34.8 and its table 34.3; the ch34 quiz's first question is now about the benchmark. Findings: MMI and crossing
 > agree from 10–15 cells/λ; the coupler spreads ±0.02 even at 25; the mode converter is detuned as drawn (femwell:
@@ -360,6 +360,11 @@
 > `window.bench.speed(device, k, wg, n)`. The runs went through headless Edge (`msedge --headless=new
 > --enable-unsafe-webgpu --user-data-dir=<scratch profile>` on the harness page), one at a time: 0.4–0.5
 > Gcell-updates/s, about twice the browser pane, while two GPU jobs at once starve each other.
+> *Progress, 5 Dec 17:20:* 14 new points done (crossing at k = 3, 5, 7, 10, 12; splitter-rotator 3, 5, 7; coupler
+> and MMI 10, 12; ring 5; mode converter 7), the ring at k = 7 (38 M cells) running; still queued: mode converter 10,
+> ring 10 (queue `q1_log`), then `tmref` 3, 5, 7 (`q2_log`), expected done about Monday midday. Copies of the finished
+> files sit uncommitted in `figsrc/bench/playground/`; `results.json`, Figure 34.9 and the text of 34.7 (the table,
+> caption, costs and findings, and its "40 million") are redone once the queue ends.
 > **3D tab: runs headless (5 Dec).** The *Run it headless* section under the grid estimate folds like the side cards
 > (starts folded, remembers being opened in localStorage `oph-hl`) and holds a one-line terminal command (Windows Edge or
 > Chrome in PowerShell, macOS Chrome or Edge, Linux Chrome with `--enable-unsafe-webgpu --enable-features=Vulkan`):
@@ -377,6 +382,28 @@
 > it. Tested on Windows Edge: WebGPU works headless without the unsafe flag, the download lands in the Downloads
 > folder without any setting (a `download.default_directory` seeded into a new profile was overwritten), the bend at
 > 55 nm round trip gave 97.7 % out, 96.1 % in the mode. The macOS and Linux commands are untested.
+> **Layout tab: a layout editor (5 Dec).** Tools above the drawing (`#pg-ly-tools`): select (V), box (B), polygon (P),
+> path (W; width, and Euler bends of a given footprint at 90° corners via `eulerLine` = `fillet` in `pg-layout.js`, the
+> segments then kept Manhattan), label (T) and ruler (K); a layer list, a grid (1 nm to 1 µm), snapping to corners and
+> pins (Alt stops it), undo and redo. Select: click (Shift adds), Shift+drag a box, drag to move (the pressed shape's
+> nearest corner snaps), corner handles of a single shape (Alt+click removes one, double-click an edge adds one), arrows
+> nudge by a grid step (Shift 1 µm), R / Shift+R turn, M / Shift+M mirror, Ctrl+C / X / V / D / A, Delete; the panel
+> under the drawing has the layer, place, box size, path width and bends, label text, and an array (rows and columns at
+> a pitch). Middle button or Space+drag pans in any tool. `pg-layedit.js` holds the geometry, no DOM: a shape is
+> `{ id, kind: box|poly|path|text, layer, pts, w, bend, text }`, replaced on every edit, never changed in place (outlines
+> and bounding boxes are cached per object in a WeakMap); a layer is a `LAYERS` name or `"l/d"` for any other GDS layer.
+> On the circuit's layout the shapes live in the netlist as `net.shapes` (`setLayoutShapes` in `pg-circtab.js`; in the
+> undo snapshots, `loadNet`, the netlist file and the link; read back through `sanitize`), go to `buildLayout` as
+> `opt.extra` records (outline, narrowest width if silicon), so `finish` puts them on the chip and `drc` checks them
+> (SI.W.1, SI.S.1 with the rest; a shape inside another is not a gap; SI.S.1 markers now sit at the middle of the gap,
+> `gapAt`), plus `pathMarkers` for paths with bends (WG.R.1). Layout undo is the netlist's history (`layoutUndo`).
+> *Edit every polygon* turns the layout into a drawing (`DOC`, its own undo stack of whole arrays) of plain polygons
+> (rings split as for GDS, pins as labels on 10/0); *Open GDS* now opens a file as such a drawing, every layer shown
+> (others in a palette colour) and edited, labels read (`pg-gds.js` reads TEXT/STRING and `writeGds` writes `texts`),
+> and *GDS* writes it back flat (`<name>-edited.gds`). Leaving an edited, unsaved drawing takes a second press. Its
+> silicon is checked with `checkGds` (now taking `{ pts, owner }`), a moment after an edit once a check takes over
+> 250 ms (11 400 shapes: a move 80 ms, the check 1.8 s). Tested in the tab: drawing, moving, corners, undo, labels,
+> a path snapped to a pin, an opened file with layer 7/3 and a label, the GDS round trip.
 > **Circuits: lasers and links rebuilt from the new parts (3 Dec).** A part `rsoa` (reflective SOA: L, drive, R of
 > the HR rear facet; one port, `out`; c.data a gain medium). `expandNet(net)` (pg-circuit.js, run first by `solve`,
 > `simulate` and `laserAnalysis`) turns each into a `gain` part of the same id (so the eye still drives its current)

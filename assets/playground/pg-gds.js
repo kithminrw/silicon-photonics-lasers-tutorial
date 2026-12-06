@@ -4,7 +4,7 @@
 
 const REC = { HEADER: 0x00, BGNLIB: 0x01, UNITS: 0x03, ENDLIB: 0x04, BGNSTR: 0x05, STRNAME: 0x06, ENDSTR: 0x07, BOUNDARY: 0x08, PATH: 0x09,
   SREF: 0x0a, AREF: 0x0b, TEXT: 0x0c, LAYER: 0x0d, DATATYPE: 0x0e, WIDTH: 0x0f, XY: 0x10, ENDEL: 0x11, SNAME: 0x12, COLROW: 0x13,
-  STRANS: 0x1a, MAG: 0x1b, ANGLE: 0x1c, PATHTYPE: 0x21, BOX: 0x2d };
+  STRANS: 0x1a, MAG: 0x1b, ANGLE: 0x1c, PATHTYPE: 0x21, BOX: 0x2d, TEXTTYPE: 0x16, STRING: 0x19 };
 
 function real8(dv, o) {   // GDSII excess-64 base-16 real
   const b0 = dv.getUint8(o), sign = b0 & 0x80 ? -1 : 1, exp = (b0 & 0x7f) - 64;
@@ -22,14 +22,16 @@ export function parseGds(buf) {
     const str = () => { let s = ''; for (let k = 0; k < n; k++) { const c = dv.getUint8(body + k); if (c) s += String.fromCharCode(c); } return s; };
     switch (type) {
       case REC.UNITS: units = { user: real8(dv, body), meters: real8(dv, body + 8) }; break;
-      case REC.BGNSTR: cell = { name: '', polys: [], paths: [], refs: [] }; break;
+      case REC.BGNSTR: cell = { name: '', polys: [], paths: [], refs: [], texts: [] }; break;
       case REC.STRNAME: cell.name = str(); cells.set(cell.name, cell); break;
       case REC.ENDSTR: cell = null; break;
       case REC.BOUNDARY: case REC.BOX: el = { kind: 'poly', layer: 0, dt: 0 }; break;
       case REC.PATH: el = { kind: 'path', layer: 0, dt: 0, width: 0, ptype: 0 }; break;
       case REC.SREF: el = { kind: 'sref', name: '', refl: false, mag: 1, angle: 0 }; break;
       case REC.AREF: el = { kind: 'aref', name: '', refl: false, mag: 1, angle: 0, cols: 1, rows: 1 }; break;
-      case REC.TEXT: el = { kind: 'text' }; break;
+      case REC.TEXT: el = { kind: 'text', layer: 0, dt: 0, text: '' }; break;
+      case REC.TEXTTYPE: if (el) el.dt = dv.getInt16(body); break;
+      case REC.STRING: if (el) el.text = str(); break;
       case REC.LAYER: if (el) el.layer = dv.getInt16(body); break;
       case REC.DATATYPE: if (el) el.dt = dv.getInt16(body); break;
       case 0x2e: if (el) el.dt = dv.getInt16(body); break;   // BOXTYPE
@@ -46,6 +48,7 @@ export function parseGds(buf) {
           if (el.kind === 'poly' && el.xy) { const p = el.xy.slice(); if (p.length > 1 && p[0][0] === p[p.length - 1][0] && p[0][1] === p[p.length - 1][1]) p.pop(); cell.polys.push({ layer: el.layer, dt: el.dt, pts: p }); }
           else if (el.kind === 'path' && el.xy) cell.paths.push(el);
           else if ((el.kind === 'sref' || el.kind === 'aref') && el.xy) cell.refs.push(el);
+          else if (el.kind === 'text' && el.xy) cell.texts.push({ layer: el.layer, dt: el.dt, xy: el.xy[0], text: el.text });
         }
         el = null; break;
       case REC.ENDLIB: o = dv.byteLength; continue;
@@ -60,15 +63,16 @@ export function parseGds(buf) {
   return { cells, um, tops: tops.length ? tops : [...cells.keys()] };
 }
 
-// every polygon (um) of a cell, its hierarchy flattened, by "layer/datatype"
+// every polygon (um) of a cell, its hierarchy flattened, by "layer/datatype"; and its labels (at most 5000)
 export function flatten(lib, top, maxPolys) {
-  const out = new Map(), limit = maxPolys || 60000;
+  const out = new Map(), texts = [], limit = maxPolys || 60000;
   let count = 0;
   const add = (key, pts) => { if (count >= limit) return; if (!out.has(key)) out.set(key, []); out.get(key).push(pts); count++; };
   const walk = (name, T, depth) => {
     const c = lib.cells.get(name); if (!c || depth > 40) return;
     const tp = p => T(p[0] * lib.um, p[1] * lib.um);
     c.polys.forEach(p => add(p.layer + '/' + p.dt, p.pts.map(tp)));
+    (c.texts || []).forEach(t => { if (texts.length < 5000) texts.push({ key: t.layer + '/' + t.dt, at: tp(t.xy), text: t.text }); });
     c.paths.forEach(p => { const poly = pathPolygon(p.xy.map(q => [q[0] * lib.um, q[1] * lib.um]), p.width * lib.um, p.ptype); poly.forEach(q => add(p.layer + '/' + p.dt, q.map(v => T(v[0], v[1])))); });
     c.refs.forEach(r => {
       const a = r.angle * Math.PI / 180, ca = Math.cos(a), sa = Math.sin(a), m = r.mag;
@@ -82,7 +86,7 @@ export function flatten(lib, top, maxPolys) {
     });
   };
   walk(top, (x, y) => [x, y], 0);
-  return { layers: out, truncated: count >= limit };
+  return { layers: out, texts, truncated: count >= limit };
 }
 
 // a path as polygons: one quadrilateral per segment (ends extended by w/2 for path type 2), plus a joint square
@@ -206,6 +210,11 @@ export function writeGds(polys, opts) {
     if (pts.length < 3) return;
     const xy = []; pts.concat([pts[0]]).forEach(q => { xy.push(Math.round(q[0] * 1000), Math.round(q[1] * 1000)); });
     rec(0x08, 0x00); rec(0x0d, 0x02, i2([p.layer | 0])); rec(0x0e, 0x02, i2([p.datatype | 0])); rec(0x10, 0x03, i4(xy)); rec(0x11, 0x00);
+  });
+  // labels (TEXT): ASCII, at most 512 characters
+  (o.texts || []).forEach(t => {
+    const s = String(t.text || '').replace(/[^ -~]/g, '?').slice(0, 512) || ' ';
+    rec(0x0c, 0x00); rec(0x0d, 0x02, i2([t.layer | 0])); rec(0x16, 0x02, i2([t.datatype | 0])); rec(0x10, 0x03, i4([Math.round(t.x * 1000), Math.round(t.y * 1000)])); rec(0x19, 0x06, str(s)); rec(0x11, 0x00);
   });
   rec(0x07, 0x00); rec(0x04, 0x00);
   const n = parts.reduce((s, b) => s + b.length, 0), out = new Uint8Array(n); let k = 0; parts.forEach(b => { out.set(b, k); k += b.length; });

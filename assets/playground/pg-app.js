@@ -967,6 +967,16 @@ async function init() {
       try { localStorage.setItem('oph-folds', JSON.stringify(folds)); } catch (e) { /* private mode */ }
     });
   });
+  // the tool tabs' long introductions show their first sentence or two, and the rest behind Read more
+  document.querySelectorAll('.pg-more-btn').forEach(b => {
+    const parts = b.getAttribute('aria-controls').split(' ').map($), home = b.parentNode, last = parts[parts.length - 1];
+    b.addEventListener('click', () => {
+      const open = b.getAttribute('aria-expanded') !== 'true';
+      parts.forEach(el => { el.hidden = !open; });
+      b.setAttribute('aria-expanded', String(open)); b.textContent = open ? 'Read less' : 'Read more';
+      if (last.tagName === 'P') { (open ? last : home).appendChild(b); b.focus(); }
+    });
+  });
   wireZoom();
   $('pg-reset').addEventListener('click', () => { clearTimeout(pending); rebuild(false); });
   $('pg-share').addEventListener('click', copyLink);
