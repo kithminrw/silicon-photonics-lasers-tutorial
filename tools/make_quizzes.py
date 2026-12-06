@@ -625,6 +625,20 @@ Q = {
    ("The ring is over-coupled", F, "Coupling sets the width and depth of the dip, but not a dependence on sweep direction."),
    ("Backscattering splits the resonance", F, "Splitting gives a symmetric doublet that does not depend on sweep direction.")]),
 ],
+45: [
+ ("A grating coupler has S11 = −15 dB. What is its return loss?", [
+   ("15 dB", T, "Return loss is −20 log₁₀|S11|, the same number with the sign turned: 15 dB, so 3.2 % of the power comes back."),
+   ("30 dB", F, "That squares the reflection twice; S11 in dB is already 20 log₁₀|S11|."),
+   ("It transmits −15 dB", F, "S11 is the reflection at port 1; the transmission is S21.")]),
+ ("What does losslessness, with reciprocity, imply for a Y-branch used backwards as a combiner?", [
+   ("Light entering one arm alone loses half its power to radiation", T, "A matched, reciprocal, lossless three-port cannot exist, so the Y-branch is really lossy: one arm's light reaches the stem at most half the time; a 2 × 2 coupler keeps it in its second output instead."),
+   ("Nothing: it is lossless in both directions", F, "Unitarity forbids a matched, reciprocal, lossless three-port."),
+   ("It reflects half the light back into the arm", F, "A well-made Y-branch is matched; the lost half radiates into the cladding.")]),
+ ("Two −15 dB reflections face each other across a 2 m patch cord with 2 dB of round-trip loss. What do they do to the transmission?", [
+   ("Ripple it by about 0.44 dB peak to trough, every 0.41 pm", T, "ρ = 10^((−15 − 15 − 2)/20) = 0.025 and the ripple is about 17.4ρ dB, with a period λ²/(2n_gL) for n_g = 1.468."),
+   ("Ripple it by about 4.4 dB", F, "Ten times too big: 17.4ρ with ρ = 0.025 is 0.44 dB."),
+   ("Nothing: the decibels just add", F, "They add only while reflections are negligible; here they leave a small but measurable ripple.")]),
+],
 }
 
 out = {}

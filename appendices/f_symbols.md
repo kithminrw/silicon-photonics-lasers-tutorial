@@ -26,12 +26,12 @@ The symbols of the tutorial and what each means where it is used. Photonics borr
 | $$A$$ | single-pass power transmission of a cavity | 13 |
 | $$A_{21}$$, $$B_{12}$$, $$B_{21}$$ | Einstein coefficients of spontaneous and stimulated transitions | 22 |
 | $$A_\mathrm{eff}$$ | effective mode area (nonlinearity) | 7, 43 |
-| $$a$$ | mode amplitude (coupled-mode theory); incident wave at a port (S-parameters) | 9, 11 |
+| $$a$$ | mode amplitude (coupled-mode theory); incident wave at a port (S-parameters) | 9, 45 |
 | $$a$$ | field transmission of one arm (MZI); of one round trip (ring) | 11, 12 |
 | $$a$$ | core radius of a fibre | 3 |
 | $$a$$ | differential gain $$\partial g/\partial N$$ | 25, 28 |
 | $$B$$ | bit rate; chirp bandwidth of an FMCW laser | 41, 42 |
-| $$b$$ | normalised propagation constant ($$b$$–$$V$$ diagram); outgoing wave at a port | 3, 5, 11 |
+| $$b$$ | normalised propagation constant ($$b$$–$$V$$ diagram); outgoing wave at a port | 3, 5, 45 |
 | $$c_m$$, $$\eta_m$$ | amplitude and power share of mode $$m$$ when light is launched into a guide | 5 |
 | CAR | coincidence-to-accidental ratio of a photon-pair source | 44 |
 | $$C$$, $$C'$$ | capacitance; heat capacity per unit length | 19–21, 18 |
@@ -79,12 +79,12 @@ The symbols of the tutorial and what each means where it is used. Photonics borr
 | $$\mathcal{R}$$ | responsivity, A/W | 21, 41 |
 | $$r$$, $$t$$ | field reflection and transmission at an interface | 2 |
 | $$S$$ | photon density | 24, 25 |
-| $$S$$, $$S_{ij}$$ | scattering matrix and its elements | 11 |
+| $$S$$, $$S_{ij}$$ | scattering matrix and its elements | 45 |
 | $$S$$, $$s$$ | Courant number; FDTD stability value | 33 |
 | $$S$$ | sensitivity of a sensor, nm/RIU | 42 |
 | $$T$$ | temperature; $$T_0$$ characteristic temperature of a laser | all; 24, 29 |
 | $$T$$ | power transmission; device-hours of a life test | 20, 34; 30 |
-| $$T$$ | wave-cascading (transfer) matrix of a two-port | 11 |
+| $$T$$ | wave-cascading (transfer) matrix of a two-port | 45 |
 | $$t$$ | field through-coefficient of a coupler | 9, 11, 12 |
 | $$t$$ | thickness: silicon film, buried oxide | 31, 34, 38; 15 |
 | $$V$$ | voltage; $$V_\pi$$ half-wave voltage, $$V_\pi L$$ its product with length | 19–21 |
@@ -108,7 +108,7 @@ The symbols of the tutorial and what each means where it is used. Photonics borr
 | $$\Gamma$$ | confinement factor of a mode in a region | 5, 23–28 |
 | $$\Gamma$$ | overlap of the optical mode with an applied field (electro-optic) | 19, 20 |
 | $$\Gamma$$ | channel-noise factor of a transistor | 21 |
-| $$\Gamma$$ | reflection coefficient of an RF line or load | 11 |
+| $$\Gamma$$ | reflection coefficient of an RF line or load | 45 |
 | $$\gamma$$ | transverse decay constant of the evanescent field | 5 |
 | $$\gamma$$ | gain coefficient of a transition | 22 |
 | $$\gamma$$ | damping rate; nonlinear parameter $$2\pi n_2/(\lambda A_\mathrm{eff})$$ | 25, 33; 43 |
@@ -140,7 +140,7 @@ The symbols of the tutorial and what each means where it is used. Photonics borr
 | $$\tau$$ | carrier lifetime; photon lifetime; energy decay time $$Q/\omega$$ | 20, 25; 20, 25; 33 |
 | $$\chi^{(2)}$$, $$\chi^{(3)}$$ | second- and third-order susceptibilities | 43 |
 | $$\phi$$, $$\Phi$$ | phase; total phase of a filter stage | all; 11 |
-| $$\rho$$ | product of two reflections and the transmission between them (ripple) | 11, 13 |
+| $$\rho$$ | product of two reflections and the transmission between them (ripple) | 13, 45 |
 | $$\psi$$ | orientation of a polarisation ellipse; electrostatic potential | 2; 19 |
 | $$\zeta$$ | exponent of the recombination rate, $$R \propto N^\zeta$$ | 24 |
 | $$\omega$$ | angular frequency; $$\tilde\omega$$ the FDTD grid's effective frequency | all; 33 |

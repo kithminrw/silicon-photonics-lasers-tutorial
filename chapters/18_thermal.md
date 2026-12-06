@@ -31,9 +31,15 @@ How many milliwatts for a π shift, and how fast?
 
 ## <span class="secnum">18.1</span>The thermo-optic effect
 
-The refractive index of every material changes with temperature. Silicon's changes by about $$1.8 \times 10^{-4}$$ per kelvin at 1550 nm, among the largest of any transparent material. Silicon nitride and silicon dioxide change by roughly ten times less (about $$2.5 \times 10^{-5}$$ and $$1 \times 10^{-5}$$ /K); lithium niobate's coefficients are a few times $$10^{-5}$$ /K and depend on the crystal axis; InP's is close to silicon's. A large coefficient is good for tuning and bad for stability.
+The refractive index of every material changes with temperature, by an amount called its **thermo-optic coefficient**, $$\mathrm{d}n/\mathrm{d}T$$. Silicon's is about $$1.8 \times 10^{-4}$$ per kelvin at 1550 nm, among the largest of any transparent material {% include cite.html keys="komma2012" %}. Silicon nitride and silicon dioxide change by roughly ten times less (about $$2.5 \times 10^{-5}$$ and $$1 \times 10^{-5}$$ /K {% include cite.html keys="arbabi2013" %}); lithium niobate's coefficients are a few times $$10^{-5}$$ /K and depend on the crystal axis; InP's is close to silicon's. A large coefficient is good for tuning and bad for stability. [Table B.3]({% link appendices/b_materials.md %}#tab-b-3) collects the values used in this tutorial.
 
-A waveguide's effective index follows the materials it samples. femwell gives $$\mathrm{d}n_\mathrm{eff}/\mathrm{d}T = 2.0 \times 10^{-4}$$ /K for a 500 × 220 nm silicon strip and $$1.9 \times 10^{-4}$$ /K for the rib used below (with the oxide's own coefficient included). It is slightly larger than the bulk value for the strip because $$n_\mathrm{eff}$$ responds to a change of core index more than one for one in a high-contrast guide. A resonance moves by
+**Where it comes from.** Two effects compete. Heating expands a material, so a given volume holds fewer polarisable atoms and the index falls. Heating also shrinks a semiconductor's band gap, which brings its absorption edge closer to the light's photon energy and raises the polarisability, so the index rises. In silicon, InP and the other semiconductors used below their band gap the second effect wins by far, and $$\mathrm{d}n/\mathrm{d}T$$ is large and positive. In silica both effects are small. In polymers the expansion, ten or more times larger than a glass's, wins, and $$\mathrm{d}n/\mathrm{d}T$$ is negative, of order $$-10^{-4}$$ /K; titanium dioxide films are negative too. The coefficient itself depends on temperature: silicon's falls by more than a hundredfold on cooling to cryogenic temperatures {% include cite.html keys="komma2012" %}, one reason cryogenic photonic circuits are so stable, and keeps rising slowly as it warms above room temperature.
+
+A waveguide's effective index follows the materials it samples. femwell gives $$\mathrm{d}n_\mathrm{eff}/\mathrm{d}T = 2.0 \times 10^{-4}$$ /K for a 500 × 220 nm silicon strip and $$1.9 \times 10^{-4}$$ /K for the rib used below (with the oxide's own coefficient included). It is slightly larger than the bulk value for the strip because $$n_\mathrm{eff}$$ responds to a change of core index more than one for one in a high-contrast guide. In general each material $$i$$ contributes through the mode's sensitivity to its index, the same perturbation weights that [Chapter 19]({% link chapters/19_eo.md %}) applies to free carriers:
+
+$$\frac{\mathrm{d}n_\mathrm{eff}}{\mathrm{d}T} = \sum_i \frac{\partial n_\mathrm{eff}}{\partial n_i}\,\frac{\mathrm{d}n_i}{\mathrm{d}T}.$$
+
+The weights $$\partial n_\mathrm{eff}/\partial n_i$$ are close to the confinement factors of [Chapter 5]({% link chapters/05_slab.md %}) but not equal to them: they include the field's vector character, and in a high-contrast guide the core's weight exceeds one. A resonance moves by
 
 <div class="tbox tbox-keyeq" markdown="1">
 <div class="tbox-title">Thermal drift of a resonance</div>
@@ -43,6 +49,19 @@ $$\frac{\mathrm{d}\lambda}{\mathrm{d}T} = \frac{\lambda}{n_g}\,\frac{\mathrm{d}n
 </div>
 
 which is 74 pm/K for the strip ($$n_g = 4.18$$) and 75 pm/K for the rib ($$n_g = 3.89$$): the "about 75 pm/K" quoted for silicon rings since [Chapter 1]({% link chapters/01_why.md %}). The same drift that forces every silicon ring to be controlled makes heating the cheapest way to tune.
+
+**Other platforms.** A silicon nitride ring samples a material with a coefficient seven times smaller and has a group index near 2.1, so it drifts by about 15–18 pm/K, depending on how much of its mode lies in the oxide: a quarter of a silicon ring's drift, enough to need control in a dense WDM filter but not on every ring. Lithium niobate's ordinary and extraordinary indices have different coefficients, so a thin-film lithium niobate device drifts differently for TE and TM light.
+
+**Athermal design.** A material with a negative coefficient beside the core can cancel the drift: the sum above vanishes when the negative term balances the positive ones. For a nitride guide whose core weight is 0.8, a polymer cladding at $$-1 \times 10^{-4}$$ /K needs a weight of about 0.2, which a thin or narrow core reaches. A silicon strip with a core weight of 1.0 would need a cladding weight of about 1.8 at $$-10^{-4}$$ /K, or 0.6 at $$-3 \times 10^{-4}$$ /K: most of the mode must be pushed out of the silicon, which a thin, narrow core under a titanium-dioxide or polymer overlay can do, at the price of larger bends {% include cite.html keys="djordjevic2013" %}. An unbalanced MZI can also be made athermal by giving its two arms different widths, so that their phase changes with temperature cancel while their group delays still differ. Most silicon circuits do neither, and lock each ring with its heater instead (Section 18.5).
+
+**Lasers.** A semiconductor laser's wavelength moves with temperature too. A DFB laser follows its grating's effective index, about 0.10 nm/K ([Chapter 29]({% link chapters/29_thermal.md %})), 7 nm across 0–70 °C, while its gain peak moves several times faster; a Fabry–Pérot laser, which follows the gain peak, therefore hops from mode to mode as it warms ([Chapter 24]({% link chapters/24_fp.md %})).
+
+<div class="tbox tbox-pitfall" markdown="1">
+<div class="tbox-title">The effective index in the drift formula</div>
+
+Writing $$\mathrm{d}\lambda/\mathrm{d}T = (\lambda/n_\mathrm{eff})\,\mathrm{d}n_\mathrm{eff}/\mathrm{d}T$$, by analogy with a material, gives 127 pm/K for the 500 × 220 nm strip instead of 74 pm/K, 71 % too high. A resonance satisfies $$m\lambda = n_\mathrm{eff}L$$, and as it moves, $$n_\mathrm{eff}$$ changes with the wavelength as well as with the temperature; that dispersion turns $$n_\mathrm{eff}$$ into $$n_g$$ in the denominator. Using silicon's bulk $$1.8 \times 10^{-4}$$ /K in place of the modal $$2.0 \times 10^{-4}$$ /K costs another 10 %, in the other direction.
+
+</div>
 
 ## <span class="secnum">18.2</span>Heater types
 

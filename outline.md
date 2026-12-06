@@ -106,7 +106,7 @@ Demos: MMI self-imaging
 
 *How does the arm-length difference set the spectrum?*
 
-11.1 Interference and optical phase · 11.2 The MZI transfer function · 11.3 Unbalanced MZIs · 11.4 Tuning and switching · 11.5 Cascaded and lattice filters · 11.6 MZIs as test structures · 11.7 Scattering parameters · 11.8 Reciprocity and losslessness · 11.9 Cascading two-ports · 11.10 A transmitter-to-receiver chain · 11.11 S-parameters on the RF side
+11.1 Interference and optical phase · 11.2 The MZI transfer function · 11.3 Unbalanced MZIs · 11.4 Tuning and switching · 11.5 Cascaded and lattice filters · 11.6 MZIs as test structures
 
 Demos: Mach–Zehnder interferometer
 
@@ -387,6 +387,12 @@ Demos: Ring biosensor · Optical phased array · Programmable MZI mesh
 *A six-photon experiment sends one photon from each of six silicon ring sources through 30 components to six detectors. What do the sources, the components and the detectors each have to achieve for it to record events at a usable rate?*
 
 44.1 What changes when light is quantum · 44.2 Photon pairs from a silicon ring · 44.3 Two photons on a beam splitter · 44.4 Linear-optical circuits for qubits · 44.5 Single-photon detectors · 44.6 Loss budgets for quantum circuits · 44.7 Quantum key distribution and quantum computers
+
+### [45. S-Parameters and Network Analysis]({% link chapters/45_sparams.md %})
+
+*The reference link's power budget closes, but how much of the laser's light comes back to it, what do the chain's reflections do to the transmission, and does the link need an isolator?*
+
+45.1 Scattering parameters · 45.2 Reciprocity and losslessness · 45.3 Cascading two-ports · 45.4 A transmitter-to-receiver chain · 45.5 S-parameters on the RF side
 
 ## Hands-On Labs
 

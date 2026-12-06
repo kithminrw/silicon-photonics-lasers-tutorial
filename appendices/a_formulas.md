@@ -122,6 +122,7 @@ The key equations of the tutorial on one page, in the notation used throughout, 
 
 | Quantity | Formula | Chapter |
 |---|---|---|
+| Modal thermo-optic coefficient; thermal drift of a resonance | $$\mathrm{d}n_\mathrm{eff}/\mathrm{d}T = \sum_i (\partial n_\mathrm{eff}/\partial n_i)\,\mathrm{d}n_i/\mathrm{d}T, \quad \mathrm{d}\lambda/\mathrm{d}T = (\lambda/n_g)\,\mathrm{d}n_\mathrm{eff}/\mathrm{d}T$$ | [18]({% link chapters/18_thermal.md %}) |
 | Dissipated power | $$P_\mathrm{diss} = IV - P_\mathrm{out} = I^2R_s + IV_j - P_\mathrm{out}$$ | [29]({% link chapters/29_thermal.md %}) |
 | Spreading length (layer $$s$$ over an insulating layer $$b$$) | $$L_s = \sqrt{k_s t_s t_b/k_b}$$ | [29]({% link chapters/29_thermal.md %}) |
 | Thermal impedance from the lasing wavelength | $$Z_\mathrm{th} = (\mathrm{d}\lambda/\mathrm{d}P_\mathrm{diss})/(\mathrm{d}\lambda/\mathrm{d}T)$$ | [29]({% link chapters/29_thermal.md %}) |

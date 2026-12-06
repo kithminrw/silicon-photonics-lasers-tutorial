@@ -115,7 +115,7 @@ A linear optical element with two ports on each side is a 2 × 2 matrix acting o
 
 $$\mathbf{C} = \begin{pmatrix} t & -j\kappa \\ -j\kappa & t \end{pmatrix}, \qquad t^2 + \kappa^2 = 1 .$$
 
-A **transfer matrix** relates the amplitudes on one side to those on the other (forward and backward waves in a grating, or ray height and angle in the ABCD matrices of [Chapter 3]({% link chapters/03_gaussian.md %})). Elements in series multiply, the last element on the left: an interferometer is $$\mathbf{C}_2\mathbf{P}\mathbf{C}_1$$, with $$\mathbf{P}$$ the diagonal matrix of the arms' phases. Order matters, since matrices do not commute. [Chapter 11]({% link chapters/11_mzi.md %}) builds the Mach–Zehnder this way and introduces the S-parameters used by circuit simulators.
+A **transfer matrix** relates the amplitudes on one side to those on the other (forward and backward waves in a grating, or ray height and angle in the ABCD matrices of [Chapter 3]({% link chapters/03_gaussian.md %})). Elements in series multiply, the last element on the left: an interferometer is $$\mathbf{C}_2\mathbf{P}\mathbf{C}_1$$, with $$\mathbf{P}$$ the diagonal matrix of the arms' phases. Order matters, since matrices do not commute. [Chapter 11]({% link chapters/11_mzi.md %}) builds the Mach–Zehnder this way, and [Chapter 45]({% link chapters/45_sparams.md %}) introduces the S-parameters used by circuit simulators.
 
 **Eigenvalues as modes.** An eigenvector of a matrix is an input that comes out as itself times a number, its eigenvalue: $$\mathbf{M}\mathbf{v} = \lambda\mathbf{v}$$. In optics the eigenvectors are the **modes**: the field patterns that keep their shape. A waveguide's modes are the eigenvectors of its discretised cross-section ([Chapter 33]({% link chapters/33_simulators.md %})), two coupled guides have two supermodes, and a periodic structure has Bloch modes, the eigenvectors of one period's transfer matrix.
 
@@ -126,7 +126,7 @@ For a 50/50 coupler $$t = \kappa = 1/\sqrt{2}$$, and two in a row (a Mach–Zehn
 
 </div>
 
-Used in: [Chapter 3]({% link chapters/03_gaussian.md %}) (ABCD matrices), [Chapter 9]({% link chapters/09_couplers.md %}) (coupler matrix, supermodes), [Chapter 11]({% link chapters/11_mzi.md %}) (interferometers and S-parameters), [Chapter 13]({% link chapters/13_bragg.md %}) (transfer matrices), [Chapter 33]({% link chapters/33_simulators.md %}) (mode solvers, EME), [Chapter 42]({% link chapters/42_apps.md %}) (MZI meshes).
+Used in: [Chapter 3]({% link chapters/03_gaussian.md %}) (ABCD matrices), [Chapter 9]({% link chapters/09_couplers.md %}) (coupler matrix, supermodes), [Chapter 11]({% link chapters/11_mzi.md %}) (interferometers), [Chapter 13]({% link chapters/13_bragg.md %}) (transfer matrices), [Chapter 33]({% link chapters/33_simulators.md %}) (mode solvers, EME), [Chapter 42]({% link chapters/42_apps.md %}) (MZI meshes), [Chapter 45]({% link chapters/45_sparams.md %}) (S-parameters).
 
 ## G.7 Overlap integrals and orthogonality
 

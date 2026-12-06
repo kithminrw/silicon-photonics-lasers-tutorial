@@ -7,7 +7,7 @@ across the **Si, SiN, thin-film LiNbO₃ (TFLN), BaTiO₃ (BTO) and InP** platfo
 
 **Read it online:** <https://www.kithminrw.com/silicon-photonics-lasers-tutorial/>
 
-> **Status: version 1.0 (November 2026), complete.** 44 chapters in ten parts, 59 interactive demos, 19 labs, a quiz at
+> **Status: version 1.0 (November 2026), complete.** 45 chapters in ten parts, 59 interactive demos, 19 labs, a quiz at
 > the end of every chapter, seven appendices and 44 explorable 3D models. Corrections are very welcome (see [Contributing](#contributing)).
 
 ## What makes it different

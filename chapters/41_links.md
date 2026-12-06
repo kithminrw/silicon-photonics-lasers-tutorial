@@ -53,7 +53,7 @@ At the far end, a photodiode feeds a transimpedance amplifier (TIA), usually fol
 
 ## <span class="secnum">41.2</span>Power budget and penalties
 
-The budget of [Chapter 1]({% link chapters/01_why.md %}) subtracts each block's loss from the launched power and compares the received power with the receiver's sensitivity. A real budget also subtracts **penalties**: the extra power needed because the signal is not ideal.
+The budget of [Chapter 1]({% link chapters/01_why.md %}) subtracts each block's loss from the launched power and compares the received power with the receiver's sensitivity. A real budget also subtracts **penalties**: the extra power needed because the signal is not ideal. Adding the losses in decibels assumes the blocks reflect little; [Chapter 45]({% link chapters/45_sparams.md %}) checks that assumption with S-parameters, and finds that this link’s grating couplers return enough light to the laser to need an isolator.
 
 - **Extinction ratio**: a finite ER wastes average power on the "0" level ([Chapter 21]({% link chapters/21_pd.md %}) already includes the 4 dB ER in its −11.6 dBm sensitivity).
 - **Crosstalk**: light from neighbouring channels leaking through the demultiplexer adds noise and a power penalty. With −20 dB of adjacent-channel rejection ([Chapter 14]({% link chapters/14_wdm.md %})) the two neighbours leak about 2 % of the power, a penalty of roughly 0.1 dB; the budget allows a generous 0.5 dB.

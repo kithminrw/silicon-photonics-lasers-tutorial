@@ -130,6 +130,7 @@ Acronyms and terms used in the tutorial, with the chapter where each is introduc
 | TE, TM | Transverse-electric and transverse-magnetic modes | [5]({% link chapters/05_slab.md %}) |
 | TFLN | Thin-film lithium niobate | [4]({% link chapters/04_platforms.md %}) |
 | Thermal shunt | A conductive path through the BOX, such as a copper plug, that carries a laser's heat to the substrate | [29]({% link chapters/29_thermal.md %}) |
+| Thermo-optic coefficient | The change of a material's refractive index with temperature, $$\mathrm{d}n/\mathrm{d}T$$: $$1.8 \times 10^{-4}$$ /K for silicon, ten times less for silica and silicon nitride, negative for polymers | [18]({% link chapters/18_thermal.md %}) |
 | TIA | Transimpedance amplifier | [21]({% link chapters/21_pd.md %}) |
 | Time–bandwidth product | Pulse width times spectral width; 0.44 for a Gaussian pulse without chirp | [26]({% link chapters/26_tunable.md %}) |
 | Timoshenko bow | The curvature of two bonded layers that expand differently | [29]({% link chapters/29_thermal.md %}) |

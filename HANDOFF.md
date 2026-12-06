@@ -8,8 +8,8 @@
 > passes the link check (anchors included) and `tools/a11y_audit.py`. The notes below record how it was built; their
 > chapter numbers are those of the day each note was written. Further work, if any, is corrections.
 
-> **Revision of 6 Dec 2026 (version 1.1).** 44 chapters (new: 43 Nonlinear Integrated Photonics, 44 Quantum Photonics on
-> a Chip, both in Part X), 59 demos (new: `lpmodes` Ch 3, `sparams` Ch 11; `phasor` in Appendix G), 132 quiz questions,
+> **Revision of 6 Dec 2026 (version 1.1).** 45 chapters (new: 43 Nonlinear Integrated Photonics, 44 Quantum Photonics on
+> a Chip, 45 S-Parameters and Network Analysis, all in Part X), 59 demos (new: `lpmodes` Ch 3, `sparams` Ch 45; `phasor` in Appendix G), 132 quiz questions,
 > seven appendices (new: F Symbols, G Maths Primer). Every chapter now answers its opening design question in an
 > "Answer to the design question" box, and every chapter has a pitfall box; derivations promised by "derive" objectives
 > were filled in (Ch 2, 3, 5, 9–12, 13, 17, 18, 22, 24, 25, 28, 33). Part IX was rebuilt to practitioner depth (Ch 37
@@ -17,7 +17,10 @@
 > calibration, uncertainty budgets, the ring-fit procedure, geometry from n_eff and n_g, active-device analysis). Ch 24
 > was trimmed (III–V/Si cross-section → Fig 27.2, two SOAs → Fig 28.3) and gained cavity-length analysis (Fig 24.4,
 > WE 24.2). New sections: 2.6 Brewster and critical angles (Fig 2.5), 3.7 step-index fibre modes (Figs 3.6–3.7),
-> 5.7 what a mode is, 11.7–11.11 S-parameters and network analysis (Figs 11.6–11.8, WE 11.3), 13.7 periodic-waveguide
+> 5.7 what a mode is, Chapter 45 S-parameters and network analysis (first written as Ch 11 §11.7–11.11 and moved to
+> its own chapter at the user's request; Figs 45.1–45.3, WE 45.1; numbered 45 so that Chapters 12–44 kept their numbers),
+> 18.1 the thermo-optic coefficient expanded (origin, negative-coefficient materials, modal weights, athermal design,
+> lasers, a pitfall box; glossary and formula-sheet entries), 13.7 periodic-waveguide
 > regimes and effective-medium theory (Figs 13.8–13.9), 15.8 polarisation diversity, 17.1 fibre-array detail (Fig 17.3),
 > 33.14 inverse design and the adjoint method. Stale chapter numbers left by the Ch 38 insertion were fixed (27 links in
 > Appendices A/C and elsewhere; Ch 36's "34.8" → 36.8). Link-preview images (`figsrc/social/card.html` →
@@ -33,7 +36,7 @@
 > §33.14; the `sparams` demo still draws a few labels on its hidden panel and one at a non-finite position at the 2 km spacing (invisible, but flagged by `tools/demo_audit.js`). Flagged but unchanged: Worked Example 29.3's worst case should be at −40 °C (1.28 µm, 3.2 dB); WE 29.2 uses the
 > 1550 nm drift for a 1310 nm ring (≈ 63 not 75 pm/K); Ch 16's reference-link edge couplers against Table 41.1's grating
 > couplers; WE 33.2 "formula" → "relation"; Ch 10's 6 µm guide has 20 guided modes, not 19 (the 20th at cut-off).
-> Cross-links still worth adding: Ch 20.2, 21, 25.5, 27.10, 39.6 and 41 (Table 41.1) to the S-parameter sections 11.10–11.11.
+> Cross-links still worth adding: Ch 20.2, 21, 25.5, 27.10 and 39.6 to Chapter 45 (Sections 45.4–45.5).
 
 > **Photonics Playground (2 Dec 2026, phase 1).** A new full-screen section at /playground/ (`playground/index.html`,
 > `layout: null`, its own CSS and the site's theme key `oph-theme`; sidebar entry from `nav_order: 2.6`). The user chose

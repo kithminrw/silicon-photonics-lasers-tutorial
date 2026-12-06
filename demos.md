@@ -67,7 +67,6 @@ To go beyond a demo, open the [Photonics Playground]({{ '/playground/' | relativ
 ### [11. Mach–Zehnder Interferometers]({{ '/part-3/ch11/' | relative_url }})
 
 - [Mach–Zehnder interferometer]({{ '/part-3/ch11/' | relative_url }}#bdMzi): Path difference, free spectral range and extinction of an unbalanced interferometer.
-- [S-parameters of a link]({{ '/part-3/ch11/' | relative_url }}#bdSpar): Cascade couplers, fibre and detector, or an RF chain, set each block’s S21 and S11, and see the total transmission, the ripple between reflections and the power sent back to the source; or force a lossless 2 × 2 into shape.
 
 ### [12. Ring Resonators]({{ '/part-3/ch12/' | relative_url }})
 
@@ -203,3 +202,7 @@ To go beyond a demo, open the [Photonics Playground]({{ '/playground/' | relativ
 - [Ring biosensor]({{ '/part-10/ch42/' | relative_url }}#bdBio): The shift of a ring resonance with the analyte's refractive index, and the limit of detection.
 - [Optical phased array]({{ '/part-10/ch42/' | relative_url }}#bdOpa): Steer a beam by setting the phases of an array of emitters.
 - [Programmable MZI mesh]({{ '/part-10/ch42/' | relative_url }}#bdMesh): Set a 4 × 4 to 8 × 8 mesh for a target matrix, add phase and splitter errors, and watch the fidelity fall.
+
+### [45. S-Parameters and Network Analysis]({{ '/part-10/ch45/' | relative_url }})
+
+- [S-parameters of a link]({{ '/part-10/ch45/' | relative_url }}#bdSpar): Cascade couplers, fibre and detector, or an RF chain, set each block’s S21 and S11, and see the total transmission, the ripple between reflections and the power sent back to the source; or force a lossless 2 × 2 into shape.

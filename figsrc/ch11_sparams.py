@@ -1,7 +1,7 @@
-"""Numbers and figures for Chapter 11's S-parameter sections (11.7-11.11). Pure NumPy/Matplotlib.
+"""Numbers and figures for Chapter 45's S-parameter sections (11.7-11.11). Pure NumPy/Matplotlib.
 Run from the worktree root: python -I -X utf8 figsrc/ch11_sparams.py   (set FIGPREVIEW=<folder> for PNG previews)
 
-Writes assets/figs/ch11_sdefs.svg (Figure 11.6), ch11_txrx.svg (Figure 11.7) and ch11_rf.svg (Figure 11.8), and prints
+Writes assets/figs/ch11_sdefs.svg (Figure 45.1), ch11_txrx.svg (Figure 45.2) and ch11_rf.svg (Figure 45.3), and prints
 every number the text quotes. Conventions: a guided wave goes as e^{-j beta z}; waves a (incident) and b (outgoing)
 are normalised so that |a|^2 and |b|^2 are powers; S is referred to stated reference planes.
 
@@ -227,7 +227,7 @@ def numbers():
     return out
 
 
-# ------------------------------------------------------------------------------------------------ Figure 11.6
+# ------------------------------------------------------------------------------------------------ Figure 45.1
 def fig_defs():
     fig = plt.figure(figsize=(6.3, 2.75))
     # (a) a two-port with waves and reference planes
@@ -279,7 +279,7 @@ def fig_defs():
     save(fig, "ch11_sdefs")
 
 
-# ------------------------------------------------------------------------------------------------ Figure 11.7
+# ------------------------------------------------------------------------------------------------ Figure 45.2
 def fig_txrx(nb):
     fig = plt.figure(figsize=(6.3, 4.5))
     # (a) block diagram
@@ -343,7 +343,7 @@ def fig_txrx(nb):
     save(fig, "ch11_txrx")
 
 
-# ------------------------------------------------------------------------------------------------ Figure 11.8
+# ------------------------------------------------------------------------------------------------ Figure 45.3
 def fig_rf(nb):
     a0, L, nrf = nb["a0"], nb["L"], nb["nrf"]
     fr = np.linspace(0.05e9, 67e9, 2000)
