@@ -334,3 +334,15 @@ ol.references li::before { color: $graphite; font-weight: 700; }
   model-viewer, .d3-view, .st-views, .d3-legend .d3-reset { display: none !important; }
   .main-content figure.d3-card { border: 1px solid #ccc; break-inside: avoid; }
 }
+
+// Phones and narrow windows: keep the header (title, theme toggle and menu button) on screen while the page scrolls,
+// so the menu is one tap away from anywhere. Above the md breakpoint the theme's sidebar is already fixed. The open
+// menu scrolls inside the remaining height instead of running off the bottom, anchors land below the header, and the
+// sidebar's "uses Just the Docs" footer, absolutely placed at the page's foot by the theme, is hidden here: inside a
+// sticky sidebar it would sit on top of the header.
+@media (max-width: 49.99rem) {
+  html { scroll-padding-top: 4rem; }
+  .side-bar { position: sticky; top: 0; z-index: 101; box-shadow: 0 1px 6px rgba(0, 0, 0, 0.18); }
+  .side-bar .site-footer { display: none; }
+  .site-nav.nav-open { max-height: calc(100vh - 3.8rem); max-height: calc(100dvh - 3.8rem); overflow-y: auto; overscroll-behavior: contain; }
+}
