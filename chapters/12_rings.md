@@ -31,7 +31,7 @@ How do coupling and loss shape a ring's resonance, and which gap gives the reson
 
 ## <span class="secnum">12.1</span>Resonance condition
 
-A ring of radius $$R$$ and circumference $$L = 2\pi R$$ ([Figure 12.1](#fig-12-1)) is resonant when light returns in phase after one round trip, $$\beta L = 2\pi m$$, that is when
+A ring of radius $$R$$ and circumference $$L = 2\pi R$$ ([Figure 12.1](#fig-12-1); in Chapter 13 $$R$$ is a mirror's reflectance and $$L$$ a grating's length) is resonant when light returns in phase after one round trip, $$\beta L = 2\pi m$$, that is when
 
 $$m\lambda_m = n_\mathrm{eff}L, \qquad m = 1, 2, 3, \dots$$
 
@@ -54,7 +54,17 @@ A 10 µm radius silicon ring ($$L = 62.8$$ µm, $$n_g = 4.18$$) has FSR = $$1.55
 
 ## <span class="secnum">12.2</span>The all-pass ring
 
-Couple the ring to a single bus waveguide ([Figure 12.1a](#fig-12-1)) through a short directional coupler with field self-coupling $$t$$ and cross-coupling $$\kappa$$ ($$t^2 + \kappa^2 = 1$$, [Chapter 9]({% link chapters/09_couplers.md %})), and let $$a$$ be the field transmission of one round trip ($$a^2 = e^{-\alpha L}$$) and $$\phi = \beta L$$ its phase. Summing the light that circulates any number of times gives the through-port transmission {% include cite.html keys="bogaerts2012" %}:
+Couple the ring to a single bus waveguide ([Figure 12.1a](#fig-12-1)) through a short directional coupler with field self-coupling $$t$$ and cross-coupling $$\kappa$$ ($$t^2 + \kappa^2 = 1$$, [Chapter 9]({% link chapters/09_couplers.md %})), and let $$a$$ be the field transmission of one round trip ($$a^2 = e^{-\alpha L}$$) and $$\phi = \beta L$$ its phase. These $$t$$ and $$\kappa$$ are the dimensionless field coefficients of Section 9.6, as in Chapter 11. In the coupler model used for Table 12.1, $$\kappa = \sin(\kappa_9L_\mathrm{eff})$$, with $$\kappa_9$$ Chapter 9's coupling per unit length at the closest gap and $$L_\mathrm{eff} = \sqrt{2\pi R/8.75\ \mu\mathrm{m}^{-1}} = 2.68$$ µm the effective length of the curved gap (8.75 µm⁻¹ is the rate at which the coupling falls with the gap, Figure 9.1). The loss $$\alpha$$ is the power attenuation coefficient of [Chapter 7]({% link chapters/07_loss.md %}), not the grating strength that Chapter 15 calls α.
+
+Let $$E_\mathrm{in}$$ arrive on the bus, and let $$E_r$$ be the field in the ring just after the coupler; after a round trip it is back at the coupler as $$ae^{-j\phi}E_r$$. The coupler matrix of Section 9.6 gives the field leaving on the bus and the field sent round the ring:
+
+$$E_\mathrm{t} = tE_\mathrm{in} - j\kappa\,ae^{-j\phi}E_r, \qquad E_r = -j\kappa E_\mathrm{in} + t\,ae^{-j\phi}E_r.$$
+
+The second gives $$E_r = -j\kappa E_\mathrm{in}/(1 - ate^{-j\phi})$$, which is the sum of the geometric series of round trips, $$-j\kappa E_\mathrm{in}\sum_m(ate^{-j\phi})^m$$. Putting it into the first, with $$t^2 + \kappa^2 = 1$$,
+
+$$\frac{E_\mathrm{t}}{E_\mathrm{in}} = t - \frac{\kappa^2ae^{-j\phi}}{1 - ate^{-j\phi}} = \frac{t - ae^{-j\phi}}{1 - ate^{-j\phi}},$$
+
+and its squared magnitude is the through-port transmission {% include cite.html keys="bogaerts2012" %}:
 
 <div class="tbox tbox-keyeq" markdown="1">
 <div class="tbox-title">All-pass ring</div>
@@ -76,11 +86,15 @@ Off resonance $$T \approx 1$$; on resonance ($$\phi = 2\pi m$$) it dips to $$T_\
 
 ## <span class="secnum">12.3</span>The add-drop ring
 
-A second bus on the other side of the ring ([Figure 12.1b](#fig-12-1)), with couplings $$t_2$$ and $$\kappa_2$$, drops the resonant light into a separate port:
+A second bus on the other side of the ring ([Figure 12.1b](#fig-12-1)), with couplings $$t_2$$ and $$\kappa_2$$, drops the resonant light into a separate port. The bookkeeping is the same with one change: on each round trip the light in the ring also passes coupler 2, which keeps $$t_2$$ of its field and hands $$-j\kappa_2$$ to the drop bus halfway round. The round-trip factor $$ate^{-j\phi}$$ becomes $$t_1t_2ae^{-j\phi}$$, $$E_r = -j\kappa_1E_\mathrm{in}/(1 - t_1t_2ae^{-j\phi})$$, and
+
+$$\frac{E_\mathrm{t}}{E_\mathrm{in}} = \frac{t_1 - t_2ae^{-j\phi}}{1 - t_1t_2ae^{-j\phi}}, \qquad \frac{E_\mathrm{d}}{E_\mathrm{in}} = \frac{-\kappa_1\kappa_2\sqrt{a}\,e^{-j\phi/2}}{1 - t_1t_2ae^{-j\phi}},$$
+
+where the drop field has made half a round trip, $$\sqrt{a}\,e^{-j\phi/2}$$, before it reaches coupler 2. Their squared magnitudes, with $$\kappa_i^2 = 1 - t_i^2$$, are
 
 $$T_\mathrm{through} = \frac{t_2^2a^2 - 2t_1t_2a\cos\phi + t_1^2}{1 - 2t_1t_2a\cos\phi + (t_1t_2a)^2}, \qquad T_\mathrm{drop} = \frac{(1 - t_1^2)(1 - t_2^2)\,a}{1 - 2t_1t_2a\cos\phi + (t_1t_2a)^2}.$$
 
-With equal couplers and no loss, the drop port takes all the power on resonance and nothing off resonance ([Figure 12.3](#fig-12-3)): a bandpass filter. Rings in series on a bus, each with its own resonance, make a multiplexer or demultiplexer, exactly the receiver of the reference link ([Chapter 14]({% link chapters/14_wdm.md %})).
+With equal couplers and no loss, the drop port takes all the power on resonance and nothing off resonance ([Figure 12.3](#fig-12-3)): a bandpass filter. Rings in series on a bus, each with its own resonance, make a multiplexer or demultiplexer, exactly the receiver of the reference link ([Chapter 14]({% link chapters/14_wdm.md %})). [Lab 4]({% link labs/lab04_sax.md %}) builds both rings from a coupler and a loop, as here, and measures their extinction, linewidth and Q.
 
 
 <figure id="fig-12-3">
@@ -132,6 +146,13 @@ For a 10 µm radius silicon ring with 2 dB/cm of loss ($$a = 0.99855$$, $$Q_i = 
 
 Fitting a measured through-port resonance with the all-pass formula gives $$a$$ and $$t$$, and so the propagation loss and the coupling, in a device a fraction of a millimetre long {% include cite.html keys="shi2012" %}. There is a catch: $$T(\phi)$$ is symmetric in $$a$$ and $$t$$, so an under-coupled ring with $$(a, t)$$ and an over-coupled one with $$(t, a)$$ give identical spectra. The ambiguity is resolved by measuring more than one spectrum: a series of rings with different gaps (the coupling changes, the loss does not), an add-drop ring (whose drop port breaks the symmetry), or the phase response ([Figure 12.2b](#fig-12-2)). [Chapter 40]({% link chapters/40_analysis.md %}) fits real data this way.
 
+<div class="tbox tbox-pitfall" markdown="1">
+<div class="tbox-title">Reading the loss from one dip</div>
+
+A fit to the 250 nm-gap ring of Table 12.1 returns the pair 0.99855 and 0.99742, but not which is $$a$$ and which is $$t$$. Assume, as is easy to do, that the ring is under-coupled ($$t > a$$), and you take $$a = 0.99742$$: a loss of 3.6 dB/cm instead of the true 2.0 dB/cm, an intrinsic Q of $$2.1\times10^5$$ instead of $$3.7\times10^5$$, and a power coupling of 0.29 % instead of 0.52 %. Both readings give the same 11.0 dB dip and the same 11.7 pm width. A design built on the wrong reading misplaces critical coupling: at 3.6 dB/cm it would fall at 250 nm, where the true loss puts it at 283 nm ([Figure 12.5](#fig-12-5)). Fit the 200 and 300 nm rings as well, or an add-drop ring, before you quote a loss.
+
+</div>
+
 ## <span class="secnum">12.6</span>Non-idealities
 
 - **Split resonances.** Sidewall roughness backscatters a little light into the counter-propagating mode of the ring. In high-Q rings the clockwise and counter-clockwise modes then couple and split each resonance into a doublet ([Figure 12.6](#fig-12-6)).
@@ -147,6 +168,13 @@ Fitting a measured through-port resonance with the all-pass formula gives $$a$$ 
 ## <span class="secnum">12.7</span>Applications
 
 Rings are the most versatile passive device in silicon photonics: WDM filters and multiplexers ([Chapter 14]({% link chapters/14_wdm.md %})), compact modulators that shift their resonance with carriers ([Chapter 20]({% link chapters/20_modulators.md %})), evanescent-field sensors that track a resonance as molecules bind ([Chapter 42]({% link chapters/42_apps.md %})), the wavelength-selective mirrors of tunable lasers, where two rings of slightly different radius form a Vernier filter ([Chapter 26]({% link chapters/26_tunable.md %})), and high-Q resonators for frequency combs and narrow-linewidth lasers.
+
+<div class="tbox tbox-insight" markdown="1">
+<div class="tbox-title">Answer to the design question</div>
+
+Loss fixes the intrinsic Q; the gap sets everything else against it. The 10 µm silicon ring at 2 dB/cm has $$a = 0.99855$$ and $$Q_i = 3.7\times10^5$$ whatever the gap. At 200 nm (κ² = 1.23 %) it is over-coupled: a broad 22.3 pm resonance ($$Q_L$$ = 70 000) only 4.1 dB deep. At 250 nm (0.52 %) it is still slightly over-coupled, 11.7 pm wide, $$Q_L$$ = 132 000 and 11.0 dB deep; at 300 nm (0.22 %) slightly under-coupled, 7.4 pm, 211 000 and 16.7 dB ([Table 12.1](#tab-12-1)). The full null of critical coupling, $$t = a$$, comes at 283 nm, but it moves to 250 nm if the loss is 3.6 dB/cm and to 323 nm at 1 dB/cm. So for a narrow, deep line (a sensor or a high-Q filter) choose a gap near or just beyond critical, about 300 nm; for a wide, forgiving resonance (a demultiplexer or a modulator, Chapters 14 and 20) over-couple, with a smaller gap or a longer coupler. Because the loss is not known until the chip comes back, put 200, 250 and 300 nm gaps and an add-drop ring on the first chip and choose the final gap from the measured loss.
+
+</div>
 
 <div class="tbox tbox-specnote" markdown="1">
 <div class="tbox-title">Your first chip</div>

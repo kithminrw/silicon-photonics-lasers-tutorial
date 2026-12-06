@@ -8,7 +8,7 @@ Run it from a terminal:
 
 NumPy only (Matplotlib for the figure). The amplifier is the one of Worked Example 28.1: small-signal modal gain
 35 /cm, internal loss 5 /cm, saturation power 12 mW, n_sp = 2, gain recovery 200 ps; Part D adds the slab-coupled,
-large-mode amplifier of Figure 24.13.
+large-mode amplifier of Figure 28.3.
 The lab page explains each part: https://www.kithminrw.com/silicon-photonics-lasers-tutorial/labs/lab-17/
 """
 import math
@@ -112,7 +112,7 @@ def main(plot=True):
         _, _, g2, _, _ = pattern(tau=tau)
         print(f"  gain recovery {tau*1e12:.0f} ps: gain {g2.min():.1f} to {g2.max():.1f} dB")
 
-    print("Part D. A large-mode amplifier (Figure 24.13)")
+    print("Part D. A large-mode amplifier (Figure 28.3)")
     gam_ratio, psat_ratio, ai2 = 0.69 / 7.32, 10.3, 0.5
     g02, psat2 = G0 * gam_ratio, PSAT * psat_ratio
     L2 = math.log(20) / (g02 - ai2) * 10                      # mm for the same 13 dB

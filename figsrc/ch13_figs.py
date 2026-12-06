@@ -416,7 +416,7 @@ def fig_contradc():
     return l11, l12, l22
 
 
-# ------------------------------------------------------------------ Figure 13.8: photonic-crystal waveguide and cavity
+# ------------------------------------------------------------------ Figure 13.10: photonic-crystal waveguide and cavity
 def fig_phc():
     a = 0.40; r = 0.30 * a                       # illustrative lattice constant and hole radius (um)
     h = a * np.sqrt(3) / 2

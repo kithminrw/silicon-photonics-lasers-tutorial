@@ -31,7 +31,7 @@ stacks the chapters already use, so that the 3D views and the 2D figures agree:
           germanium along its sides, 1 um undoped between them, plugs on the germanium.
   gesic   silicon-contacted germanium fin photodiode (the type of Chen et al., 2016): no metal on the germanium.
   geapd   waveguide SACM avalanche photodiode with lateral multiplication gaps (the type of Martinez et al., 2016).
-  vcsel   oxide-aperture VCSEL of Figure 24.6, cut open: 34-pair n-DBR and 20-pair p-DBR (AlGaAs, n = 3.52 / 3.05 at
+  vcsel   oxide-aperture VCSEL of Figure 24.7, cut open: 34-pair n-DBR and 20-pair p-DBR (AlGaAs, n = 3.52 / 3.05 at
           850 nm, quarter-wave layers), a one-wavelength cavity with three 8 nm wells, a 30 nm AlAs layer oxidised
           to a 6 um aperture, a 20 um mesa and a ring contact.
 
@@ -291,7 +291,7 @@ def hetero():
     m.box(0, XG - 1, -1.4, 1.4, zc, zc + 0.4, "pmetal", 9)
     return m.export(0.8, dict(
         title="III–V-on-silicon laser: gain section and taper", short="III–V on silicon",
-        blurb="The stack of Table 27.1. Under the gain section (front, with contacts) the silicon strip is 0.5 µm wide and the light lives in the III–V mesa; along the taper the mesa narrows to a 0.6 µm tip while the silicon widens to 1.5 µm, and the light moves down into the silicon (Figure 27.2). Both contacts are on top: electrons flow sideways through the thin n-InP layer, and implanted mesa edges steer the holes to the centre.",
+        blurb="The stack of Table 27.1. Under the gain section (front, with contacts) the silicon strip is 0.5 µm wide and the light lives in the III–V mesa; along the taper the mesa narrows to a 0.6 µm tip while the silicon widens to 1.5 µm, and the light moves down into the silicon (Figure 27.3). Both contacts are on top: electrons flow sideways through the thin n-InP layer, and implanted mesa edges steer the holes to the centre.",
         orbit="-62deg 64deg 80%"))
 
 
@@ -368,7 +368,7 @@ def vcsel(seg=56):
     m.prism(disc(15.0, 12.0), zc, zc + 0.3, "nmetal", 4)
     return m.export(0.6, dict(
         title="Oxide-aperture VCSEL, cut open", short="VCSEL",
-        blurb="The VCSEL of Figure 24.6 and Worked Example 24.2, with a quarter cut away. Under 20 p-type mirror pairs a one-wavelength cavity holds three wells, and below it 34 n-type pairs. One AlAs layer, oxidised in from the wall of the 20 µm mesa, leaves a 6 µm conducting aperture that funnels current and light into the centre; the light leaves through the ring contact.",
+        blurb="The VCSEL of Figure 24.7 and Worked Example 24.3, with a quarter cut away. Under 20 p-type mirror pairs a one-wavelength cavity holds three wells, and below it 34 n-type pairs. One AlAs layer, oxidised in from the wall of the 20 µm mesa, leaves a 6 µm conducting aperture that funnels current and light into the centre; the light leaves through the ring contact.",
         orbit="45deg 64deg 85%"))
 
 

@@ -12,10 +12,12 @@ Part X
 # Systems and Applications
 {: .part-title }
 
-Everything together: optical links and transceivers, and the sensing, LiDAR, quantum and computing systems built from the same blocks.
+Everything together: optical links and transceivers, the sensing, LiDAR, quantum and computing systems built from the same blocks, nonlinear devices such as frequency combs, and quantum photonics on a chip.
 {: .part-blurb }
 
 ## Chapters in this part
 
 - [41. Optical Links and Transceivers]({% link chapters/41_links.md %})
 - [42. Beyond Datacom: Sensing, LiDAR, Quantum and Computing]({% link chapters/42_apps.md %})
+- [43. Nonlinear Integrated Photonics]({% link chapters/43_nonlinear.md %})
+- [44. Quantum Photonics on a Chip]({% link chapters/44_quantum.md %})

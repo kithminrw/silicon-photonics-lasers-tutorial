@@ -95,6 +95,13 @@ A modern laser's active region is not a uniform block:
   <figcaption><span class="capnum">Figure 23.4.</span> <strong>Density of states in bulk, wells and dots</strong> (conduction band, \(m_e = 0.045\,m_0\)). (a) Bulk: the states grow as the square root of the energy above the edge. (b) A 10 nm well, treated as infinitely deep: each subband adds a constant \(1.88\times10^{19}\) cm\(^{-3}\) eV\(^{-1}\), and the first step, at 84 meV, is as high as the bulk density of states there. The states a laser needs are all available at the band edge, so fewer carriers fill them. (c) Quantum dots: each dot has sharp levels (lines, a ground state with 2 states and an excited state with 4), and the spread of dot sizes broadens the ensemble into peaks; illustrative energies, arbitrary units. Drawn by <code>figsrc/ch23_figs.py</code>.</figcaption>
 </figure>
 
+<div class="tbox tbox-pitfall" markdown="1">
+<div class="tbox-title">Modal gain or material gain?</div>
+
+A gain quoted as 30 cm⁻¹ for a waveguide is almost always modal, $$\Gamma g$$; a gain of 1000 cm⁻¹ for a material is $$g$$. Mixing them up is wrong by $$1/\Gamma$$, a factor of 17 for the Chapter 24 laser. That laser needs a modal gain of 43.5 cm⁻¹, which with $$\Gamma = 0.06$$ is 725 cm⁻¹ of material gain. Read the 43.5 cm⁻¹ off the material curve instead, and the demo's fit gives a threshold density of $$2.06\times10^{18}$$ cm⁻³ and a threshold current of 7.1 mA instead of 19 mA. The opposite slip, asking the material for 725 cm⁻¹ of modal gain, needs $$g$$ = 12 000 cm⁻¹, seven times the 1700 cm⁻¹ the model reaches at $$5\times10^{18}$$ cm⁻³. Check which one a paper or data sheet quotes, and with which $$\Gamma$$: per well, for the whole well stack (0.09 for the five wells of Figure 23.3b), or for the mode under a ridge (0.06 in Chapter 24).
+
+</div>
+
 ## <span class="secnum">23.5</span>Material systems for 1310 and 1550 nm
 
 - **InGaAsP on InP**: the classic telecom alloy. Its composition tunes the gap across 1.1–1.65 µm while staying lattice-matched to InP ([Figure 23.5](#fig-23-5)).
@@ -104,7 +111,7 @@ A modern laser's active region is not a uniform block:
 
 <figure id="fig-23-5">
   <img src="{{ '/assets/figs/ch23_alloys.svg' | relative_url }}" style="width:620px" alt="Band gap at 300 K against lattice constant for GaP, AlAs, GaAs, InP, InAs, GaSb, AlSb and InSb with lines for their ternary alloys; vertical bars at the InP lattice constant show the InGaAsP and AlGaInAs ranges spanning the 1310 and 1550 nanometre bands">
-  <figcaption><span class="capnum">Figure 23.5.</span> <strong>Band gap against lattice constant</strong> for III–V binaries (dots) and ternary alloys (lines), at 300 K. An alloy grown on InP must keep InP's lattice constant (dotted line): along it, lattice-matched InGaAs has a 0.73 eV gap (1.69 µm) and lattice-matched InAlAs 1.44 eV, so the quaternaries InGaAsP (between InGaAs and InP) and AlGaInAs (between InGaAs and InAlAs) span both telecom bands (bars). On GaAs, AlGaAs serves 850 nm VCSELs, and strained InAs dots reach 1310 nm (star). Open circles and dashed lines: indirect gaps. Computed from the band parameters of Vurgaftman et al. {% include cite.html keys="vurgaftman2001" %} (lowest of the Γ, X and L gaps, with the bowing of each ternary). Drawn by <code>figsrc/ch23_figs.py</code>.</figcaption>
+  <figcaption><span class="capnum">Figure 23.5.</span> <strong>Band gap against lattice constant</strong> for III–V binaries (dots) and ternary alloys (lines), at 300 K. An alloy grown on InP must keep InP's lattice constant (dotted line): along it, lattice-matched InGaAs has a 0.73 eV gap (1.69 µm) and lattice-matched InAlAs 1.44 eV, so the quaternaries InGaAsP (between InGaAs and InP) and AlGaInAs (between InGaAs and InAlAs) span both telecom bands (bars). On GaAs, AlGaAs serves 850 nm VCSELs, and strained InAs dots reach 1310 nm (star). Open circles and dashed lines: indirect gaps. Computed from the band parameters of Vurgaftman et al. {% include cite.html keys="vurgaftman2001" %} (lowest of the gaps at the Γ, X and L points of the Brillouin zone, with the bowing of each ternary; this Γ is the zone centre, not the confinement factor). Drawn by <code>figsrc/ch23_figs.py</code>.</figcaption>
 </figure>
 
 ## <span class="secnum">23.6</span>Recombination
@@ -128,6 +135,15 @@ The threshold current density of a laser is $$qd\,R(N_\mathrm{th})/\eta_i$$ for 
   <img src="{{ '/assets/figs/ch23_abc.svg' | relative_url }}" style="width:620px" alt="Defect, radiative and Auger recombination rates against carrier density on logarithmic axes, with the Chapter 24 laser's threshold marked, and the share of each channel against carrier density, Auger growing to dominate at high density">
   <figcaption><span class="capnum">Figure 23.6.</span> <strong>Where the injected carriers go</strong>, with \(A = 10^8\) s\(^{-1}\), \(B = 10^{-10}\) cm\(^3\)/s and \(C = 3\times10^{-29}\) cm\(^6\)/s. (a) The three rates grow as \(N\), \(N^2\) and \(N^3\). At the Chapter 24 laser's threshold, \(3.24\times10^{18}\) cm\(^{-3}\), the total is \(2.4\times10^{27}\) cm\(^{-3}\) s\(^{-1}\): a carrier lifetime \(N/R\) of 1.35 ns and, for a 50 nm active layer with \(\eta_i\) = 0.8, a threshold current density of 2.4 kA/cm\(^2\) (right axis). (b) The share of each channel: at threshold 14 % of the carriers recombine at defects, 44 % radiatively and 43 % by Auger; above \(B/C = 3.3\times10^{18}\) cm\(^{-3}\) Auger takes the largest share. Drawn by <code>figsrc/ch23_figs.py</code>.</figcaption>
 </figure>
+
+<div class="tbox tbox-insight" markdown="1">
+<div class="tbox-title">Answer to the design question</div>
+
+In the bulk model it takes $$1.3\times10^{18}$$ cm⁻³ just to make the material transparent, and $$2.7\times10^{18}$$ cm⁻³ to reach the 725 cm⁻¹ that the Chapter 24 laser needs ($$3.2\times10^{18}$$ with the demo's logarithmic fit). Almost half of the carriers at threshold buy only transparency, and all of them recombine: at the laser's threshold, 44 % radiatively and 43 % by Auger. The gain peak is not at the band gap. At threshold, band filling puts it 58 meV above it, at 1444 nm for a 1550 nm gap; it moves by 123 nm between 2 and $$5\times10^{18}$$ cm⁻³, and by about 0.5 nm/K with temperature ([Chapter 24]({% link chapters/24_fp.md %})).
+
+So the active material is chosen backwards from the lasing wavelength. Its gap must lie at a longer wavelength than the laser line, lower in energy by the band filling at threshold less the few tens of meV that renormalisation takes back, and the match must hold at the operating temperature, not at room temperature. Decision for the reference link's uncooled 1550 nm lasers: compressively strained AlGaInAs quantum wells, which need fewer carriers for transparency, give more differential gain and hold their electrons when hot.
+
+</div>
 
 <div class="tbox tbox-specnote" markdown="1">
 <div class="tbox-title">Reference-link choice</div>

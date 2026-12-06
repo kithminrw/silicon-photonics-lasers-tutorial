@@ -42,7 +42,7 @@ The **[PDK devices in 3D]({% link devices-3d.md %})** page shows real devices fr
 ## Reading paths
 
 - **Physics first:** Parts I and II, then the passive devices of Part III and the lasers of Part VI.
-- **Chip designer:** Chapters 1, 4, 5 and 6, then Parts III and IV, Part VIII (design, simulation and layout) and Chapter 40 (data analysis), with the labs.
+- **Chip designer:** Chapters 1, 4, 5 and 6, then Parts III and IV, Part VIII (design, simulation and layout), Chapter 38 (process variation) and Chapter 40 (data analysis), with the labs.
 - **Simulation and layout:** Chapters 5 and 6 for the physics, then Part VIII from Chapter 31, with Labs 2, 6, 7 and 8.
 - **Lasers:** Chapters 1–4, then Part VI from Chapter 22, with Chapters 12–13 (rings and gratings) for the tunable lasers of Chapter 26, then Part VII for their heat, stress and reliability.
 - **Test and measurement:** Chapters 7, 12, 15 and 17, then Chapters 39 and 40.

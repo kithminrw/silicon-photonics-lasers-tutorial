@@ -288,7 +288,7 @@ def numbers():
     print(f"  85 C with APC only: P0 {p0*1e3:.2f} P1 {p1*1e3:.2f} mW, ER {10*np.log10(p1/p0):.2f} dB (target 6.02 dB)")
 
 
-# ============================================================== Figure 24.6: VCSEL cross-section and standing wave
+# ============================================================== Figure 24.7: VCSEL cross-section and standing wave
 def field_profile(lam):
     """|E|^2 along the axis for light from the top (air), via characteristic matrices from the substrate up."""
     stack = list(reversed(TOP)) + [(NC, LCAV)] + BOT        # top (air side) to bottom
@@ -377,7 +377,7 @@ def fig_vcsel():
           f" ~{LPEN_T:.2f} um (phase penetration depth)")
 
 
-# ============================================================== Figure 24.7: VCSEL L-I and threshold vs temperature
+# ============================================================== Figure 24.9: VCSEL L-I and threshold vs temperature
 def fig_vcsel_li():
     fig, (a, b) = plt.subplots(1, 2, figsize=FULL, gridspec_kw=dict(width_ratios=[1.25, 1]))
     Is = np.linspace(0, 18e-3, 721)

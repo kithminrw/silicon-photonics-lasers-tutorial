@@ -40,7 +40,7 @@
   var c = 3e10, ng = 3.6, vg = c / ng, hv = 1.2398 / 1.55 * 1.602e-19, qe = 1.602e-19;
   var w = 2e-4, dAct = 0.05e-4, Gam = 0.06, eta_i = 0.8, alpha_i = 15, g0 = 1500, Ntr0 = 2e18, T0 = 60, T0N = 143, eps = 2e-17, beta = 1e-4;
   var A = 1e8, B = 1e-10, Cc = 3e-29;
-  var V0 = 0.9, RS = 6, IMX = 600;   // self-heating: diode V = V0 + RS I (Figure 27.5: 1.5 V at 100 mA); current range (mA) when Z_th > 0
+  var V0 = 0.9, RS = 6, IMX = 600;   // self-heating: diode V = V0 + RS I (Figure 27.6: 1.5 V at 100 mA); current range (mA) when Z_th > 0
   var S = BD.bind(root, {
     I: { fmt: function (x) { return x.toFixed(1) + ' mA'; } }, L: { fmt: function (x) { return x.toFixed(0) + ' µm'; } },
     R: { fmt: function (x) { return (100 * x).toFixed(0) + ' %'; } }, T: { fmt: function (x) { return x.toFixed(0) + ' °C'; } },
@@ -236,7 +236,7 @@
       cap += 'The dashed L–I is the same laser on an ideal heat sink. ';
     }
     if (isFinite(smsr)) cap += 'A Fabry–Pérot laser keeps several modes alive (side-mode suppression ≈ ' + smsr.toFixed(0) + ' dB here); Chapter 26 shows how gratings and rings pick one.';
-    if (Z) cap += ' <i>Self-heating model: steady state through one thermal impedance, with V = ' + V0 + ' V + ' + RS + ' Ω × I (the diode of Figure 27.5); the switch-on and the spectrum are drawn at the settled junction temperature, which a real chip reaches only after microseconds.</i>';
+    if (Z) cap += ' <i>Self-heating model: steady state through one thermal impedance, with V = ' + V0 + ' V + ' + RS + ' Ω × I (the diode of Figure 27.6); the switch-on and the spectrum are drawn at the settled junction temperature, which a real chip reaches only after microseconds.</i>';
     q('[data-o="cap"]').innerHTML = cap;
   }
   BD.observe(root, draw);

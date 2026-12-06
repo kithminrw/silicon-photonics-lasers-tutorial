@@ -5,7 +5,7 @@
 ch38_scales    the scales of variation: a synthetic 200 mm wafer, one die of it, and how far apart two devices can be
                before their widths differ by how much (wafer bowl, die to die, within the die, sidewall roughness)
 ch38_sens      resonance shift over the width-thickness plane; sensitivity against width (femwell, Chapter 6 sweep),
-               slab limit for thickness (was Figure 37.6)
+               slab limit for thickness (Figure 37.6 before Chapter 38 was split out of 37)
 ch38_sensbars  how much a resonance moves per nanometre for four guides, and the sidewall angle (femwell,
                figsrc/ch38_sims.py)
 ch38_mismatch  the phase error between the arms of an MZI against their length and separation, and the mismatch of
@@ -154,7 +154,7 @@ def fig_scales():
     return dict(s_avg=s_avg)
 
 
-# ------------------------------------------------------------------ Figure 38.2 (was Figure 37.6)
+# ------------------------------------------------------------------ Figure 38.2 (Figure 37.6 before Chapter 38 was split out)
 def n_si(l):        # silicon, wavelength in um (same Sellmeier as femwell_modes.py)
     l1 = 1.1071
     return np.sqrt(11.6858 + 0.939816 / l ** 2 + 0.00810461 * l1 ** 2 / (l ** 2 - l1 ** 2))

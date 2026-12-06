@@ -122,7 +122,7 @@ What does matter in every interferometric device is the **group index** itself, 
 
 A milliwatt in a silicon wire is about 1 MW/cm² ([Chapter 2]({% link chapters/02_em.md %})), and at such intensities three nonlinear effects appear ([Figure 7.5](#fig-7-5)):
 
-- **The Kerr effect** changes the index in proportion to intensity, $$\Delta n = n_2I$$, with $$n_2 \approx 6\times10^{-18}\ \mathrm{m^2/W}$$ in silicon and about $$2.5\times10^{-19}\ \mathrm{m^2/W}$$ in silicon nitride. It causes self-phase modulation and drives four-wave mixing.
+- **The Kerr effect** changes the index in proportion to intensity, $$\Delta n = n_2I$$, where the Kerr coefficient $$n_2$$ (not the cladding index of Section 7.2) is about $$6\times10^{-18}\ \mathrm{m^2/W}$$ in silicon and about $$2.5\times10^{-19}\ \mathrm{m^2/W}$$ in silicon nitride. It causes self-phase modulation and drives four-wave mixing.
 - **Two-photon absorption** (TPA): at 1550 nm two photons together (1.6 eV) exceed silicon's 1.12 eV bandgap, so silicon absorbs in proportion to intensity, $$\alpha_\mathrm{TPA} = \beta_\mathrm{TPA}I$$, with $$\beta_\mathrm{TPA}$$ of about 0.5–1 cm/GW.
 - **Free-carrier absorption from TPA**: each absorbed pair of photons creates an electron–hole pair, which absorbs further (Section 7.3) until it recombines, after a lifetime of nanoseconds or less.
 
@@ -151,6 +151,13 @@ Loss is small per millimetre and the fibre couplers are large and variable, so m
 
 {% include demos/cutback.html %}
 
+<div class="tbox tbox-pitfall" markdown="1">
+<div class="tbox-title">Loss from a ring's Q is not yet in decibels</div>
+
+The resonator formula $$Q_i = 2\pi n_g/(\lambda\alpha)$$ takes the power attenuation coefficient α in cm⁻¹, not the loss in dB/cm. A ring with $$Q_i = 3.6\times10^5$$ at 1550 nm and $$n_g = 4.18$$ gives $$\alpha = 2\pi\times4.18/(1.55\times10^{-4}\ \mathrm{cm}\times3.6\times10^5) = 0.47\ \mathrm{cm^{-1}}$$, which is 2.04 dB/cm. Quote the 0.47 as dB/cm and the waveguide looks 4.3 times better than it is: a 1 cm spiral budgeted at 0.47 dB costs 2.0 dB. Put $$n_\mathrm{eff} = 2.446$$ in place of $$n_g$$ and the loss comes out 41 % low, at 1.20 dB/cm.
+
+</div>
+
 <div class="tbox tbox-insight" markdown="1">
 <div class="tbox-title">What this means for your design</div>
 
@@ -162,7 +169,7 @@ On your first chip, the cutback set is the reference everything else is measured
 
 The effects of Section 7.6 are a nuisance in a transmitter. Designed for, they make light at new frequencies. Two families matter on chips.
 
-**Second-order processes.** In materials without a centre of symmetry, such as lithium niobate, aluminium nitride, GaAs and BTO, the polarisation has a term in $$E^2$$ ($$\chi^{(2)}$$). Two photons at $$\omega$$ can merge into one at $$2\omega$$ (**second-harmonic generation**, SHG). Sum- and difference-frequency generation and optical parametric amplification work the same way. Silicon and silicon nitride are centrosymmetric and lack these processes ([Chapter 19]({% link chapters/19_eo.md %})). The difficulty is **phase matching**. The second harmonic made at each point adds in phase with what was made earlier only if $$n(2\omega) = n(\omega)$$, and dispersion forbids that. After a **coherence length** $$L_c = \lambda/[4(n_{2\omega} - n_\omega)]$$ the new light starts to cancel the old ([Figure 7.6](#fig-7-6)a). In bulk lithium niobate, for 1550 → 775 nm, $$L_c$$ is about 10 µm. **Quasi-phase-matching** flips the sign of the nonlinearity every coherence length by **periodic poling**: high-voltage pulses through patterned electrodes reverse the crystal's ferroelectric domains. The power then grows almost as if phase-matched, at $$(2/\pi)^2$$ of the ideal. In bulk the period would be about 21 µm. Thin-film LN waveguides add their own dispersion and need about 4 µm, but they confine the light so tightly that their efficiency rises by more than an order of magnitude: 2600 %/W/cm² was reported for SHG at 1550 nm {% include cite.html keys="wang2018ppln" %}.
+**Second-order processes.** In materials without a centre of symmetry, such as lithium niobate, aluminium nitride, GaAs and BTO, the polarisation has a term in $$E^2$$ ($$\chi^{(2)}$$). Two photons at $$\omega$$ can merge into one at $$2\omega$$ (**second-harmonic generation**, SHG). Sum- and difference-frequency generation and optical parametric amplification work the same way. Silicon and silicon nitride are centrosymmetric and lack these processes ([Chapter 19]({% link chapters/19_eo.md %})). The difficulty is **phase matching**. The second harmonic made at each point adds in phase with what was made earlier only if $$n(2\omega) = n(\omega)$$, and dispersion forbids that. After a **coherence length** $$L_c = \lambda/[4(n_{2\omega} - n_\omega)]$$ (not the roughness correlation length of Section 7.2) the new light starts to cancel the old ([Figure 7.6](#fig-7-6)a). In bulk lithium niobate, for 1550 → 775 nm, $$L_c$$ is about 10 µm. **Quasi-phase-matching** flips the sign of the nonlinearity every coherence length by **periodic poling**: high-voltage pulses through patterned electrodes reverse the crystal's ferroelectric domains. The power then grows almost as if phase-matched, at $$(2/\pi)^2$$ of the ideal. In bulk the period would be about 21 µm. Thin-film LN waveguides add their own dispersion and need about 4 µm, but they confine the light so tightly that their efficiency rises by more than an order of magnitude: 2600 %/W/cm² was reported for SHG at 1550 nm {% include cite.html keys="wang2018ppln" %}.
 
 **Third-order processes.** The Kerr effect is present in every material. In **four-wave mixing**, two pump photons become a signal and an idler photon placed symmetrically about the pump, $$2\omega_p = \omega_s + \omega_i$$. Its phase matching depends on the waveguide's group-velocity dispersion. Gain near the pump needs **anomalous** dispersion, which in silicon nitride means films about 800 nm thick or more, a dispersion-engineering task like those of [Chapter 6]({% link chapters/06_soi.md %}). In a high-Q ring the mixing feeds itself. Above a threshold pump power, the ring oscillates on the resonances on either side of the pump, the new lines mix further, and a **microcomb** grows: a row of lines exactly one FSR apart. Tuned carefully into the resonance, the comb can lock into a **dissipative Kerr soliton**: a single pulse circulating in the ring with a smooth sech² spectrum ([Figure 7.6](#fig-7-6)b) {% include cite.html keys="gaeta2019,kippenberg2004" %}. The threshold scales as
 
@@ -178,12 +185,21 @@ up to a factor of order one that depends on the coupling, with $$V_\mathrm{eff}$
 <div class="tbox tbox-example" markdown="1">
 <div class="tbox-title">Worked Example 7.4 · Two nonlinear devices on a chip</div>
 
-- **Frequency doubling in thin-film LN.** With the reported 2600 %/W/cm² ($$\eta$$ = 26 W⁻¹ cm⁻²), an undepleted pump gives $$P_{2\omega} = \eta P_\omega^2L^2$$. For 10 mW in a 4 mm waveguide, $$P_{2\omega} = 26 \times 0.01^2 \times 0.4^2 = 0.42$$ mW, 4 % of the pump. At higher powers the pump depletes and the formula overestimates.
-- **A 100 GHz microcomb in SiN.** An FSR of 100 GHz with $$n_g \approx 2.1$$ needs a round trip of $$c/(n_g\,\mathrm{FSR}) = 1.43$$ mm, a ring of 227 µm radius. With a 1 µm² mode, $$n \approx 1.9$$ and $$n_2 = 2.5\times10^{-19}$$ m²/W (Section 7.6), the scaling gives $$n^2V_\mathrm{eff}/(n_2\lambda Q_L^2) \approx 13$$ mW at $$Q_L = 10^6$$ and 0.13 mW at $$10^7$$. Each tenfold improvement in Q lowers the threshold a hundredfold.
+- **Frequency doubling in thin-film LN.** With the reported 2600 %/W/cm² ($$\eta$$ = 26 W⁻¹ cm⁻², a normalised conversion efficiency, not the coupling efficiency of Chapter 3), an undepleted pump gives $$P_{2\omega} = \eta P_\omega^2L^2$$. For 10 mW in a 4 mm waveguide, $$P_{2\omega} = 26 \times 0.01^2 \times 0.4^2 = 0.42$$ mW, 4 % of the pump. At higher powers the pump depletes and the formula overestimates.
+- **A 100 GHz microcomb in SiN.** An FSR of 100 GHz with $$n_g \approx 2.1$$ needs a round trip of $$c/(n_g\,\mathrm{FSR}) = 1.43$$ mm, a ring of 227 µm radius. With a 1 µm² mode, $$n \approx 1.9$$ and $$n_2 = 2.5\times10^{-19}$$ m²/W (Section 7.6), the scaling gives $$n^2V_\mathrm{eff}/(n_2\lambda Q_L^2) \approx 13$$ mW at $$Q_L = 10^6$$ and 0.13 mW at $$10^7$$. Each tenfold improvement in Q lowers the threshold a hundredfold. This is the scaling without its prefactor: the full threshold, with the group index in place of $$n$$ and a factor of π/2, is about twice as high, 27 mW at $$Q_L = 10^6$$ ([Chapter 43]({% link chapters/43_nonlinear.md %})).
 
 </div>
 
-Such sources serve the rest of the tutorial. A microcomb is a dense-WDM light source with lines locked together (Section 26.7 of [Chapter 26]({% link chapters/26_tunable.md %})), and a broadband source for LiDAR and spectroscopy. Below threshold, four-wave mixing makes pairs of single photons, the source of many integrated quantum-photonic circuits ([Chapter 42]({% link chapters/42_apps.md %})).
+Such sources serve the rest of the tutorial. A microcomb is a dense-WDM light source with lines locked together (Section 26.7 of [Chapter 26]({% link chapters/26_tunable.md %})), and a broadband source for LiDAR and spectroscopy. Below threshold, four-wave mixing makes pairs of single photons, the source of many integrated quantum-photonic circuits ([Chapters 42]({% link chapters/42_apps.md %}) and [44]({% link chapters/44_quantum.md %})); [Chapter 43]({% link chapters/43_nonlinear.md %}) treats the nonlinear devices in depth.
+
+<div class="tbox tbox-insight" markdown="1">
+<div class="tbox-title">Answer to the design question</div>
+
+In a 500 × 220 nm silicon strip at 1550 nm, sidewall roughness sets the 1–3 dB/cm. It grows as $$\sigma^2(n_1^2 - n_2^2)^2$$, and nothing else comes close in an undoped guide away from metal: substrate leakage through a 2 µm buried oxide is below $$10^{-8}$$ dB/cm for TE (0.002 dB/cm for TM), two-photon absorption reaches 0.3 dB/cm only at about 100 mW, and absorption matters only where the mode meets doping (26 dB/cm of overlapping mode at $$10^{18}\ \mathrm{cm^{-3}}$$ of holes) or metal. The levers are therefore smoother etching, wider strips (sidewall scattering five times lower at 1 µm, thirty times at 2 µm), ribs, or silicon nitride.
+
+To measure the loss reliably, fit a cutback of at least four lengths spanning a centimetre or more between identical couplers, and quote the slope with its standard error: five lengths over 2 cm give ±0.11 dB/cm against about 0.15 dB of coupler scatter (Problem 2), where two lengths 2 mm apart would give ±1 dB/cm. Then check the result with a ring, whose intrinsic Q, $$3.6\times10^5$$ at 2 dB/cm, does not depend on the couplers. On your first chip that means a cutback set and one or two rings, all made of the waveguide you want to know.
+
+</div>
 
 ## Reading
 

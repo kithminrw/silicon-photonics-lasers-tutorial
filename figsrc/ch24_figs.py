@@ -1,9 +1,10 @@
-"""Figures for Chapter 24 (the Fabry-Perot laser and the rate equations), Sections 24.1-24.7.
+"""Figures for Chapter 24 (the Fabry-Perot laser and the rate equations), Sections 24.1-24.7 and 24.9.
 
-Run from the repository root:  python -I -X utf8 figsrc/ch24_figs.py
-Writes assets/figs/ch24_ridge.svg, ch24_threshold.svg, ch24_clamp.svg, ch24_turnon.svg, ch24_modes.svg and ch24_process.svg
-(Section 24.9), and prints
-every number the figures and captions use. (The VCSEL figures of Section 24.8 come from figsrc/ch2x_lasers.py.)
+Run from the repository root:  python -I -X utf8 figsrc/ch24_figs.py [function names, e.g. fig_cavity]
+Writes assets/figs/ch24_ridge.svg (Figure 24.1), ch24_threshold.svg (24.2), ch24_clamp.svg (24.3), ch24_cavity.svg (24.4,
+the cavity-length analysis of Worked Example 24.2), ch24_turnon.svg (24.5), ch24_modes.svg (24.6), ch24_process.svg (24.10)
+and ch24_astig.svg (24.13), and prints every number the figures and captions use. (The VCSEL figures 24.7-24.9 come from
+figsrc/ch2x_lasers.py and figsrc/xsec_figs.py, the facet cross-sections 24.11-24.12 from figsrc/xsec_figs.py.)
 
 The laser is the 400 um InGaAsP Fabry-Perot laser of Worked Example 24.1 with the parameters of the laser and dyn demos
 (FP in ch2x_lasers.py). The ridge cross-section uses the illustrative layer stack of figsrc/ch23_figs.py (Figure 23.3b)
@@ -242,7 +243,123 @@ def fig_clamp():
     save(fig, "ch24_clamp")
 
 
-# ================================================================== Figure 24.4: turn-on delay and relaxation oscillations
+# ================================================================== Figure 24.4: cavity-length analysis (Worked Example 24.2)
+CAV_L = np.array([300.0, 500.0, 750.0, 1000.0, 1500.0])   # um: five lengths cleaved from one wafer, three lasers each
+CAV_N = 3
+CAV_SIG = dict(L=5.0, slope=0.03, ith=0.04)                # cleave +-5 um, 3 % slope, 4 % threshold (1 sigma)
+HVQ = 1.2398 / P_["lam"]                                  # photon energy in eV = W/A per unit quantum efficiency
+
+
+def cavity_model(Lum, R=None):
+    """Threshold current (A), threshold current density (A/cm2), total eta_d and N_th of the Chapter 24 laser of length Lum."""
+    R = P_["R"] if R is None else R
+    L = np.asarray(Lum, float) * 1e-4; am = np.log(1 / R ** 2) / (2 * L)
+    Nth = P_["Ntr"] * np.exp((P_["ai"] + am) / (P_["Gam"] * P_["g0"]))
+    Ith = QE * P_["w"] * L * P_["d"] * rrec(Nth) / P_["eta"]
+    return Ith, Ith / (P_["w"] * L), P_["eta"] * am / (P_["ai"] + am), Nth
+
+
+def _linfit(x, y):
+    """Unweighted straight-line fit y = b0 + b1 x; returns (b0, b1) and their covariance from the residuals."""
+    A = np.vstack([np.ones_like(x), x]).T
+    b, *_ = np.linalg.lstsq(A, y, rcond=None); r = y - A @ b
+    return b, (r @ r / (len(y) - 2)) * np.linalg.inv(A.T @ A)
+
+
+def cavity_data(seed=0, R_assumed=None):
+    """Synthetic 'measurements' from the model with scatter, and the two straight-line fits of Section 24.4."""
+    rng = np.random.default_rng(seed)
+    Lt = np.repeat(CAV_L, CAV_N)
+    Ith, J, etad, Nth = cavity_model(Lt)
+    Lm = Lt + rng.normal(0, CAV_SIG["L"], Lt.size)                         # measured (cleaved) length, um
+    slope = etad / 2 * HVQ * (1 + rng.normal(0, CAV_SIG["slope"], Lt.size))  # W/A from the front facet
+    Ithm = Ith * (1 + rng.normal(0, CAV_SIG["ith"], Lt.size))
+    etam = 2 * slope / HVQ                                                    # both facets emit equally (uncoated)
+    Ra = P_["R"] if R_assumed is None else R_assumed; lnR = np.log(1 / Ra)
+    # 1/eta_d = 1/eta_i + (alpha_i / (eta_i ln(1/R))) L
+    (b0, b1), cv = _linfit(Lm * 1e-4, 1 / etam)
+    eta_i = 1 / b0; s_eta = np.sqrt(cv[0, 0]) / b0 ** 2
+    ai = lnR * b1 / b0
+    s_ai = lnR * np.sqrt(cv[1, 1] / b0 ** 2 + b1 ** 2 * cv[0, 0] / b0 ** 4 - 2 * b1 * cv[0, 1] / b0 ** 3)
+    # ln J_th = ln J_tr + alpha_i/(Gamma g0J) + (ln(1/R)/(Gamma g0J)) (1/L)
+    Jm = Ithm / (P_["w"] * Lm * 1e-4)
+    (c0, c1), cv2 = _linfit(1e4 / Lm, np.log(Jm))
+    Gg = lnR / c1; s_Gg = Gg * np.sqrt(cv2[1, 1]) / c1
+    lnJtr = c0 - ai * c1 / lnR
+    s_lnJtr = np.sqrt(cv2[0, 0] + (ai / lnR) ** 2 * cv2[1, 1] - 2 * (ai / lnR) * cv2[0, 1] + (c1 / lnR) ** 2 * s_ai ** 2)
+    return dict(Lt=Lt, Lm=Lm, slope=slope, Ith=Ithm, eta=etam, J=Jm, b=(b0, b1), cv=cv, c=(c0, c1), cv2=cv2,
+                eta_i=eta_i, s_eta=s_eta, ai=ai, s_ai=s_ai, Gg=Gg, s_Gg=s_Gg, Jtr=np.exp(lnJtr), s_Jtr=np.exp(lnJtr) * s_lnJtr)
+
+
+def fig_cavity():
+    d = cavity_data()
+    # what the model itself says, for comparison: noise-free fits, and the local exponent of R(N) at threshold
+    Ith0, J0, e0, N0 = cavity_model(CAV_L)
+    zloc = (P_["A"] * N0 + 2 * P_["B"] * N0 ** 2 + 3 * P_["C"] * N0 ** 3) / rrec(N0)
+    (n0, n1), _ = _linfit(CAV_L * 1e-4, 1 / e0); (m0, m1), _ = _linfit(1e4 / CAV_L, np.log(J0))
+    lnR = np.log(1 / P_["R"])
+    print("cavity-length analysis: the model at each length")
+    for Lu, i_, j_, e_, n_, z_ in zip(CAV_L, Ith0, J0, e0, N0, zloc):
+        print(f"   L {Lu:6.0f} um: I_th {i_*1e3:6.2f} mA, J_th {j_:5.0f} A/cm2, eta_d {e_:.3f} (slope/facet {e_/2*HVQ:.3f} W/A),"
+              f" N_th {n_:.3e}, local exponent of R(N) {z_:.2f}")
+    print(f"   noise-free fits: eta_i {1/n0:.3f}, alpha_i {lnR*n1/n0:.2f} /cm; Gamma g0J {lnR/m1:.1f} /cm (g0J {lnR/m1/P_['Gam']:.0f} /cm,"
+          f" g0/z at 500 um {P_['g0']/zloc[1]:.0f}), J_tr {np.exp(m0 - (P_['ai']) * m1 / lnR):.0f} A/cm2"
+          f" (q d R(N_tr)/eta_i = {QE*P_['d']*rrec(P_['Ntr'])/P_['eta']:.0f})")
+    print("   'measured' lasers (seed 0): L, slope per facet, I_th")
+    for Lu in CAV_L:
+        s = d["Lt"] == Lu
+        print(f"   {Lu:6.0f} um: L {', '.join(f'{x:.0f}' for x in d['Lm'][s])}; slope {', '.join(f'{x:.3f}' for x in d['slope'][s])} W/A"
+              f" (mean {d['slope'][s].mean():.3f}); I_th {', '.join(f'{x*1e3:.1f}' for x in d['Ith'][s])} mA (mean {d['Ith'][s].mean()*1e3:.1f});"
+              f" eta_d mean {d['eta'][s].mean():.3f}; J_th mean {d['J'][s].mean():.0f} A/cm2")
+    b0, b1 = d["b"]
+    print(f"   fit 1/eta_d = {b0:.3f} (+-{np.sqrt(d['cv'][0,0]):.3f}) + {b1:.2f} (+-{np.sqrt(d['cv'][1,1]):.2f}) /cm x L:"
+          f" eta_i = {d['eta_i']:.3f} +- {d['s_eta']:.3f}, alpha_i = {d['ai']:.2f} +- {d['s_ai']:.2f} /cm")
+    c0, c1 = d["c"]
+    print(f"   fit ln J_th = {c0:.3f} (+-{np.sqrt(d['cv2'][0,0]):.3f}) + {c1:.4f} (+-{np.sqrt(d['cv2'][1,1]):.4f}) cm x (1/L):"
+          f" Gamma g0J = {d['Gg']:.1f} +- {d['s_Gg']:.1f} /cm (g0J = {d['Gg']/P_['Gam']:.0f} /cm), J_tr = {d['Jtr']:.0f} +- {d['s_Jtr']:.0f} A/cm2")
+    # per-facet slope mistaken for eta_d (the pitfall), and a wrong facet reflectivity (systematic)
+    (p0, p1), _ = _linfit(d["Lm"] * 1e-4, 1 / (d["eta"] / 2))
+    print(f"   per-facet efficiency used as eta_d: eta_i {1/p0:.3f}, alpha_i {lnR*p1/p0:.2f} /cm")
+    d30 = cavity_data(R_assumed=0.30)
+    print(f"   same data, R assumed 0.30: alpha_i {d30['ai']:.2f} /cm ({100*(d30['ai']/d['ai']-1):+.1f} %), eta_i {d30['eta_i']:.3f}")
+    # prediction for the 400 um laser from the fitted gain-current parameters
+    am400 = np.log(1 / P_["R"] ** 2) / (2 * 0.04)
+    Jp = d["Jtr"] * np.exp((d["ai"] + am400) / d["Gg"])
+    print(f"   predicted 400 um: J_th {Jp:.0f} A/cm2, I_th {Jp*P_['w']*0.04*1e3:.1f} mA (model {ITH*1e3:.2f} mA)")
+
+    fig, (a, b) = plt.subplots(1, 2, figsize=FULL)
+    # (a) 1/eta_d against L
+    Lf = np.linspace(0, 1650, 200); yf = b0 + b1 * Lf * 1e-4
+    sf = np.sqrt(d["cv"][0, 0] + 2 * Lf * 1e-4 * d["cv"][0, 1] + (Lf * 1e-4) ** 2 * d["cv"][1, 1])
+    a.fill_between(Lf, yf - sf, yf + sf, color=C1, alpha=0.15, lw=0)
+    a.plot(Lf, yf, color=C1, lw=1.2)
+    a.plot(d["Lm"], 1 / d["eta"], "o", color=C1, ms=3.5, mfc="white", mew=1.0, zorder=5)
+    a.plot([0], [b0], "s", color=C4, ms=4.5, zorder=6)
+    a.annotate(f"intercept $1/\\eta_i$ = {b0:.2f}\n$\\eta_i$ = {d['eta_i']:.2f} ± {d['s_eta']:.2f}", xy=(0, b0), xytext=(120, 2.75),
+               fontsize=6.6, color=INK, arrowprops=dict(arrowstyle="-", color=MUTED, lw=0.6))
+    a.text(1580, 1.55, f"slope ÷ intercept = $\\alpha_i/\\ln(1/R)$\n$\\alpha_i$ = {d['ai']:.1f} ± {d['s_ai']:.1f} cm$^{{-1}}$\n(model: 15 cm$^{{-1}}$, $\\eta_i$ = 0.80)",
+           fontsize=6.6, color=INK, ha="right", va="center")
+    a.set_xlim(0, 1650); a.set_ylim(0, 4.2)
+    finish(a, "Cavity length L (µm)", "1/η$_d$  (η$_d$ = 2 × slope ÷ 0.80 V)")
+    tag(a, "a")
+    # (b) J_th against 1/L, logarithmic
+    X = np.linspace(0, 36, 200); Yf = np.exp(c0 + c1 * X)
+    b.semilogy(X, Yf / 1e3, color=C2, lw=1.2)
+    b.semilogy(1e4 / d["Lm"], d["J"] / 1e3, "o", color=C2, ms=3.5, mfc="white", mew=1.0, zorder=5)
+    b.axhline(d["Jtr"] / 1e3, color=MUTED, lw=0.7, ls=":")
+    b.text(35, d["Jtr"] / 1e3 * 1.04, f"$J_\\mathrm{{tr}}$ = {d['Jtr']:.0f} ± {d['s_Jtr']:.0f} A/cm$^2$", fontsize=6.6, color=MUTED, ha="right", va="bottom")
+    b.text(1.0, 3.6, f"slope = $\\ln(1/R)/\\Gamma g_{{0J}}$\n$\\Gamma g_{{0J}}$ = {d['Gg']:.0f} ± {d['s_Gg']:.0f} cm$^{{-1}}$", fontsize=6.6, color=INK, va="top")
+    for Lu in (300, 500, 1000):
+        b.text(1e4 / Lu, 0.66, f"{Lu} µm", fontsize=6.0, color=MUTED, ha="center")
+    b.set_xlim(0, 36); b.set_ylim(0.6, 4.0)
+    b.set_yticks([0.6, 0.8, 1, 2, 3, 4]); b.set_yticklabels(["0.6", "0.8", "1", "2", "3", "4"]); b.minorticks_off()
+    finish(b, "1/L (cm$^{-1}$)", "Threshold current density (kA/cm$^2$)")
+    tag(b, "b")
+    fig.tight_layout(w_pad=2.0)
+    save(fig, "ch24_cavity")
+
+
+# ================================================================== Figure 24.5: turn-on delay and relaxation oscillations
 def simulate_step(Is, t_end=3e-9, dt=0.1e-12):
     Is = np.asarray(Is, float); g0, Ntr, G, eps = P_["g0"], P_["Ntr"], P_["Gam"], P_["eps"]
     N = np.zeros_like(Is); S = np.full_like(Is, 1.0)
@@ -304,7 +421,7 @@ def fig_turnon():
     save(fig, "ch24_turnon")
 
 
-# ================================================================== Figure 24.5: longitudinal modes under the gain
+# ================================================================== Figure 24.6: longitudinal modes under the gain
 def fig_modes():
     lam0 = 1550.0; dlam = lam0 ** 2 / (2 * P_["ng"] * P_["L"] * 1e7)       # nm
     Dg = 30.0                                                              # nm: the laser demo's parabolic gain width
@@ -346,7 +463,7 @@ def fig_modes():
     save(fig, "ch24_modes")
 
 
-# ================================================================== Figure 24.8: making a ridge laser (Section 24.9)
+# ================================================================== Figure 24.10: making a ridge laser (Section 24.9)
 def fig_process():
     """Six schematic cross-sections of the ridge laser of Figure 24.1 from the epitaxial wafer to coated bars."""
     fig = plt.figure(figsize=(6.3, 3.55))
@@ -426,11 +543,11 @@ def fig_process():
         label(ax, 0, -1.25, "n-InP", fs=FS_SMALL)
     fig.text(0.995, 0.005, "schematic: layers and ridge exaggerated", ha="right", va="bottom", fontsize=6.0, color=MUTED, style="italic")
     save(fig, "ch24_process")
-    print("Fig 24.8: schematic (layer names and order as in Table 24.1)")
+    print("Fig 24.10: schematic (layer names and order as in Table 24.1)")
 
 
 
-# ================================================================== Figure 24.14: elliptical and astigmatic laser beams
+# ================================================================== Figure 24.13: elliptical and astigmatic laser beams
 def _gw(z, w0, z0, lam=1.55):
     zr = math.pi * w0 ** 2 / lam
     return w0 * np.sqrt(1 + ((z - z0) / zr) ** 2)
@@ -438,7 +555,7 @@ def _gw(z, w0, z0, lam=1.55):
 
 def fig_astig():
     lam = 1.55
-    # Gaussian beams with the far field of Figure 24.9 (16 x 36 degrees FWHM): w0 = 1.177 lam / (pi theta_FWHM)
+    # Gaussian beams with the far field of Figure 24.11 (16 x 36 degrees FWHM): w0 = 1.177 lam / (pi theta_FWHM)
     wx0 = 1.1774 * lam / (math.pi * math.radians(16)); wy0 = 1.1774 * lam / (math.pi * math.radians(36))
     zrx, zry = math.pi * wx0 ** 2 / lam, math.pi * wy0 ** 2 / lam
     zr = math.sqrt((wx0 ** 2 - wy0 ** 2) / (wy0 ** 2 / zry ** 2 - wx0 ** 2 / zrx ** 2))      # where the spot is round
@@ -484,6 +601,6 @@ if __name__ == "__main__":
     print(f"FP laser: V = {V:.2e} cm3, alpha_m {AM:.2f} /cm, g_th {GTH:.1f} /cm, N_th {NTH:.3e}, I_th {ITH*1e3:.2f} mA,"
           f" slope/facet {o['slope']:.3f} W/A, tau_p {TP*1e12:.2f} ps, tau_n = N_th/R {NTH/rrec(NTH)*1e9:.2f} ns")
     only = sys.argv[1:]
-    for fn in (fig_ridge, fig_threshold, fig_clamp, fig_turnon, fig_modes, fig_process, fig_astig):
+    for fn in (fig_ridge, fig_threshold, fig_clamp, fig_cavity, fig_turnon, fig_modes, fig_process, fig_astig):
         if not only or fn.__name__ in only:
             fn()

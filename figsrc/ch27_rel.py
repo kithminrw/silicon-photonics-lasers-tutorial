@@ -166,7 +166,7 @@ def side_numbers():
 
 
 # ====================================================================== Worked Example 27.5 (self-heating and life)
-V0, RS, T0, ITH0, P_OUT = 0.9, 6.0, 60.0, 0.020, 0.020    # the laser of Figure 27.5 / Worked Example 27.1
+V0, RS, T0, ITH0, P_OUT = 0.9, 6.0, 60.0, 0.020, 0.020    # the laser of Figure 27.6 / Worked Example 27.1
 ETA = P_OUT / (0.1 - ITH0 * math.exp(80.0 * (0.1 * (V0 + RS * 0.1) - P_OUT) / T0))
 
 

@@ -7,7 +7,7 @@ permalink: /labs/lab-15/
 
 # <span class="chapnum">Lab 15 · Lasers and links</span>Self-Heating and Thermal Roll-Over of a Laser on Silicon
 
-Solve a laser's light, current and temperature together, reproduce Worked Example 27.1 and the roll-over of Figure 27.5, and find out what a hotter package and a thermal shunt do.
+Solve a laser's light, current and temperature together, reproduce Worked Example 27.1 and the roll-over of Figure 27.6, and find out what a hotter package and a thermal shunt do.
 {: .chapterlead }
 
 <div class="tbox tbox-objectives" markdown="1">
@@ -29,7 +29,7 @@ Solve a laser's light, current and temperature together, reproduce Worked Exampl
 
 {% include lab-playground.html n=15 %}
 
-Run `python lab15_heating.py`. The laser is the model of Figure 27.5: a threshold of 20 mA without heating, $$V = 0.9\ \mathrm{V} + 6\ \Omega \times I$$, $$T_0$$ = 60 K, and a slope efficiency chosen so that at 100 mA and 80 K/W it emits the 20 mW of Worked Example 27.1.
+Run `python lab15_heating.py`. The laser is the model of Figure 27.6: a threshold of 20 mA without heating, $$V = 0.9\ \mathrm{V} + 6\ \Omega \times I$$, $$T_0$$ = 60 K, and a slope efficiency chosen so that at 100 mA and 80 K/W it emits the 20 mW of Worked Example 27.1.
 
 ## <span class="secnum">L15.1</span>One operating point
 
@@ -56,7 +56,7 @@ As the current rises, so does the heat, faster than the light: the dissipated po
 <div class="tbox tbox-specnote" markdown="1">
 <div class="tbox-title">Checkpoint B</div>
 
-Without heating the output still rises at 700 mA (178 mW). At 40 K/W it peaks at 132.6 mW at 672 mA; at 80 K/W at 78.1 mW at 423 mA; at 160 K/W at 42.5 mW at 256 mA. At the peak the laser runs about 90 to 130 K above its heat sink. Figure 27.5b: 78 mW near 420 mA at 80 K/W, while the 40 K/W curve keeps rising over its range, to 600 mA.
+Without heating the output still rises at 700 mA (178 mW). At 40 K/W it peaks at 132.6 mW at 672 mA; at 80 K/W at 78.1 mW at 423 mA; at 160 K/W at 42.5 mW at 256 mA. At the peak the laser runs about 90 to 130 K above its heat sink. Figure 27.6b: 78 mW near 420 mA at 80 K/W, while the 40 K/W curve keeps rising over its range, to 600 mA.
 
 </div>
 
@@ -74,7 +74,7 @@ At 80 K/W: 20.0, 15.9 and 9.0 mW at 100 mA for heat sinks at 25, 55 and 85 °C; 
 <div class="tbox tbox-specnote" markdown="1">
 <div class="tbox-title">Checkpoint D</div>
 
-At 85 °C, 80 K/W gives at most 39.0 mW and needs 153 mA for 20 mW, running 20.7 K hot. Halving the impedance to 40 K/W, as a thermal shunt through the BOX can (Figure 27.5a), doubles the maximum to 82.0 mW and reaches 20 mW at 140 mA, only 8.9 K hot.
+At 85 °C, 80 K/W gives at most 39.0 mW and needs 153 mA for 20 mW, running 20.7 K hot. Halving the impedance to 40 K/W, as a thermal shunt through the BOX can (Figure 27.6a), doubles the maximum to 82.0 mW and reaches 20 mW at 140 mA, only 8.9 K hot.
 
 </div>
 

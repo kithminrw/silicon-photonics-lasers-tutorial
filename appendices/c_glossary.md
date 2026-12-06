@@ -12,7 +12,7 @@ Acronyms and terms used in the tutorial, with the chapter where each is introduc
 
 | Term | Meaning | Chapter |
 |---|---|---|
-| 90° hybrid | An optical mixer (often an MMI) that adds signal and local oscillator in four phases for coherent detection | [40]({% link chapters/41_links.md %}) |
+| 90° hybrid | An optical mixer (often an MMI) that adds signal and local oscillator in four phases for coherent detection | [41]({% link chapters/41_links.md %}) |
 | α-factor | Linewidth-enhancement factor: the ratio of index to gain change with carrier density in a semiconductor laser | [25]({% link chapters/25_dynamics.md %}) |
 | Acceleration factor (AF) | The ratio of a life in use to the life under a stress test: Arrhenius for temperature, a power law for current | [30]({% link chapters/30_reliability.md %}) |
 | Activation energy (E<sub>a</sub>) | The energy in the Arrhenius factor exp(−E<sub>a</sub>/kT) that sets how fast a thermally activated failure speeds up with temperature | [30]({% link chapters/30_reliability.md %}) |
@@ -35,7 +35,7 @@ Acronyms and terms used in the tutorial, with the chapter where each is introduc
 | COD | Catastrophic optical damage: runaway heating that melts a laser facet | [30]({% link chapters/30_reliability.md %}) |
 | Coffin–Manson law | Fatigue life in cycles falls as a power of the plastic strain range | [30]({% link chapters/30_reliability.md %}) |
 | Corner (process corner) | A combination of the extreme values of the process variables, used to bound a design's response | [31]({% link chapters/31_design.md %}) |
-| CPO | Co-packaged optics: photonics in the same package as a switch or processor | [17]({% link chapters/17_fiberarrays.md %}), [40]({% link chapters/41_links.md %}) |
+| CPO | Co-packaged optics: photonics in the same package as a switch or processor | [17]({% link chapters/17_fiberarrays.md %}), [41]({% link chapters/41_links.md %}) |
 | CTE | Coefficient of thermal expansion | [29]({% link chapters/29_thermal.md %}) |
 | CWDM, DWDM | Coarse (20 nm) and dense (ITU grid) wavelength-division multiplexing | [14]({% link chapters/14_wdm.md %}) |
 | Dark-line defect | A dislocation network grown in a GaAs-based active region, dark in the laser's emission | [30]({% link chapters/30_reliability.md %}) |
@@ -43,7 +43,7 @@ Acronyms and terms used in the tutorial, with the chapter where each is introduc
 | Deep trench | An etch through the cladding, BOX and into the substrate that leaves a smooth facet for edge couplers | [16]({% link chapters/16_edge.md %}), [17]({% link chapters/17_fiberarrays.md %}) |
 | DFM, DFT | Design for manufacturing; design for test | [38]({% link chapters/38_variation.md %}), [17]({% link chapters/17_fiberarrays.md %}) |
 | DML | Directly modulated laser: the drive current modulates the light | [25]({% link chapters/25_dynamics.md %}) |
-| DP-16QAM | Dual-polarisation 16-level quadrature amplitude modulation: 8 bits per symbol | [40]({% link chapters/41_links.md %}) |
+| DP-16QAM | Dual-polarisation 16-level quadrature amplitude modulation: 8 bits per symbol | [41]({% link chapters/41_links.md %}) |
 | DRC | Design-rule check | [36]({% link chapters/36_verification.md %}) |
 | DUV | Deep-ultraviolet (248 and 193 nm) projection lithography | [37]({% link chapters/37_fab.md %}) |
 | EAM, EML | Electro-absorption modulator; electro-absorption modulated laser | [20]({% link chapters/20_modulators.md %}), [25]({% link chapters/25_dynamics.md %}) |
@@ -55,31 +55,31 @@ Acronyms and terms used in the tutorial, with the chapter where each is introduc
 | ER | Extinction ratio | [20]({% link chapters/20_modulators.md %}) |
 | ESD, HBM | Electrostatic discharge; the human-body model of ESD testing discharges 100 pF through 1.5 kΩ | [30]({% link chapters/30_reliability.md %}) |
 | Failure analysis | Finding the cause of a failure, from electrical signatures through imaging to cross-sections | [30]({% link chapters/30_reliability.md %}) |
-| FaML | Facet-attached microlens: a lens printed on a chip facet or fibre end that expands the beam to relax alignment | [17]({% link chapters/17_fiberarrays.md %}), [38]({% link chapters/39_testing.md %}) |
+| FaML | Facet-attached microlens: a lens printed on a chip facet or fibre end that expands the beam to relax alignment | [17]({% link chapters/17_fiberarrays.md %}), [39]({% link chapters/39_testing.md %}) |
 | FDE | Finite-difference eigenmode solver: modes of a cross-section | [33]({% link chapters/33_simulators.md %}) |
 | FDTD | Finite-difference time-domain simulation; 2.5D or variational FDTD collapses the vertical dimension | [33]({% link chapters/33_simulators.md %}) |
 | FEC | Forward error correction | [21]({% link chapters/21_pd.md %}) |
 | FIB | Focused ion beam: cuts a cross-section through a defect for electron microscopy | [30]({% link chapters/30_reliability.md %}) |
 | Finesse | FSR divided by the linewidth of a resonance | [12]({% link chapters/12_rings.md %}), [13]({% link chapters/13_bragg.md %}) |
 | FIT | Failure rate in failures per 10⁹ device-hours | [27]({% link chapters/27_lasersonsi.md %}) |
-| FMCW | Frequency-modulated continuous-wave ranging (LiDAR) | [41]({% link chapters/42_apps.md %}) |
+| FMCW | Frequency-modulated continuous-wave ranging (LiDAR) | [42]({% link chapters/42_apps.md %}) |
 | Foster and Cauer networks | RC ladders that fit a transient thermal impedance; the Cauer form follows the physical layers | [29]({% link chapters/29_thermal.md %}) |
 | FP cavity | Fabry–Pérot cavity: a standing-wave resonator between two mirrors | [13]({% link chapters/13_bragg.md %}), [24]({% link chapters/24_fp.md %}) |
 | FSR | Free spectral range | [11]({% link chapters/11_mzi.md %}), [12]({% link chapters/12_rings.md %}) |
-| FTS | Fourier-transform spectrometer: measures an interferogram at many path differences and Fourier-transforms it into a spectrum | [41]({% link chapters/42_apps.md %}) |
+| FTS | Fourier-transform spectrometer: measures an interferogram at many path differences and Fourier-transforms it into a spectrum | [42]({% link chapters/42_apps.md %}) |
 | FWHM | Full width at half maximum | [12]({% link chapters/12_rings.md %}) |
 | GC | Grating coupler | [15]({% link chapters/15_gc.md %}) |
 | GDS (GDSII), OASIS | The standard file formats for layouts | [35]({% link chapters/35_layout.md %}) |
 | Hakki–Paoli method | Measuring a laser's gain below threshold from the depth of its emission fringes | [13]({% link chapters/13_bragg.md %}) |
 | Hermetic package | A package sealed against moisture; non-hermetic parts rely on their own dielectric layers | [30]({% link chapters/30_reliability.md %}) |
-| IM-DD | Intensity modulation with direct detection | [40]({% link chapters/41_links.md %}) |
+| IM-DD | Intensity modulation with direct detection | [41]({% link chapters/41_links.md %}) |
 | IQ modulator | Two nested MZMs that write the in-phase and quadrature parts of the field | [20]({% link chapters/20_modulators.md %}) |
 | Isolator | A device that passes light one way only; it must break Lorentz reciprocity (magneto-optics, time modulation) | [25]({% link chapters/25_dynamics.md %}), [27]({% link chapters/27_lasersonsi.md %}) |
 | KP4 | The Reed–Solomon FEC code of high-speed Ethernet (threshold BER about 2.4 × 10⁻⁴) | [21]({% link chapters/21_pd.md %}) |
-| Lensed fibre (array) | A fibre whose end is shaped into a lens that focuses to a 2–3 µm spot; an array holds several on a fixed pitch | [16]({% link chapters/16_edge.md %}), [38]({% link chapters/39_testing.md %}) |
+| Lensed fibre (array) | A fibre whose end is shaped into a lens that focuses to a 2–3 µm spot; an array holds several on a fixed pitch | [16]({% link chapters/16_edge.md %}), [39]({% link chapters/39_testing.md %}) |
 | LIV | Light–current–voltage characteristic of a laser | [24]({% link chapters/24_fp.md %}) |
-| LO | Local oscillator: the laser a coherent receiver mixes the signal with | [40]({% link chapters/41_links.md %}) |
-| LOD | Limit of detection | [41]({% link chapters/42_apps.md %}) |
+| LO | Local oscillator: the laser a coherent receiver mixes the signal with | [41]({% link chapters/41_links.md %}) |
+| LOD | Limit of detection | [42]({% link chapters/42_apps.md %}) |
 | Lognormal distribution | A life distribution in which ln t is normally distributed; the usual model for wear-out | [30]({% link chapters/30_reliability.md %}) |
 | LVS | Layout versus schematic: checking that the layout's connections match the intended circuit | [36]({% link chapters/36_verification.md %}) |
 | Maximum likelihood | Choosing a model's parameters to make the observed data, failures and survivors, most probable | [30]({% link chapters/30_reliability.md %}) |
@@ -92,14 +92,14 @@ Acronyms and terms used in the tutorial, with the chapter where each is introduc
 | MPW | Multi-project wafer run | [37]({% link chapters/37_fab.md %}) |
 | MQW | Multiple quantum wells | [23]({% link chapters/23_gain.md %}) |
 | MTTF | Mean time to failure | [27]({% link chapters/27_lasersonsi.md %}) |
-| MZI mesh | A grid of MZIs whose phases are set, in software, to realise a matrix or a circuit: programmable photonics | [41]({% link chapters/42_apps.md %}) |
+| MZI mesh | A grid of MZIs whose phases are set, in software, to realise a matrix or a circuit: programmable photonics | [42]({% link chapters/42_apps.md %}) |
 | MZI, MZM | Mach–Zehnder interferometer and modulator | [11]({% link chapters/11_mzi.md %}), [20]({% link chapters/20_modulators.md %}) |
 | n<sub>eff</sub>, n<sub>g</sub> | Effective index (phase) and group index (energy, envelope) | [5]({% link chapters/05_slab.md %}), [6]({% link chapters/06_soi.md %}) |
 | Norris–Landzberg model | The acceleration of solder fatigue by temperature swing, cycling frequency and peak temperature | [30]({% link chapters/30_reliability.md %}) |
 | NRPS | Non-reciprocal phase shift: different phases for forward and backward light, from a magneto-optic material | [27]({% link chapters/27_lasersonsi.md %}) |
 | NRZ, PAM4 | Two-level and four-level intensity modulation | [20]({% link chapters/20_modulators.md %}) |
 | OMA | Optical modulation amplitude | [1]({% link chapters/01_why.md %}) |
-| OPA | Optical phased array | [41]({% link chapters/42_apps.md %}) |
+| OPA | Optical phased array | [42]({% link chapters/42_apps.md %}) |
 | Oxide aperture | The unoxidised centre of an AlAs layer in a VCSEL, which funnels the current and guides the light | [24]({% link chapters/24_fp.md %}) |
 | PCell | Parameterised cell: a layout cell drawn by code from its parameters | [35]({% link chapters/35_layout.md %}) |
 | PDK | Process design kit | [32]({% link chapters/32_flow.md %}) |
@@ -115,9 +115,9 @@ Acronyms and terms used in the tutorial, with the chapter where each is introduc
 | Quantum dot (QD) | A nanometre island of narrow-gap semiconductor that confines carriers in all three directions | [23]({% link chapters/23_gain.md %}) |
 | REDC | Recombination-enhanced dislocation climb: energy from non-radiative recombination drives a dislocation to grow | [30]({% link chapters/30_reliability.md %}) |
 | RIN | Relative intensity noise | [25]({% link chapters/25_dynamics.md %}) |
-| RIU | Refractive-index unit (sensor sensitivity in nm/RIU) | [41]({% link chapters/42_apps.md %}) |
+| RIU | Refractive-index unit (sensor sensitivity in nm/RIU) | [42]({% link chapters/42_apps.md %}) |
 | SACM | Separate absorption, charge and multiplication: the layer scheme of a germanium-on-silicon APD | [21]({% link chapters/21_pd.md %}) |
-| Sagnac effect | The phase or frequency difference between light sent both ways round a rotating loop: the principle of optical gyroscopes | [41]({% link chapters/42_apps.md %}) |
+| Sagnac effect | The phase or frequency difference between light sent both ways round a rotating loop: the principle of optical gyroscopes | [42]({% link chapters/42_apps.md %}) |
 | Saturable absorber | A section that absorbs weak light but bleaches under a strong pulse; it locks a laser's modes passively | [26]({% link chapters/26_tunable.md %}) |
 | SCOW | Slab-coupled optical waveguide: a large-mode, low-confinement waveguide for high-power amplifiers | [24]({% link chapters/24_fp.md %}) |
 | SMF-28 | The standard single-mode telecom fibre (mode-field diameter 10.4 µm at 1550 nm) | [3]({% link chapters/03_gaussian.md %}) |

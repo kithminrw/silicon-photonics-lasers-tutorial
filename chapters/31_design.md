@@ -138,7 +138,7 @@ Every simulated number is a measurement with an error bar, set by the grid, the 
 
 **Sweeps.** One parameter at a time is the way to learn how a device behaves. A full grid over $$d$$ parameters with $$n$$ points each costs $$n^d$$ runs, so for more than two or three parameters designers use a coarse grid or a planned set of points, fit a smooth response surface, and refine near the design point. Sweep the design parameters (the gap) and the process parameters (the thickness) together: the design point should be one where the process parameters matter least.
 
-**Sensitivities.** The central difference $$\partial y/\partial x \approx [y(x + h) - y(x - h)]/2h$$ turns a sweep into a sensitivity, and the tolerance analysis of Worked Example 31.1 is built from them. For the ring coupler at 1550 nm, femwell gives:
+**Sensitivities.** The central difference $$\partial y/\partial x \approx [y(x + h) - y(x - h)]/2h$$ turns a sweep into a sensitivity, and the tolerance analysis of Worked Example 31.1 is built from them. For the ring coupler at 1550 nm, femwell gives these sensitivities to the strip width $$W$$, the gap $$g$$, the silicon thickness $$t$$ and the wavelength:
 
 <div class="tbox tbox-keyeq" markdown="1">
 <div class="tbox-title">Sensitivities of the coupler (500 × 220 nm strips, 200 nm gap)</div>
@@ -250,11 +250,20 @@ This tutorial follows the same rules. Every figure is drawn by a script in <code
 - Match what must match: devices that must agree close together, in the same orientation, with the same surroundings and pattern density.
 - Budget for tuning, centre every design in its window, and parameterise the layout so that a measured bias can be applied to the next tape-out.
 
-**Design for test** makes the chip measurable ([Chapters 36]({% link chapters/36_verification.md %}) and [38]({% link chapters/39_testing.md %})):
+**Design for test** makes the chip measurable ([Chapters 36]({% link chapters/36_verification.md %}) and [39]({% link chapters/39_testing.md %})):
 
 - Every device that matters can be measured on its own, or through a tap and a monitor photodiode.
 - Loopbacks calibrate the fibre couplers; parameter series (gap, width, length) extract the models; copies in different corners of the die measure the within-die variation.
 - The test station's rules are followed: couplers on the fibre-array pitch in one orientation, machine-readable labels, pads on the probe-card grid ([Chapter 17]({% link chapters/17_fiberarrays.md %})).
+
+<div class="tbox tbox-insight" markdown="1">
+<div class="tbox-title">Answer to the design question</div>
+
+Work down from the specification, and simulate only what a decision needs. The reference link's crosstalk and passband targets become a coupling window of 9.3–13.1 % per coupler; centred at its geometric middle, 11.0 %, that is a 200 nm gap with 8.2 µm of effective coupling length, which tolerates ±10 nm of gap error. Nineteen femwell solves, about two minutes on a mesh converged to 0.16 % in $$L_x$$ (far inside the window's −16 to +19 %), then build a model fast enough for a Monte Carlo that 3D FDTD would need years to run. On 20 001 dies it puts every coupler inside the window; set at Chapter 14's 14.5 %, none would have been. The ring resonances are the real problem: they spread over about 12 nm, and holding each ring on its own channel would take 59 mW of heater for 99 % of the dies.
+
+So the coupler is centred at $$\kappa^2$$ = 11 % instead of being made more tolerant; each ring takes the nearest channel, which covers every die with 6.95 nm (26 mW) of heater range if the channel is fixed at start-up, or 3.2 nm (12 mW) if it may re-lock as the chip warms; and 3D FDTD runs once, about 37 core-hours, on the final coupler, as the check on the right arm of the V.
+
+</div>
 
 <div class="tbox tbox-specnote" markdown="1">
 <div class="tbox-title">Your first chip</div>

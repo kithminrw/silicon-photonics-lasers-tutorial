@@ -108,11 +108,18 @@ The 500 × 220 nm strip has $$n_\mathrm{eff} = 2.446$$ but $$n_g = 4.18$$ at 155
 {% include try-playground.html q="tab=xsec" text="Solve the 500 × 220 nm strip’s modes with femwell in the Photonics Playground (Mode solver tab)" %}
 </div>
 
+<div class="tbox tbox-pitfall" markdown="1">
+<div class="tbox-title">The slab is not the strip</div>
+
+The numbers of [Chapter 5]({% link chapters/05_slab.md %}) belong to the film, not to a waveguide etched from it. The 220 nm slab has $$n_\mathrm{eff} = 2.848$$ and $$n_g = 3.70$$; the 500 × 220 nm strip has 2.446 and 4.18, because lateral confinement pushes more of the mode into the oxide and makes it more dispersive. A Bragg grating sized with the slab index, $$\lambda/2n_\mathrm{eff}$$, gets a period of 272 nm instead of 317 nm; the interferometer of Worked Example 6.1, sized with the slab's group index, is predicted to have a 6.5 nm free spectral range instead of 5.7 nm; and the strip's evanescent tail, 125 nm, is a quarter longer than the slab's 100 nm. Use slab results for trends and as the first step of the effective-index method, and a two-dimensional mode solution for anything you lay out.
+
+</div>
+
 ## <span class="secnum">6.5</span>Single-mode conditions and polarisation
 
 A 220 nm film is single-mode vertically at 1550 nm ([Chapter 5]({% link chapters/05_slab.md %})), so the strip's higher-order modes are lateral. At 1550 nm the second TE mode (TE1) appears at a width of about 450 nm; at 500 nm it is guided but weakly ($$n_\mathrm{eff} = 1.49$$, barely above the oxide), and it is stripped by the first bend. That is why 500 nm is the usual compromise: wide enough for low scattering loss and a little tolerance, narrow enough to be effectively single-mode. At 1310 nm the same arguments give widths of about 350–400 nm.
 
-The TE and TM modes have very different effective indices (2.45 and 1.77 at 500 nm), so the strip is strongly **birefringent** ([Figure 6.4](#fig-6-4)): TE and TM light see different phases, couplers and resonances, and grating couplers are designed for one polarisation only ([Chapter 15]({% link chapters/15_gc.md %})). Where a TE and a TM mode would have equal indices, for example near widths where the curves of Figure 6.1 cross for other film thicknesses or in asymmetric claddings, they **hybridise** into mixed modes; polarisation rotators exploit exactly this ([Chapter 14]({% link chapters/14_wdm.md %})).
+The TE and TM modes have very different effective indices (2.45 and 1.77 at 500 nm), so the strip is strongly **birefringent** ([Figure 6.4](#fig-6-4)): TE and TM light see different phases, couplers and resonances, and grating couplers are designed for one polarisation only ([Chapter 15]({% link chapters/15_gc.md %})). Where a TE and a TM mode would have equal indices they may **hybridise** into mixed modes, but only if the guide’s up–down symmetry is broken. In a 220 nm strip with oxide all round, TE<sub>1</sub> and TM<sub>0</sub> have opposite vertical symmetry and simply cross, near a width of 0.66 µm, without mixing. With air on top, a slanted sidewall or a partial etch, the two couple and their curves anticross instead, and near that width each mode is part TE and part TM; polarisation rotators exploit exactly this ([Chapter 14]({% link chapters/14_wdm.md %})).
 
 <figure id="fig-6-4">
   <img src="{{ '/assets/figs/ch06_fields.svg' | relative_url }}" style="width:600px" alt="Four intensity maps to scale: the TE0 mode of the 500 by 220 nanometre strip filling the core, its TM0 mode lying mostly in the oxide just above and below it, the rib's TE0 mode spreading into the slab, and the slot's TE0 mode concentrated in the 100 nanometre gap">
@@ -148,6 +155,15 @@ Strong confinement makes silicon waveguides sensitive to their dimensions. For t
 <div class="tbox-title">What this means for your design</div>
 
 Wider waveguides are less sensitive to width errors (the curve flattens), lose less to scattering and keep their mode away from the sidewalls; narrow ones bend more tightly. A common recipe is to route bends and couplers in 500 nm strips and long straight sections in 1–3 µm strips connected by adiabatic tapers ([Chapter 8]({% link chapters/08_bends.md %})).
+
+</div>
+
+<div class="tbox tbox-insight" markdown="1">
+<div class="tbox-title">Answer to the design question</div>
+
+For routing at 1550 nm, etch through the 220 nm film and draw 500 nm strips. TE1 is guided above about 450 nm, but at 500 nm only just ($$n_\mathrm{eff} = 1.49$$, barely above the oxide's 1.444), and the first bend strips it; the fundamental mode has $$n_\mathrm{eff} = 2.446$$ and $$n_g = 4.18$$ and turns in a few micrometres. Narrower strips are more firmly single-mode but put more of the field on the rough sidewalls and move a ring by more than the 0.6 nm per nanometre of width that 500 nm already costs. Strips 1 µm wide cut that to 0.09 nm per nanometre, and their sidewall scattering five-fold, but they guide higher-order modes. At 1310 nm the same reasoning gives 350–400 nm.
+
+The decision is therefore three cross-sections: 500 × 220 nm strips for bends, couplers and short routes; 1–3 µm strips, entered and left through adiabatic tapers, for long straight runs; and ribs with a 90 nm slab only where a junction or a contact needs electrical access, accepting the bends of tens of micrometres that their weaker lateral contrast demands.
 
 </div>
 

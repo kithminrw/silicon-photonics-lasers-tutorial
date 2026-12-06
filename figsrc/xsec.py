@@ -1,4 +1,5 @@
-"""xsec.py -- drawing helpers for the dimensioned device cross-sections of Section 24.9.
+"""xsec.py -- drawing helpers for the dimensioned device cross-sections of Section 24.9
+(Figures 24.8, 24.11 and 24.12), Figure 27.2 and Figure 28.3.
 
 The shapes come from xsec_devices.py and the modes from xsec_modes.json (computed by xsec_modes.py). Every panel is
 drawn to scale (equal aspect), with axes in micrometres; layers are filled polygons with thin outlines, so that

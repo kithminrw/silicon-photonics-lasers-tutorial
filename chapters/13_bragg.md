@@ -19,7 +19,7 @@ A periodic change of index reflects one band of wavelengths and passes the rest:
 - model a grating with coupled-mode theory and with transfer matrices;
 - add up the round trips of a Fabry–Pérot cavity into the Airy function, and read off its FSR, finesse, Q and peak transmission;
 - apodise a grating and build cavities from Bragg mirrors and phase-shifted gratings;
-- describe contra-directional couplers, the subwavelength regime and photonic crystals.
+- describe contra-directional couplers and photonic crystals, tell the diffraction, Bragg and subwavelength regimes of a periodic waveguide apart, and estimate an SWG's index with effective-medium theory.
 
 </div>
 
@@ -55,7 +55,13 @@ In a 500 × 220 nm silicon strip ($$n_\mathrm{eff} = 2.446$$, [Chapter 6]({% lin
 
 ## <span class="secnum">13.2</span>Coupled-mode theory of gratings
 
-The periodic perturbation couples the forward and backward modes of the waveguide with a **coupling coefficient** $$\kappa$$ (per unit length), set by the corrugation depth and the field at the sidewall. With the detuning from the Bragg condition $$\delta = \beta - \pi/\Lambda$$, coupled-mode theory gives the reflectivity of a uniform grating of length $$L$$ {% include cite.html keys="yariv1973" %}. Its most useful results are:
+The periodic perturbation couples the forward and backward modes of the waveguide with a **coupling coefficient** $$\kappa$$ (per unit length), set by the corrugation depth and the field at the sidewall. It has the units of Chapter 9's $$\kappa_9$$ but couples a wave to its own reflection, not to a co-directional wave in a second guide, and it is not the dimensionless field coupling κ of Chapters 11 and 12; the κL of the DFB lasers of [Chapter 26]({% link chapters/26_tunable.md %}) is this one. With the detuning from the Bragg condition $$\delta = \beta - \pi/\Lambda$$ (Chapter 9's $$\delta = (\beta_1 - \beta_2)/2$$, with the backward wave's $$-\beta$$ raised by the grating's $$2\pi/\Lambda$$), coupled-mode theory gives the reflectivity of a uniform grating of length $$L$$ {% include cite.html keys="yariv1973" %}.
+
+At the Bragg wavelength ($$\delta = 0$$) the slowly varying amplitudes of the forward and backward waves obey $$\mathrm{d}a_\mathrm{f}/\mathrm{d}z = -j\kappa a_\mathrm{b}$$ and $$\mathrm{d}a_\mathrm{b}/\mathrm{d}z = +j\kappa a_\mathrm{f}$$, the sign flipped because the backward wave travels towards $$-z$$. Then $$\mathrm{d}^2a_\mathrm{f}/\mathrm{d}z^2 = \kappa^2a_\mathrm{f}$$: the waves grow and decay as $$e^{\pm\kappa z}$$ instead of oscillating as in a coupler. With nothing entering from the far end, $$a_\mathrm{b}(L) = 0$$, the solution is
+
+$$a_\mathrm{f}(z) \propto \cosh\kappa(L - z), \qquad a_\mathrm{b}(z) \propto -j\sinh\kappa(L - z), \qquad \frac{a_\mathrm{b}(0)}{a_\mathrm{f}(0)} = -j\tanh\kappa L.$$
+
+Squaring the reflected field gives the peak reflectivity, and solving with $$\delta \ne 0$$ gives the width of the band. The most useful results are:
 
 <div class="tbox tbox-keyeq" markdown="1">
 <div class="tbox-title">Uniform grating: peak reflectivity and bandwidth</div>
@@ -108,7 +114,11 @@ A uniform grating's spectrum has strong **side lobes**, because its abrupt ends 
 
 A grating is a mirror. Put two mirrors face to face on a waveguide and they make a **Fabry–Pérot cavity**: the oldest optical resonator, and the one inside every edge-emitting laser ([Chapter 24]({% link chapters/24_fp.md %})). A ring ([Chapter 12]({% link chapters/12_rings.md %})) is a travelling-wave resonator: the light goes round in one direction. A Fabry–Pérot cavity is a standing-wave resonator: the light bounces back and forth, and the forward and backward waves together form a standing wave with nodes every $$\lambda/(2n_\mathrm{eff})$$.
 
-**Adding up the bounces.** Let light meet mirror 1 (power reflectance $$R_1$$), cross the cavity of length $$L$$ with single-pass power transmission $$A = e^{-\alpha L}$$, and meet mirror 2 ($$R_2$$). Part of it leaves and the rest goes back for another round trip. Each round trip multiplies the field inside by $$\rho\,e^{-j\phi}$$, where $$\rho = \sqrt{R_1R_2}\,A$$ and the round-trip phase is $$\phi = 2\beta L = 4\pi n_\mathrm{eff}L/\lambda$$ (any phase the mirrors add on reflection is included in it). The transmitted fields therefore form a geometric series. Its sum is the **Airy function** {% include cite.html keys="salehteich" %}:
+**Adding up the bounces.** Let light meet mirror 1 (power reflectance $$R_1$$), cross the cavity of length $$L$$ with single-pass power transmission $$A = e^{-\alpha L}$$ (a power ratio for one pass, where Chapter 12's $$a$$ is a field ratio for a round trip; α is the same power loss coefficient), and meet mirror 2 ($$R_2$$). Part of it leaves and the rest goes back for another round trip. Each round trip multiplies the field inside by $$\rho\,e^{-j\phi}$$, where $$\rho = \sqrt{R_1R_2}\,A$$ and the round-trip phase is $$\phi = 2\beta L = 4\pi n_\mathrm{eff}L/\lambda$$ (any phase the mirrors add on reflection is included in it). The transmitted fields therefore form a geometric series: the first pass transmits $$\sqrt{(1 - R_1)(1 - R_2)A}\,e^{-j\phi/2}$$ of the incident field, and each later one a further factor $$\rho e^{-j\phi}$$, so
+
+$$\frac{E_\mathrm{t}}{E_\mathrm{in}} = \sqrt{(1 - R_1)(1 - R_2)A}\;e^{-j\phi/2}\sum_{m = 0}^{\infty}\left(\rho e^{-j\phi}\right)^m = \frac{\sqrt{(1 - R_1)(1 - R_2)A}\;e^{-j\phi/2}}{1 - \rho e^{-j\phi}},$$
+
+with $$\lvert 1 - \rho e^{-j\phi}\rvert^2 = 1 - 2\rho\cos\phi + \rho^2 = (1 - \rho)^2 + 4\rho\sin^2(\phi/2)$$. The squared magnitude is the **Airy function** {% include cite.html keys="salehteich" %}:
 
 <div class="tbox tbox-keyeq" markdown="1">
 <div class="tbox-title">Fabry–Pérot transmission (Airy function)</div>
@@ -150,9 +160,16 @@ Place two copies of the 300-period grating of Example 13.2 ($$\kappa L_g = 1.20$
 
 </div>
 
+<div class="tbox tbox-pitfall" markdown="1">
+<div class="tbox-title">The spacer is not the cavity</div>
+
+Light reaches into a Bragg mirror before it turns round. Work out the cavity of Worked Example 13.3 from the 100.3 µm spacer alone and you predict an FSR of 2.87 nm, 1.66 times the true 1.73 nm, and a resonance 337 pm wide ($$Q \approx 4600$$) instead of 203 pm ($$Q \approx 7600$$). The error grows as the spacer shrinks beside the mirrors, and in a DBR laser ([Chapter 26]({% link chapters/26_tunable.md %})) it misplaces the longitudinal modes in the same way. Add each mirror's penetration depth, $$\tanh(\kappa L_g)/(2\kappa)$$ = 33.1 µm here, or model the whole structure with transfer matrices.
+
+</div>
+
 **Fringes as a measurement.** Any two reflections on a waveguide make a cavity, wanted or not, and its fringes carry information:
 
-- **Loss.** Between two facets of known reflectance $$R$$, the fringe contrast $$K = (T_\mathrm{max} - T_\mathrm{min})/(T_\mathrm{max} + T_\mathrm{min}) = 2\rho/(1 + \rho^2)$$ gives $$\rho$$ and hence $$\alpha = \ln(R/\rho)/L$$. Unlike a cutback, the result does not depend on how well light is coupled in: this is the Fabry–Pérot method {% include cite.html keys="regener1985" %}.
+- **Loss.** Between two facets of known reflectance $$R$$, the fringe contrast $$K = (T_\mathrm{max} - T_\mathrm{min})/(T_\mathrm{max} + T_\mathrm{min}) = 2\rho/(1 + \rho^2)$$ (a contrast, not the Bloch wavenumber $$K$$ of Figure 13.3 or Chapter 15's grating vector) gives $$\rho$$ and hence $$\alpha = \ln(R/\rho)/L$$. Unlike a cutback, the result does not depend on how well light is coupled in: this is the Fabry–Pérot method {% include cite.html keys="regener1985" %}.
 - **Unwanted reflections.** Two grating couplers or facets on one waveguide ripple its transmission with a period $$\lambda^2/(2n_gL)$$ (Section 15.5 of [Chapter 15]({% link chapters/15_gc.md %}), [Lab 9]({% link labs/lab09_analysis.md %})). The period tells how far apart the reflectors are; the depth tells how strong they are.
 - **Gain.** Put gain in the cavity and $$A$$ becomes a single-pass gain $$G > 1$$. As $$\rho = \sqrt{R_1R_2}\,G$$ approaches 1 the denominator of the Airy function vanishes. $$\sqrt{R_1R_2}\,G = 1$$ is the threshold condition of [Chapter 24]({% link chapters/24_fp.md %}). Below threshold the cavity filters the chip's own spontaneous emission. The ratio $$r$$ of the peaks to the valleys of that spectrum gives the gain: $$\sqrt{R_1R_2}\,G = (\sqrt{r} - 1)/(\sqrt{r} + 1)$$, the Hakki–Paoli method {% include cite.html keys="hakki1975" %}. The gain ripple of an SOA ([Section 28.5]({% link chapters/28_soa.md %})) is the same formula.
 
@@ -180,20 +197,72 @@ A Bragg grating reflects into the same waveguide, so the reflected light must be
   <figcaption><span class="capnum">Figure 13.7.</span> <strong>A contra-directional coupler.</strong> (a) Top view to scale of an illustrative design: 550 and 450 nm wide strips 150 nm apart, with 40 nm corrugations on the facing sidewalls. The period, 318 nm, matches \(\lambda = \Lambda(n_{\mathrm{eff},1} + n_{\mathrm{eff},2})\) at 1550 nm, so that band is reflected into the narrow guide and leaves backwards. (b) Phase matching, with \(n_\mathrm{eff}\) and \(n_g\) of the uncoupled strips from the femwell sweep of Chapter 6: the grating also reflects each guide into itself, but at 1581 nm (wide) and 1521 nm (narrow), well away from the drop band. Drawn by <code>figsrc/ch13_figs.py</code>.</figcaption>
 </figure>
 
-When the period is much shorter than the Bragg period, $$\Lambda \ll \lambda/(2n_\mathrm{eff})$$, nothing is reflected at all: the segmented waveguide behaves as a homogeneous **subwavelength-grating (SWG) metamaterial** whose index is set by the fill factor ([Chapter 6]({% link chapters/06_soi.md %})).
+**Three regimes.** The periodicity adds whole multiples of $$2\pi/\Lambda$$ to the propagation constant of the guided mode, and what a grating does depends on where the first of these, $$\beta - 2\pi/\Lambda$$, lands ([Figure 13.8](#fig-13-8)) {% include cite.html keys="cheben2018" %}:
+
+- **Diffraction.** If $$\lvert\beta - 2\pi/\Lambda\rvert < k_0n_c$$, the shifted wave is a plane wave in a cladding of index $$n_c$$ (the higher of the two claddings), and the grating radiates. That needs $$\Lambda > \lambda/(n_\mathrm{eff} + n_c)$$: 398.5 nm for the 500 nm strip in oxide at 1550 nm. Grating couplers live here ([Chapter 15]({% link chapters/15_gc.md %}), Λ = 607 nm), and so does the second-order Bragg period $$\lambda/n_\mathrm{eff}$$ (633.7 nm), which is why a second-order grating also radiates vertically.
+- **Bragg reflection.** If $$\beta - 2\pi/\Lambda = -\beta$$, the shifted wave is the backward mode: $$\Lambda = \lambda/(2n_\mathrm{eff})$$, 316.8 nm. Because $$n_\mathrm{eff} > n_c$$, this period is always shorter than any radiating one, so a first-order grating reflects without radiating.
+- **Subwavelength.** For $$\Lambda < \lambda/(2n_\mathrm{eff})$$ the shifted wave matches nothing: the light neither reflects nor radiates, and sees the grating as a uniform medium. Between $$\lambda/(2n_\mathrm{eff})$$ and $$\lambda/(n_\mathrm{eff} + n_c)$$ lies a window where the Bloch wave is guided too, but there it is strongly dispersive and is not an effective medium.
+
+<figure id="fig-13-8">
+  <img src="{{ '/assets/figs/ch13_regimes.svg' | relative_url }}" style="width:620px" alt="Top: side views to scale of three gratings, a 607 nanometre one radiating up and down, a 316.8 nanometre one reflecting, and a 200 nanometre one passing the light as a uniform core. Bottom: a map of effective index against period over wavelength, with the subwavelength region left of the first-order Bragg line, the diffraction region right of the radiation-onset line, a narrow guided window between them, the second-order Bragg line inside the diffraction region, and points for the Bragg grating, the grating coupler and an SWG film">
+  <figcaption><span class="capnum">Figure 13.8.</span> <strong>The three regimes of a periodic waveguide.</strong> (a–c) Side views, periods to the same scale (lighter blocks: the lower-index sections): the 607 nm grating coupler of Chapter 15 radiates up and down (at 5.6° in oxide), the 316.8 nm grating of Section 13.1 reflects, and a 200 nm grating passes the light as a uniform core. (d) The regimes against \(\Lambda/\lambda\) and \(n_\mathrm{eff}\) in oxide (\(n_c = 1.444\)): subwavelength left of the first-order Bragg line \(\lambda/2n_\mathrm{eff}\), diffraction right of the radiation onset \(\lambda/(n_\mathrm{eff} + n_c)\), a guided window between them. The second-order Bragg line \(\Lambda = \lambda/n_\mathrm{eff}\) (dashed) lies inside the diffraction region. Drawn by <code>figsrc/ch13_regimes.py</code>.</figcaption>
+</figure>
+
+**Bloch bands.** The transfer matrix of one period, $$M = \begin{pmatrix} A & B \\ C & D \end{pmatrix}$$ (here $$A$$ is a matrix element, not the single-pass transmission of Section 13.5), has $$\det M = 1$$. A Bloch wave repeats after one period up to a phase, $$Mv = e^{-jK\Lambda}v$$, so the two eigenvalues $$e^{\mp jK\Lambda}$$ add up to the trace: $$\cos K\Lambda = (A + D)/2$$. For two sections of index $$n_a$$ and $$n_b$$ and lengths $$a = f\Lambda$$ and $$b = (1 - f)\Lambda$$, where $$f$$ is the duty cycle,
+
+$$\cos K\Lambda = \cos k_aa\,\cos k_bb - \frac{1}{2}\left(\frac{n_a}{n_b} + \frac{n_b}{n_a}\right)\sin k_aa\,\sin k_bb, \qquad k_i = \frac{2\pi n_i}{\lambda}.$$
+
+Where the right-hand side exceeds 1 in magnitude, $$K$$ is complex: a stop band. Model the grating of Section 13.1 as sections of 2.500 and 2.392 ($$n_\mathrm{eff} \pm \Delta n/2$$ for κ = 140 mm⁻¹) with $$f = 0.5$$ and Λ = 316.8 nm, and the first stop band runs from 1528.5 to 1572.1 nm, 43.6 nm wide, as coupled-mode theory with constant indices gives (43.8 nm); the strip's dispersion ($$n_g = 4.18$$) narrows it to the 25.6 nm of [Figure 13.3](#fig-13-3). Plotted as $$\Lambda/\lambda$$ against $$K\Lambda/2\pi$$, any part of a band above the line $$\Lambda/\lambda = (K\Lambda/2\pi)/n_c$$ lies in the cladding's light cone and leaks. That is the diffraction regime, which for this grating starts below 1233 nm.
+
+**Effective-medium theory.** When the period is much shorter than the Bragg period, $$\Lambda \ll \lambda/(2n_\mathrm{eff})$$, nothing is reflected at all: the segmented waveguide behaves as a homogeneous **subwavelength-grating (SWG) metamaterial** whose index is set by the fill factor ([Chapter 6]({% link chapters/06_soi.md %})).
+
+In that limit the field averages over a period. A field along the layers is continuous across them, so the layers add like capacitors side by side; a field across them has a continuous displacement, so they add in series. That gives Rytov's zeroth-order indices {% include cite.html keys="rytov1956" %}:
+
+<div class="tbox tbox-keyeq" markdown="1">
+<div class="tbox-title">Effective medium of a subwavelength grating (zeroth order)</div>
+
+$$n_\parallel^2 = fn_a^2 + (1 - f)\,n_b^2, \qquad \frac{1}{n_\perp^2} = \frac{f}{n_a^2} + \frac{1 - f}{n_b^2}$$
+
+</div>
+
+For silicon and oxide at $$f = 0.5$$, $$n_\parallel = 2.66$$ and $$n_\perp = 1.89$$ ([Figure 13.9](#fig-13-9)a): any index between oxide and silicon from one full etch, set by lithography, plus a form birefringence that no uniform material has. The approximation holds while Λ is well below the Bragg period and fails as Λ approaches it ([Figure 13.9](#fig-13-9)b). SWG devices use it to make a core or cladding of chosen index: SWG waveguides with a weakly confined mode, the teeth of single-etch grating couplers ([Section 15.6]({% link chapters/15_gc.md %}#156focusing-swg-and-2d-grating-couplers)), and edge-coupler tapers whose index falls gradually towards the tip ([Section 16.3]({% link chapters/16_edge.md %}#163multi-stage-couplers-and-overlays)) {% include cite.html keys="cheben2015" %}; [Section 6.1]({% link chapters/06_soi.md %}#61geometries) lists the geometry.
+
+<figure id="fig-13-9">
+  <img src="{{ '/assets/figs/ch13_emt.svg' | relative_url }}" style="width:600px" alt="Left: Rytov's parallel and perpendicular indices of silicon and oxide layers against the silicon fraction, 2.66 and 1.89 at one half, with the linear average between them. Right: the exact Bloch index of a silicon-oxide layer stack against period over wavelength, starting at the parallel index and rising steeply into the stop band at 0.155, with the second-order Rytov correction following it at small periods">
+  <figcaption><span class="capnum">Figure 13.9.</span> <strong>Effective-medium theory.</strong> (a) Rytov's zeroth-order indices of silicon and oxide layers against the silicon fraction \(f\): 2.66 and 1.89 at \(f = 0.5\). (b) The exact Bloch index of a silicon–oxide layer stack at \(f = 0.5\), from \(\cos K\Lambda = (A + D)/2\), meets \(n_\parallel\) only as \(\Lambda/\lambda \to 0\): at 200 nm and 1550 nm it is 4.7 % higher, and it rises steeply into the stop band at \(\Lambda/\lambda = 0.155\). Adding Rytov's second-order term, \((\pi^2/3)(\Lambda/\lambda)^2f^2(1 - f)^2(n_a^2 - n_b^2)^2\), to \(n_\parallel^2\) follows it at small \(\Lambda/\lambda\). Drawn by <code>figsrc/ch13_regimes.py</code>.</figcaption>
+</figure>
+
+<div class="tbox tbox-example" markdown="1">
+<div class="tbox-title">Worked Example 13.4 · An SWG film</div>
+
+Cut a 220 nm silicon film in oxide into segments with $$f = 0.5$$. The TE mode's field $$E_y$$ lies along the faces of the segments, so the film acts as a uniform film of index $$n_\parallel = 2.662$$, and the slab solver of [Chapter 5]({% link chapters/05_slab.md %}) gives $$n_\mathrm{eff} = 2.085$$ instead of 2.848.
+
+- **Period.** The film stays subwavelength below $$1550/(2\times2.085) = 371.7$$ nm and radiates above $$1550/(2.085 + 1.444) = 439.2$$ nm.
+- **Check.** A 2D finite-difference Bloch-mode calculation of the segmented film gives 2.089 at Λ = 50 nm, 2.155 at 200 nm and 2.226 at 250 nm: within 3.4 % at 200 nm, rising as Λ approaches the Bragg period.
+- **Pitfall.** Averaging the slab indices of the sections instead, 2.848 and the oxide's 1.444, gives $$n_\parallel = 2.258$$, 8 % too high: a 100 nm segment is far too short for the field to take the shape of each section's own mode.
+
+</div>
+
 
 {% include try-playground.html q="device=swg" text="Run a subwavelength-grating waveguide in the Photonics Playground and lengthen its period into the Bragg regime (2D FDTD tab)" %}
 
 ## <span class="secnum">13.8</span>Photonic crystals
 
-Periodicity in two or three dimensions extends these ideas. A silicon slab perforated with a lattice of holes ([Figure 13.8](#fig-13-8)) has a **photonic band gap** for in-plane light; removing a row of holes makes a waveguide whose modes can be slowed to group indices of tens or more (slow light), and removing a few holes makes a cavity with Q in the millions and a mode volume of about a cubic wavelength. Photonic-crystal cavities and waveguides are research favourites for sensing, nonlinear optics and ultra-small lasers, but their sensitivity to fabrication keeps them out of most foundry PDKs.
+Periodicity in two or three dimensions extends these ideas. A silicon slab perforated with a lattice of holes ([Figure 13.10](#fig-13-10)) has a **photonic band gap** for in-plane light; removing a row of holes makes a waveguide whose modes can be slowed to group indices of tens or more (slow light), and removing a few holes makes a cavity with Q in the millions and a mode volume of about a cubic wavelength. Photonic-crystal cavities and waveguides are research favourites for sensing, nonlinear optics and ultra-small lasers, but their sensitivity to fabrication keeps them out of most foundry PDKs.
 
-<figure id="fig-13-8">
+<figure id="fig-13-10">
   <img src="{{ '/assets/figs/ch13_phc.svg' | relative_url }}" style="width:600px" alt="Top views to scale of a silicon slab with a triangular lattice of air holes, 400 nm apart: on the left one row of holes is missing, forming a line-defect waveguide along which light is guided; on the right only three holes are missing, forming a small cavity">
-  <figcaption><span class="capnum">Figure 13.8.</span> <strong>Photonic-crystal waveguide and cavity.</strong> Top views to scale of a silicon slab with a triangular lattice of air holes (illustrative: lattice constant 400 nm, hole radius 120 nm). (a) A missing row of holes is a line-defect waveguide (W1): light in the band gap cannot leave it sideways. (b) Three missing holes make an L3 cavity, with a mode volume of about a cubic wavelength. Drawn by <code>figsrc/ch13_figs.py</code>.</figcaption>
+  <figcaption><span class="capnum">Figure 13.10.</span> <strong>Photonic-crystal waveguide and cavity.</strong> Top views to scale of a silicon slab with a triangular lattice of air holes (illustrative: lattice constant 400 nm, hole radius 120 nm). (a) A missing row of holes is a line-defect waveguide (W1): light in the band gap cannot leave it sideways. (b) Three missing holes make an L3 cavity, with a mode volume of about a cubic wavelength. Drawn by <code>figsrc/ch13_figs.py</code>.</figcaption>
 </figure>
 
 {% include try-playground.html q="device=phc" text="Trap light in a photonic-crystal nanobeam cavity in the Photonics Playground: a peak of Q ≈ 670 inside a 300 nm stop band (2D FDTD tab)" %}
+
+<div class="tbox tbox-insight" markdown="1">
+<div class="tbox-title">Answer to the design question</div>
+
+The bandwidth fixes κ, and the reflectivity then fixes κL. A long uniform grating's stop band is $$\lambda^2\kappa/(\pi n_g)$$ wide, so a 2.3 nm band needs $$\kappa = 12.6\ \mathrm{mm^{-1}}$$, while the PDK's 50 nm corrugations, at 140 mm⁻¹, give about 25 nm. The peak is $$\tanh^2(\kappa L)$$: 69 % at κL = 1.2, 99 % at κL = 3.0. At 12.6 mm⁻¹ that means 95 µm (300 periods of 316.8 nm) for 69 % and 238 µm (750 periods) for 99 %; at 140 mm⁻¹, 99 % takes only 21 µm, 68 periods. A short, weak grating reflects over more than its stop band (6.5 nm between nulls for the 300 periods at 12.6 mm⁻¹), and a uniform one has side lobes 10 dB down; apodising removes them, but the peak κ must rise by about 2.57 to keep the same reflectivity (Figure 13.4). So choose the corrugation from the bandwidth and the number of periods from the reflectivity, apodise if the side lobes matter, and check the Bragg wavelength on a test chip, because it moves with width and thickness like a ring's resonance ([Chapter 38]({% link chapters/38_variation.md %})).
+
+</div>
 
 ## In 3D
 
@@ -213,7 +282,7 @@ A quarter-wave-shifted sidewall Bragg grating; zoom in to see the 50 nm teeth. D
 
 ## Reading
 
-{% include reflist.html keys="yariv1973,chrostowski2015,ebeampdk,okamoto,salehteich,regener1985,hakki1975" %}
+{% include reflist.html keys="yariv1973,chrostowski2015,ebeampdk,okamoto,salehteich,regener1985,hakki1975,cheben2018,rytov1956,cheben2015" %}
 
 <div class="tbox tbox-takeaways" markdown="1">
 <div class="tbox-title">Key takeaways</div>
@@ -223,6 +292,7 @@ A quarter-wave-shifted sidewall Bragg grating; zoom in to see the 50 nm teeth. D
 - Transfer matrices model non-uniform gratings; apodisation removes side lobes, chirp spreads the stop-band.
 - Two mirrors make a Fabry–Pérot cavity: FSR $$\lambda^2/(2n_gL)$$, finesse $$\approx \pi\sqrt{\rho}/(1 - \rho)$$ with $$\rho = \sqrt{R_1R_2}\,e^{-\alpha L}$$, no reflection on resonance when $$R_1 = R_2e^{-2\alpha L}$$, and 100 % transmission only without loss and with equal mirrors. A Bragg mirror adds its penetration depth to the length; fringe contrast measures loss (Fabry–Pérot method) and gain (Hakki–Paoli).
 - A λ/4 shift makes a narrow cavity resonance in the stop-band: the basis of DFB lasers.
+- A periodic waveguide radiates when $$\Lambda > \lambda/(n_\mathrm{eff} + n_c)$$, reflects at $$\Lambda = \lambda/(2n_\mathrm{eff})$$ and acts as a uniform medium below it, with Rytov's $$n_\parallel^2 = fn_a^2 + (1 - f)n_b^2$$; Bloch bands follow from $$\cos K\Lambda = (A + D)/2$$.
 - Contra-directional couplers drop a band into a second waveguide; SWGs and photonic crystals extend periodicity to metamaterials and band gaps.
 
 </div>

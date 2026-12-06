@@ -2,7 +2,8 @@
 
 Run from the repository root:  python -I -X utf8 figsrc/ch27_figs.py
 NumPy and Matplotlib only (the femwell supermodes come from figsrc/ch27_hybrid.json, made by figsrc/ch27_hybrid.py,
-the data of Table 27.1 and the hybrid demo). Prints every number the captions quote, then writes assets/figs/ch27_*.svg.
+the data of Table 27.1 and the hybrid demo). Figure 27.2, the cross-section of the III-V-on-silicon laser, is
+drawn by figsrc/xsec_figs.py (ch24_xsec_hetero.svg). Prints every number the captions quote, then writes assets/figs/ch27_*.svg.
 
   ch27_options     six ways to bring the laser to the silicon (schematic side views)
   ch27_hetero      heterogeneous laser along its length (schematic) and the fundamental supermode moving from the
@@ -176,7 +177,7 @@ def fig_options():
     save(fig, "ch27_options")
 
 
-# ====================================================================== Figure: heterogeneous laser and taper (femwell)
+# ====================================================================== Figure 27.3: heterogeneous laser and taper (femwell)
 def fig_hetero():
     D = json.load(open(os.path.join(HERE, "ch27_hybrid.json")))
     nx, ny = D["map"]["nx"], D["map"]["ny"]
@@ -384,7 +385,7 @@ def fig_monolithic():
     save(fig, "ch27_monolithic")
 
 
-# ====================================================================== Figure: thermal path and self-heating
+# ====================================================================== Figure 27.6: thermal path and self-heating
 ZTH, I0, V0, RS, POUT0, T0 = 80.0, 0.100, 0.9, 6.0, 0.020, 60.0     # Worked Example 27.1 (V = 0.9 V + 6 ohm x I = 1.5 V)
 ITH0 = 0.020                                                          # threshold without self-heating (illustrative)
 
@@ -494,7 +495,7 @@ def fig_microring():
     save(fig, "ch27_microring")
 
 
-# ================================================================== Figure 27.7: a magneto-optic MZI isolator (Section 27.10)
+# ================================================================== Figure 27.8: a magneto-optic MZI isolator (Section 27.10)
 def fig_isolator():
     """(a) Schematic of an MZI isolator: magneto-optic garnet on both arms, magnetised in opposite directions, gives
     non-reciprocal phases +-pi/4 (pi/2 between the arms), and a reciprocal delay gives -pi/2: forward the arms meet in
@@ -538,7 +539,7 @@ def fig_isolator():
         i0 = int(np.argmin(np.abs(lam - lam0))); i1 = i2 = i0                 # the contiguous window around 1550 nm
         while i1 > 0 and iso[i1 - 1] >= 20: i1 -= 1
         while i2 < len(lam) - 1 and iso[i2 + 1] >= 20: i2 += 1
-        print(f"Fig 27.11: order {m}: delta L {1e3 * nL / 2.45:.0f} nm; isolation >= 20 dB from {1e3 * lam[i1]:.1f} to {1e3 * lam[i2]:.1f} nm"
+        print(f"Fig 27.8: order {m}: delta L {1e3 * nL / 2.45:.0f} nm; isolation >= 20 dB from {1e3 * lam[i1]:.1f} to {1e3 * lam[i2]:.1f} nm"
               f" ({1e3 * (lam[i2] - lam[i1]):.1f} nm)")
     b.set_ylim(-40, 2); b.set_xlim(1500, 1600)
     finish(b, "Wavelength (nm)", "Transmission (dB)")

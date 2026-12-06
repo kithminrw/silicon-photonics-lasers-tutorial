@@ -120,6 +120,13 @@ If the silicon thickness varies by 6 nm from the centre of a wafer to its edge, 
 
 **The sidewall angle** is less a new parameter than a disguised width. Tilting the walls of the 500 nm strip from 90° to 87° with its bottom width held lowers $$n_\mathrm{eff}$$ by 0.0189, 2.4 nm of resonance per degree; but the width at mid-height falls by $$t\cot 87° = 11.5$$ nm at the same time, which alone would lower it by 0.0183. Hold the width at mid-height instead and the same tilt changes $$n_\mathrm{eff}$$ by less than 10⁻⁴ ([Figure 38.3](#fig-38-3)b). The useful width of a waveguide with sloped walls is its width at mid-height, and that is what a cross-section measurement should report.
 
+<div class="tbox tbox-pitfall" markdown="1">
+<div class="tbox-title">Which width did you measure?</div>
+
+A top-down SEM finds an edge, but not necessarily the edge at mid-height. Applied Nanotools quotes sidewalls of about 88° for its current electron-beam process and 82° before 2021 {% include cite.html keys="antnanosoi" %}. At 88° the top and bottom of a 220 nm strip differ by $$2t\cot 88° = 15.4$$ nm, so a width read at the top or the bottom is 7.7 nm from the one that matters; fed into a model with vertical walls, it misplaces a 500 nm strip ring by 4.5 nm, more than the whole width spread of a good wafer. At 82° the error is 30.9 nm of width and 18 nm of resonance. Before comparing a measured width with a model, find out which width the instrument reports and convert it to mid-height with a measured sidewall angle ([Section 37.10]({% link chapters/37_fab.md %}#3710measuring-what-was-made)).
+
+</div>
+
 <figure id="fig-38-3">
   <img src="{{ '/assets/figs/ch38_sensbars.svg' | relative_url }}" style="width:640px" alt="(a) Horizontal bars of resonance shift per nanometre for four waveguides. Si strip 500 by 220 nm: width 0.59, thickness 1.38. Si strip 1000 by 220 nm: width 0.08, thickness 1.39. Si rib with 90 nm slab: width 0.34, thickness 1.83, etch depth 0.72 (towards the blue). SiN strip 1200 by 400 nm: width 0.08, thickness 0.43. (b) Change of effective index of the 500 nm strip against sidewall angle from 90 to 84 degrees: with the bottom width held it falls to about minus 39 thousandths, close to a dashed line for the narrower mid-height width; with the mid-height width held it stays at zero.">
   <figcaption><span class="capnum">Figure 38.3.</span> <strong>Sensitivities of four waveguides</strong>, from femwell at 1550 nm. (a) The resonance shift per nanometre of width, thickness and (for the rib) etch depth: widening the strip from 500 nm to 1 µm all but removes the width term, while the thickness term stays near 1.4 nm per nm in silicon; the nitride strip feels both several times less. (b) The effective index of the 500 × 220 nm strip against the sidewall angle: with the bottom width held (red) it falls by 0.0189 at 87°, almost exactly what the narrower width at mid-height gives on its own (dashed); with the width at mid-height held (blue) it does not move. Drawn by <code>figsrc/ch38_figs.py</code> from <code>figsrc/ch38_sims.py</code> (femwell).</figcaption>
@@ -185,6 +192,13 @@ A designer has three answers to each variation: make the device **tolerant** of 
 - **Respect the density rules.** Foundries require minimum and maximum pattern densities (**fill**) for even etching and polishing; automatic fill must keep away from waveguides.
 - **Simulate corners and Monte Carlo.** Run the circuit at the process corners (thick and wide, thin and narrow) and with Monte Carlo variation from the foundry's statistics ([Section 31.5]({% link chapters/31_design.md %}#315corners-monte-carlo-and-yield)).
 
+<div class="tbox tbox-pitfall" markdown="1">
+<div class="tbox-title">Width and thickness drawn as independent</div>
+
+On the wafers of this chapter the width and the thickness vary in the same bowl, with a correlation of 0.66. Section 31.5 finds that a ring's resonance then spreads by ±9.0 nm at three sigma, but by only ±7.1 nm if the two are drawn independently. A heater budget sized for ±7.1 nm reaches only 2.37 of the true standard deviations (3.0 nm); if the spread were Gaussian, 1.8 % of the dies would fall outside it instead of the 0.27 % intended, nearly seven times as many. Ask the foundry for the correlations as well as the sigmas, or measure them (Section 38.5), and draw correlated samples; when in doubt, corners that stack both errors are closer to the truth than independent statistics.
+
+</div>
+
 <div class="tbox tbox-example" markdown="1">
 <div class="tbox-title">Worked Example 38.3 · A Mach–Zehnder filter that ignores the width</div>
 
@@ -207,9 +221,16 @@ The thickness is another matter: both arms feel it, by 3.71 and 3.43 × 10⁻³ 
 
 **Try it in the Photonics Playground.** The Circuits tab of the [Photonics Playground]({{ '/playground/' | relative_url }}) runs any circuit, from a single ring to a whole link, over hundreds of dies with these sensitivities, correlated width and thickness errors, part-to-part and coupler-gap errors, and reports the spread, the yield against a specification and the process corners.
 
+<div class="tbox tbox-insight" markdown="1">
+<div class="tbox-title">Answer to the design question</div>
+
+A silicon design must survive the film thickness and the wafer-scale bowl. Every silicon guide moves by 1.38 to 1.83 nm of resonance per nanometre of film, no geometry removes that term, and on the wafers of Worked Example 38.1 the rings spread over about 12 nm, more than three channel spacings. That spread is shared by everything on a die, so the design survives it with tuning: a design offset set by the reddest die and a heater budget set by the bluest, sized from correlated statistics. The width can be made nearly invisible. A 1 µm strip feels it seven times less than a 500 nm one (0.08 against 0.59 nm per nm), a width-compensated MZI not at all to first order, and bias-tolerant couplers and MMIs barely. What remains between neighbours is made small by layout: rings 50 µm apart differ by σ = 0.12 nm (Worked Example 38.2), and the arms of a 1 mm balanced MZI by 0.29 rad when interleaved (0.04 rad with 1 µm arms) against 2.7 rad when they run 1 mm apart. The decision: make every device width-blind where it can be, place whatever must match within a few hundred micrometres in the same orientation and surroundings, and budget one tuning range per die for the thickness and the bowl.
+
+</div>
+
 ## Reading
 
-{% include reflist.html keys="chrostowski2015,selvaraja2010,lu2017variability,bogaerts2019layout,xing2018,mikkelsen2014" %}
+{% include reflist.html keys="chrostowski2015,selvaraja2010,lu2017variability,bogaerts2019layout,xing2018,mikkelsen2014,antnanosoi" %}
 
 ## Problems
 

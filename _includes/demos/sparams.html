@@ -1,0 +1,238 @@
+{% include demos/assets.html %}
+<div class="bd" id="bdSpar" role="group" aria-label="Interactive demo: S-parameters of a chain of two-ports, and a lossless two-port sandbox">
+  <div class="bd-head"><span>// try it · S-parameters: chains and lossless two-ports</span>
+    <span class="bd-seg" role="group" aria-label="Mode"><button type="button" data-md="c" aria-pressed="true">cascade</button><button type="button" data-md="u" aria-pressed="false">lossless 2 × 2</button></span></div>
+  <div class="bd-head" style="margin-top:-4px" data-only="c"><span>chain</span>
+    <span class="bd-seg" role="group" aria-label="Preset"><button type="button" data-pre="opt" aria-pressed="true">optical Tx→Rx</button><button type="button" data-pre="rf" aria-pressed="false">RF drive</button></span>
+    <span class="bd-seg" role="group" aria-label="Number of blocks"><button type="button" data-nb="2" aria-pressed="false">2</button><button type="button" data-nb="3" aria-pressed="false">3</button><button type="button" data-nb="4" aria-pressed="true">4 blocks</button></span></div>
+  <div class="bd-head" style="margin-top:-4px" data-only="c"><span>edit</span>
+    <span class="bd-seg" role="group" aria-label="Block to edit"><button type="button" data-ed="0" aria-pressed="true">block 1</button><button type="button" data-ed="1" aria-pressed="false">2</button><button type="button" data-ed="2" aria-pressed="false">3</button><button type="button" data-ed="3" aria-pressed="false">4</button></span>
+    <span class="bd-seg" role="group" aria-label="Span"><button type="button" data-sp="0" aria-pressed="false" data-o="sp0">2 pm</button><button type="button" data-sp="1" aria-pressed="true" data-o="sp1">200 pm</button><button type="button" data-sp="2" aria-pressed="false" data-o="sp2">20 nm</button></span></div>
+  <div class="bd-head" style="margin-top:-4px" data-only="u"><span>device</span>
+    <span class="bd-seg" role="group" aria-label="Reciprocity"><button type="button" data-rc="r" aria-pressed="true">reciprocal</button><button type="button" data-rc="n" aria-pressed="false">non-reciprocal</button><button type="button" data-rc="i" aria-pressed="false">isolator?</button></span></div>
+  <div class="bd-sliders" data-only="c">
+    <label class="bd-sl"><span><span data-o="bn">block 1</span>: S<sub>21</sub> <b data-o="v21"></b></span><input type="range" data-c2="s21" min="-10" max="0" step="0.1" value="-3" aria-label="S21 of the selected block in dB"></label>
+    <label class="bd-sl"><span>its reflection S<sub>11</sub> = S<sub>22</sub> <b data-o="v11"></b></span><input type="range" data-c2="s11" min="-60" max="-3" step="0.5" value="-15" aria-label="S11 of the selected block in dB"></label>
+    <label class="bd-sl"><span>spacing to the next block <b data-o="vL"></b></span><input type="range" data-c2="L" min="-5" max="3.31" step="0.01" value="0.3" aria-label="spacing to the next block, logarithmic"></label>
+  </div>
+  <div class="bd-sliders" data-only="u">
+    <label class="bd-sl"><span>|S<sub>21</sub>| <b data-v="m"></b></span><input type="range" data-k="m" min="0" max="1" step="0.01" value="0.8" aria-label="magnitude of S21"></label>
+    <label class="bd-sl"><span>phase of S<sub>21</sub> <b data-v="p21"></b></span><input type="range" data-k="p21" min="-180" max="180" step="1" value="-90" aria-label="phase of S21 in degrees"></label>
+    <label class="bd-sl"><span>phase of S<sub>11</sub> <b data-v="p11"></b></span><input type="range" data-k="p11" min="-180" max="180" step="1" value="0" aria-label="phase of S11 in degrees"></label>
+    <label class="bd-sl"><span>non-reciprocal phase of S<sub>12</sub> <b data-v="dp"></b></span><input type="range" data-k="dp" min="-180" max="180" step="1" value="0" aria-label="extra phase of S12 against S21 in degrees"></label>
+  </div>
+  <div class="bd-scope" data-only="c"><canvas data-c="g" aria-hidden="true"></canvas><span class="bd-tag">the chain: blocks and the spacings between them</span></div>
+  <div class="bd-row" data-only="c">
+    <div class="bd-scope tall"><canvas data-c="s" aria-hidden="true"></canvas><span class="bd-tag" data-o="stag">chain S21 (blue), S11 (gold) against λ</span></div>
+    <div class="bd-scope tall"><canvas data-c="b" aria-hidden="true"></canvas><span class="bd-tag">dB budget: through, and back to the source</span></div>
+  </div>
+  <div class="bd-row" data-only="u">
+    <div class="bd-scope tall"><canvas data-c="m" aria-hidden="true"></canvas><span class="bd-tag">the S-matrix unitarity forces</span></div>
+    <div class="bd-scope tall"><canvas data-c="p" aria-hidden="true"></canvas><span class="bd-tag">S11, S21, S12, S22 as phasors</span></div>
+  </div>
+  <div class="bd-read" aria-live="polite" data-only="c"><span>chain S<sub>21</sub> (mean) <b data-o="t">–</b></span><span>ripple, peak to trough <b data-o="rp">–</b></span><span>ripple period <b data-o="per">–</b></span><span>back to the source <b data-o="r">–</b></span><span class="bd-pill" data-o="pill" hidden></span></div>
+  <div class="bd-read" aria-live="polite" data-only="u"><span>|S<sub>11</sub>| = |S<sub>22</sub>| <b data-o="u11">–</b></span><span>|S<sub>12</sub>| <b data-o="u12">–</b></span><span>phase of S<sub>22</sub> <b data-o="u22">–</b></span><span>power out, in at 1 / at 2 <b data-o="upw">–</b></span><span>S<sup>†</sup>S − I <b data-o="ures">–</b></span><span class="bd-pill" data-o="upill" hidden></span></div>
+  <p class="bd-caption" data-o="cap"></p>
+  <div class="bd-try"><p class="bd-try-h">Three things to try</p><ol>
+    <li><b>Worked Example 11.3.</b> The optical preset is its chain: modulator and routing, two −15 dB grating couplers joined by 2 m of fibre and two connectors, and the demultiplexer. Pick 2 pm: the couplers ripple the transmission by 0.44 dB every 0.41 pm. Pick block 2 and shorten its spacing to 5 mm: the depth stays, the period grows to 0.16 nm on the 200 pm span (on a chip, with n<sub>g</sub> 4.18, 57 pm).</li>
+    <li><b>Protect the laser.</b> Back to the preset: the source sees about −22 dB, almost all from the transmit coupler (block 2). Lower its S<sub>11</sub> to −33 dB and the feedback falls to about −30 dB, the top of a DFB's tolerance.</li>
+    <li><b>Try to build an isolator.</b> In the lossless 2 × 2 mode press non-reciprocal: only the phase of S<sub>12</sub> can change, never its size. Press isolator?: S<sub>12</sub> = 0 is possible only if the backward light is absorbed.</li>
+  </ol></div>
+  <div class="bd-check"><p class="bd-check-q"><span class="bd-check-h">Check yourself</span>A lossless, reciprocal, mirror-symmetric two-port has a real S<sub>11</sub>. What can you say about S<sub>21</sub>?</p>
+    <div class="bd-check-opts" role="group" aria-label="Answers">
+      <button type="button" data-correct data-why="Orthogonal columns of a unitary S need Re(S11* S21) = 0 when S11 = S22 and S12 = S21, so S21 is ±j times a real number: the −j of the coupler again. In the sandbox set the phase of S11 to 0 and S21 to −90°, and S22 comes out equal to S11.">It is purely imaginary: 90° from S<sub>11</sub></button>
+      <button type="button" data-why="Then both columns would be real and could not be orthogonal unless one element vanished; power would not be conserved for every input.">It is real too</button>
+      <button type="button" data-why="Unitarity fixes the magnitude, |S21|² = 1 − |S11|², and, for a symmetric device, the phase to within a sign.">Anything: only its magnitude is fixed</button>
+    </div>
+    <p class="bd-check-fb" aria-live="polite"></p>
+  </div>
+</div>
+<script>
+(function () {
+  var root = document.getElementById('bdSpar'); if (!root || !window.BD) return;
+  var q = function (s) { return root.querySelector(s); }, C0 = 2.99792458e8, LAM = 1.55e-6;
+  // media of the spacings: group index, loss per metre (dB), fixed loss (dB), RF loss coefficient a0 (dB/(cm sqrt GHz))
+  var MED = { chip: { n: 4.18, dbm: 200, fix: 0, nm: 'strip, 2 dB/cm' }, fib: { n: 1.468, dbm: 2e-4, fix: 1.0, nm: 'fibre + 2 connectors' },
+    pkg: { n: 2.2, dbm: 0, fix: 0, nm: 'package line' }, air: { n: 1.0, dbm: 0, fix: 0, nm: 'bond wire' }, ele: { n: 3.6, dbm: 0, fix: 0, a0: 3.9, nm: 'electrode' } };
+  var PRE = {
+    opt: { b: [['modulator + routing', 'mod.', -3.8, -50], ['TX grating', 'TX GC', -3.0, -15], ['RX grating', 'RX GC', -3.0, -15], ['demux + PD', 'PD', -1.5, -50]],
+      g: [[1e-4, 'chip'], [2, 'fib'], [1e-4, 'chip']], lo: -5, hi: 3.31, spans: [2e-12, 200e-12, 20e-9], spl: ['2 pm', '200 pm', '20 nm'], lim: -30 },
+    rf: { b: [['driver output', 'driver', -0.5, -10], ['bond wire', 'wire', -0.5, -10.5], ['electrode input', 'elec.', -0.05, -19.1], ['termination', 'term.', 0, -19.1]],
+      g: [[2e-3, 'pkg'], [3e-4, 'air'], [3e-3, 'ele']], lo: -5, hi: 0, spans: [10e9, 67e9, 110e9], spl: ['10 GHz', '67 GHz', '110 GHz'], lim: -10 } };
+  var pre = 'opt', NB = 4, ed = 0, sp = 1, mode = 'c', rc = 'r', B = [], G = [];
+  function load(p) { pre = p; B = PRE[p].b.map(function (x) { return x.slice(); }); G = PRE[p].g.map(function (x) { return x.slice(); }); }
+  load('opt');
+  var el21 = q('[data-c2="s21"]'), el11 = q('[data-c2="s11"]'), elL = q('[data-c2="L"]');
+  function fmtL(L) { return L >= 1000 ? (L / 1000).toPrecision(3) + ' km' : L >= 1 ? L.toPrecision(3) + ' m' : L >= 1e-3 ? (L * 1e3).toPrecision(3) + ' mm' : (L * 1e6).toPrecision(3) + ' µm'; }
+  function syncSliders() {
+    var b = B[ed]; el21.value = b[2]; el11.value = b[3];
+    elL.min = PRE[pre].lo; elL.max = PRE[pre].hi;
+    var last = ed >= NB - 1; elL.disabled = last;
+    if (!last) elL.value = Math.log10(G[ed][0]);
+    q('[data-o="bn"]').textContent = 'block ' + (ed + 1) + ', ' + b[1];
+    q('[data-o="v21"]').textContent = b[2].toFixed(1) + ' dB'; q('[data-o="v11"]').textContent = b[3].toFixed(1) + ' dB';
+    q('[data-o="vL"]').textContent = last ? 'last block' : fmtL(G[ed][0]) + ', ' + MED[G[ed][1]].nm;
+    for (var i = 0; i < 3; i++) q('[data-o="sp' + i + '"]').textContent = PRE[pre].spl[i];
+    root.querySelectorAll('[data-ed]').forEach(function (b2, i) { b2.disabled = i >= NB; b2.style.opacity = i >= NB ? 0.35 : 1; });
+  }
+  el21.addEventListener('input', function () { B[ed][2] = parseFloat(el21.value); syncSliders(); draw(); });
+  el11.addEventListener('input', function () { B[ed][3] = parseFloat(el11.value); syncSliders(); draw(); });
+  elL.addEventListener('input', function () { if (ed < NB - 1) { G[ed][0] = Math.pow(10, parseFloat(elL.value)); syncSliders(); draw(); } });
+  function press(name, v) { root.querySelectorAll('[data-' + name + ']').forEach(function (b2) { b2.setAttribute('aria-pressed', b2.getAttribute('data-' + name) === String(v) ? 'true' : 'false'); }); }
+  BD.seg(root, 'md', function (v) { mode = v; showMode(); draw(); });
+  BD.seg(root, 'pre', function (v) { load(v); ed = 0; press('ed', 0); syncSliders(); draw(); });
+  BD.seg(root, 'nb', function (v) { NB = +v; if (ed >= NB) { ed = NB - 1; press('ed', ed); } syncSliders(); draw(); });
+  BD.seg(root, 'ed', function (v) { if (+v >= NB) { press('ed', ed); return; } ed = +v; syncSliders(); });
+  BD.seg(root, 'sp', function (v) { sp = +v; draw(); });
+  BD.seg(root, 'rc', function (v) { rc = v; draw(); });
+  var U = BD.bind(root, { m: { fmt: function (x) { return x.toFixed(2); } }, p21: { fmt: function (x) { return x.toFixed(0) + '°'; } },
+    p11: { fmt: function (x) { return x.toFixed(0) + '°'; } }, dp: { fmt: function (x) { return x.toFixed(0) + '°'; } } }, function () { draw(); });
+  function showMode() { root.querySelectorAll('[data-only]').forEach(function (e) { e.style.display = e.getAttribute('data-only') === mode ? '' : 'none'; }); }
+  // ---- complex 2-port algebra: S = [s11, s12, s21, s22], each [re, im]
+  function cm(a, b) { return [a[0] * b[0] - a[1] * b[1], a[0] * b[1] + a[1] * b[0]]; }
+  function cd(a, b) { var d = b[0] * b[0] + b[1] * b[1]; return [(a[0] * b[0] + a[1] * b[1]) / d, (a[1] * b[0] - a[0] * b[1]) / d]; }
+  function star(A, Bm) {
+    var den = [1 - (A[3][0] * Bm[0][0] - A[3][1] * Bm[0][1]), -(A[3][0] * Bm[0][1] + A[3][1] * Bm[0][0])];
+    var s11 = cd(cm(cm(A[1], Bm[0]), A[2]), den); s11 = [A[0][0] + s11[0], A[0][1] + s11[1]];
+    var s22 = cd(cm(cm(Bm[2], A[3]), Bm[1]), den); s22 = [Bm[3][0] + s22[0], Bm[3][1] + s22[1]];
+    return [s11, cd(cm(A[1], Bm[1]), den), cd(cm(A[2], Bm[2]), den), s22];
+  }
+  function blk(b) { var t = [Math.pow(10, b[2] / 20), 0], r = [Math.pow(10, b[3] / 20), 0]; return [r, t, t, r]; }
+  function gapLoss(gi, f) { var m = MED[G[gi][1]], L = G[gi][0]; return m.fix + m.dbm * L + (m.a0 ? m.a0 * Math.sqrt(Math.max(f, 0) / 1e9) * L * 100 : 0); }
+  function gp(gi, f, nu) { var m = MED[G[gi][1]], a = Math.pow(10, -gapLoss(gi, f) / 20), ph = -2 * Math.PI * nu * m.n * G[gi][0] / C0;
+    var g = [a * Math.cos(ph), a * Math.sin(ph)]; return [[0, 0], g, g, [0, 0]]; }
+  var dith = BD.rng(7), DJ = []; for (var k = 0; k < 2000; k++) DJ.push(dith() - 0.5);
+  function chainAt(f, nu) { var S = blk(B[0]); for (var i = 1; i < NB; i++) S = star(star(S, gp(i - 1, f, nu)), blk(B[i])); return S; }
+  function db(v) { return 10 * Math.log10(Math.max(v, 1e-12)); }
+  function drawCascade() {
+    var opt = pre === 'opt', span = PRE[pre].spans[sp], N = 1200, xs = [], t = [], r = [], tm = 0, rm = 0, tmin = 1e9, tmax = -1e9;
+    for (var i = 0; i <= N; i++) {
+      var u = (i + DJ[i % 2000] * 0.9) / N, f, nu, x;
+      if (opt) { var dl = (u - 0.5) * span; nu = -C0 / (LAM * LAM) * dl; f = 0; x = dl; }
+      else { f = Math.max(1e6, u * span); nu = f; x = f; }
+      var S = chainAt(f, nu), T = S[2][0] * S[2][0] + S[2][1] * S[2][1], R = S[0][0] * S[0][0] + S[0][1] * S[0][1];
+      xs.push(x); t.push(db(T)); r.push(db(R)); tm += T; rm += R;
+      var base = 0; for (var bi = 0; bi < NB; bi++) { base += B[bi][2]; if (bi < NB - 1) base -= gapLoss(bi, f); }
+      var tt = db(T) - base; if (tt < tmin) tmin = tt; if (tt > tmax) tmax = tt;   // ripple: deviation from the reflection-free product
+    }
+    tm /= N + 1; rm /= N + 1;
+    // ---- spectrum
+    var d = BD.setup(q('[data-c="s"]')), ylo = Math.max(-80, Math.floor(Math.min.apply(null, r) / 5) * 5 - 2), yhi = Math.ceil(Math.max.apply(null, t) / 5) * 5 + 2;
+    var yt = []; for (var yv = Math.ceil(ylo / 10) * 10; yv <= yhi; yv += 10) yt.push([yv, (yv < 0 ? '−' + (-yv) : yv) + (yv + 10 > yhi ? ' dB' : '')]);
+    var xt = opt ? [[-span / 2, '−' + fmtW(span / 2)], [0, '1550 nm'], [span / 2, '+' + fmtW(span / 2)]] : [[0, '0'], [span / 2, (span / 2e9).toFixed(0)], [span, (span / 1e9).toFixed(0) + ' GHz']];
+    var fr = BD.frame(d, { x: opt ? [-span / 2, span / 2] : [0, span], y: [ylo, yhi], pad: { l: 40, b: 22 }, xt: xt, yt: yt });
+    BD.line(fr, xs, r, BD.C.gold, 1.1); BD.line(fr, xs, t, BD.C.blue, 1.3);
+    if (opt) BD.hline(fr, PRE.opt.lim, BD.C.red, [4, 3], 'DFB limit −30 dB');
+    q('[data-o="stag"]').textContent = 'chain S21 (blue), S11 (gold) against ' + (opt ? 'λ' : 'f');
+    // ---- geometry: blocks and spacings
+    var dg = BD.setup(q('[data-c="g"]')), g = dg.g, W = dg.w, H = dg.h, n = NB, bw = Math.min(110, (W - 30) / (n + (n - 1) * 0.55)), gw = (W - 20 - n * bw) / Math.max(1, n - 1), yc = H / 2 + 6;
+    g.strokeStyle = BD.C.gold; g.lineWidth = 1.2;
+    for (i = 0; i < n; i++) {
+      var x0 = 10 + i * (bw + gw), bb = B[i], sel = i === ed;
+      g.fillStyle = sel ? 'rgba(224,184,90,.18)' : 'rgba(127,184,240,.12)'; g.fillRect(x0, yc - 26, bw, 52);
+      g.strokeStyle = sel ? BD.C.gold : 'rgba(170,205,240,.5)'; g.strokeRect(x0 + 0.5, yc - 25.5, bw - 1, 51);
+      var nm = g.measureText((i + 1) + ' · ' + bb[0]).width < bw - 10 ? bb[0] : bb[1];   // the label as drawn, number included
+      BD.label(g, (i + 1) + ' · ' + nm, x0 + bw / 2, yc - 10, BD.C.white, 'center');
+      BD.label(g, bb[2].toFixed(1) + ' dB', x0 + bw / 2, yc + 5, BD.C.blue, 'center');
+      BD.label(g, 'S11 ' + bb[3].toFixed(1), x0 + bw / 2, yc + 18, BD.C.gold, 'center');
+      if (i < n - 1) {
+        var xa = x0 + bw, xb = xa + gw;
+        g.strokeStyle = opt ? 'rgba(240,138,106,.9)' : 'rgba(127,184,240,.9)'; g.beginPath(); g.moveTo(xa, yc); g.lineTo(xb, yc); g.stroke();
+        var lab = fmtL(G[i][0]), fits = g.measureText(lab).width < gw - 12; BD.label(g, lab, (xa + xb) / 2, fits ? yc - 6 : yc + 42 + (i % 2) * 12, BD.C.axis, 'center');
+        if (gw > 70) BD.label(g, MED[G[i][1]].nm.split(',')[0], (xa + xb) / 2, yc + 14, BD.C.dim, 'center');
+      }
+    }
+    BD.label(g, opt ? 'laser →' : 'source →', 10, H - 8, BD.C.dim, 'left'); BD.label(g, opt ? '→ photodiode' : '→ matched load', W - 10, H - 8, BD.C.dim, 'right');
+    // ---- budget: through losses and reflections referred to the source
+    var db2 = BD.setup(q('[data-c="b"]')), g2 = db2.g, w2 = db2.w, h2 = db2.h, fmid = opt ? 0 : 25e9;
+    var parts = [], cum = 0, refl = [];
+    for (i = 0; i < NB; i++) {
+      refl.push([i + 1, B[i][3] + 2 * cum]); parts.push(['' + (i + 1), -B[i][2]]); cum += -B[i][2];
+      if (i < NB - 1) { var gl = gapLoss(i, fmid); parts.push(['', gl]); cum += gl; }
+    }
+    var tot = cum, sc = Math.max(5, Math.ceil(tot / 5) * 5), x0b = 46, x1b = w2 - 14, Xb = function (v) { return x0b + (x1b - x0b) * v / sc; };
+    BD.label(g2, 'loss', 8, 52, BD.C.axis); var acc = 0;
+    parts.forEach(function (p, j) { var xa2 = Xb(acc), xb2 = Xb(acc + p[1]); g2.fillStyle = p[0] ? (j % 4 === 0 ? 'rgba(127,184,240,.75)' : 'rgba(127,184,240,.5)') : 'rgba(240,138,106,.55)';
+      g2.fillRect(xa2, 40, Math.max(0.5, xb2 - xa2 - 1), 18); if (p[0] && xb2 - xa2 > 10) BD.label(g2, p[0], (xa2 + xb2) / 2, 53, '#06142a', 'center'); acc += p[1]; });
+    BD.label(g2, tot.toFixed(1) + ' dB' + (opt ? '' : ' at 25 GHz'), Math.min(Xb(tot) + 4, w2 - 70), 74, BD.C.white, 'left');
+    BD.label(g2, '0', x0b, 74, BD.C.dim, 'center');
+    // reflections: dB scale -70 ... 0 dB
+    var yr0 = 96, rowh = Math.max(14, (h2 - yr0 - 30) / (NB + 1)), Xr = function (v) { return x0b + (x1b - x0b) * (v + 70) / 70; };
+    if (opt) { g2.fillStyle = 'rgba(240,138,106,.15)'; g2.fillRect(Xr(-40), yr0 - 4, Xr(-30) - Xr(-40), rowh * (NB + 1) + 4); BD.label(g2, 'DFB limit', Xr(-35), yr0 - 7, BD.C.red, 'center'); }
+    var rsum = refl.reduce(function (a, b2) { return a + Math.pow(10, b2[1] / 10); }, 0);
+    refl.concat([['Σ', db(rsum)]]).forEach(function (rr, j) {
+      var y = yr0 + j * rowh, v = Math.max(-70, rr[1]);
+      g2.fillStyle = j === NB ? 'rgba(255,255,255,.75)' : 'rgba(224,184,90,.7)'; g2.fillRect(Xr(-70), y, Math.max(1, Xr(v) - Xr(-70)), rowh - 5);
+      BD.label(g2, j === NB ? 'sum' : 'from ' + rr[0], x0b - 4, y + rowh / 2 + 1, BD.C.axis, 'right');
+      var vl = (rr[1] < 0 ? '−' : '') + Math.abs(rr[1]).toFixed(1), xv = Xr(v) + 4; if (xv + 30 > w2) xv = Xr(v) - 34;
+      BD.label(g2, vl, xv, y + rowh / 2 + 1, BD.C.white, 'left');
+    });
+    BD.label(g2, '−70', Xr(-70), h2 - 8, BD.C.dim, 'center'); BD.label(g2, '0 dB back', Xr(0) - 20, h2 - 8, BD.C.dim, 'center');
+    // ---- readouts
+    var per = [];
+    for (i = 0; i < NB - 1; i++) if (17.4 * Math.pow(10, (B[i][3] + B[i + 1][3] - 2 * gapLoss(i, opt ? 0 : 25e9)) / 20) > 0.02) { var L = G[i][0], nn = MED[G[i][1]].n;
+      per.push(opt ? fmtW(LAM * LAM / (2 * nn * L)) : BD.eng(C0 / (2 * nn * L)) + 'Hz'); }
+    q('[data-o="t"]').textContent = (db(tm) < 0 ? '−' : '') + Math.abs(db(tm)).toFixed(2) + ' dB';
+    q('[data-o="rp"]').textContent = (tmax - tmin).toFixed(2) + ' dB';
+    q('[data-o="per"]').textContent = per.length ? per.join(', ') : 'none';
+    q('[data-o="r"]').textContent = '−' + Math.abs(db(rm)).toFixed(1) + ' dB';
+    var bad = db(rm) > PRE[pre].lim;
+    BD.pill(q('[data-o="pill"]'), opt ? (bad ? 'laser needs isolator' : db(rm) > -40 ? 'marginal feedback' : 'feedback ok') : (bad ? 'poor match' : 'matched'), bad ? 'bad' : (opt && db(rm) > -40) ? 'warn' : 'ok');
+    var c = 'Each block is a symmetric, reciprocal two-port with a flat S<sub>21</sub> and S<sub>11</sub>; the spacings are delay lines' + (opt ? ' (strip n<sub>g</sub> 4.18 at 2 dB/cm; fibre n<sub>g</sub> 1.468 with 1.0 dB of connectors)' : ' (package n 2.2, bond wire n 1.0, electrode n 3.6 with 3.9 dB/(cm·√GHz))') + '. The chain is the star product of them all, for a monochromatic source. ';
+    c += 'Decibels add only on average: facing reflections ripple the total by about 17.4ρ dB every λ²/(2n<sub>g</sub>L), and a ripple finer than the span shows as a band. ';
+    c += opt ? 'The power back to the source is the feedback a laser sees; a DFB tolerates about −40 to −30 dB (Chapter 25), and a laser\'s coherence washes out fringes from spacings beyond about 15 m.' : 'Blocks keep their 25 GHz values; the electrode\'s loss grows as √f.';
+    q('[data-o="cap"]').innerHTML = c;
+  }
+  function fmtW(m) { return m >= 1e-9 ? +(m * 1e9).toPrecision(3) + ' nm' : m >= 1e-13 ? +(m * 1e12).toPrecision(3) + ' pm' : +(m * 1e15).toPrecision(3) + ' fm'; }
+  // ---- lossless 2 x 2 sandbox
+  function drawSandbox() {
+    var R = Math.PI / 180, m = U.m, p21 = U.p21 * R, p11 = U.p11 * R, dp = rc === 'n' ? U.dp * R : 0, r = Math.sqrt(Math.max(0, 1 - m * m));
+    q('[data-k="dp"]').disabled = rc !== 'n';
+    var S;
+    if (rc === 'i') S = [[0, 0], [0, 0], [m * Math.cos(p21), m * Math.sin(p21)], [0, 0]];
+    else { var p12 = p21 + dp, p22 = p12 + p21 - p11 + Math.PI;
+      S = [[r * Math.cos(p11), r * Math.sin(p11)], [m * Math.cos(p12), m * Math.sin(p12)], [m * Math.cos(p21), m * Math.sin(p21)], [r * Math.cos(p22), r * Math.sin(p22)]]; }
+    var ab = function (z) { return Math.hypot(z[0], z[1]); }, an = function (z) { var a = Math.atan2(z[1], z[0]) / R; return Math.round(a <= -179.5 ? 180 : a); };
+    // S^H S
+    var cj = function (z) { return [z[0], -z[1]]; };
+    var h11 = ab(S[0]) ** 2 + ab(S[2]) ** 2, h22 = ab(S[1]) ** 2 + ab(S[3]) ** 2, h12 = [cm(cj(S[0]), S[1])[0] + cm(cj(S[2]), S[3])[0], cm(cj(S[0]), S[1])[1] + cm(cj(S[2]), S[3])[1]];
+    var res = Math.max(Math.abs(h11 - 1), Math.abs(h22 - 1), ab(h12));
+    var tr = h11 + h22, det = h11 * h22 - ab(h12) ** 2, disc = Math.sqrt(Math.max(0, tr * tr / 4 - det)), smax = tr / 2 + disc, smin = tr / 2 - disc;
+    // matrix panel
+    var d = BD.setup(q('[data-c="m"]')), g = d.g, W = d.w, H = d.h, cw = Math.min(130, (W - 50) / 2), ch = Math.min(70, (H - 90) / 2), x0 = (W - 2 * cw) / 2 + 8, y0 = 46;
+    var names = [['S11', 0], ['S12', 1], ['S21', 2], ['S22', 3]], cols = [BD.C.gold, BD.C.teal, BD.C.blue, BD.C.red];
+    g.strokeStyle = BD.C.axis; g.lineWidth = 1.2; g.beginPath(); g.moveTo(x0 + 6, y0 - 4); g.lineTo(x0 - 2, y0 - 4); g.lineTo(x0 - 2, y0 + 2 * ch + 4); g.lineTo(x0 + 6, y0 + 2 * ch + 4);
+    g.moveTo(x0 + 2 * cw - 6, y0 - 4); g.lineTo(x0 + 2 * cw + 2, y0 - 4); g.lineTo(x0 + 2 * cw + 2, y0 + 2 * ch + 4); g.lineTo(x0 + 2 * cw - 6, y0 + 2 * ch + 4); g.stroke();
+    BD.label(g, 'S =', x0 - 8, y0 + ch + 4, BD.C.white, 'right');
+    names.forEach(function (nm, k) { var cx = x0 + (k % 2) * cw + cw / 2, cy = y0 + Math.floor(k / 2) * ch + ch / 2, z = S[nm[1]];
+      BD.label(g, nm[0], cx, cy - 8, cols[k], 'center'); BD.label(g, ab(z).toFixed(2) + ' ∠ ' + (ab(z) < 1e-9 ? '–' : an(z) + '°'), cx, cy + 8, BD.C.white, 'center'); });
+    var yb = y0 + 2 * ch + 22;
+    BD.label(g, 'in at 1: ' + (h11 * 100).toFixed(1) + ' % out, in at 2: ' + (h22 * 100).toFixed(1) + ' % out', W / 2, yb, BD.C.axis, 'center');
+    if (rc !== 'i') { var ph11 = ((an(S[1]) + an(S[2])) / 2 + 90 + 540) % 180 - 90; BD.label(g, 'S11 = S22 needs phase of S11 = ' + ph11.toFixed(0) + '° or ' + (ph11 + 180 > 180 ? ph11 - 180 : ph11 + 180).toFixed(0) + '°', W / 2, yb + 14, BD.C.dim, 'center'); }
+    else BD.label(g, 'the backward light is absorbed: σ² = ' + smin.toFixed(2) + ' … ' + smax.toFixed(2), W / 2, yb + 14, BD.C.dim, 'center');
+    // phasor panel
+    var dp2 = BD.setup(q('[data-c="p"]')), g2 = dp2.g, cx = dp2.w / 2, cy = dp2.h / 2 + 10, rad = Math.min(dp2.w / 2 - 34, dp2.h / 2 - 34);
+    g2.strokeStyle = BD.C.grid; g2.lineWidth = 1; g2.beginPath(); g2.arc(cx, cy, rad, 0, 7); g2.stroke();
+    g2.beginPath(); g2.moveTo(cx - rad - 6, cy); g2.lineTo(cx + rad + 6, cy); g2.moveTo(cx, cy - rad - 6); g2.lineTo(cx, cy + rad + 6); g2.stroke();
+    BD.label(g2, 'Re', cx + rad + 8, cy + 3, BD.C.dim, 'left'); BD.label(g2, 'Im', cx + 4, cy - rad - 8, BD.C.dim, 'left');
+    names.forEach(function (nm, k) { var z = S[nm[1]], px = cx + rad * z[0], py = cy - rad * z[1];
+      g2.strokeStyle = cols[k]; g2.lineWidth = 2; g2.setLineDash(k === 1 ? [5, 3] : []); g2.beginPath(); g2.moveTo(cx, cy); g2.lineTo(px, py); g2.stroke(); g2.setLineDash([]);
+      if (ab(z) > 1e-6) { g2.fillStyle = cols[k]; g2.beginPath(); g2.arc(px, py, 3, 0, 7); g2.fill();
+        var lx = px + (z[0] >= 0 ? 6 : -6), al = z[0] >= 0 ? 'left' : 'right'; if (lx + 26 > dp2.w) { lx = px - 6; al = 'right'; } if (lx - 26 < 0) { lx = px + 6; al = 'left'; }
+        BD.label(g2, nm[0], lx, py + (k % 2 ? 12 : -4), cols[k], al); } });
+    // readouts
+    q('[data-o="u11"]').textContent = ab(S[0]).toFixed(3) + (rc === 'i' ? '' : ' (forced)');
+    q('[data-o="u12"]').textContent = ab(S[1]).toFixed(3) + (rc === 'i' ? '' : ' = |S21|');
+    q('[data-o="u22"]').textContent = ab(S[3]) < 1e-9 ? '–' : an(S[3]) + '°';
+    q('[data-o="upw"]').textContent = (h11 * 100).toFixed(0) + ' % / ' + (h22 * 100).toFixed(0) + ' %';
+    q('[data-o="ures"]').textContent = res < 1e-9 ? '0 (unitary)' : res.toFixed(2);
+    BD.pill(q('[data-o="upill"]'), res < 1e-9 ? 'lossless' : 'lossy', res < 1e-9 ? 'ok' : 'warn');
+    var c = 'Unitarity, S<sup>†</sup>S = I, fixes |S<sub>11</sub>| = |S<sub>22</sub>| = √(1 − |S<sub>21</sub>|²) and |S<sub>12</sub>| = |S<sub>21</sub>|, and ties the phases: S<sub>22</sub> takes the phase of S<sub>12</sub> plus S<sub>21</sub> minus S<sub>11</sub> plus 180°. ';
+    c += rc === 'r' ? 'Reciprocal: S<sub>12</sub> = S<sub>21</sub>. Make the device mirror-symmetric (S<sub>11</sub> = S<sub>22</sub>) and the reflection sits 90° from the transmission: the coupler\'s −j.' : rc === 'n' ? 'Non-reciprocal and lossless: only the phase of S<sub>12</sub> can differ from that of S<sub>21</sub> (a gyrator). Its size cannot, so a lossless two-port cannot isolate.' : 'An ideal isolator, S<sub>12</sub> = 0 and no reflections, is not unitary: light entering port 2 comes out nowhere, so it must be absorbed, or routed to a third port as a circulator does.';
+    q('[data-o="cap"]').innerHTML = c;
+  }
+  function draw() { if (mode === 'c') drawCascade(); else drawSandbox(); }
+  showMode(); syncSliders();
+  BD.observe(root, draw);
+})();
+</script>

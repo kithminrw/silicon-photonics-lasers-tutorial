@@ -18,8 +18,8 @@ Wavelength-division multiplexing puts many channels on one waveguide, and polari
 - design a ring demultiplexer: free spectral range, bandwidth and crosstalk;
 - compare ring rows, MZI lattices, arrayed-waveguide and echelle gratings, and contra-directional couplers;
 - explain how polarisation splitters and rotators work;
-- describe polarisation-diversity receivers.
-- multiplex spatial modes with asymmetric directional couplers, and judge their fabrication sensitivity;
+- describe polarisation-diversity receivers;
+- multiplex spatial modes with asymmetric directional couplers, and judge their fabrication sensitivity.
 
 </div>
 
@@ -52,7 +52,7 @@ which fixes the trade between passband and crosstalk.
 
 **Free spectral range.** For a cyclic four-channel demultiplexer the rings' FSR should be four channel spacings, $$4 \times 3.2 = 12.8$$ nm, so that each ring's next resonance falls one full set of channels away. With $$n_g = 4.18$$, $$L = \lambda^2/(n_g\,\mathrm{FSR}) = 2.4025/(4.18 \times 0.0128) = 44.9$$ µm: a radius of 7.15 µm.
 
-**Bandwidth and crosstalk.** For −20 dB of rejection of the neighbouring channel 3.2 nm away, $$(2 \times 3.2/\Delta\lambda_\mathrm{FWHM})^2 = 99$$, so $$\Delta\lambda_\mathrm{FWHM} \le 0.64$$ nm, a loaded Q of about 2400. A 50 Gb/s NRZ signal occupies about 0.4 nm, so a 0.6 nm passband passes it, though not for free: the narrow drop ring slows the edges enough to close the eye by about 1 dB, which the driver's equalisation recovers ([Lab 12]({% link labs/lab12_link.md %})). Such a low Q means a strongly over-coupled ring: 14.5 % of the power must cross each coupler, which a ring touching a straight bus would reach only with a gap of about 37 nm, so the couplers are racetracks or pulley couplers ([Chapter 9]({% link chapters/09_couplers.md %})). The strong coupling also keeps the drop loss low.
+**Bandwidth and crosstalk.** For −20 dB of rejection of the neighbouring channel 3.2 nm away, $$(2 \times 3.2/\Delta\lambda_\mathrm{FWHM})^2 = 99$$, so $$\Delta\lambda_\mathrm{FWHM} \le 0.64$$ nm, a loaded Q of about 2400. A 50 Gb/s NRZ signal occupies about 0.4 nm, so a 0.6 nm passband passes it, though not for free: the narrow drop ring slows the edges enough to close the eye by about 1 dB, which the driver's equalisation recovers ([Lab 12]({% link labs/lab12_link.md %})). Such a low Q means a strongly over-coupled ring: 14.5 % of the power must cross each coupler ($$\kappa^2 = 14.5$$ %, with κ the dimensionless field coupling of Chapter 12, not Chapter 9's coupling per unit length), which a ring touching a straight bus would reach only with a gap of about 37 nm, so the couplers are racetracks or pulley couplers ([Chapter 9]({% link chapters/09_couplers.md %})). The strong coupling also keeps the drop loss low.
 
 
 {% include try-playground.html q="circuit=adddrop" text="Tune an add-drop ring in the Photonics Playground (Circuits tab)" %}
@@ -95,6 +95,13 @@ A **contra-directional coupler** ([Chapter 13]({% link chapters/13_bragg.md %}),
 
 In practice a demultiplexer's crosstalk is set less by its ideal response than by imperfections: phase errors in AWGs, side lobes, backscatter in rings and the thermal drift of every resonant device. Ring-based WDM therefore depends on **control**: each ring needs a heater and a monitor (a photodiode tap or the drop signal itself) in a feedback loop that keeps it locked to its laser line ([Chapter 18]({% link chapters/18_thermal.md %})). Because silicon rings drift by about 75 pm/K, a 50 K range moves them by more than one 3.2 nm channel; schemes that let each ring lock to whichever channel is nearest, then reassign channels in the electronics, save heater power.
 
+<div class="tbox tbox-pitfall" markdown="1">
+<div class="tbox-title">Rings drawn on their channels</div>
+
+A heater can only push a ring towards the red: by 0.25 nm/mW for the rings of Figure 14.2, a whole 12.8 nm FSR for 51.2 mW ([Chapter 18]({% link chapters/18_thermal.md %})). Draw the rings exactly on their channels and, since fabrication scatters them both ways, about half land red of their channels and cannot come back: a ring 0.5 nm red needs $$(12.8 - 0.5)/0.25 = 49$$ mW to reach its own channel one FSR further on, where a ring 0.5 nm blue needs 2 mW. Draw the rings blue of their channels by the expected spread (the demo above draws them 2 nm blue), or let each ring lock to the nearest channel and reassign the channels in the electronics.
+
+</div>
+
 ## <span class="secnum">14.5</span>Polarisation splitters and rotators
 
 A silicon strip is strongly birefringent ([Chapter 6]({% link chapters/06_soi.md %})), and grating couplers accept one polarisation only, but light arriving from a standard fibre has an unknown, drifting polarisation ([Chapter 2]({% link chapters/02_em.md %})). Two devices handle it:
@@ -113,7 +120,7 @@ A silicon strip is strongly birefringent ([Chapter 6]({% link chapters/06_soi.md
 
 ## <span class="secnum">14.6</span>Polarisation diversity
 
-A **polarisation-diversity** receiver ([Figure 14.6](#fig-14-6)) splits the incoming light into its two polarisations, rotates one, and processes both copies on identical TE circuits, adding the detected signals at the end. A **two-dimensional grating coupler** does the splitting and rotation in one step: it couples the two fibre polarisations into two orthogonal TE waveguides. The cost is a doubled circuit and the need for the two paths to match.
+A **polarisation-diversity** receiver ([Figure 14.6](#fig-14-6)) splits the incoming light into its two polarisations, rotates one, and processes both copies on identical TE circuits, adding the detected signals at the end. A **two-dimensional grating coupler** does the splitting and rotation in one step: it couples the two fibre polarisations into two orthogonal TE waveguides. The cost is a doubled circuit and the need for the two paths to match. [Section 15.8]({% link chapters/15_gc.md %}#158polarisation-diversity-with-2d-grating-couplers) draws a circuit between two 2D couplers and compares it with an edge coupler and splitter-rotator: the loss, the PDL that mismatched rings cause, the bandwidth, and what doubling the reference link's demultiplexer costs.
 
 <figure id="fig-14-6">
   <img src="{{ '/assets/figs/ch14_diversity.svg' | relative_url }}" style="width:600px" alt="Two block diagrams. Top: fibre light of any polarisation enters an edge coupler and polarisation splitter-rotator, whose two TE outputs pass through two identical TE circuits to two photodiodes whose currents are summed into the data. Bottom: the same with a two-dimensional grating coupler in place of the edge coupler and splitter-rotator">
@@ -141,6 +148,13 @@ Wavelength and polarisation are two ways to share a waveguide. Its spatial modes
 **Tolerances.** Phase matching between unlike guides is sensitive to fabrication. The two modes' indices change with width at different rates, 2.18 and 1.10 per micrometre here. So a 10 nm width error common to both guides detunes them by $$\Delta n \approx 0.011$$, comparable to the coupling across a typical gap. Tapered asymmetric couplers sweep through the phase-matching point along their length; like the adiabatic couplers of Section 9.5, they trade length for tolerance. Bends and crossings in the bus must be multimode designs too, such as Euler bends ([Chapter 8]({% link chapters/08_bends.md %})), because a sharp bend converts TE1 into TE0.
 
 **Where MDM helps.** On a chip, MDM multiplies a waveguide's capacity without more lasers. Each mode can carry its own set of WDM wavelengths, so the channels multiply as modes × wavelengths. Luo et al. showed this with ring-based mode multiplexers that select a mode and a wavelength together {% include cite.html keys="luo2014" %}. Off the chip, few-mode and multicore fibres are studied for the same reason.
+
+<div class="tbox tbox-insight" markdown="1">
+<div class="tbox-title">Answer to the design question</div>
+
+With four first-order add-drop rings on one bus, one per channel. Their FSR must be four channel spacings, 12.8 nm, so that each ring's next resonance falls on an empty slot: $$L = 44.9$$ µm, a radius of 7.15 µm with $$n_g = 4.18$$. For −20 dB from the channel 3.2 nm away, the Lorentzian needs a FWHM of at most 0.64 nm, $$Q_L \approx 2400$$, which takes $$\kappa^2 = 14.5$$ % at each coupler: a racetrack or pulley coupler, since a ring touching a straight bus would need a 37 nm gap. Each ring's next order brings the worst neighbour to −19 dB, and a slightly higher Q gains the last decibel; the narrow drop closes the eye by about 1 dB, which the driver's equalisation recovers. The rings must then be held on their channels against a drift of about 75 pm/K and a die-to-die spread of several nanometres, so each gets a heater, is drawn blue of its channel, and is locked by a loop. If −20 dB is not enough, two coupled rings per channel reject the neighbour by 40 dB at the same bandwidth; for tens of channels, an AWG or an echelle grating scales better. For the reference link, the decision is the first-order ring row.
+
+</div>
 
 <div class="tbox tbox-tryit" markdown="1">
 <div class="tbox-title">Explore further</div>

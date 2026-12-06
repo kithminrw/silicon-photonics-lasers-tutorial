@@ -42,6 +42,13 @@ Practical Y-branches face a fabrication limit: the gap between the arms cannot c
   <figcaption><span class="capnum">Figure 10.1.</span> <strong>A Y-branch as splitter and combiner.</strong> (a) Splitter: the input mode spreads with the taper into the stem's fundamental mode, which becomes the even supermode of the two arms, 50 % in each. (b) Combiner fed from one arm: the field in one arm is the sum of the even and odd supermodes (blue and red dashed), half the power in each. In the stem they become TE0 and TE1; the taper narrows towards the single-mode output, which cannot carry TE1, so the odd half radiates and 50 % comes out. The profiles are the TE modes of 500 nm and 1200 nm silicon strips from femwell (\(D_x\) through mid-height, drawn across the guide at the dotted lines, all on one scale for equal power). Geometry illustrative: 500 nm guides, an 8 µm taper to a 1.2 µm stem, 10 µm S-bends to a 2 µm arm spacing; transverse scale × 2. Drawn by <code>figsrc/ch10_figs.py</code> from <code>figsrc/ch09_fields.py</code> (femwell).</figcaption>
 </figure>
 
+<div class="tbox tbox-pitfall" markdown="1">
+<div class="tbox-title">A Y-branch is not a wavelength combiner</div>
+
+The half-power rule holds for any light that is not locked in phase to the light in the other arm: a second laser, another wavelength. Join two lasers of different wavelengths in a Y-branch and each loses half its power into the substrate. Join the four channels of the reference link in a two-level tree of Y-branches and each arrives with a quarter, −6.0 dB, plus about 0.28 dB of excess loss per junction: −6.6 dB per channel, more than the link's whole 5.9 dB margin ([Chapter 41]({% link chapters/41_links.md %})). No passive, wavelength-blind combiner of $$N$$ inputs into one single-mode guide does better than $$1/N$$ per input, because the powers that reach the output mode from all the inputs can add up to at most 1. Combine wavelengths with a wavelength-selective multiplexer ([Chapter 14]({% link chapters/14_wdm.md %})).
+
+</div>
+
 ## <span class="secnum">10.2</span>Mode excitation at an abrupt junction
 
 When a narrow waveguide meets a wide one abruptly, its mode $$E_\mathrm{in}$$ is projected onto the modes $$\phi_\nu$$ of the wide section, with amplitudes given by overlap integrals ([Chapter 8]({% link chapters/08_bends.md %})):
@@ -61,9 +68,13 @@ The multimode section of width $$W$$ supports many modes. In the effective-index
 
 $$W_e = W + \frac{\lambda_0}{\pi}\left(\frac{n_c}{n_r}\right)^{2\sigma}\left(n_r^2 - n_c^2\right)^{-1/2}, \qquad \sigma = \begin{cases} 0 & \text{field parallel to the side walls,} \\ 1 & \text{field normal to the side walls.} \end{cases}$$
 
-The TE-like modes of an SOI waveguide have their electric field normal to the side walls: in the effective-index method of [Chapter 6]({% link chapters/06_soi.md %}) their lateral slab is TM. So they take $$\sigma = 1$$, and the field reaches only $$(n_c/n_r)^2 \approx 0.26$$ times as far into the oxide as a field parallel to the walls would.
+The TE-like modes of an SOI waveguide have their electric field normal to the side walls: in the effective-index method of [Chapter 6]({% link chapters/06_soi.md %}) their lateral slab is TM. So they take $$\sigma = 1$$, and the field reaches only $$(n_c/n_r)^2 \approx 0.26$$ times as far into the oxide as a field parallel to the walls would. (Here σ is a 0-or-1 exponent, not the standard deviation of [Chapter 38]({% link chapters/38_variation.md %}); and $$W$$ is the width of the multimode section, not the beam waist that Chapter 17 calls $$W$$.)
 
-The propagation constants of these modes are spaced quadratically, $$\beta_0 - \beta_\nu \approx \nu(\nu + 2)\pi/(3L_\pi)$$, with the **beat length** of the two lowest modes
+As sines across $$W_e$$, the modes have lateral wavenumbers $$k_{x\nu} = (\nu + 1)\pi/W_e$$, $$\nu = 0, 1, 2, \dots$$, and for the low ones $$k_{x\nu} \ll k_0n_r$$, so the square root that gives their propagation constants can be expanded:
+
+$$\beta_\nu = \sqrt{k_0^2n_r^2 - k_{x\nu}^2} \approx k_0n_r - \frac{(\nu + 1)^2\pi^2}{2k_0n_rW_e^2}, \qquad \beta_0 - \beta_\nu \approx \frac{\nu(\nu + 2)\pi\lambda_0}{4n_rW_e^2}.$$
+
+The propagation constants are therefore spaced quadratically, $$\beta_0 - \beta_\nu \approx \nu(\nu + 2)\pi/(3L_\pi)$$, with the **beat length** of the two lowest modes ($$\nu = 1$$)
 
 <div class="tbox tbox-keyeq" markdown="1">
 <div class="tbox-title">MMI beat length</div>
@@ -72,7 +83,15 @@ $$L_\pi = \frac{\pi}{\beta_0 - \beta_1} \approx \frac{4n_rW_e^2}{3\lambda_0}$$
 
 </div>
 
-Because $$\nu(\nu + 2)$$ is always either even or odd times a fixed step, all the modes come back into a definite phase relation at regular lengths, and the input field is reproduced: **self-imaging** {% include cite.html keys="soldano1995" %}. Three regimes follow from which modes the input excites ([Figure 10.3](#fig-10-3)):
+**Where the images form.** An input $$\Psi(x, 0) = \sum_\nu c_\nu\phi_\nu(x)$$, with the amplitudes $$c_\nu$$ of Section 10.2, has become after a length $$z$$
+
+$$\Psi(x, z) = e^{-j\beta_0z}\sum_\nu c_\nu\phi_\nu(x)\exp\!\left[j\frac{\nu(\nu + 2)\pi}{3L_\pi}z\right].$$
+
+The input is reproduced wherever the phase factors agree again, allowing for the modes' parity, $$\phi_\nu(-x) = (-1)^\nu\phi_\nu(x)$$. The integer $$\nu(\nu + 2)$$ is even for even $$\nu$$ and odd for odd $$\nu$$. At $$z = 6L_\pi$$ every factor is $$e^{j2\pi\nu(\nu + 2)} = 1$$: a direct image. At $$3L_\pi$$ each is $$e^{j\pi\nu(\nu + 2)} = (-1)^\nu$$, which turns $$\Psi(x)$$ into $$\Psi(-x)$$: a mirrored image. At $$3L_\pi/2$$ the even modes get 1 and the odd ones $$e^{j3\pi/2} = -j$$, so
+
+$$\Psi\!\left(x, \tfrac{3}{2}L_\pi\right) \propto \tfrac{1}{2}(1 - j)\,\Psi(x, 0) + \tfrac{1}{2}(1 + j)\,\Psi(-x, 0):$$
+
+a direct and a mirrored image with half the power each and 90° between them, the −j of a 3 dB coupler ([Chapter 9]({% link chapters/09_couplers.md %})). An input at $$\pm W_e/6$$ does not excite $$\nu = 2, 5, 8, \dots$$ (Figure 10.2), and for every mode it does excite $$\nu(\nu + 2)$$ is a multiple of 3, so the same images come three times sooner. A centred input excites only $$\nu = 2m$$, for which $$\nu(\nu + 2) = 4m(m + 1)$$ is a multiple of 8, so its images come four times sooner. This is **self-imaging** {% include cite.html keys="soldano1995" %}, and three regimes follow from which modes the input excites ([Figure 10.3](#fig-10-3)):
 
 - **General interference** (any input): a mirrored single image at $$3L_\pi$$, a direct one at $$6L_\pi$$, and $$N$$-fold images at $$3L_\pi/N$$ in between, such as two images at $$3L_\pi/2$$, the basis of the 2 × 2 MMI.
 - **Paired interference** (input at $$\pm W_e/6$$, where some modes are not excited): images at $$L_\pi$$, two-fold at $$L_\pi/2$$; shorter 2 × 2 couplers.
@@ -136,6 +155,13 @@ Three practical points shape a real MMI:
 <div class="tbox-title">What this means for your design</div>
 
 For a 1 × 2 split on your first chip, the PDK's Y-branch is the safe choice: small, broadband and measured. For a 2 × 2 coupler that must work across the four channels of the reference link, an MMI or an adiabatic coupler beats a directional coupler, whose split ratio drifts by about 0.35 % per nanometre, a few per cent across the four channels ([Chapter 9]({% link chapters/09_couplers.md %})).
+
+</div>
+
+<div class="tbox tbox-insight" markdown="1">
+<div class="tbox-title">Answer to the design question</div>
+
+A Y-branch for a 1 × 2 split, an MMI for anything else. The PDK's Y-branch splits 50/50 by symmetry across the band with about 0.28 dB of loss and has been measured, so on your first chip it is the safe 1 × 2 splitter; it cannot be a 2 × 2 coupler, and as a combiner it throws the odd half of the light away. A 6 µm MMI in 220 nm silicon has $$L_\pi = 89.8$$ µm (TE, $$\sigma = 1$$). A 1 × 2 MMI by symmetric interference is $$3L_\pi/8 = 33.7$$ µm by the formula; the exact modes put its best length 2–3 % shorter, at 32.8 µm, where it loses 0.08 dB at 1550 nm and at most 0.28 dB from 1500 to 1600 nm, and it stays within 0.1 dB of that over about 1.7 µm of length. A 2 × 2 MMI by paired interference is $$L_\pi/2 = 45$$ µm (best 43.8 µm, at most 0.4 dB across the same band), while the 135 µm general-interference version reaches 1.9 dB at the band edges: take the paired design for the reference link's broadband 2 × 2 couplers. Whichever you draw, take the final length from a simulation with the exact modes, or from a length sweep on a test chip, not from the formula.
 
 </div>
 

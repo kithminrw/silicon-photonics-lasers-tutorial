@@ -73,6 +73,13 @@ Three properties decide most platform choices:
 - **The electro-optic effect** decides how fast and efficiently a phase can be changed. Only non-centrosymmetric crystals (LiNbO₃, BaTiO₃, the III–Vs) have a Pockels effect, a change of index proportional to the applied field. Silicon must instead move free carriers, which changes both index and absorption.
 - **The bandgap** decides absorption and gain. Light can only be generated efficiently in a direct-gap semiconductor, and detected in one whose gap is below the photon energy.
 
+<div class="tbox tbox-pitfall" markdown="1">
+<div class="tbox-title">Below the bandgap is not always transparent</div>
+
+The edge $$\lambda_g = 1.24/E_g$$ µm is a one-photon edge. Two photons can share the gap between them, so at high intensity a material absorbs out to $$2\lambda_g$$: 2.2 µm for silicon, which puts every telecom band inside its two-photon range (two 1550 nm photons carry 1.60 eV against silicon's 1.12 eV). A silicon wire carrying 100 mW loses another 0.3 dB/cm to two-photon absorption, and 3 dB/cm at 1 W, and the free carriers this creates hold the output of a 1 cm wire to 80–230 mW however hard it is pumped ([Chapter 7]({% link chapters/07_loss.md %})). Silicon nitride's two-photon edge is at 0.5 µm, which is why high-power and nonlinear circuits at 1550 nm are built in SiN.
+
+</div>
+
 ## <span class="secnum">4.3</span>Silicon-on-insulator
 
 The standard silicon-photonics wafer is **SOI**: a crystalline silicon film on a buried oxide on a silicon handle wafer. The film is most often 220 nm thick, a value that grew out of early CMOS-compatible processes and is now the default of most foundry PDKs; 300–340 nm films are used for lower loss and easier coupling, and 3 µm films (VTT) for very low loss and polarisation-independent operation {% include cite.html keys="vttpdk" %}. The BOX is 2–3 µm thick, enough to keep the guided mode from leaking into the silicon handle at 1550 nm (thinner BOX is a problem at longer wavelengths, [Chapter 7]({% link chapters/07_loss.md %})).
@@ -139,6 +146,20 @@ When no single platform does everything, the chip combines them. The vocabulary 
   <figcaption><span class="capnum">Figure 4.4.</span> <strong>Several materials on one silicon wafer.</strong> A representative heterogeneous stack, to scale: a silicon nitride layer 200 nm above the 220 nm silicon, coupled to it where a narrow silicon tip runs under a SiN waveguide; a SiN waveguide on its own; a lithium niobate film bonded onto the planarised oxide over a SiN waveguide, with electrodes 5 µm apart for a Pockels phase shifter; and an InP stack with quantum wells bonded onto a silicon waveguide through a thin layer, in an opening of the oxide (Chapter 27). Dimensions are representative, not those of a particular process, and the devices sit far apart on a real chip. Drawn by <code>figsrc/ch04_figs.py</code>.</figcaption>
 </figure>
 
+<div class="tbox tbox-example" markdown="1">
+<div class="tbox-title">Worked Example 4.1 · A phase shifter for a programmable mesh</div>
+
+A programmable mesh of interferometers at 1550 nm needs 100 phase shifters. Each must reach π within 5 mm with a 2 V drive and hold its setting without static power. Size one on each platform from Table 4.2, with electrodes 5 µm apart and, for the Pockels materials, half the mode overlapping the field ($$\Gamma = 0.5$$).
+
+- **Heater on silicon.** A π shift needs $$\Delta T\,L = \lambda/(2\,\mathrm{d}n/\mathrm{d}T) = 1.55\ \mu\mathrm{m}/(2\times1.8\times10^{-4}\ \mathrm{K^{-1}}) = 4.3$$ K·mm, so 43 K over 100 µm: short, but a TiN heater burns 25.6 mW for each π it holds ([Chapter 18]({% link chapters/18_thermal.md %})). Phases spread evenly over 0–2π average one $$P_\pi$$ each, 2.6 W for the mesh. On silicon nitride, whose $$\mathrm{d}n/\mathrm{d}T$$ is seven times smaller, it is 31 K·mm. Fails on static power.
+- **Pockels in TFLN.** $$V_\pi L = \lambda g/(n_e^3r_{33}\Gamma) = 1.55\ \mu\mathrm{m}\times5\ \mu\mathrm{m}/(9.80\times30\ \mathrm{pm/V}\times0.5) = 5.3$$ V·cm ([Chapter 19]({% link chapters/19_eo.md %})), so 2.6 cm at 2 V. No static power, but five times too long.
+- **Pockels in BTO.** With $$n^3 = 12.2$$ and 200 pm/V, within Table 4.2's "hundreds", $$V_\pi L = 0.64$$ V·cm: 3.2 mm at 2 V. Passes.
+- **Carrier depletion in silicon.** About 1.4 V·cm at 2 V ([Chapter 19]({% link chapters/19_eo.md %})): 7 mm, with 9 dB of free-carrier loss at 13 dB/cm. Fails on length and loss.
+
+Only BTO meets the specification, and BTO is a film grown on silicon, so the mesh becomes a heterogeneous chip: silicon or silicon nitride waveguides with BTO phase shifters. Where BTO is not available, the choice is between heaters on silicon, at 2.6 W, and a TFLN mesh with phase shifters centimetres long.
+
+</div>
+
 ### Open PDKs used in this tutorial
 
 Process design kits ([Chapter 32]({% link chapters/32_flow.md %})) are usually under non-disclosure agreements. A few are open source, and this tutorial uses only those for its layouts, labs and 3D models.
@@ -157,6 +178,15 @@ Process design kits ([Chapter 32]({% link chapters/32_flow.md %})) are usually u
 <div class="tbox-title">What this means for your design</div>
 
 Choose the platform from the function that is hardest to get. If you need density and volume, start in silicon and bring in the laser. If you need the lowest loss or visible wavelengths, SiN. If you need the fastest, most linear modulator, TFLN, or BTO where it is available. If you need gain everywhere, InP. For the reference link, silicon carries the modulators, filters and detectors, and the laser comes from III–V material ([Chapter 27]({% link chapters/27_lasersonsi.md %})).
+
+</div>
+
+<div class="tbox tbox-insight" markdown="1">
+<div class="tbox-title">Answer to the design question</div>
+
+Each job goes to the platform that does it natively (Table 4.1). Dense routing, germanium detectors and CMOS volume: silicon, whose 0.32 µm minimum mode width and bends of a few micrometres no other material matches, at 1–3 dB/cm. The lowest loss and the widest transparency: silicon nitride, down to 0.1 dB/m and with a thermo-optic coefficient seven times smaller, but with bends of tens of micrometres to millimetres and no modulator or detector of its own. Fast, linear modulation: TFLN, at about 5 V·cm (Worked Example 4.1), or BTO, once it matures. Gain: InP, which does everything else too, but with bends of tens to hundreds of micrometres on 75–100 mm wafers.
+
+One platform is not enough as soon as the chip needs two things that no single column of Table 4.1 provides: a laser together with dense, CMOS-made circuits, or phase shifters that are both short and free of static power (Worked Example 4.1). Most transceivers meet the first case, so the default decision is silicon with an attached or bonded III–V laser, adding a nitride layer or a Pockels film only when the loss or modulator specification demands it.
 
 </div>
 

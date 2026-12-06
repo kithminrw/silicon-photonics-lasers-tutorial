@@ -79,6 +79,16 @@ defaults:
       type: "pages"
     values:
       layout: "default"
+  # The picture beside a link to any page on LinkedIn, Mastodon, Slack and the like (og:image, 1200 x 630;
+  # source figsrc/social/card.html). With an image, jekyll-seo-tag also makes the Twitter card a large one.
+  - scope:
+      path: ""
+    values:
+      image:
+        path: /assets/images/social-card.png
+        width: 1200
+        height: 630
+        alt: "Open-Photonics: Silicon Photonics and Lasers, from waveguides to tested chips"
 
 exclude:
   - .claude/

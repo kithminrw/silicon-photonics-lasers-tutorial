@@ -34,6 +34,11 @@ const ring121 = once(async () => { const net = circuitPreset('ring').build(); ne
 const layoutAll = once(async () => CIRCUITS.map(pr => { const net = pr.build(), s = compactScale(net, {}); return { id: pr.id, L: buildLayout(net, { scale: s }) }; }));
 const fpDyn = once(async () => { const net = circuitPreset('fp').build(); net.comps.find(c => c.id === 'g').params.drive = 50; return laserAnalysis(net, { lam0: 1.5, lam1: 1.6 }); });
 const heater = once(async () => { const m = await import('./pg-active.js'); return m.solveActive({ effect: 'heater', platform: 'rib', w: m.XPF.rib.w, lam: 1.55, heater: { type: 'metal', width: 2, height: 1.68, iso: 'none', trench: 3 } }); });
+// Table 19.1's lateral PN shifters (symmetric doping, junction at the rib's centre): V_πL at 2 V reverse bias. The
+// playground solves Poisson's equation, whose soft depletion edges give 1–3 % less than the book's abrupt-edge
+// depletion approximation; the 2e17 case caught the mode weights aliasing on the PN grid (1.89 against 2.04).
+const pnRib = N => async () => { const m = await import('./pg-active.js'); const spec = { platform: 'rib', w: m.XPF.rib.w, lam: 1.55, pn: { Na: N, Nd: N, xj: 0, xc: 1.2, Vmax: 2 } }; const r = m.solvePN(spec, m.solveMode(spec)); return r.VpiL[r.V.indexOf(2)]; };
+const pn2e17 = once(pnRib(2e17)), pn5e17 = once(pnRib(5e17));
 
 // Worked Example 21.1's photodiode: 15 × 4 µm, 0.5 µm of intrinsic germanium, 3000 /cm, 70 Ω and 5 fF, its mode solved
 const geDiode = once(async () => { const m = await import('./pg-active.js'); const r = m.solveActive({ effect: 'pd', platform: 'gepd', w: 4, lam: 1.55, pd: { d: 0.5, alpha: 3000, eta: 0.9, cpl: 0.92, Rl: 70, Cp: 5, dark: 10 } }); return { r, n: m.pdNumbers(r, 15), half: m.pdNumbers(r, 15, null, 0.5) }; });
@@ -133,6 +138,8 @@ export const CHECKS = [
   C('Lasers', 'Chapter 24 laser at 50 mA: linewidth', 2.1, 0.05, 'MHz', 2, 'Worked Example 25.1', 'part-6/ch25/', async () => (await fpDyn()).dyn.linewidth / 1e6),
   C('Active devices', 'TiN heater over a rib guide: P_π', 25.6, 0.3, 'mW', 2, 'Table 18.1', 'part-5/ch18/', async () => (await heater()).Ppi),
   C('Active devices', 'TiN heater over a rib guide: 10–90 % rise', 16, 0.5, 'µs', 1, 'Table 18.1', 'part-5/ch18/', async () => { const r = await heater(); return (r.t90 - r.t10) * 1e6; }),
+  C('Active devices', 'PN rib shifter, 2 × 10¹⁷ cm⁻³: V_πL at 2 V (Poisson; the book uses the depletion approximation)', 2.04, 0.07, 'V·cm', 2, 'Table 19.1', 'part-5/ch19/', pn2e17),
+  C('Active devices', 'PN rib shifter, 5 × 10¹⁷ cm⁻³: V_πL at 2 V (Poisson; the book uses the depletion approximation)', 1.41, 0.05, 'V·cm', 2, 'Table 19.1', 'part-5/ch19/', pn5e17),
   C('Active devices', 'Ge photodiode, 15 × 4 µm: capacitance with 5 fF of parasitics', 22, 0.5, 'fF', 1, 'Worked Example 21.1', 'part-5/ch21/', async () => (await geDiode()).n.C * 1e15),
   C('Active devices', 'Ge photodiode, 15 × 4 µm: 3 dB bandwidth (RC and transit)', 48, 0.5, 'GHz', 1, 'Worked Example 21.1', 'part-5/ch21/', async () => (await geDiode()).n.f3 / 1e9),
   C('Active devices', 'Ge photodiode, Γ = 0.5: absorbed in 15 µm at 3000 cm⁻¹', 89.5, 0.1, '%', 1, 'Figure 21.1', 'part-5/ch21/', async () => 100 * (await geDiode()).half.absb),

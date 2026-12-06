@@ -1,0 +1,148 @@
+---
+title: "F. Symbols"
+parent: Appendices
+nav_order: 6
+permalink: /appendices/f/
+---
+
+# Appendix F. Symbols
+
+The symbols of the tutorial and what each means where it is used. Photonics borrows from electromagnetics, semiconductor physics, heat transfer, statistics and communications, and those fields reuse the same few letters, so several symbols mean different things in different chapters. Each chapter defines its symbols at first use; this page collects them, with the chapters in brackets.
+{: .chapterlead }
+
+## Conventions
+
+- **Time dependence.** Fields are written as $$\mathrm{Re}\{\mathbf{E}(\mathbf{r})\,e^{j\omega t}\}$$, so a wave travelling in $$+z$$ goes as $$e^{j(\omega t - \beta z)}$$, $$\partial/\partial t \to j\omega$$, and an absorbing index is $$\tilde n = n - j\kappa$$ ([Chapter 2]({% link chapters/02_em.md %})). Physics texts and several solvers use $$e^{-i\omega t}$$; change $$j$$ to $$-i$$ to convert.
+- **Field and power.** Lower-case $$t$$, $$\kappa$$, $$r$$ and $$a$$ are field (amplitude) coefficients; their squares are power fractions. $$T$$ and $$R$$ are power transmission and reflection.
+- **Decibels.** Power ratios in dB are $$10\log_{10}$$; field ratios such as $$\lvert S_{21}\rvert$$ use $$20\log_{10}$$. Loss coefficients are given in cm⁻¹ for $$\alpha$$ and in dB/cm with a unit, $$\alpha_\mathrm{dB} = 4.343\,\alpha$$.
+- **Indices.** $$n_\mathrm{eff}$$ sets phase (resonance positions, Bragg wavelengths); $$n_g$$ sets spacing (free spectral range, delay). Using one where the other belongs is a common mistake ([Chapter 11]({% link chapters/11_mzi.md %})).
+
+## Latin letters
+
+| Symbol | Meaning | Chapters |
+|---|---|---|
+| $$A$$ | area of a detector; amplifier gain (receiver front end) | 21 |
+| $$A$$, $$B$$, $$C$$ | Shockley–Read–Hall, radiative and Auger recombination coefficients | 23–25 |
+| $$A$$ | single-pass power transmission of a cavity | 13 |
+| $$A_{21}$$, $$B_{12}$$, $$B_{21}$$ | Einstein coefficients of spontaneous and stimulated transitions | 22 |
+| $$A_\mathrm{eff}$$ | effective mode area (nonlinearity) | 7, 43 |
+| $$a$$ | mode amplitude (coupled-mode theory); incident wave at a port (S-parameters) | 9, 11 |
+| $$a$$ | field transmission of one arm (MZI); of one round trip (ring) | 11, 12 |
+| $$a$$ | core radius of a fibre | 3 |
+| $$a$$ | differential gain $$\partial g/\partial N$$ | 25, 28 |
+| $$B$$ | bit rate; chirp bandwidth of an FMCW laser | 41, 42 |
+| $$b$$ | normalised propagation constant ($$b$$–$$V$$ diagram); outgoing wave at a port | 3, 5, 11 |
+| $$c_m$$, $$\eta_m$$ | amplitude and power share of mode $$m$$ when light is launched into a guide | 5 |
+| CAR | coincidence-to-accidental ratio of a photon-pair source | 44 |
+| $$C$$, $$C'$$ | capacitance; heat capacity per unit length | 19–21, 18 |
+| $$D$$ | electric displacement | 2 |
+| $$D$$ | dispersion parameter, ps/(nm·km) | 2, 6 |
+| $$D$$ | directionality of a grating coupler | 15 |
+| $$D$$ | D-factor of a laser's modulation response, GHz/√mA | 25 |
+| $$d$$ | thickness of a slab | 5 |
+| $$F$$ | figure of merit of an optimisation; fidelity of a quantum operation | 33; 44 |
+| $$f$$ | frequency; duty cycle of a grating | all; 13, 15 |
+| $$G'$$ | thermal conductance per unit length, W/(m·K) | 18 |
+| $$g$$ | gain per unit length (material, or modal as $$\Gamma g$$) | 23–28 |
+| $$g(\nu)$$ | lineshape of a transition | 22 |
+| $$g_0$$ | constant of the logarithmic gain fit; unsaturated gain of an SOA | 24; 28 |
+| $$g$$ | gap between waveguides | 9, 12, 31 |
+| $$g$$ | growth factor per FDTD time step | 33 |
+| $$K$$ | Bloch wavenumber; fringe contrast | 13 |
+| $$K$$ | grating vector $$2\pi/\Lambda$$ | 15 |
+| $$k_0$$ | free-space wavenumber $$2\pi/\lambda$$ | all |
+| $$k$$ | Boltzmann's constant (also $$k_B$$); ionisation ratio of an APD | 21 |
+| $$k$$ | thermal conductivity | 18, 29 |
+| $$L$$ | a length: coupler straight section, ring circumference, grating length, device length | 9, 12, 13, 19–20 |
+| $$L_B$$ | polarisation beat length of a birefringent fibre, $$\lambda/\Delta n$$ | 3 |
+| $$L_\pi$$, $$L_x$$ | MMI beat length; directional-coupler cross-over length | 10, 9 |
+| $$L_c$$ | correlation length of sidewall roughness; coherence length of SHG | 7 |
+| $$M$$, $$M^2$$ | magnification of a lens; beam-quality factor | 3 |
+| $$N$$ | carrier density | 19, 23–25 |
+| $$N$$ | number of emitters, MZIs or channels; $$N_\lambda$$ number of lasers | 41, 42 |
+| $$n$$, $$\tilde n$$ | refractive index; complex index $$n - j\kappa$$ | 2 |
+| $$n_\mathrm{eff}$$, $$n_g$$ | effective and group index of a mode | 5 onwards |
+| $$n_2$$ | index of the cladding or substrate (slab, Fresnel) | 2, 3, 5 |
+| $$n_2$$ | Kerr coefficient, m²/W | 7, 43 |
+| $$n_i$$ | intrinsic carrier density of silicon | 19 |
+| $$n_\parallel$$, $$n_\perp$$ | effective-medium indices of a subwavelength grating for fields along and across its layers | 13 |
+| $$n_c$$ | index of the analyte (cladding) in a sensor | 42 |
+| $$\Delta N$$, $$\Delta P$$ | changes of electron and hole density ($$\Delta P$$ is not a power) | 19 |
+| $$P$$ | power; hole density in the Soref–Bennett relations | all; 19 |
+| $$P_\mathrm{th}$$ | parametric (comb) threshold of a ring | 43 |
+| $$Q$$ | quality factor of a resonator ($$Q_L$$ loaded, $$Q_i$$ intrinsic) | 12 onwards |
+| $$Q$$ | Q factor of a bit-error ratio | 21, 41 |
+| $$Q$$ | stored charge | 19, 20 |
+| $$R$$, $$R_F$$ | power reflectance; Fresnel reflectance of a facet | 2, 13, 24 |
+| $$R$$ | radius of a ring or bend | 8, 12, 34 |
+| $$R(N)$$, $$R(t)$$ | recombination rate; surviving fraction in reliability | 23–25, 30 |
+| $$\mathcal{R}$$ | responsivity, A/W | 21, 41 |
+| $$r$$, $$t$$ | field reflection and transmission at an interface | 2 |
+| $$S$$ | photon density | 24, 25 |
+| $$S$$, $$S_{ij}$$ | scattering matrix and its elements | 11 |
+| $$S$$, $$s$$ | Courant number; FDTD stability value | 33 |
+| $$S$$ | sensitivity of a sensor, nm/RIU | 42 |
+| $$T$$ | temperature; $$T_0$$ characteristic temperature of a laser | all; 24, 29 |
+| $$T$$ | power transmission; device-hours of a life test | 20, 34; 30 |
+| $$T$$ | wave-cascading (transfer) matrix of a two-port | 11 |
+| $$t$$ | field through-coefficient of a coupler | 9, 11, 12 |
+| $$t$$ | thickness: silicon film, buried oxide | 31, 34, 38; 15 |
+| $$V$$ | voltage; $$V_\pi$$ half-wave voltage, $$V_\pi L$$ its product with length | 19–21 |
+| $$V$$ | normalised frequency: for a fibre with the core radius $$a$$ (single-mode below 2.405), for a slab with the full thickness $$d$$ (single-mode below π) | 3, 5 |
+| $$V$$ | volume of an active region | 24, 25 |
+| $$W$$, $$w$$ | width of a waveguide or MMI; depletion width $$W_d$$ | 10, 19, 31, 38 |
+| $$w$$, $$w_0$$ | beam radius and waist (1/e² intensity) | 3, 17 |
+| $$w$$ | normalised cladding decay constant in the fibre's LP equation; $$w_P$$ Petermann's mode radius | 3 |
+
+## Greek letters
+
+| Symbol | Meaning | Chapters |
+|---|---|---|
+| $$\alpha$$ | power loss coefficient, cm⁻¹ | 7, 12, 13, 42 |
+| $$\alpha$$ | linewidth-enhancement (Henry) factor | 25, 26 |
+| $$\alpha$$ | strength of a grating coupler (a field rate); tilt angle | 15; 16 |
+| $$\alpha$$ | thermal expansion coefficient | 29 |
+| $$\beta$$ | propagation constant $$2\pi n_\mathrm{eff}/\lambda$$ | 2, 5, 9, 32, 33 |
+| $$\beta$$ | spontaneous-emission factor | 24, 25 |
+| $$\beta_2$$, $$\beta_\mathrm{TPA}$$ | group-velocity dispersion; two-photon absorption coefficient | 6; 7, 43 |
+| $$\Gamma$$ | confinement factor of a mode in a region | 5, 23–28 |
+| $$\Gamma$$ | overlap of the optical mode with an applied field (electro-optic) | 19, 20 |
+| $$\Gamma$$ | channel-noise factor of a transistor | 21 |
+| $$\Gamma$$ | reflection coefficient of an RF line or load | 11 |
+| $$\gamma$$ | transverse decay constant of the evanescent field | 5 |
+| $$\gamma$$ | gain coefficient of a transition | 22 |
+| $$\gamma$$ | damping rate; nonlinear parameter $$2\pi n_2/(\lambda A_\mathrm{eff})$$ | 25, 33; 43 |
+| $$\delta$$ | phase mismatch $$(\beta_1 - \beta_2)/2$$; detuning from the Bragg condition $$\beta - \pi/\Lambda$$ | 9; 13 |
+| $$\delta$$ | relative phase of two field components | 2 |
+| $$\delta$$ | fractional phase-velocity error of the FDTD grid | 33 |
+| $$\Delta\nu$$ | linewidth of a laser; locking bandwidth | 25; 26 |
+| $$\Delta_i$$ | cell size along axis $$i$$ | 33 |
+| $$\varepsilon$$ | permittivity; strain | all; 29 |
+| $$\eta$$ | wave impedance $$\sqrt{\mu/\varepsilon}$$ | 2 |
+| $$\eta$$ | power coupling efficiency (an overlap) | 3, 8, 16, 17, 29 |
+| $$\eta$$, $$\eta_i$$, $$\eta_d$$ | slope efficiency; internal and differential efficiency of a laser | 24, 29 |
+| $$\eta$$ | normalised conversion efficiency of SHG | 7, 43 |
+| $$\theta$$ | angle; $$\theta_B$$ Brewster's, $$\theta_c$$ critical | 2 |
+| $$\theta$$ | coupling angle of a coupler ($$\kappa = \sin\theta$$); beam angle of a grating coupler; tilt | 11; 15; 17 |
+| $$\kappa$$ | extinction coefficient, the imaginary part of the index | 2 |
+| $$\kappa$$ | transverse wavenumber in a slab's film, $$k_0\sqrt{n_1^2 - n_\mathrm{eff}^2}$$ | 5 |
+| $$\kappa$$ (also $$\kappa_9$$) | coupling coefficient per unit length of two waveguides | 9 |
+| $$\kappa$$ | field cross-coupling of a coupler, $$\sin(\kappa_9 L)$$, with $$t^2 + \kappa^2 = 1$$ | 9, 11, 12, 14, 32 |
+| $$\kappa$$ | coupling coefficient of a grating (forward to backward); $$\kappa L$$ of a DFB | 13, 26 |
+| $$\kappa$$ | curvature of a bimetal strip | 29 |
+| $$\Lambda$$ | period of a grating; poling period of a frequency doubler | 13, 15; 43 |
+| $$\lambda$$ | wavelength (in vacuum unless stated) | all |
+| $$\lambda$$ | failure rate | 30 |
+| $$\mu$$ | mean photon number of a weak pulse | 44 |
+| $$\sigma$$ | standard deviation | 38 |
+| $$\sigma$$ | 0 or 1 in the MMI beat-length formula | 10 |
+| $$\tau$$ | thermal time constant; pulse width of a mode-locked laser | 18; 26 |
+| $$\tau$$ | carrier lifetime; photon lifetime; energy decay time $$Q/\omega$$ | 20, 25; 20, 25; 33 |
+| $$\chi^{(2)}$$, $$\chi^{(3)}$$ | second- and third-order susceptibilities | 43 |
+| $$\phi$$, $$\Phi$$ | phase; total phase of a filter stage | all; 11 |
+| $$\rho$$ | product of two reflections and the transmission between them (ripple) | 11, 13 |
+| $$\psi$$ | orientation of a polarisation ellipse; electrostatic potential | 2; 19 |
+| $$\zeta$$ | exponent of the recombination rate, $$R \propto N^\zeta$$ | 24 |
+| $$\omega$$ | angular frequency; $$\tilde\omega$$ the FDTD grid's effective frequency | all; 33 |
+
+See also the [formula sheet]({% link appendices/a_formulas.md %}) and the [glossary]({% link appendices/c_glossary.md %}).

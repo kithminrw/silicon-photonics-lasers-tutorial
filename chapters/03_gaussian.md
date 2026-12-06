@@ -31,7 +31,11 @@ How much light gets from one Gaussian mode into another, and how precisely must 
 
 ## <span class="secnum">3.1</span>The paraxial wave equation
 
-A laser beam is not a plane wave: it has a finite width, and so it must spread. To describe it, write the field as a fast carrier times a slowly varying envelope, $$E = A(x,y,z)\,e^{-jkz}$$ with $$k = nk_0$$, and substitute into the Helmholtz equation of [Chapter 2]({% link chapters/02_em.md %}):
+A laser beam is not a plane wave: it has a finite width, and so it must spread. To describe it, write the field as a fast carrier times a slowly varying envelope, $$E = A(x,y,z)\,e^{-jkz}$$ with $$k = nk_0$$, and substitute into the Helmholtz equation of [Chapter 2]({% link chapters/02_em.md %}), $$\nabla^2E + k^2E = 0$$. Split the Laplacian into a transverse part and a part along the axis, $$\nabla^2 = \nabla_T^2 + \partial^2/\partial z^2$$. Differentiating twice along $$z$$ gives
+
+$$\frac{\partial^2E}{\partial z^2} = \left(\frac{\partial^2A}{\partial z^2} - 2jk\frac{\partial A}{\partial z} - k^2A\right)e^{-jkz},$$
+
+and the $$-k^2A$$ cancels the $$k^2E$$ term, leaving
 
 $$\nabla_T^2 A + \frac{\partial^2A}{\partial z^2} - 2jk\frac{\partial A}{\partial z} = 0.$$
 
@@ -43,7 +47,19 @@ which has the same form as the diffusion equation and the Schrödinger equation.
 
 ## <span class="secnum">3.2</span>The Gaussian beam
 
-The lowest-order solution of the paraxial equation is the **Gaussian beam**:
+The lowest-order solution of the paraxial equation is the **Gaussian beam**. To find it, try an envelope that is Gaussian in the distance $$r$$ from the axis, with a complex width parameter $$q(z)$$ and a complex phase $$P(z)$$:
+
+$$A = A_0\exp\!\left[-jP(z) - \frac{jkr^2}{2q(z)}\right].$$
+
+For a round beam $$\nabla_T^2 = \partial^2/\partial r^2 + (1/r)\,\partial/\partial r$$, and substituting into the paraxial equation gives
+
+$$\left[\frac{k^2r^2}{q^2}\left(\frac{\mathrm{d}q}{\mathrm{d}z} - 1\right) - 2k\left(\frac{\mathrm{d}P}{\mathrm{d}z} + \frac{j}{q}\right)\right]A = 0.$$
+
+This must hold at every $$r$$, so both brackets vanish: $$\mathrm{d}q/\mathrm{d}z = 1$$ and $$\mathrm{d}P/\mathrm{d}z = -j/q$$. Hence $$q = z + q_0$$ and, taking $$P = 0$$ at $$z = 0$$, $$e^{-jP} = q_0/q$$. Measure $$z$$ from the waist, where the wavefront is flat, so that $$q_0 = jz_R$$ is imaginary, with $$z_R > 0$$ for a field that decays away from the axis. Then
+
+$$\frac{q_0}{q} = \frac{1}{1 - jz/z_R} = \frac{e^{j\arctan(z/z_R)}}{\sqrt{1 + (z/z_R)^2}}, \qquad \frac{1}{q} = \frac{z - jz_R}{z^2 + z_R^2} = \frac{1}{R(z)} - \frac{2j}{k\,w(z)^2},$$
+
+which defines $$R(z) = z\left[1 + (z_R/z)^2\right]$$ and $$w(z)^2 = w_0^2\left[1 + (z/z_R)^2\right]$$ with $$w_0^2 = 2z_R/k$$, that is $$z_R = kw_0^2/2 = \pi w_0^2n/\lambda_0$$. The real part of $$-jkr^2/(2q)$$ is $$-r^2/w^2$$, a Gaussian amplitude, and its imaginary part a curved wavefront, while $$q_0/q$$ supplies the factor $$w_0/w$$ and the Gouy phase $$\zeta = \arctan(z/z_R)$$. Collected, they give the Gaussian beam:
 
 <div class="tbox tbox-keyeq" markdown="1">
 <div class="tbox-title">The Gaussian beam</div>
@@ -76,7 +92,7 @@ The output of a semiconductor laser or a silicon edge coupler might have $$w_0 =
 
 ## <span class="secnum">3.3</span>Beam transformation with q and ABCD
 
-The beam radius and the wavefront curvature combine into one complex number, the **q-parameter**:
+The beam radius and the wavefront curvature combine into one complex number, the $$q$$ of Section 3.2, called the **q-parameter**:
 
 $$\frac{1}{q(z)} = \frac{1}{R(z)} - j\frac{\lambda_0}{\pi n w(z)^2}, \qquad q(z) = z + jz_R \ \ \text{(measured from the waist)}.$$
 
@@ -89,7 +105,7 @@ $$q_2 = \frac{Aq_1 + B}{Cq_1 + D}, \qquad \text{free space } d:\ \begin{pmatrix}
 
 </div>
 
-Chaining matrices for a sequence of elements and applying the law once gives the beam anywhere. For a beam with waist $$w_0$$ a distance $$d_1$$ before a thin lens, the lens forms a new waist $$w_0' = M w_0$$ at a distance $$d_2$$ behind it, with
+Chaining matrices for a sequence of elements and applying the law once gives the beam anywhere. For a beam with waist $$w_0$$ a distance $$d_1$$ before a thin lens, the lens forms a new waist $$w_0' = M w_0$$ at a distance $$d_2$$ behind it, with the magnification $$M$$ (not the beam-quality factor $$M^2$$ of Section 3.2) and $$d_2$$ given by
 
 $$M = \frac{f}{\sqrt{(d_1 - f)^2 + z_R^2}}, \qquad d_2 = f + \frac{(d_1 - f)f^2}{(d_1 - f)^2 + z_R^2}.$$
 
@@ -130,7 +146,7 @@ with $$\Delta = (n_1 - n_2)/n_1$$. Because $$\Delta$$ is small (0.3–0.4 % in s
 
 $$u\,\frac{J_{l-1}(u)}{J_l(u)} = -w\,\frac{K_{l-1}(w)}{K_l(w)}, \qquad u^2 + w^2 = V^2,$$
 
-where $$u$$ and $$w$$ are the transverse wavenumbers in the core and cladding scaled by $$a$$. The fundamental mode LP$$_{01}$$ is always guided; the next, LP$$_{11}$$, appears at $$V = 2.405$$, the first zero of $$J_0$$. The **cut-off wavelength** $$\lambda_c = 2\pi a\,\mathrm{NA}/2.405$$ is the shortest wavelength at which the fibre is single-mode.
+where $$u$$ and $$w$$ are the transverse wavenumbers in the core and cladding scaled by $$a$$ (this $$w$$ is a normalised decay constant, not the beam radius of Section 3.2 or of Marcuse's formula below). The fundamental mode LP$$_{01}$$ is always guided; the next, LP$$_{11}$$, appears at $$V = 2.405$$, the first zero of $$J_0$$. The **cut-off wavelength** $$\lambda_c = 2\pi a\,\mathrm{NA}/2.405$$ is the shortest wavelength at which the fibre is single-mode.
 
 Near cut-off the LP$$_{01}$$ field is close to a Gaussian ([Figure 3.3](#fig-3-3)), and its radius is well approximated by **Marcuse's formula** {% include cite.html keys="marcuse1977" %}:
 
@@ -159,7 +175,7 @@ Silica fibre is used in six telecom bands: O (1260–1360 nm), E (1360–1460), 
   <figcaption><span class="capnum">Figure 3.4.</span> <strong>Loss and dispersion across the bands.</strong> (a) Loss modelled as Rayleigh scattering (∝ λ<sup>−4</sup>) plus a constant, set to the typical 0.35 dB/km at 1310 nm and 0.2 dB/km at 1550 nm; real fibre also absorbs in the infrared beyond about 1.6 µm, and near 1383 nm unless it is of the low-water-peak kind. (b) Chromatic dispersion of the step-index model of Worked Example 3.3, from the exact LP<sub>01</sub> effective index with Malitson's silica in core and cladding {% include cite.html keys="malitson1965" %}: 17.1 ps/(nm·km) at 1550 nm and zero at 1296 nm. The waveguide's own dispersion moves the zero from silica's 1272 nm (dashed) to longer wavelengths. Drawn by <code>figsrc/ch03_figs.py</code>.</figcaption>
 </figure>
 
-Three special fibres appear in photonic-chip work. **Polarisation-maintaining (PM)** fibres have stress rods that make them strongly birefringent, so light launched along one axis stays there; fibre arrays for testing grating couplers usually use them ([Chapter 17]({% link chapters/17_fiberarrays.md %})). **High-NA** fibres have small cores and spots of about 3–4 µm, closer to on-chip modes. **Lensed fibres** have a shaped tip that focuses the mode to a spot of about 2–3 µm for edge coupling ([Chapter 16]({% link chapters/16_edge.md %})).
+Section 3.7 solves the full LP mode family and looks at real fibres. Three special fibres appear in photonic-chip work. **Polarisation-maintaining (PM)** fibres have stress rods that make them strongly birefringent, so light launched along one axis stays there; fibre arrays for testing grating couplers usually use them ([Chapter 17]({% link chapters/17_fiberarrays.md %})). **High-NA** fibres have small cores and spots of about 3–4 µm, closer to on-chip modes. **Lensed fibres** have a shaped tip that focuses the mode to a spot of about 2–3 µm for edge coupling ([Chapter 16]({% link chapters/16_edge.md %})).
 
 ## <span class="secnum">3.5</span>Mode overlap and coupling efficiency
 
@@ -167,7 +183,7 @@ When light in one mode $$E_1$$ arrives at a plane where it must enter another mo
 
 $$\eta = \frac{\left\lvert \iint E_1E_2^*\,\mathrm{d}A\right\rvert ^2}{\iint\lvert E_1\rvert ^2\,\mathrm{d}A\iint\lvert E_2\rvert ^2\,\mathrm{d}A}.$$
 
-The rest is reflected or radiated. For two circular Gaussian modes with radii $$w_1$$ and $$w_2$$, flat wavefronts and parallel axes, the integral has closed forms:
+Here $$\eta$$ is a power coupling efficiency, not the wave impedance of Chapter 2. The rest of the power is reflected or radiated. For two circular Gaussian modes with radii $$w_1$$ and $$w_2$$, flat wavefronts and parallel axes, the integral has closed forms:
 
 <div class="tbox tbox-keyeq" markdown="1">
 <div class="tbox-title">Coupling between Gaussian modes</div>
@@ -190,6 +206,13 @@ Butt-coupling a standard fibre ($$w = 5.2$$ µm) to a 1.5 µm on-chip spot gives
 
 </div>
 
+<div class="tbox tbox-pitfall" markdown="1">
+<div class="tbox-title">A mode-field diameter is not a beam radius</div>
+
+Data sheets quote the mode-field diameter, about 10.4 µm for standard fibre at 1550 nm; every formula in this chapter wants the radius, $$w = 5.2$$ µm. Put the diameter in by mistake and the fibre-to-1.5 µm-spot coupling of Worked Example 3.4 comes out at −11.0 dB instead of −5.5 dB, the Rayleigh range at 219 µm instead of 55 µm, and the 1 dB lateral tolerance between two fibres at 5.0 µm instead of 2.5 µm. Two fibres offset by that false tolerance lose 4.0 dB, not 1.
+
+</div>
+
 <div class="tbox tbox-insight" markdown="1">
 <div class="tbox-title">What this means for your design</div>
 
@@ -200,6 +223,59 @@ Coupling to fibre is a mode-matching problem. On-chip silicon modes are a few hu
 ## <span class="secnum">3.6</span>Gaussian beams in photonic chips
 
 Gaussian beams turn up wherever light leaves a waveguide. A **grating coupler** radiates a beam about the size of a fibre mode, tilted by around 10° from the vertical; its profile is closer to an exponential than to a Gaussian unless the grating is apodised, which costs about 1 dB of overlap ([Chapter 15]({% link chapters/15_gc.md %})). An **edge coupler** produces a spot of a few micrometres at the facet, matched to a lensed or high-NA fibre ([Chapter 16]({% link chapters/16_edge.md %})). A **semiconductor laser** emits an elliptical, strongly diverging beam, often tens of degrees in one direction and less in the other, which micro-optics reshape for a fibre or for a silicon chip ([Chapter 27]({% link chapters/27_lasersonsi.md %})). And 3D-printed micro-lenses and photonic wire bonds now let the beam be shaped right at the chip ([Chapter 17]({% link chapters/17_fiberarrays.md %})).
+
+## <span class="secnum">3.7</span>Step-index fibre modes in detail
+
+Section 3.4 used two results of the step-index fibre, the single-mode cut-off and Marcuse's formula. Here is where they come from, and what the fibres on a photonics bench actually look like.
+
+**The LP family.** For each azimuthal order $$l = 0, 1, 2, \ldots$$ the characteristic equation of Section 3.4 has a series of roots, numbered $$m = 1, 2, \ldots$$ The field of LP$$_{lm}$$ is $$J_l(ur/a)$$ in the core and $$K_l(wr/a)$$ outside, times $$\cos l\phi$$ or $$\sin l\phi$$: it has $$2l$$ lobes around the axis and $$m - 1$$ nodal rings. The guiding strength is summed up by the **normalised propagation constant**
+$$b = \frac{n_\mathrm{eff}^2 - n_2^2}{n_1^2 - n_2^2} = \frac{w^2}{V^2},$$
+which runs from 0 at cut-off ($$n_\mathrm{eff} = n_2$$) towards 1 for a mode held deep in the core. At cut-off $$w \to 0$$, and the equation reduces to $$J_{l-1}(u) = 0$$: LP$$_{lm}$$ appears at the $$m$$-th zero of $$J_{l-1}$$ (for $$l = 0$$, at 0, 3.832, 7.016, the zeros of $$J_1$$ counting the one at the origin). So LP$$_{01}$$ has no cut-off, LP$$_{11}$$ appears at 2.405, LP$$_{21}$$ and LP$$_{02}$$ together at 3.832, LP$$_{31}$$ at 5.136 and LP$$_{12}$$ at 5.520 ([Figure 3.6](#fig-3-6)a). An LP$$_{0m}$$ mode is two modes (two polarisations); every LP$$_{lm}$$ with $$l \geq 1$$ is four (cos and sin forms, each in two polarisations). At $$V = 8$$ the fibre guides ten LP modes, 34 modes in all, close to the large-$$V$$ estimate $$V^2/2 = 32$$ {% include cite.html keys="gloge1971,snyderlove" %}.
+
+<figure id="fig-3-6">
+  <img src="{{ '/assets/figs/ch03_lpmodes.svg' | relative_url }}" style="width:720px" alt="(a) Normalised propagation constant b against V from 0 to 8 for the LP modes, LP01 starting at zero and LP11 at 2.405, with the SMF-28 model at 1550 and 1310 nm and the UHNA model marked. (b) Mode radius over core radius against V from 1 to 4: the best-fit Gaussian, Marcuse's fit and the Petermann II radius, all falling from about 2.5 at V = 1.2 to about 0.86 at V = 4. (c) LP01 intensity against radius on a log scale for V = 1.2 and 2.04, exact and Gaussian: the exact tails lie above the Gaussians beyond about twice the core radius">
+  <figcaption><span class="capnum">Figure 3.6.</span> <strong>The modes of a step-index fibre.</strong> (a) b against V for every LP mode below V = 8, from the characteristic equation; dots: the SMF-28 model of Worked Example 3.3 at 1550 nm (V = 2.04) and 1310 nm (2.42), square: the UHNA model (1.77). (b) The LP<sub>01</sub> mode radius over the core radius: the Gaussian that overlaps it best (solid), Marcuse's fit (dashed, within 1 % of it from V = 0.97 to 4.3) and the Petermann II radius that data sheets measure (dotted). Below V ≈ 1.5 the mode swells far beyond the core. (c) The tails: exact LP<sub>01</sub> intensity (solid) against its best Gaussian (dashed), with their overlaps. At V = 2.04 the two overlap 99.2 %, but at three core radii the exact intensity is 55 times the Gaussian's; at V = 1.2 the overlap falls to 94.4 %. Drawn by <code>figsrc/ch03_fibremodes.py</code>.</figcaption>
+</figure>
+
+**Mode-field diameter and the Gaussian approximation.** LP<sub>01</sub> is close to a Gaussian only in the middle. Inside the core it is a Bessel $$J_0$$, flatter than a Gaussian, and outside it decays as $$K_0(wr/a) \propto e^{-wr/a}/\sqrt{r}$$, exponentially rather than as $$e^{-r^2/w^2}$$. The best-fit Gaussian overlaps the exact mode by more than 99 % for $$1.95 < V < 6$$ and by more than 98 % above $$V = 1.65$$, which is why the Gaussian formulas of Section 3.5 work so well for standard fibre ([Figure 3.6](#fig-3-6)b). The approximation fails in two ways. At small $$V$$ the exponential tail carries much of the power: the overlap falls to 94.4 % at $$V = 1.2$$ and 92.0 % at $$V = 1.0$$, and Marcuse's formula is off by 3.6 % at $$V = 0.9$$. And at any $$V$$ the Gaussian badly underestimates the far tail (Figure 3.6c), which is what sets bend loss, the coupling between neighbouring cores and the light reaching a coating. A third caution is the definition: data sheets quote the Petermann II diameter $$2w_P$$, with $$w_P^2 = 2\int E^2 r\,\mathrm{d}r/\int (\mathrm{d}E/\mathrm{d}r)^2 r\,\mathrm{d}r$$, which for the SMF-28 model is 1–2 % smaller than the best-fit Gaussian's.
+
+**Try it.** Slide V and watch modes appear at their cut-offs; choose a mode to draw its pattern, and switch between its cos and sin forms. The [fibre demo](#bdFiber) of Section 3.4 works from the core radius, NA and wavelength instead, and compares LP<sub>01</sub> with its Gaussian.
+
+{% include demos/lpmodes.html %}
+
+**Real fibres.** Three fibres meet most photonic chips ([Figure 3.7](#fig-3-7)).
+
+- **Standard single-mode fibre (G.652, such as SMF-28).** In the step-index model of Worked Example 3.3, 75 % of the LP<sub>01</sub> power travels in the core at 1550 nm and 83 % at 1310 nm. At 1310 nm the model's $$V = 2.42$$ is just above 2.405, so it guides LP<sub>11</sub> too, but with $$b = 0.003$$: its index is only $$1.4\times10^{-5}$$ above the cladding's and only 22 % of its power is in the core, and a few centimetres of gently bent fibre strip it. That is why the specified (cabled) cut-off, at most 1260 nm {% include cite.html keys="itug652" %}, lies below the model's 1.32 µm.
+- **Ultra-high-NA (UHNA) fibre.** A model with $$a = 1.25$$ µm and NA = 0.35 (the fibre demo's high-NA preset) has a core 2.8 % above its cladding, a cut-off of 1143 nm and $$V = 1.77$$ at 1550 nm. Its mode is 3.56 µm across (best-fit Gaussian; Petermann II 3.47 µm) and still 98.5 % Gaussian. It butt-couples to a 3 µm chip spot ($$w = 1.5$$ µm) with 0.13 dB of loss, but spliced directly to SMF-28 it would lose 4.1 dB, so the two are joined by a heat-diffused splice that tapers the mode ([Chapter 16]({% link chapters/16_edge.md %})).
+- **PANDA polarisation-maintaining fibre.** Two rods of boron-doped silica beside the core shrink more than the silica as the fibre cools after drawing, and the stress they leave makes the core birefringent. The **slow axis** (higher index) runs through the rods, the **fast axis** across them. A typical beat length of 4 mm at 1550 nm means $$\Delta n = \lambda_0/L_B = 3.9\times10^{-4}$$, hundreds to thousands of times the stray birefringence of standard fibre; light launched along either axis stays there, because random perturbations cannot make up so large a phase mismatch.
+
+<figure id="fig-3-7">
+  <img src="{{ '/assets/figs/ch03_endfaces.svg' | relative_url }}" style="width:640px" alt="Three fibre end faces at the same scale, each 125 micrometres across: SMF-28 with an 8.2 micrometre core, a UHNA fibre with a 2.5 micrometre core, and a PANDA fibre with two 35 micrometre stress rods beside an 8.2 micrometre core. Below each, a 20 micrometre zoom shows the core outline, the dashed mode-field circle (10.1, 3.6 and 10.1 micrometres) and the mode intensity; the PANDA zoom marks the slow axis through the rods and the fast axis across them">
+  <figcaption><span class="capnum">Figure 3.7.</span> <strong>Three fibres, to scale.</strong> (a) The SMF-28 model, (b) the UHNA model and (c) a PANDA fibre with typical stress rods (35 µm across, centres 25 µm from the axis; not a particular product) around the same core as (a). Coatings are left out. Below, zooms of the central 20 µm at one scale: the core (amber), the best-fit Gaussian's mode-field circle (dashed) and the exact LP<sub>01</sub> intensity at 1550 nm. The UHNA mode is 2.8 times smaller than the SMF-28 one, but larger than its own core. Drawn by <code>figsrc/ch03_fibremodes.py</code>.</figcaption>
+</figure>
+
+<div class="tbox tbox-example" markdown="1">
+<div class="tbox-title">Worked Example 3.5 · Standard fibre, mode by mode</div>
+
+For the SMF-28 model ($$a = 4.1$$ µm, $$\Delta = 0.36\ \%$$), at 1550 nm $$V = 2.044$$ and LP<sub>01</sub> has $$b = 0.430$$, so $$n_\mathrm{eff} = \sqrt{n_2^2 + b(n_1^2 - n_2^2)} = 1.44625$$, between the cladding's 1.44400 and the core's 1.44923. Its best-fit Gaussian is 10.12 µm across (Marcuse 10.20, Petermann II 9.99 µm). At 1310 nm, $$V = 2.423$$, $$b = 0.536$$ and the diameters are 8.90, 8.97 and 8.81 µm. Data sheets quote 10.4 and 9.2 µm (Petermann II, measured on a real, not quite step-index, profile): the model is 4 % small, close enough for coupling estimates, which depend on the square of the size ratio.
+
+</div>
+
+<div class="tbox tbox-example" markdown="1">
+<div class="tbox-title">Worked Example 3.6 · Launching into PANDA fibre</div>
+
+A PANDA fibre with a 4 mm beat length acts as a wave plate with $$\Delta n = 3.9\times10^{-4}$$: 2 mm of it is a half-wave plate. Its two axes also travel at different speeds, about $$\Delta n/c = 1.3$$ ps per metre, so it is no use carrying light in both. Launch linearly polarised light at an angle θ to the slow axis and a fraction $$\sin^2\theta$$ of the power goes into the fast axis: 0.76 % at 5°, a polarisation extinction ratio of $$10\log_{10}\cot^2\theta = 21.2$$ dB, and 29.1 dB at 2°. The connector key, the fibre-array groove and the chip's grating coupler must therefore all be aligned to the slow axis within a degree or two ([Chapter 17]({% link chapters/17_fiberarrays.md %})).
+
+</div>
+
+<div class="tbox tbox-insight" markdown="1">
+<div class="tbox-title">Answer to the design question</div>
+
+The overlap integral answers both halves. Between Gaussians, a size mismatch costs $$\left[2w_1w_2/(w_1^2 + w_2^2)\right]^2$$: a factor of two in waist is 1.9 dB, and a standard fibre ($$w = 5.2$$ µm) butted to a 1.5 µm on-chip spot loses 5.5 dB before any misalignment. Once the sizes match, the tolerances scale with the spot. Two fibre modes lose 1 dB at 2.5 µm of lateral offset, 2.6° of tilt or a 56 µm axial gap; two 1.5 µm spots lose it at only 0.72 µm of offset but tolerate 9° of tilt, because diffraction fixes the product of the two tolerances at 0.114 µm·rad (Problem 4).
+
+The design decision is to match the modes before worrying about alignment: build a fibre-sized mode on the chip with a grating or an expanding taper, or bring a small-mode fibre to the chip (a high-NA fibre's 1.8 µm mode couples to the 1.5 µm spot with 0.15 dB of loss, Problem 2). Then align to the tolerances of the matched mode: a couple of micrometres laterally for fibre-sized modes, well under a micrometre for small ones.
+
+</div>
 
 <div class="tbox tbox-tryit" markdown="1">
 <div class="tbox-title">Explore further</div>

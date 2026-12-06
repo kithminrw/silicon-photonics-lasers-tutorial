@@ -8,6 +8,33 @@
 > passes the link check (anchors included) and `tools/a11y_audit.py`. The notes below record how it was built; their
 > chapter numbers are those of the day each note was written. Further work, if any, is corrections.
 
+> **Revision of 6 Dec 2026 (version 1.1).** 44 chapters (new: 43 Nonlinear Integrated Photonics, 44 Quantum Photonics on
+> a Chip, both in Part X), 59 demos (new: `lpmodes` Ch 3, `sparams` Ch 11; `phasor` in Appendix G), 132 quiz questions,
+> seven appendices (new: F Symbols, G Maths Primer). Every chapter now answers its opening design question in an
+> "Answer to the design question" box, and every chapter has a pitfall box; derivations promised by "derive" objectives
+> were filled in (Ch 2, 3, 5, 9–12, 13, 17, 18, 22, 24, 25, 28, 33). Part IX was rebuilt to practitioner depth (Ch 37
+> 2.1k → 6.3k words, Ch 39 3.3k → 7.5k, Ch 40 2.6k → 7.5k: tolerance tables, e-beam practice, metrology, sweep and
+> calibration, uncertainty budgets, the ring-fit procedure, geometry from n_eff and n_g, active-device analysis). Ch 24
+> was trimmed (III–V/Si cross-section → Fig 27.2, two SOAs → Fig 28.3) and gained cavity-length analysis (Fig 24.4,
+> WE 24.2). New sections: 2.6 Brewster and critical angles (Fig 2.5), 3.7 step-index fibre modes (Figs 3.6–3.7),
+> 5.7 what a mode is, 11.7–11.11 S-parameters and network analysis (Figs 11.6–11.8, WE 11.3), 13.7 periodic-waveguide
+> regimes and effective-medium theory (Figs 13.8–13.9), 15.8 polarisation diversity, 17.1 fibre-array detail (Fig 17.3),
+> 33.14 inverse design and the adjoint method. Stale chapter numbers left by the Ch 38 insertion were fixed (27 links in
+> Appendices A/C and elsewhere; Ch 36's "34.8" → 36.8). Link-preview images (`figsrc/social/card.html` →
+> `assets/images/social-card.png`, `social-playground.png`) and a Liquid `sitemap.xml` were added; submit the sitemap in
+> Google Search Console, since a project site cannot have a root robots.txt.
+> **Still open from that revision** (each has its script ready): Ch 6 mode hybridisation and dispersion sections and their
+> demos (`figsrc/ch06_fdmodes.py` is a validated full-vector solver; `ch06_hybrid.py`, `ch06_disp.py` are untested
+> drafts; first numbers: oxide top TE1/TM0 cross at ≈ 662 nm, air top anticross at ≈ 655 nm); Ch 17 electrical
+> packaging and Ch 21 noise-regime sections (`figsrc/ch17_package.py` → `ch17_bonds.svg`, `figsrc/ch21_noise.py` →
+> `ch21_regimes.svg`, both drawn, not yet placed); the Poincaré sphere in the `polar` demo; the `align` demo's
+> whole-array mode; demos `modedecomp`, `bands` (ports in `ch05_modes.py`, `ch13_regimes.py`), `bistable`/`qpm`
+> (Ch 43), `hom`/`sfwm` (Ch 44); Fig 33.12 from `figsrc/ch33_adjoint.py run` and its MEEP check; a quiz question on
+> §33.14; the `sparams` demo still draws a few labels on its hidden panel and one at a non-finite position at the 2 km spacing (invisible, but flagged by `tools/demo_audit.js`). Flagged but unchanged: Worked Example 29.3's worst case should be at −40 °C (1.28 µm, 3.2 dB); WE 29.2 uses the
+> 1550 nm drift for a 1310 nm ring (≈ 63 not 75 pm/K); Ch 16's reference-link edge couplers against Table 41.1's grating
+> couplers; WE 33.2 "formula" → "relation"; Ch 10's 6 µm guide has 20 guided modes, not 19 (the 20th at cut-off).
+> Cross-links still worth adding: Ch 20.2, 21, 25.5, 27.10, 39.6 and 41 (Table 41.1) to the S-parameter sections 11.10–11.11.
+
 > **Photonics Playground (2 Dec 2026, phase 1).** A new full-screen section at /playground/ (`playground/index.html`,
 > `layout: null`, its own CSS and the site's theme key `oph-theme`; sidebar entry from `nav_order: 2.6`). The user chose
 > the name "Photonics Playground", knowing an unrelated MIT-licensed project of that name exists
@@ -678,6 +705,18 @@ carrier solvers against the book.
   1.09 / 1.21 / 1.31 against 0.89 / 0.97 / 1.11 / 1.23 / 1.32. Within 2 % at 1e18 and at low bias for 5e17, but the
   book is 8–12 % higher at 2e17 below 2 V and 8 % higher at 5e17 at 3–4 V. The book's weights check out against
   femwell directly, so look at the playground's mode weights and its depletion edges first.
+  **Resolved 6 Dec 2026: the playground's weights aliased.** `weightsOn()` in `pg-active.js` dropped each of the mode
+  solver's sub-samples whole into the PN grid cell holding its centre. The rib mode's samples are 19.2 nm / 4 = 4.81 nm
+  apart and the PN grid's cells 5 nm, so most cells got 96 % of their share and one cell in every 125 nm (at |x| ≈ 0.06
+  and 0.19 µm) got 192 %. A depletion edge crossing such a cell made Δn_eff jump: 2e17 sweeps its edges over
+  0.05–0.13 µm, 5e17 reaches 0.06 µm only above 2 V, and 1e18 stays inside 0.025–0.056 µm, which is the pattern above.
+  Now `forEachSample()` (`pg-fde.js`) passes each sample's footprint (hx × hy) and `weightsOn()` shares it between the
+  cells it overlaps; the contacts' share beyond the grid takes the rest. Playground after the fix: 2e17 1.53 / 1.70 /
+  2.00 / 2.27 / 2.52; 5e17 1.09 / 1.20 / 1.39 / 1.55 / 1.69; 1e18 0.86 / 0.94 / 1.07 / 1.19 / 1.29, a steady 1.2–2.8 %
+  below the book: Poisson's soft depletion edges against the depletion approximation's abrupt ones. The 5e17 loss at
+  0 V moved 13.28 → 13.18 dB/cm (book 13); the capacitance does not use the weights; the heater's P_π (25.50 mW) and
+  rise (16.2 µs) did not move, its temperature map being smooth. Two checks in `pg-checks.js` (Table 19.1 at 2 V,
+  2e17 and 5e17) guard it.
 - **Left as they are on purpose.** Ch 30 and `figsrc/ch30_figs.py` "P_π = 26 mW" (25.6 still rounds to 26); Table
   19.2's ranges; the 3D stack labels (16 / 26 mW); the wafer Monte-Carlo demo's 0.18 nm/mW (Ch 26's 9.15 nm FSR
   ring: 9.15 / 51.2 = 0.179); Lab 12's 20 mW. Figures 18.1, 18.5, 19.x junctions and 20.8 not redrawn: their

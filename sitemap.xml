@@ -1,0 +1,18 @@
+---
+layout: null
+permalink: /sitemap.xml
+sitemap: false
+---
+<?xml version="1.0" encoding="UTF-8"?>
+{%- comment -%}
+  The site's map for search engines: every page except those marked sitemap: false (the redirect stubs) and the
+  search data. Written in Liquid rather than with the jekyll-sitemap plugin, so the Gemfile stays as it is.
+  A project site cannot put a robots.txt at the domain's root, so submit this file in Google Search Console:
+  https://www.kithminrw.com/silicon-photonics-lasers-tutorial/sitemap.xml
+{%- endcomment %}
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+{%- for p in site.html_pages %}
+  {%- if p.sitemap == false or p.url contains '/404' %}{% continue %}{% endif %}
+  <url><loc>{{ p.url | replace: '/index.html', '/' | absolute_url | xml_escape }}</loc></url>
+{%- endfor %}
+</urlset>

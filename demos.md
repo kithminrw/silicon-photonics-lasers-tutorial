@@ -6,7 +6,7 @@ permalink: /demos/
 
 # Interactive Demos
 
-All 57 demos of the tutorial on one page. Each runs in your browser with no installation, computes its pictures and numbers from a small model of the device, and reproduces the chapter's own numbers at its default settings. The link takes you to the demo inside its chapter, where the text explains what it shows.
+All 59 demos of the tutorial on one page. Each runs in your browser with no installation, computes its pictures and numbers from a small model of the device, and reproduces the chapter's own numbers at its default settings. The link takes you to the demo inside its chapter, where the text explains what it shows.
 {: .chapterlead }
 
 To go beyond a demo, open the [Photonics Playground]({{ '/playground/' | relative_url }}): a full-screen 2D FDTD solver on your graphics card, with bends, couplers, rings, MMIs, crossings, Bragg gratings, tapers and scenes of your own, spectra from one pulse, and a link that shares the set-up.
@@ -27,6 +27,7 @@ To go beyond a demo, open the [Photonics Playground]({{ '/playground/' | relativ
 
 - [Gaussian beam and lens]({{ '/part-1/ch03/' | relative_url }}#bdGauss): Focus a Gaussian beam into a fibre and see how waist, distance and wavefront curvature set the coupling.
 - [Fibre modes]({{ '/part-1/ch03/' | relative_url }}#bdFiber): The guided modes of a step-index fibre against the V number, and the single-mode cut-off.
+- [LP modes of a step-index fibre]({{ '/part-1/ch03/' | relative_url }}#bdLPmodes): Pick a V number and see which LP modes are guided, their b on the b–V chart, and the intensity pattern of each, drawn to scale against the core.
 
 ### [4. Materials and Platforms: Si, SiN, TFLN, BTO and InP]({{ '/part-1/ch04/' | relative_url }})
 
@@ -66,6 +67,7 @@ To go beyond a demo, open the [Photonics Playground]({{ '/playground/' | relativ
 ### [11. Mach–Zehnder Interferometers]({{ '/part-3/ch11/' | relative_url }})
 
 - [Mach–Zehnder interferometer]({{ '/part-3/ch11/' | relative_url }}#bdMzi): Path difference, free spectral range and extinction of an unbalanced interferometer.
+- [S-parameters of a link]({{ '/part-3/ch11/' | relative_url }}#bdSpar): Cascade couplers, fibre and detector, or an RF chain, set each block’s S21 and S11, and see the total transmission, the ripple between reflections and the power sent back to the source; or force a lossless 2 × 2 into shape.
 
 ### [12. Ring Resonators]({{ '/part-3/ch12/' | relative_url }})
 

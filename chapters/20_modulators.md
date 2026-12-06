@@ -60,7 +60,7 @@ The energy expression counts charging the modulator's capacitance $$C$$ on the t
 
 ## <span class="secnum">20.2</span>Mach–Zehnder modulators
 
-A **Mach–Zehnder modulator** (MZM) puts phase shifters in both arms of an interferometer ([Chapter 11]({% link chapters/11_mzi.md %})). With a phase difference $$\Delta\phi$$ between the arms, the output is
+A **Mach–Zehnder modulator** (MZM) puts phase shifters in both arms of an interferometer ([Chapter 11]({% link chapters/11_mzi.md %})). With a phase difference $$\Delta\phi$$ between the arms, the transmission (output over input power) is
 
 $$T = \cos^2\!\left(\frac{\Delta\phi}{2}\right), \qquad \Delta\phi = \phi_b + \pi\,\frac{V}{V_\pi}.$$
 
@@ -118,6 +118,13 @@ The target is an extinction of at least 4 dB with a 2 Vpp drive and at most 3 dB
 
 
 {% include try-playground.html q="circuit=rmod" text="Drive this ring modulator in the Photonics Playground (Circuits tab)" %}
+</div>
+
+<div class="tbox tbox-pitfall" markdown="1">
+<div class="tbox-title">A V<sub><span class="nc">π</span></sub>L taken at the wrong bias</div>
+
+The $$V_\pi L$$ of Table 19.1 is a large-signal number, $$\lambda V/(2\Delta n_\mathrm{eff})$$ for a swing from 0 to 2 V. A ring biased at 2 V and driven ±1 V around it responds to the slope at 2 V, which is smaller, because the depletion edges slow down as $$\sqrt{V_{bi} + V}$$. For the 10¹⁸ cm⁻³ junction, the table's 1.09 V·cm implies $$7.1\times10^{-5}$$ per volt and 23 pm/V in this ring; the slope at 2 V is $$5.6\times10^{-5}$$ per volt (1.39 V·cm as a small-signal $$V_\pi L$$), the 18 pm/V above. At the same 3 dB of insertion loss, the ring designed from the table expects 2.0 dB of extinction and gets 1.6 dB. A $$V_\pi L$$ measured from 0 to 0.5 V (0.88 V·cm) would promise 28 pm/V, more than one and a half times what the ring delivers. Quote every $$V_\pi L$$ with its bias and swing, and design with the slope $$\mathrm{d}n_\mathrm{eff}/\mathrm{d}V$$ at the operating point.
+
 </div>
 
 **Try it.** Find a junction efficiency, intrinsic and loaded Q, and laser detuning that meet the reference-link target, and see what it costs in bandwidth. [Lab 16]({% link labs/lab16_ringmod.md %}) works through the same ring in Python, from its operating point to NRZ eyes and PAM4.
@@ -184,11 +191,11 @@ A 2 Vpp swing moves the resonance by 100 pm, half a linewidth, so the small-sign
 
 [Chapter 19]({% link chapters/19_eo.md %}) described the other silicon junction, a forward-biased PIN diode that floods the waveguide with electrons and holes. In a ring it is very efficient {% include cite.html keys="palermo721l11,xu2005" %}. With the core weight of Chapter 19's mode (0.92) and the Soref–Bennett relations {% include cite.html keys="soref1987" %}, $$2.7\times10^{17}$$ cm⁻³ of each carrier in the core, under a junction covering 80 % of a 7.2 µm ring, moves the resonance 291 pm blue, one and a half linewidths. Holding them there against recombination, with a 1 ns lifetime, takes 173 µA, about 156 µW at 0.9 V. The carriers also absorb: the intrinsic Q falls from 15 000 to 11 800.
 
-Speed is the problem. The stored charge follows
+Speed is the problem. The stored charge $$Q$$ (a charge here, not a quality factor) follows
 
 $$\frac{\mathrm{d}Q}{\mathrm{d}t} = I - \frac{Q}{\tau},$$
 
-so with the holding current alone the charge reaches only 9.5 % of its final value in a 100 ps bit at 10 Gb/s. Driving harder does not help ([Figure 20.8](#fig-20-8), red): five times the holding current shifts the ring quickly at first, but the charge keeps piling up during runs of "1"s and drains with the 1 ns lifetime, so the "0"s after a run stay bright and the eye closes. **Pre-emphasis** shapes the current instead (blue) {% include cite.html keys="xu2007,li2014rrm" %}. A short forward pulse at each rising edge delivers the charge of a "1" in 40 ps, the holding current keeps it, and a reverse pulse at each falling edge sweeps it out. The pulse needs 25 times the holding current, but because a diode's current grows exponentially with its voltage, that takes only about 0.12 V more forward bias (ideality factor 1.5, series resistance neglected). The optical eye opens fully: the lowest "1" transmits 0.88, the highest "0" 0.004. The pulse width, the pulse depth and the DC bias all trade against each other, and a model that couples the diode's charge to the ring's optics is what lets a designer choose them.
+with $$\tau$$ the 1 ns carrier lifetime (not the photon lifetime of Section 20.3), so with the holding current alone the charge reaches only 9.5 % of its final value in a 100 ps bit at 10 Gb/s. Driving harder does not help ([Figure 20.8](#fig-20-8), red): five times the holding current shifts the ring quickly at first, but the charge keeps piling up during runs of "1"s and drains with the 1 ns lifetime, so the "0"s after a run stay bright and the eye closes. **Pre-emphasis** shapes the current instead (blue) {% include cite.html keys="xu2007,li2014rrm" %}. A short forward pulse at each rising edge delivers the charge of a "1" in 40 ps, the holding current keeps it, and a reverse pulse at each falling edge sweeps it out. The pulse needs 25 times the holding current, but because a diode's current grows exponentially with its voltage, that takes only about 0.12 V more forward bias (ideality factor 1.5, series resistance neglected). The optical eye opens fully: the lowest "1" transmits 0.88, the highest "0" 0.004. The pulse width, the pulse depth and the DC bias all trade against each other, and a model that couples the diode's charge to the ring's optics is what lets a designer choose them.
 
 <figure id="fig-20-8">
   <img src="{{ '/assets/figs/ch20_injection.svg' | relative_url }}" style="width:720px" alt="Top: stored charge in a carrier-injection ring at 10 Gb/s, which piles up and drains slowly under a plain NRZ current but switches cleanly between zero and the one level with pre-emphasis pulses. Bottom: the ring's transmission, closed for the plain drive and fully open with pre-emphasis">

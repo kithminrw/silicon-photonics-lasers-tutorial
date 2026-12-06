@@ -1,8 +1,9 @@
-"""xsec_devices.py -- the layer stacks of the dimensioned cross-sections of Section 24.9, as lists of shapes.
+"""xsec_devices.py -- the layer stacks of the dimensioned cross-sections of Section 24.9
+(Figures 24.8, 24.11, 24.12), Figure 27.2 and Figure 28.3, as lists of shapes.
 
 Each shape is a dict: key (its layer), poly (outline, um), n (refractive index at the device's wavelength, or None
 for shapes drawn only), col (fill colour) and optional drawing hints. Later shapes are painted over earlier ones.
-The stacks are those of Table 24.1, Table 27.1, Worked Example 24.2 and tools/export_stacks.py: generic and
+The stacks are those of Table 24.1, Table 27.1, Worked Example 24.3 and tools/export_stacks.py: generic and
 illustrative, not any company's process. Pure Python, so the mode solver (xsec_modes.py, run where SciPy works)
 and the drawing (xsec_figs.py) share them.
 """

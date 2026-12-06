@@ -45,7 +45,7 @@ On the silicon strip only the n-InP spreads the heat, over $$L_s$$ = 3.7 µm, so
 
 ## <span class="secnum">L18.2</span>Light, voltage and temperature together
 
-`operating_point` iterates: temperature, then threshold $$I_\mathrm{th,0}e^{\Delta T/T_0}$$, then light, then dissipated power $$I(V_0 + R_sI) - P$$, then a new temperature. It moves only part of the way to the new temperature each time, the damping that keeps a strongly heated laser from overshooting. The diode is that of Figure 27.5, with the slope efficiency calibrated in the same way, to 0.262 W/A.
+`operating_point` iterates: temperature, then threshold $$I_\mathrm{th,0}e^{\Delta T/T_0}$$, then light, then dissipated power $$I(V_0 + R_sI) - P$$, then a new temperature. It moves only part of the way to the new temperature each time, the damping that keeps a strongly heated laser from overshooting. The diode is that of Figure 27.6, with the slope efficiency calibrated in the same way, to 0.262 W/A.
 
 <div class="tbox tbox-specnote" markdown="1">
 <div class="tbox-title">Checkpoint B</div>

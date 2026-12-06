@@ -7,7 +7,7 @@ permalink: /appendices/a/
 
 # Appendix A. Formula Sheet
 
-The key equations of the tutorial on one page, in the notation used throughout, with the chapter that derives each.
+The key equations of the tutorial on one page, in the notation used throughout, with the chapter that derives each. [Appendix F]({% link appendices/f_symbols.md %}) lists what each symbol means, chapter by chapter.
 {: .chapterlead }
 
 ## Units and power
@@ -74,7 +74,7 @@ The key equations of the tutorial on one page, in the notation used throughout, 
 | Butt coupling (elliptical mode) | $$\eta = 4/[(w_x/w_f + w_f/w_x)(w_y/w_f + w_f/w_y)]$$ | [16]({% link chapters/16_edge.md %}) |
 | 1 dB lateral offset of two Gaussian modes | $$d_\mathrm{1dB} = \sqrt{0.115\,(w_1^2 + w_2^2)}$$ | [17]({% link chapters/17_fiberarrays.md %}) |
 | Facet-lens length (waist $$w_0$$ to $$W$$) | $$L = z_R\sqrt{(W/w_0)^2 - 1}, \quad z_R = \pi n w_0^2/\lambda$$ | [17]({% link chapters/17_fiberarrays.md %}) |
-| Expanded-beam 1 dB tolerances | $$d = 0.48\,W, \quad \theta = 0.153\,\lambda/W, \quad g = 1.02\,\pi W^2/\lambda$$ | [17]({% link chapters/17_fiberarrays.md %}), [38]({% link chapters/39_testing.md %}) |
+| Expanded-beam 1 dB tolerances | $$d = 0.48\,W, \quad \theta = 0.153\,\lambda/W, \quad g = 1.02\,\pi W^2/\lambda$$ | [17]({% link chapters/17_fiberarrays.md %}), [39]({% link chapters/39_testing.md %}) |
 | Astigmatism (one direction defocused by Δz) | $$\eta_\mathrm{1D} = [1 + (\Delta z/2z_R)^2]^{-1/2}$$ | [16]({% link chapters/16_edge.md %}), [24]({% link chapters/24_fp.md %}) |
 
 ## Active devices
@@ -152,17 +152,17 @@ The key equations of the tutorial on one page, in the notation used throughout, 
 | PML reflection | $$R(\theta) = \exp[-2n\cos\theta\,\sigma_\mathrm{max}d/(c(m + 1))]$$ | [33]({% link chapters/33_simulators.md %}) |
 | GDSII coordinate range | $$x_\mathrm{max} = (2^{31} - 1)\,\delta$$ for a database unit $$\delta$$ | [35]({% link chapters/35_layout.md %}) |
 | Sagitta and vertices per circle | $$s \approx R\theta^2/8, \quad N \approx \pi\sqrt{R/(2s_\mathrm{max})}$$ | [35]({% link chapters/35_layout.md %}) |
-| Group index from a measured FSR | $$n_g = \lambda^2/(\mathrm{FSR}\cdot\Delta L)$$ (MZI), $$\lambda^2/(\mathrm{FSR}\cdot L)$$ (ring) | [39]({% link chapters/40_analysis.md %}) |
+| Group index from a measured FSR | $$n_g = \lambda^2/(\mathrm{FSR}\cdot\Delta L)$$ (MZI), $$\lambda^2/(\mathrm{FSR}\cdot L)$$ (ring) | [40]({% link chapters/40_analysis.md %}) |
 
 ## Systems
 
 | Quantity | Formula | Chapter |
 |---|---|---|
-| Coherent balanced detection (90° hybrid) | $$i_I = \mathcal{R}\sqrt{P_SP_\mathrm{LO}}\cos\Delta\phi, \quad i_Q = \mathcal{R}\sqrt{P_SP_\mathrm{LO}}\sin\Delta\phi$$ | [40]({% link chapters/41_links.md %}) |
-| Link margin | $$P_\mathrm{launch} - \sum L_i - \sum \mathrm{penalties} - P_\mathrm{sens}$$ | [40]({% link chapters/41_links.md %}) |
-| Ring sensor | $$S = (\lambda/n_g)\,\partial n_\mathrm{eff}/\partial n_c, \quad \mathrm{LOD} = 3\sigma_\lambda/S$$ | [41]({% link chapters/42_apps.md %}) |
-| Phased-array steering | $$\sin\theta = \Delta\phi\,\lambda/(2\pi d)$$ | [41]({% link chapters/42_apps.md %}) |
-| FMCW ranging | $$f_b = 2RB/(cT), \quad \Delta R = c/(2B)$$ | [41]({% link chapters/42_apps.md %}) |
-| MZI mesh (rectangular) | $$N(N - 1)/2$$ MZIs and $$N$$ output phases: $$N^2$$ settings for any $$N\times N$$ unitary | [41]({% link chapters/42_apps.md %}) |
-| Fourier-transform spectrometer | $$\delta\lambda \approx \lambda^2/(N n_g\Delta L)$$, about $$N/2$$ channels | [41]({% link chapters/42_apps.md %}) |
-| Sagnac effect | $$\Delta\phi = 8\pi NA\Omega/(\lambda c)$$; in a ring, $$\Delta\nu = 4A\Omega/(n_g\lambda P)$$ | [41]({% link chapters/42_apps.md %}) |
+| Coherent balanced detection (90° hybrid) | $$i_I = \mathcal{R}\sqrt{P_SP_\mathrm{LO}}\cos\Delta\phi, \quad i_Q = \mathcal{R}\sqrt{P_SP_\mathrm{LO}}\sin\Delta\phi$$ | [41]({% link chapters/41_links.md %}) |
+| Link margin | $$P_\mathrm{launch} - \sum L_i - \sum \mathrm{penalties} - P_\mathrm{sens}$$ | [41]({% link chapters/41_links.md %}) |
+| Ring sensor | $$S = (\lambda/n_g)\,\partial n_\mathrm{eff}/\partial n_c, \quad \mathrm{LOD} = 3\sigma_\lambda/S$$ | [42]({% link chapters/42_apps.md %}) |
+| Phased-array steering | $$\sin\theta = \Delta\phi\,\lambda/(2\pi d)$$ | [42]({% link chapters/42_apps.md %}) |
+| FMCW ranging | $$f_b = 2RB/(cT), \quad \Delta R = c/(2B)$$ | [42]({% link chapters/42_apps.md %}) |
+| MZI mesh (rectangular) | $$N(N - 1)/2$$ MZIs and $$N$$ output phases: $$N^2$$ settings for any $$N\times N$$ unitary | [42]({% link chapters/42_apps.md %}) |
+| Fourier-transform spectrometer | $$\delta\lambda \approx \lambda^2/(N n_g\Delta L)$$, about $$N/2$$ channels | [42]({% link chapters/42_apps.md %}) |
+| Sagnac effect | $$\Delta\phi = 8\pi NA\Omega/(\lambda c)$$; in a ring, $$\Delta\nu = 4A\Omega/(n_g\lambda P)$$ | [42]({% link chapters/42_apps.md %}) |

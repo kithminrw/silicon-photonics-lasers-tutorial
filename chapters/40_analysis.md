@@ -18,7 +18,8 @@ Turning raw spectra into numbers you can trust: loss, group index, Q and couplin
 - extract propagation loss from cutback data with uncertainties;
 - extract the group index from interferometers and rings;
 - fit ring resonances and Bragg gratings, and recognise when a fit is ambiguous;
-- analyse variability across a wafer and feed it back into compact models.
+- analyse variability across a wafer and feed it back into compact models;
+- read the width and thickness back from the measured indices, and thresholds, slopes, responsivities and bandwidths from laser and photodiode data.
 
 </div>
 
@@ -31,7 +32,7 @@ How do you extract physical parameters, with error bars, from measured spectra?
 
 ## <span class="secnum">40.1</span>Data formats and open datasets
 
-A passive measurement is a table of wavelength against detected power, usually in dBm, for each detector channel and each structure, with metadata: the structure's label and position, the laser power, the temperature, the polarisation. The openEBL runs return their data this way, as files on a UBC file share linked from each run's repository, next to the layouts that produced them {% include cite.html keys="openebl" %}. Because the designs are open too, anyone can compare measurement with intent: the most useful dataset there is for learning analysis. The UBC ELEC 413 repositories add laser data ([Chapter 27]({% link chapters/27_lasersonsi.md %})).
+A passive measurement is a table of wavelength against detected power, usually in dBm, for each detector channel and each structure, with metadata: the structure's label and position, the laser power, the temperature, the polarisation. The openEBL runs return their data this way, as files on a UBC file share linked from each run's repository, next to the layouts that produced them {% include cite.html keys="openebl" %}. Because the designs are open too, anyone can compare measurement with intent: the most useful dataset there is for learning analysis. The UBC ELEC 413 repositories add laser data ([Chapter 27]({% link chapters/27_lasersonsi.md %})). [Lab 9]({% link labs/lab09_analysis.md %}) does the work of Sections 40.2 to 40.5 step by step, on simulated openEBL files whose true values are known, and shows how to run the same code on a real run's data.
 
 ## <span class="secnum">40.2</span>Calibrating out the grating couplers
 
@@ -66,7 +67,9 @@ $$n_g = \frac{\lambda^2}{\mathrm{FSR}\cdot\Delta L}\ \ \text{(MZI)}, \qquad n_g 
 
 </div>
 
-Finding the peaks or troughs automatically, measuring their spacing, and plotting $$n_g$$ against wavelength gives the dispersion too ([Figure 40.3](#fig-40-3)). The measured group index is one of the best checks of the fabricated cross-section, since it depends on the width and thickness ([Chapter 6]({% link chapters/06_soi.md %})). Two MZIs with different $$\Delta L$$ separate the device's arm difference from any imbalance in the couplers.
+Finding the peaks or troughs automatically, measuring their spacing, and plotting $$n_g$$ against wavelength gives the dispersion too ([Figure 40.3](#fig-40-3)). The measured group index is one of the best checks of the fabricated cross-section, since it depends on the width and thickness ([Chapter 6]({% link chapters/06_soi.md %})). Two MZIs with different $$\Delta L$$ separate the arms' drawn length difference from any extra delay that the splitters, bends or routing add to one arm.
+
+**Why two MZIs.** The fringe spacing measures the whole difference in group delay between the arms, $$\lambda^2/\mathrm{FSR} = n_g\Delta L + \delta$$, where $$\delta$$ (a length times an index) collects everything besides the drawn extra length that delays one arm more than the other: bends or tapers that differ between the arms, a splitter or combiner whose two outputs differ in phase dispersion, an arm that came out a little wider. One MZI cannot tell $$n_g$$ from $$\delta$$: a single micrometre of extra strip in one arm ($$\delta$$ = 4.18 µm) makes an MZI with $$\Delta L$$ = 100 µm read $$n_g$$ = 4.226 and one with 200 µm read 4.205, instead of 4.184. Plotted against $$\Delta L$$, the two values of $$\lambda^2/\mathrm{FSR}$$ lie on a line whose slope is $$n_g$$ and whose intercept is $$\delta$$ ([Section 40.10](#4010error-bars-for-the-group-index-the-couplers-and-the-splitters)). The splitters' imbalance, by contrast, does not move the fringes at all: it sets their depth, which measures the split ratio instead. [Lab 9]({% link labs/lab09_analysis.md %}) (Checkpoint B) finds $$n_g$$ = 4.1840 ± 0.0004 from one MZI of simulated data.
 
 <figure id="fig-40-3">
   <img src="{{ '/assets/figs/ch40_ng.svg' | relative_url }}" style="width:600px" alt="(a) The calibrated MZI response from 1535 to 1565 nm with five troughs near minus 28 dB marked by open red circles, and an arrow marking the spacing between two troughs as the FSR. (b) Group index against wavelength from 1515 to 1580 nm: points from the measured FSRs scatter between 4.176 and 4.188 around a rising straight femwell line through 4.184 at 1550 nm.">
@@ -75,7 +78,7 @@ Finding the peaks or troughs automatically, measuring their spacing, and plottin
 
 ## <span class="secnum">40.5</span>Fitting ring resonances
 
-A ring's through-port resonance contains its round-trip loss $$a$$ and its self-coupling $$t$$ ([Chapter 12]({% link chapters/12_rings.md %})). Fitting the all-pass formula, after calibration, extracts them, and from them the propagation loss, the coupling and the Q, from a device a fraction of a millimetre long {% include cite.html keys="shi2012" %}. The fit has a catch: the formula is symmetric in $$a$$ and $$t$$, so every resonance has two equally good solutions, one under-coupled and one over-coupled. Section 12.5 lists the ways to resolve it: a series of rings with different gaps (the coupling changes, the loss does not; [Figure 40.4](#fig-40-4)), an add-drop ring, or the phase response.
+A ring's through-port resonance contains its round-trip loss $$a$$ and its self-coupling $$t$$ ([Chapter 12]({% link chapters/12_rings.md %})). Fitting the all-pass formula, after calibration, extracts them, and from them the propagation loss, the coupling and the Q, from a device a fraction of a millimetre long {% include cite.html keys="shi2012" %}. The fit has a catch: the formula is symmetric in $$a$$ and $$t$$, so every resonance has two equally good solutions, one under-coupled and one over-coupled. Section 12.5 lists the ways to resolve it: a series of rings with different gaps (the coupling changes, the loss does not; [Figure 40.4](#fig-40-4)), an add-drop ring, or the phase response. [Section 40.9](#409fitting-a-ring-resonance-step-by-step) sets out the fit itself {% include cite.html keys="mckinnon2009" %}, step by step: window and baseline, starting guesses, weighting, loaded and intrinsic Q, and split resonances; Lab 9 (Checkpoints C and D) runs it on three simulated rings.
 
 **Try it.** Fit a noisy resonance and look at the misfit map: two valleys, mirrored about critical coupling. Add noise and see the valleys broaden.
 
@@ -119,6 +122,27 @@ One device is an anecdote; a wafer map is data. Measuring the same structure on 
 
 The final step closes the loop of [Chapter 32]({% link chapters/32_flow.md %}). The measured effective and group indices, losses and coupling against gap are fitted into compact models with their variation (means, spreads, corners), which the next design uses. The extracted width bias goes into the layout itself, as a corrected drawing. Each tape-out makes the models better, and the next design more likely to work first time.
 
+**What goes into the models.** Each compact model of [Section 31.7]({% link chapters/31_design.md %}#317compact-models-and-their-validity) has a few parameters that the structures of this chapter measure. A waveguide needs $$n_\mathrm{eff}(\lambda)$$ and $$n_g(\lambda)$$, two or three polynomial coefficients about 1550 nm from ring resonances and fringe spacings, and a loss from cutbacks and ring fits. A coupler needs $$\kappa^2$$ against gap and wavelength, from a gap series; a grating coupler its peak loss, centre and 1 dB width, from loopbacks (Section 40.10); a ring all of these. Each parameter is stored with its mean, its spread split by scale (wafer, die and within die, Section 40.7) and its correlations with the others, because one width or thickness error moves $$n_\mathrm{eff}$$, $$n_g$$ and $$\kappa^2$$ together. A circuit Monte Carlo then draws them consistently, with neighbouring devices correlated as their separation dictates ([Section 38.5]({% link chapters/38_variation.md %}#385measuring-the-variation)) {% include cite.html keys="lu2017variability" %}.
+
+**Fit with error bars, then predict before you use.** A compact model is a fit, and its parameters carry the error bars and the covariance of that fit. Its value lies in predicting devices that were not measured, so test it on one before relying on it: fit on some of the structures, predict another, measure it (Worked Example 40.2).
+
+**Bias back into the layout.** What the layout can correct, it should. A width found 4 nm narrower than drawn (Section 40.11) becomes a drawn bias of +4 nm in the next layout, or a corrected width in the PDK's cells; a coupler barely needs it, since a bias widens its strips as it narrows its gap and the two nearly cancel ([Section 38.3]({% link chapters/38_variation.md %}#383how-devices-feel-it)). The thickness cannot be drawn away; it goes into the models, and into the tuning budget.
+
+**Validate and record.** Keep with every model the conditions it was fitted under: temperature, polarisation, sweep settings, the fit and its weighting, the run and the wafer. A model holds for the process it came from until the process changes: Applied Nanotools' sidewalls went from 82° to 88° in 2021 {% include cite.html keys="antnanosoi" %}, which, had the bottom width stayed the same, moved the width at mid-height of every waveguide by about 23 nm, and with it every width-sensitive device.
+
+<div class="tbox tbox-example" markdown="1">
+<div class="tbox-title">Worked Example 40.2 · A coupler model from the gap series</div>
+
+The three rings of [Lab 9]({% link labs/lab09_analysis.md %}) (Checkpoint D) give couplings of 1.250, 0.520 and 0.214 % at gaps of 200, 250 and 300 nm, with error bars of about 1 % (3 % for the weakest). Coupling falls exponentially with the gap ([Chapter 9]({% link chapters/09_couplers.md %})), so fit a straight line to $$\ln\kappa^2$$, weighting each point by its error:
+
+$$\ln\kappa^2 = -0.861 - 0.01760\,g\ [\mathrm{nm}],$$
+
+a fall of 5.81 ± 0.15 times per 100 nm (the Chapter 9 model gives 5.75). The fit's covariance gives each prediction an error bar: $$\kappa^2$$ = 0.806 ± 0.007 % at 225 nm and 0.334 ± 0.005 % at 275 nm. With the measured loss of 2.01 dB/cm, critical coupling needs $$\kappa^2 = 1 - a^2$$ = 0.29 %, at a gap of 283.0 ± 0.9 nm; ±0.01 dB/cm of loss moves it by only 0.3 nm.
+
+Across a wafer the model holds well. Section 38.3's sensitivities change $$\kappa^2$$ by 2 % for one sigma of thickness (1.4 nm), the same as 1.1 nm of gap, and by 1.3 % for a bias of 5 nm on each edge. The decision: draw the next run's critical-coupling ring at 283 nm, with neighbours at 275 and 290 nm in case the loss differs, and keep one ring at a gap the model has not seen as a check on it.
+
+</div>
+
 <div class="tbox tbox-specnote" markdown="1">
 <div class="tbox-title">Your first chip</div>
 
@@ -126,9 +150,116 @@ From one openEBL chip: the coupler envelope from the loopback; the propagation l
 
 </div>
 
+## <span class="secnum">40.9</span>Fitting a ring resonance step by step
+
+Section 40.5 fits the all-pass formula to a resonance. In practice the fit is a procedure, and each step changes the answer. [Lab 9]({% link labs/lab09_analysis.md %}) codes it; here are the reasons and the numbers, for the rings of [Table 12.1]({% link chapters/12_rings.md %}#tab-12-1) with Lab 9's noise: 1 % of the power on every point and 0.1 pm of wavelength jitter.
+
+**Window and baseline.** Cut a window of about ±10 to 12 linewidths around the resonance, and fit a baseline with it, a straight line or a parabola in decibels, because the couplers' envelope and the end of a fringe tilt it. A narrower window leaves the baseline undefined; a much wider one lets in fringes and neighbouring features.
+
+**Starting guesses.** Take them from the data: the lowest point of a lightly smoothed trace gives the position and the depth $$D$$, the width where it crosses half the depth gives the FWHM $$w$$, and the window's edges the baseline. For the all-pass model the width and the depth give both $$(a, t)$$ pairs directly. With $$F = \pi w/\mathrm{FSR}$$, $$\sqrt{at} = (\sqrt{F^2 + 4} - F)/2$$ and $$\lvert a - t\rvert = \sqrt{T_\mathrm{min}}\,(1 - at)$$, and the larger root is $$a$$ for one solution and $$t$$ for the other ([Lab 9]({% link labs/lab09_analysis.md %}), Section L9.4). Start one fit from each: a nonlinear fit converges to the solution nearest its start, and the two fit equally well.
+
+**Weighting.** A fit in linear power and a fit in decibels weight the points differently, and each is good at a different parameter ([Figure 40.7](#fig-40-7)a). For the 300 nm ring, 400 fits in linear power give the FWHM to ±0.069 pm and the extinction to ±1.4 dB; in decibels, ±0.16 pm and ±0.61 dB. For a 30 dB notch the linear fit's extinction scatters by ±13 dB and averages 35 dB, while the decibel fit's scatters by ±2.7 dB. In linear power the few points at the bottom of a deep notch carry almost no weight; in decibels the jitter on the steep sides gives them large errors that steer the width. The cure is to weight each point by its own noise, $$\sigma_i^2 = (0.01\,T_i)^2 + (0.1\ \mathrm{pm}\times dT/d\lambda)^2 + \sigma_\mathrm{floor}^2$$: the 300 nm ring then gives ±0.058 pm and 16.65 ± 0.54 dB (true 16.70), and the 30 dB notch ±0.055 pm and 28.7 ± 1.7 dB, the best of both.
+
+**Error bars.** At the solution, $$s^2(J^\mathsf{T}J)^{-1}$$, with $$J$$ the Jacobian and $$s^2$$ the variance of the residuals, is the covariance of the parameters (Lab 9). Those are statistical errors only. The FSR, and so the group index, enters the loss and the coupling but not Q: an $$n_g$$ 10 % too low gives a loss and a coupling 10 % too low (Lab 9, Exercise 3).
+
+**Loaded and intrinsic Q.** The loaded Q is $$\lambda/w$$. The intrinsic Q follows from it and the depth, $$Q_i = 2Q_L/(1 \pm \sqrt{T_\mathrm{min}})$$, with + for an under-coupled ring and − for an over-coupled one, and the loss from $$Q_i = 2\pi n_g/(\lambda\alpha)$$ ([Section 12.4]({% link chapters/12_rings.md %}#124quality-factor-and-finesse)). The ± is the same ambiguity as the two all-pass solutions (Worked Example 40.3).
+
+**Split resonances.** Sidewall roughness scatters a little light backwards, which couples the ring's two counter-propagating modes; once the coupling is a sizeable fraction of the linewidth, each resonance splits into a doublet ([Section 12.6]({% link chapters/12_rings.md %}#126non-idealities)) {% include cite.html keys="little1997rough,li2016backscatter" %}. A splitting smaller than the linewidth shows no doublet, but it widens and fills the dip. Fitted with one Lorentzian, a splitting of a quarter of the linewidth lowers $$Q_L$$ by 4 %, half a linewidth by 15 % (and the extinction from 16.7 to 13.0 dB), a whole linewidth by 42 % ([Figure 40.7](#fig-40-7)b and c); the intrinsic Q inferred from it falls by 21 % at half a linewidth. A coupled-mode model of the doublet, with the splitting as one more parameter, recovers the half-linewidth case: FWHM 7.36 pm (true 7.35), $$Q_c/Q_L$$ 2.346 (2.343) and the splitting. Backscatter grows with Q and with the ring's length, so high-Q rings should be fitted with the doublet model by default; light reflected back towards the input ([Figure 12.6]({% link chapters/12_rings.md %}#fig-12-6)b) confirms it.
+
+<figure id="fig-40-7">
+  <img src="{{ '/assets/figs/ch40_ringfit.svg' | relative_url }}" style="width:660px" alt="(a) Histograms of the fitted extinction of a 30 dB ring resonance from 400 noisy spectra: the fit in linear power spreads from below 20 to above 40 dB with a cluster near 22 dB; the fit in dB clusters near 29 to 30 dB; the weighted fit, an outline, peaks sharply at 29 to 30 dB. (b) Through-port transmission against detuning from minus 20 to 20 pm for splittings of zero, half and one and a half linewidths: a single dip, a slightly broader dip, and a doublet with two minima near plus and minus 5 pm; a dashed one-Lorentzian fit lies on the half-linewidth curve. (c) Ratio of fitted to true Q against splitting from 0 to 2 linewidths: loaded Q falls from 1 to about 0.85 at half a linewidth and 0.3 at two, the intrinsic Q faster.">
+  <figcaption><span class="capnum">Figure 40.7.</span> <strong>Fitting a high-Q resonance</strong> (synthetic data, Lab 9's noise model: 1 % of the power and 0.1 pm of wavelength jitter). (a) The extinction of a 30 dB notch (FWHM 8.5 pm) from 400 fits each: in linear power, in decibels, and weighted by each point's own noise. (b) The 300 nm-gap ring of Table 12.1 (\(Q_L\) = 211 000, \(Q_i\) = 368 000) split by backscatter into two modes, from coupled-mode theory, and a single Lorentzian fitted to the half-linewidth case. (c) What the single-Lorentzian fit makes of the loaded Q, and of the intrinsic Q inferred from it as an under-coupled ring, against the splitting. Drawn by <code>figsrc/ch40_extra.py</code>.</figcaption>
+</figure>
+
+<div class="tbox tbox-example" markdown="1">
+<div class="tbox-title">Worked Example 40.3 · Both intrinsic Qs of the three rings</div>
+
+The rings of Table 12.1 have loaded Qs of 69 500, 132 000 and 210 900 and dips that leave $$T_\mathrm{min}$$ = 0.387, 0.080 and 0.021 of the light (Lab 9's true values). Each gives two intrinsic Qs, $$2Q_L/(1 \pm \sqrt{T_\mathrm{min}})$$:
+
+| Gap | Under-coupled ($$+$$) | Over-coupled ($$-$$) |
+|---|---|---|
+| 200 nm | 85 700 (8.59 dB/cm) | 368 100 (2.00 dB/cm) |
+| 250 nm | 205 900 (3.58 dB/cm) | 367 900 (2.00 dB/cm) |
+| 300 nm | 368 000 (2.00 dB/cm) | 494 000 (1.49 dB/cm) |
+
+The rings share their loss, so only one choice per ring can be right, and only one set agrees: over, over and under, with $$Q_i$$ = 3.68 × 10⁵ and 2.00 dB/cm, the value of Chapter 12. The other set changes the "loss" six-fold with the gap. This is Worked Example 40.1 again in the language of Q: a Lorentzian holds no more information than the all-pass formula, and the gap series is what decides. The decision: report $$Q_L$$, which is unambiguous, for every ring, and an intrinsic Q only for rings whose regime the gap series (or a drop port) has fixed.
+
+</div>
+
+<div class="tbox tbox-pitfall" markdown="1">
+<div class="tbox-title">One weighting for every number</div>
+
+A fit in linear power gives the width of a resonance two to three times more precisely than a fit in decibels, and its extinction far less: for a 30 dB notch, ±13 dB of scatter and an average of 35 dB, against ±2.7 dB in decibels. A fit in decibels does the reverse. Quoting both Q and extinction from whichever fit the script happens to do gets one of them wrong, and the error grows with the depth, so the critically coupled rings, the ones designers care most about, are the worst. Weight each point by its own noise (power noise, wavelength jitter times the slope, and the detector floor), and the same fit gives both: ±0.055 pm and 28.7 ± 1.7 dB for the 30 dB notch.
+
+</div>
+
+## <span class="secnum">40.10</span>Error bars for the group index, the couplers and the splitters
+
+**Group index.** Each pair of neighbouring troughs in [Figure 40.3](#fig-40-3) gives a group index, and the twelve values scatter by 0.004, because each trough is located only to about 4 pm. A straight line through all of them against wavelength uses every trough at once: $$n_g$$ = 4.1832 ± 0.0006 at 1550 nm, rising by 0.163 ± 0.029 per micrometre of wavelength (femwell: 4.184 and 0.17), with the standard errors of Section 40.3. Two systematic terms remain. A wavelength scale wrong by 10⁻⁵ changes $$n_g$$ by the same fraction, 4 × 10⁻⁵, negligible once a gas cell fixes the axis ([Section 39.9]({% link chapters/39_testing.md %}#399a-sweep-you-can-trust-step-speed-and-wavelength)). The group-delay offset $$\delta$$ of Section 40.4 does not shrink with more fringes at all; with two MZIs of 100 and 200 µm, each giving $$\lambda^2/\mathrm{FSR}$$ to ±0.04 µm (Lab 9's precision), the slope gives $$n_g$$ to ±0.0006 and the intercept gives $$\delta$$ to ±0.09 µm. For a ring, $$n_g = \lambda^2/(\mathrm{FSR}\cdot L)$$ is the group index of the bent guide and its coupler averaged around the ring, slightly different from a straight guide's ([Chapter 8]({% link chapters/08_bends.md %})).
+
+<div class="tbox tbox-pitfall" markdown="1">
+<div class="tbox-title">One MZI, one group index</div>
+
+A single unbalanced MZI gives a beautifully precise group index, ±0.0004 from a dozen fringes, and a precise number is easy to trust. But one micrometre of strip that one arm has and the other has not, an extra bend section or a longer taper, adds 4.18 µm of group length and makes an MZI with $$\Delta L$$ = 100 µm read 4.226 instead of 4.184: a hundred times its error bar, and the same as a waveguide 24 nm narrower than drawn ($$\partial n_g/\partial W = -1.73\times10^{-3}$$ per nm, Section 40.11). Put two MZIs with different $$\Delta L$$ on the chip, identical apart from the delay line, and fit the line through both.
+
+</div>
+
+**Grating-coupler efficiency from the loopback.** A Gaussian passband is a parabola in decibels, so fit one to the top 6 dB of the loopback. For the synthetic loopback of [Figure 40.1](#fig-40-1), swept with 0 dBm, the peak is −8.229 ± 0.004 dBm at 1548.92 nm and the 1 dB width of one coupler 31.1 nm; per coupler that is 4.115 ± 0.002 dB from the fit alone (the couplers were made with 4.1 dB at 1550 nm and a slight skew). The fit's error bar is the smallest term in the budget. A loopback holds two couplers and cannot tell them apart: if they differ by 0.2 dB, each estimate is off by 0.1 dB. And it is one pair among many: with the 0.25 dB rms of pair-to-pair scatter of Lab 9, one coupler from one loopback is known to ±0.125 dB, and from four to ±0.06 dB. Subtract the loopback's own waveguide (Lab 9's 300 µm at 2 dB/cm is 0.06 dB; this synthetic loopback has none), add the uncertainty of the laser-power calibration, and quote about 4.12 ± 0.13 dB per coupler. A cutback's intercept is an independent check: Lab 9 finds 6.05 ± 0.06 dB per coupler there, against 5.91 dB from its loopback.
+
+**Splitter ratio from the MZI's extinction.** With two identical splitters dividing the power $$s : 1 - s$$, the fringes' extinction is $$\mathrm{ER} = 20\log_{10}[1/(2s - 1)]$$ ([Chapter 11]({% link chapters/11_mzi.md %}), Lab 9), so $$s = (1 + 10^{-\mathrm{ER}/20})/2$$. Fitting a sinusoid locally at each trough and the next peak of the calibrated MZI of Figure 40.1 gives 28.7 ± 1.1 dB over 12 fringes, with 4.0 dB of scatter between them, from the noise near the floor and the residual fringes; that is $$s$$ = 0.518 ± 0.002, against the 0.52 the data were made with. Three cautions. The extinction gives $$\lvert 2s - 1\rvert$$, not which arm gets more. A deep extinction is limited by the detector floor, the step size and residual fringes, so a measured value is a lower bound on the extinction and an upper bound on the imbalance. And two different splitters, 0.48 and 0.50, give 34.0 dB, which reads as two equal splitters of 0.510: the extinction measures a combination of both. The sensitivity falls as the extinction grows: 1 dB of error is 0.58 % of $$s$$ at 20 dB and 0.18 % at 30 dB.
+
+## <span class="secnum">40.11</span>Width and thickness from the measured indices
+
+[Section 38.5]({% link chapters/38_variation.md %}#385measuring-the-variation) promised that the effective and group indices of a few test structures recover the fabricated width and thickness {% include cite.html keys="xing2018" %}. A ring measures both: its resonance wavelength gives $$n_\mathrm{eff} = m\lambda_m/L$$ once the order $$m$$ is known, and its FSR, or a pair of MZIs, gives $$n_g$$. Near the nominal 500 × 220 nm strip both are linear in the errors:
+
+<div class="tbox tbox-keyeq" markdown="1">
+<div class="tbox-title">Width and thickness from the two indices</div>
+
+$$\begin{pmatrix}\Delta n_\mathrm{eff}\\ \Delta n_g\end{pmatrix} = \begin{pmatrix}\partial n_\mathrm{eff}/\partial W & \partial n_\mathrm{eff}/\partial t\\ \partial n_g/\partial W & \partial n_g/\partial t\end{pmatrix}\begin{pmatrix}\Delta W\\ \Delta t\end{pmatrix} = \begin{pmatrix}1.58 & 3.72\\ -1.73 & 0.92\end{pmatrix}\times10^{-3}\ \mathrm{nm}^{-1}\begin{pmatrix}\Delta W\\ \Delta t\end{pmatrix}$$
+
+</div>
+
+The sensitivities come from a full-vectorial finite-difference mode solver with dispersive silicon and oxide ([Figure 40.8](#fig-40-8)b); its $$n_\mathrm{eff}$$ derivatives agree with femwell's of Table 38.2 to 0.3 %, and its $$\partial n_g/\partial W$$ with Chapter 6's femwell sweep to 3 %. The two rows differ in kind: a wider strip raises $$n_\mathrm{eff}$$ but lowers $$n_g$$, while a thicker one raises both. Their lines in the width–thickness plane cross at a steep angle ([Figure 40.8](#fig-40-8)a), so the system is well conditioned, more so than two rings of different widths, whose resonances both depend on the thickness almost equally ([Section 31.8]({% link chapters/31_design.md %}#318closing-the-loop-with-measurement)). The order $$m$$ must be right: a wrong integer moves $$n_\mathrm{eff}$$ by $$\lambda/L$$, 0.025 for a 10 µm ring, about 16 nm of width; a model good to ±0.01 picks the order without doubt. The indices measured are those of the guide as it is in the ring, bends included, and the model must be of the same guide.
+
+<div class="tbox tbox-example" markdown="1">
+<div class="tbox-title">Worked Example 40.4 · How wide and how thick is the first chip?</div>
+
+Suppose the chip's strips came out 4 nm narrower and 3 nm thicker than drawn, as in Figure 31.8. The key equation gives $$\Delta n_\mathrm{eff} = +0.00481$$, a resonance 1.78 nm to the red, and $$\Delta n_g = +0.00971$$. Measured with the resonance known to 7.4 pm (0.1 K of stage), so $$n_\mathrm{eff}$$ to 1.2 × 10⁻⁵, and $$n_g$$ to ±0.0004 (Lab 9's MZI), inverting the matrix returns the errors with $$\sigma_W$$ = 0.19 nm and $$\sigma_t$$ = 0.08 nm. The two are almost fully correlated: the error in $$n_g$$ slides the answer along the $$n_\mathrm{eff}$$ line. With $$n_g$$ known only to ±0.002, they grow to 0.94 and 0.40 nm.
+
+That is the precision. The accuracy is the model's. If the model's $$n_g$$ is 0.002 too high, about the difference between careful mode solvers and dispersion models, the answer moves 0.94 nm in width and 0.40 nm in thickness; a silicon index wrong by 10⁻³ (about 5 K of temperature) moves it by 0.12 and 0.23 nm. A sloped sidewall that the model leaves out moves it further (Section 38.3). The decision: draw +4 nm of bias into the next layout and take the 3 nm of thickness into the models and the tuning budget, after checking the model once against an SEM cross-section ([Section 37.10]({% link chapters/37_fab.md %}#3710measuring-what-was-made)).
+
+</div>
+
+<figure id="fig-40-8">
+  <img src="{{ '/assets/figs/ch40_geom.svg' | relative_url }}" style="width:640px" alt="(a) Thickness error against width error, from minus 9 to plus 1 nm of width and minus 1 to 7 nm of thickness. A shallow blue line falling to the right shows the errors that explain the measured effective index; a steep amber line rising to the right, with dotted lines either side, those that explain the measured group index. They cross at minus 4 nm of width and plus 3 nm of thickness, marked with a dot; an open square on the blue line near minus 3 nm and plus 2.6 nm marks where the answer moves if the model's group index is 0.002 too high. (b) Bars of sensitivity in thousandths per nanometre: effective index per nm of width plus 1.58, per nm of thickness plus 3.72; group index per nm of width minus 1.73, per nm of thickness plus 0.92.">
+  <figcaption><span class="capnum">Figure 40.8.</span> <strong>Width and thickness from one ring's two indices</strong> (Worked Example 40.4, illustrative errors: 4 nm narrower and 3 nm thicker than drawn). (a) Each measured index allows a line of width and thickness errors; the effective index (from the resonance, known to 1.2 × 10⁻⁵) and the group index (from the FSR, dotted ±3 × 0.0004) cross at the chip's errors. The open square is the answer from a model whose group index is 0.002 too high: precision is not accuracy. (b) The sensitivities of the 500 × 220 nm strip at 1550 nm, from a full-vectorial finite-difference mode solver with dispersive indices (\(n_\mathrm{eff}\) 2.4460, \(n_g\) 4.1834; femwell 2.4458, 4.184). Drawn by <code>figsrc/ch40_extra.py</code> from <code>figsrc/ch40_fde.py</code>.</figcaption>
+</figure>
+
+## <span class="secnum">40.12</span>Laser and photodiode data
+
+**Threshold and slope.** Fit a straight line to the L–I curve above threshold, from about 1.3 to 3.5 times the threshold as in [Figure 39.4]({% link chapters/39_testing.md %}#fig-39-4); its zero crossing is the threshold, its slope the slope efficiency, and its covariance the error bars. For the laser of Figure 39.4, measured through a fibre that couples −3 dB, the fit gives 18.99 ± 0.01 mA and 105.4 mW/A in the fibre ([Figure 40.9](#fig-40-9)a). Moving the window from 1.05–1.3 to 1.6–2.4 times the threshold changes the threshold by only 0.04 mA here, because this synthetic laser does not heat itself; a CW curve that bends over with current (Section 39.12) lowers the slope and raises the threshold of any window that reaches into the bend, so fit low on the curve, or measure pulsed. The other common method, the peak of $$d^2L/dI^2$$, is unbiased but amplifies the noise: with nine-point smoothing its peak wanders by ±0.34 mA from one noise draw to the next, against ±0.01 mA for the line.
+
+The slope is only as good as the coupling. 105.4 mW/A in the fibre is 0.210 W/A at the facet if the coupling is exactly −3 dB; known to ±0.5 dB, it is anywhere from 0.187 to 0.236 W/A, ±12 %. The threshold does not depend on the coupling at all. Measure absolute slopes with a large-area detector or an integrating sphere at the facet, or quote the fibre-coupled slope as such. The series resistance is $$dV/dI$$ above threshold (5.0 Ω in Figure 39.4), and $$T_0$$ comes from the thresholds at several temperatures. Kinks show in the derivative: the small kink built into Figure 40.9a, 0.25 mW deep at the facet and hard to see in the curve, halves $$dL/dI$$ near 57 mA.
+
+**Photodiode responsivity.** Measure the photocurrent at several powers and fit a line against the power in the fibre: for the detector of [Worked Example 21.1]({% link chapters/21_pd.md %}) behind a 4.1 dB grating coupler, the slope is 0.350 A/W and the intercept 98 nA, the dark current (100 nA). Divided by the coupler's transmission, the responsivity is 0.900 A/W. The coupler's uncertainty passes straight into it: ±0.125 dB from one loopback (Section 40.10) is ±2.9 % of responsivity, far more than the fit's.
+
+**Photodiode bandwidth.** A photodiode's response is the product of its RC pole and its transit-time response, $$\lvert\mathrm{sinc}(\pi f\tau)\rvert^2$$ for carriers generated evenly across the intrinsic layer, which falls 3 dB at $$f_t = 0.443/\tau$$ ([Section 21.3]({% link chapters/21_pd.md %}#213bandwidth)). For Worked Example 21.1's detector, $$f_{RC}$$ = 102 GHz and $$f_t$$ = 54 GHz, the product falls 3 dB at 46.5 GHz (Chapter 21's root-sum-square estimate gives 48). Fitting both limits to a response measured to 80 GHz with 0.1 dB of noise returns 102 ± 2 and 54.0 ± 0.3 GHz (spread over 200 noise draws; [Figure 40.9](#fig-40-9)b), but the two are 98 % correlated. Measured only to 40 GHz, short of the 3 dB point, they cannot be separated at all: $$f_{RC}$$ comes out as 175 ± 158 GHz. Take the RC limit from the device's own $$S_{11}$$ (its capacitance and resistance, Section 39.12) and fit only the transit time, and 40 GHz of data give 54.1 ± 0.4 GHz again.
+
+<figure id="fig-40-9">
+  <img src="{{ '/assets/figs/ch40_active.svg' | relative_url }}" style="width:640px" alt="(a) Power in the fibre against current from 0 to 80 mA: near zero up to about 19 mA, then a straight rise to about 6.4 mW at 80 mA, with a dashed fitted line labelled 18.99 mA, 105 mW per A. On a right axis, the derivative dL/dI sits flat near 105 mW per A above threshold except for a sharp dip to about 55 and a rebound near 57 mA, labelled kink. (b) Photodiode response in dB against frequency from 0 to 80 GHz: noisy points falling to about minus 8.7 dB at 80 GHz, a fitted curve through them, a dashed transit-time part falling to about minus 7.6 dB, and a dotted RC part falling to about minus 1.9 dB; a dotted line at minus 3 dB.">
+  <figcaption><span class="capnum">Figure 40.9.</span> <strong>Laser and photodiode data</strong> (synthetic). (a) The L–I curve of the Figure 39.4 laser through a fibre coupling −3 dB, with a small kink added near 57 mA; the line fitted from 1.3 to 3.5 times the threshold gives 18.99 mA and 105 mW/A, and the derivative (right axis) shows the kink that the curve hides. (b) The opto-electronic response of the photodiode of Worked Example 21.1 (\(f_{RC}\) = 102 GHz, \(f_t\) = 54 GHz) with 0.1 dB of noise, the fit of both limits (this noise draw: 109 and 53 GHz) and its two parts. Drawn by <code>figsrc/ch40_extra.py</code>.</figcaption>
+</figure>
+
+<div class="tbox tbox-insight" markdown="1">
+<div class="tbox-title">Answer to the design question</div>
+
+Fit a model that contains the parameter, weighted by each point's own noise, and take the statistical error bar from the fit's covariance; then add every systematic term the fit cannot see, and quote the total. For the first chip that gives the group index from a line through all the fringes, 4.1832 ± 0.0006, plus an offset only a second MZI can reveal (1 µm of extra arm reads as +0.042); the propagation loss from a cutback slope (±0.06 dB/cm in Lab 9) or from ring fits resolved by the gap series (2.01 ± 0.01 dB/cm); Q from a weighted fit to about 1 %, with a doublet model wherever backscatter may split the line; grating-coupler losses to ±0.13 dB, set by coupler-to-coupler scatter and not by the ±0.002 dB of the fit; and the width and thickness to 0.2 and 0.1 nm statistically, but only as accurately as the model allows (about 1 nm of width per 0.002 of model group index). The decision: report every extracted parameter with both its statistical and its systematic error, prefer slopes, widths and spacings to absolute levels, and lay out the next test chip with the structures that turn the largest systematic error into a statistical one: a second MZI, a gap series, several loopbacks and rings of two widths.
+
+</div>
+
 ## Reading
 
-{% include reflist.html keys="phot1x,chrostowski2015,shi2012,openebl" %}
+{% include reflist.html keys="phot1x,chrostowski2015,shi2012,openebl,mckinnon2009,li2016backscatter,xing2018,lu2017variability" %}
 
 <div class="tbox tbox-takeaways" markdown="1">
 <div class="tbox-title">Key takeaways</div>
@@ -137,7 +268,10 @@ From one openEBL chip: the coupler envelope from the loopback; the propagation l
 - Cutback: loss is the slope of insertion loss against length; its error bar shrinks with the spread of lengths.
 - $$n_g = \lambda^2/(\mathrm{FSR}\cdot L)$$ from rings and MZIs checks the fabricated cross-section.
 - Ring fits give loss and coupling but have two mirror solutions; a gap series resolves them.
-- Wafer statistics separate bias, wafer-scale and within-die variation; the results become the next design's compact models.
+- Wafer statistics separate bias, wafer-scale and within-die variation; the results become the next design's compact models, each parameter with its error bar and correlations, tested on a device the fit has not seen.
+- Fit resonances weighted by each point's own noise: linear power alone gets the width right and the depth wrong, decibels the reverse. A splitting of half a linewidth, invisible by eye, lowers a single-Lorentzian $$Q_L$$ by 15 %.
+- A single MZI's group index is precise but biased by any delay one arm adds; two MZIs separate them. A loopback gives a coupler to ±0.13 dB, limited by coupler-to-coupler scatter; an MZI's extinction gives the splitters' imbalance, not which arm.
+- One ring's $$n_\mathrm{eff}$$ and $$n_g$$ give the width and thickness to fractions of a nanometre, as accurately as the model allows. Laser thresholds are robust, slopes only as good as the coupling; a photodiode's RC and transit limits separate only with data past the 3 dB point or the RC from $$S_{11}$$.
 
 </div>
 

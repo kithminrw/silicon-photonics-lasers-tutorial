@@ -40,13 +40,13 @@ A foundry builds what the file says, not what the designer meant. [Table 36.1](#
 
 | Fault | Example | Caught by | Section |
 |---|---|---|---|
-| Unmanufacturable geometry | 120 nm line; 160 nm gap; acute taper tip; sliver | design-rule check (DRC) | 34.2–34.5 |
-| Manufacturable but wrong for the process | slab enclosing a rib by too little; metal barely overlapping a heater | two-layer DRC rules | 34.2, 34.4 |
-| Broken optical connection | component moved 50 nm after routing; 350 nm waveguide on a 500 nm port | connectivity check, LVS | 34.6 |
-| Wrong circuit | arm-length difference not the one simulated; device missing | layout versus schematic (LVS), extracted simulation | 34.6 |
-| Untestable device | label missing or misspelled; coupler rotated or off pitch | design-for-test check | 34.7 |
-| Uneven etch or polish | large empty regions, very dense blocks | density rule, fill | 34.8 |
-| Malformed or misplaced file | two top cells; unknown layer; off-grid vertex; design outside its area | file checks at submission | 34.8 |
+| Unmanufacturable geometry | 120 nm line; 160 nm gap; acute taper tip; sliver | design-rule check (DRC) | 36.2–36.5 |
+| Manufacturable but wrong for the process | slab enclosing a rib by too little; metal barely overlapping a heater | two-layer DRC rules | 36.2, 36.4 |
+| Broken optical connection | component moved 50 nm after routing; 350 nm waveguide on a 500 nm port | connectivity check, LVS | 36.6 |
+| Wrong circuit | arm-length difference not the one simulated; device missing | layout versus schematic (LVS), extracted simulation | 36.6 |
+| Untestable device | label missing or misspelled; coupler rotated or off pitch | design-for-test check | 36.7 |
+| Uneven etch or polish | large empty regions, very dense blocks | density rule, fill | 36.8 |
+| Malformed or misplaced file | two top cells; unknown layer; off-grid vertex; design outside its area | file checks at submission | 36.8 |
 
 The cost of a fault found late is mostly time. A multi-project wafer (MPW) run shares one mask set among many designs, so a design that misses a run waits for the next: openEBL runs come about three times a year (see [Lab 8]({% link labs/lab08_submit.md %})) {% include cite.html keys="openebl" %}, so a design rejected at submission loses about four months, and a design that is accepted but broken loses the run and the measurement time as well. Worse, a broken layout produces data that look like device physics: a disconnected waveguide is easily mistaken for a lossy one.
 
@@ -257,7 +257,7 @@ The first two mistakes are invisible to DRC: the silicon still overlaps where th
 
 ## <span class="secnum">36.7</span>Design-for-test rules
 
-A chip from an MPW run is measured by an automated probe station that aligns a fibre array to each circuit in turn ([Chapters 17]({% link chapters/17_fiberarrays.md %}) and [38]({% link chapters/39_testing.md %})). It can only measure what it can find, so the layout carries machine-readable instructions and obeys the geometry of the fibre array. The SiEPIC EBeam PDK writes these rules in its `DFT.xml` file, and SiEPIC-Tools checks them along each labelled circuit {% include cite.html keys="ebeampdk,siepictools" %}:
+A chip from an MPW run is measured by an automated probe station that aligns a fibre array to each circuit in turn ([Chapters 17]({% link chapters/17_fiberarrays.md %}) and [39]({% link chapters/39_testing.md %})). It can only measure what it can find, so the layout carries machine-readable instructions and obeys the geometry of the fibre array. The SiEPIC EBeam PDK writes these rules in its `DFT.xml` file, and SiEPIC-Tools checks them along each labelled circuit {% include cite.html keys="ebeampdk,siepictools" %}:
 
 - **Test labels.** Each circuit has one text label on the text layer, of the form `opt_in_TE_1550_device_<designer>_<name>`, giving polarisation, wavelength and a unique name. It must lie within 10 µm of the input coupler's port; the station places the laser fibre there.
 - **Coupler geometry.** Grating couplers sit in one column on the 127 µm pitch of the fibre array, all unrotated (the couplers are designed for a fibre tilted one way); at most one coupler above and two below the labelled one, matching the array's detector fibres; and couplers of different circuits at least 60 µm apart, so that the station cannot lock onto the wrong one.
@@ -265,7 +265,7 @@ A chip from an MPW run is measured by an automated probe station that aligns a f
 
 For electrical probing the same applies to pads: on the probe's pitch, in the order the probe card expects, and away from the fibre array's body. [Lab 8]({% link labs/lab08_submit.md %}) checks a whole chip against these rules with 40 checks of its own and SiEPIC-Tools' verification, and breaks the chip on purpose to see each check fire.
 
-## <span class="secnum" id="sec-36-8">34.8</span>Foundry sign-off
+## <span class="secnum" id="sec-36-8">36.8</span>Foundry sign-off
 
 When the designer's checks pass, the foundry, or the run's automated checks, takes over. Its checks look less at devices and more at the file and the masks that will be made from it.
 
@@ -335,6 +335,15 @@ One subtlety of KLayout's tiling: with a window larger than its step, each windo
 | 13 | Test structures | loopbacks, cut-backs, reference devices present | each group has its calibration structures |
 | 14 | Break it on purpose | introduce one mistake per check (Lab 8) | every check you rely on fires |
 | 15 | Package | file, layer map, report and waivers, notes, test plan, commit and checksum | the run's own checks pass on the submitted file |
+
+<div class="tbox tbox-insight" markdown="1">
+<div class="tbox-title">Answer to the design question</div>
+
+By running one check for each kind of fault on the final file, and counting mistakes rather than markers. On this chapter's test layout the deck's 373 markers came from 9 real mistakes (295 markers), an intended grating (18) and a coupler snapped to the 5 nm grid at exactly its minimum gap (60 false ones: a 2.2 nm dip worth about 1.8 % of local coupling). DRC alone is not enough. A Y-branch moved 50 nm after routing passes every width and space rule yet breaks three of the MZI's eight optical connections, which only the connectivity check sees; an 81.0 µm arm difference where 100 µm was simulated moves the FSR from 5.7 to 7.1 nm with every net intact, which only the comparison of extracted parameters sees. And the file has rules of its own: this chapter's 1 mm passive die is 1.2 % silicon, so it fails every density window until it is filled.
+
+So verification is a routine, not a judgement: run all fifteen checks of [Table 36.4](#tab-36-4) after every change, waive a marker only with a written reason, break the layout on purpose once so that every check is seen to fire, and submit the file with its report, its waivers and the commit that made it. Each check takes minutes; a design rejected at submission waits about four months for the next openEBL run.
+
+</div>
 
 <div class="tbox tbox-tryit" markdown="1">
 <div class="tbox-title">Try it</div>

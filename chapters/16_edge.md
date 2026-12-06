@@ -31,7 +31,7 @@ How narrow must the taper tip be to match a 3 µm or a 10 µm spot?
 
 ## <span class="secnum">16.1</span>Edge-coupling basics
 
-An **edge coupler** brings the waveguide to a polished or etched facet at the chip edge and couples it end-on, or **butt-couples** it, to a fibre or a laser. There is no grating and no resonance, so the coupling is broadband and can work for both polarisations. Its efficiency is the overlap of the two modes at the facet ([Chapter 3]({% link chapters/03_gaussian.md %})); for Gaussian-like modes of 1/e² radii $$w_x, w_y$$ and a fibre of radius $$w_f$$,
+An **edge coupler** brings the waveguide to a polished or etched facet at the chip edge and couples it end-on, or **butt-couples** it, to a fibre or a laser. There is no grating and no resonance, so the coupling is broadband and can work for both polarisations. Its efficiency is the overlap of the two modes at the facet ([Chapter 3]({% link chapters/03_gaussian.md %})); for Gaussian-like modes of 1/e² radii $$w_x, w_y$$ and a fibre of radius $$w_f$$ it is the overlap derived in [Section 17.2]({% link chapters/17_fiberarrays.md %}#172alignment), with no offset or tilt: a factor $$2w_xw_f/(w_x^2 + w_f^2)$$ across the width times the same with $$w_y$$ across the height,
 
 <div class="tbox tbox-keyeq" markdown="1">
 <div class="tbox-title">Butt coupling of two Gaussian modes</div>
@@ -142,7 +142,7 @@ At the facet, part of the light reflects. With the mode in the oxide, an oxide�
 <div class="tbox tbox-example" markdown="1">
 <div class="tbox-title">Worked Example 16.2 · An angled facet</div>
 
-Tilt the waveguide by 8° at the facet. The reflected beam comes back at 16° to the waveguide axis, and couples back into a mode of radius $$w$$ with efficiency $$\exp[-(\pi n w\,\alpha/\lambda)^2]$$ for a tilt $$\alpha$$ inside the oxide ([Chapter 15]({% link chapters/15_gc.md %})). For a 3 µm spot ($$w = 1.5$$ µm), $$\pi \times 1.444 \times 1.5 \times 0.279/1.55 = 1.23$$, so the reflected light is suppressed by a further $$e^{-1.50}$$, or 6.5 dB: −21.3 dB in all. The beam leaves the chip at $$\sin^{-1}(1.444\sin 8°) = 11.6°$$ in air, so the fibre must be tilted to match. The larger the spot, the more an angle helps.
+Tilt the waveguide by 8° at the facet. The reflected beam comes back at 16° to the waveguide axis, and couples back into a mode of radius $$w$$ with efficiency $$\exp[-(\pi n w\,\alpha/\lambda)^2]$$ for a tilt $$\alpha$$ inside the oxide ([Chapter 15]({% link chapters/15_gc.md %}); α is an angle here, not a loss or Chapter 15's grating strength). For a 3 µm spot ($$w = 1.5$$ µm), $$\pi \times 1.444 \times 1.5 \times 0.279/1.55 = 1.23$$, so the reflected light is suppressed by a further $$e^{-1.50}$$, or 6.5 dB: −21.3 dB in all. The beam leaves the chip at $$\sin^{-1}(1.444\sin 8°) = 11.6°$$ in air, so the fibre must be tilted to match. The larger the spot, the more an angle helps.
 
 </div>
 
@@ -150,6 +150,13 @@ Tilt the waveguide by 8° at the facet. The reflected beam comes back at 16° to
   <img src="{{ '/assets/figs/ch16_angled.svg' | relative_url }}" style="width:600px" alt="Left: top view of a waveguide beam meeting an oxide-air facet at 8 degrees, the reflected beam returning at 16 degrees to the waveguide axis and the transmitted beam leaving at 11.6 degrees in air. Right: reflection coupled back into the mode against waveguide tilt from 0 to 12 degrees for 2, 3 and 5 micrometre spots, starting at minus 14.8 dB and falling faster for larger spots, with minus 21.3 dB marked at 8 degrees for a 3 micrometre spot">
   <figcaption><span class="capnum">Figure 16.6.</span> <strong>An angled facet (Worked Example 16.2).</strong> (a) A waveguide with a 3 µm spot meets the oxide–air facet at 8°. The 3.3 % reflected returns at 16° to the waveguide axis and misses its mode; the transmitted beam leaves at 11.6° in air, where the fibre must be. Angles to scale. (b) The reflection coupled back into the mode against the tilt, for three spot sizes: the flat facet's −14.8 dB (taken at normal incidence) times the tilt factor \(\exp[-(\pi n w\cdot 2\theta/\lambda)^2]\). At 8° a 3 µm spot is at −21.3 dB; larger spots gain more from the angle. Drawn by <code>figsrc/ch16_figs.py</code>.</figcaption>
 </figure>
+
+<div class="tbox tbox-pitfall" markdown="1">
+<div class="tbox-title">An angled facet with a square fibre</div>
+
+Angle the waveguide by 8° at the facet and the beam leaves the chip at 11.6° to the facet's normal. A fibre left square to the facet meets it 11.6° off its axis, which by the tilt term of [Section 17.2]({% link chapters/17_fiberarrays.md %}#172alignment) costs 1.6 dB with matched 3 µm spots, and 4.2 dB with the 4.8 µm spot of a tip matched to a UHNA fibre: far more than the reflection it removed. The larger the spot, the more the angle helps against reflection, and the more a square fibre loses. Tilt the fibre, or the fibre array's grooves, to the beam's angle in air, and put that angle on the package drawing.
+
+</div>
 
 ## <span class="secnum">16.5</span>Fibres at the edge
 
@@ -160,7 +167,7 @@ The fibre is chosen to match the spot the chip can make:
 - **Cleaved SMF-28** needs a 10 µm spot on the chip, which only multi-stage or suspended couplers provide, but it then tolerates a few micrometres of offset.
 - **Fibre arrays** at 127 µm pitch serve many edge couplers at once, and V-grooves etched into the chip itself can hold fibres passively aligned to the couplers.
 
-**Elliptical and astigmatic beams.** The light leaving an edge coupler, or an edge-emitting laser ([Section 24.9]({% link chapters/24_fp.md %}#fig-24-14)), is rarely a round Gaussian with its waist on the facet. It is usually **elliptical**: its width in the plane of the chip and its height across it differ, so the two directions spread at different angles, the narrower one faster. It can also be **astigmatic**: the two directions have their waists, the points the beam seems to come from, in different planes, a distance Δz apart ([Figure 16.7](#fig-16-7)a). This happens when the field at the facet has a curved phase front in one direction but not in the other: a taper that ends before the facet, a mode still expanding when it reaches it, or a laser whose sideways guiding comes from its gain profile.
+**Elliptical and astigmatic beams.** The light leaving an edge coupler, or an edge-emitting laser ([Section 24.9]({% link chapters/24_fp.md %}#fig-24-13)), is rarely a round Gaussian with its waist on the facet. It is usually **elliptical**: its width in the plane of the chip and its height across it differ, so the two directions spread at different angles, the narrower one faster. It can also be **astigmatic**: the two directions have their waists, the points the beam seems to come from, in different planes, a distance Δz apart ([Figure 16.7](#fig-16-7)a). This happens when the field at the facet has a curved phase front in one direction but not in the other: a taper that ends before the facet, a mode still expanding when it reaches it, or a laser whose sideways guiding comes from its gain profile.
 
 The cost is that no single plane focuses both directions. A fibre or a lens set on one waist sees the other one defocused, and in that direction the overlap falls to
 
@@ -196,6 +203,13 @@ with $$z_R$$ the Rayleigh range in that direction ([Chapter 3]({% link chapters/
 
 Grating couplers win for testing and prototyping; edge couplers win for low loss and wide bandwidth, which is why products, and anything with a laser attached, often use them. Many chips carry both: gratings for wafer-scale test, edges for the package.
 
+<div class="tbox tbox-insight" markdown="1">
+<div class="tbox-title">Answer to the design question</div>
+
+For a 3 µm spot, a TE tip of about 180 nm: femwell gives a 2.9 × 2.8 µm mode that couples 92 % (−0.36 dB) to a 2.5 µm lensed fibre, with under 1 % of its power more than 2 µm below the core. For the 4 µm mode of a UHNA fibre, 160 nm: 91 % (−0.42 dB), with 4 % already past a 2 µm BOX. For a 10 µm spot, about 140 nm: a 9.1 × 9.9 µm mode and 89 % to SMF-28 on paper, but 14 % of its power lies more than 2 µm below the core and leaks into the substrate of a standard wafer, so no single silicon taper can serve SMF-28; hand the light to a SiN or polymer stage, or suspend the taper (Section 16.3). TM reaches the same spots with narrower tips, 2.8 µm at 140 nm and 4 µm at 120 nm. Near these widths the spot changes by about 0.1 µm per nanometre of tip, at the limit of what a foundry prints reliably, so sweep the tip width on a test chip. In practice: a 180 nm TE tip and a lensed fibre in the lab; in the package, the two-stage silicon-to-nitride coupler matched to a UHNA array below, not a bare 140 nm tip.
+
+</div>
+
 <div class="tbox tbox-specnote" markdown="1">
 <div class="tbox-title">Reference-link choice</div>
 
@@ -224,16 +238,14 @@ An inverse-taper edge coupler at a polished facet, with the expanding beam. Drag
 {% include reflist.html keys="marchetti2019,almeida2003,shoji2002,cheben2015,chrostowski2015" %}
 
 <div class="tbox tbox-takeaways" markdown="1">
-<div class="tbox-title">Key takeaways
-- Beams from edge couplers and edge-emitting lasers are elliptical, and astigmatic when their two waists lie in different planes; the defocused direction couples as $$[1 + (\Delta z/2z_R)^2]^{-1/2}$$, which matters most for small spots.
-
-</div>
+<div class="tbox-title">Key takeaways</div>
 
 - Butt-coupling a 500 × 220 nm strip to SMF-28 loses about 20 dB: the mode must be expanded first.
 - An inverse taper pushes the mode into the cladding. For TE, a 180 nm tip gives a 2.9 µm spot (92 % to a lensed fibre), 160 nm a 4.8 µm spot (UHNA fibre), and 140 nm about 10 µm.
 - Large spots leak through a 2 µm BOX; SMF-sized spots need SiN or polymer stages, SWG or suspended couplers.
 - TE and TM expand at different tip widths, and the tip width is a critical, fabrication-sensitive dimension.
 - Facet reflections (3.3 % oxide–air) are cut by index matching, coatings and angled waveguides.
+- Beams from edge couplers and edge-emitting lasers are elliptical, and astigmatic when their two waists lie in different planes; the defocused direction couples as $$[1 + (\Delta z/2z_R)^2]^{-1/2}$$, which matters most for small spots.
 - Edge couplers offer low loss, more than 100 nm of bandwidth and both polarisations; grating couplers offer wafer-scale testing and relaxed alignment.
 
 </div>

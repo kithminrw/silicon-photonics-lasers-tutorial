@@ -91,7 +91,7 @@ Which solver to use for which question, and what each costs, is a design decisio
 
 ## <span class="secnum">32.6</span>Circuit simulation
 
-A circuit of tens or thousands of devices is too large for any field solver. Instead, each device becomes a **compact model**, its scattering matrix as a function of wavelength. For a directional coupler this is a 4 × 4 matrix whose cross terms carry the $$-j\kappa$$ of [Chapter 9]({% link chapters/09_couplers.md %}); for a waveguide, a phase $$e^{-j\beta L}$$ with $$\beta(\lambda)$$ from its effective and group indices. A circuit simulator connects the matrices according to the netlist and solves for the response at the circuit's ports ([Figure 32.5](#fig-32-5)). **SAX** does this in Python, with automatic differentiation for optimisation {% include cite.html keys="sax" %}; KLayout/SiEPIC-Tools links to circuit simulators from the extracted netlist; [Lab 4]({% link labs/lab04_sax.md %}) builds the models and netlists by hand. Where compact models are valid and how they carry fabrication variation into a circuit Monte Carlo is in [Chapter 31]({% link chapters/31_design.md %}) (Sections 31.5 and 31.7).
+A circuit of tens or thousands of devices is too large for any field solver. Instead, each device becomes a **compact model**, its scattering matrix as a function of wavelength. For a directional coupler this is a 4 × 4 matrix whose cross terms carry the $$-j\kappa$$ of [Chapter 9]({% link chapters/09_couplers.md %}), with $$\kappa$$ the field coupling, so that a fraction $$\kappa^2$$ of the power crosses; for a waveguide of length $$L$$, a phase $$e^{-j\beta L}$$, with the propagation constant $$\beta(\lambda) = 2\pi n_\mathrm{eff}(\lambda)/\lambda$$ from its effective and group indices. A circuit simulator connects the matrices according to the netlist and solves for the response at the circuit's ports ([Figure 32.5](#fig-32-5)). **SAX** does this in Python, with automatic differentiation for optimisation {% include cite.html keys="sax" %}; KLayout/SiEPIC-Tools links to circuit simulators from the extracted netlist; [Lab 4]({% link labs/lab04_sax.md %}) builds the models and netlists by hand. Where compact models are valid and how they carry fabrication variation into a circuit Monte Carlo is in [Chapter 31]({% link chapters/31_design.md %}) (Sections 31.5 and 31.7).
 
 <figure id="fig-32-5">
   <img src="{{ '/assets/figs/ch32_netlist.svg' | relative_url }}" style="width:600px" alt="Top: the test cell as six S-parameter blocks with red port dots and names: gc1 and gc2 (two-port grating-coupler models), y1 and y2 (three-port Y-branch models), arm1 224.3 micrometres and arm2 124.3 micrometres (two-port straight waveguides), joined port to port. Bottom left: the netlist as text, listing instances, connections and external ports. Bottom right: simulated transmission from 1500 to 1600 nm, MZI fringes with a free spectral range of 5.7 nm under the dashed parabolic envelope of the two couplers, peaking at minus 8.2 dB near 1549 nm.">
@@ -111,9 +111,38 @@ Before tape-out, a design passes four kinds of check, each covered in depth in [
 - **Design for test**: grating couplers on the fibre-array pitch, all facing the same way, with test labels ([Chapter 17]({% link chapters/17_fiberarrays.md %})).
 - **Simulation of the layout itself**: the circuit simulated from the netlist extracted from the drawn layout, not from the schematic, which catches routing lengths and bends that change phases. Simulate and check what was drawn, not what was meant.
 
+<div class="tbox tbox-pitfall" markdown="1">
+<div class="tbox-title">Simulating the sketch, not the layout</div>
+
+An MZI's long arm often makes a detour of four 90° bends that its straight short arm does not have. A hand calculation counts each as a circular arc of 10 µm radius, 15.71 µm long; gdsfactory's default Euler bend with the same footprint is 16.64 µm long ([Chapter 35]({% link chapters/35_layout.md %})). The drawn $$\Delta L$$ is then 103.7 µm, not the 100 µm designed. The fringes come 5.54 nm apart instead of 5.75 nm, and a group index extracted from the measurement with the designed $$\Delta L$$ comes out 4.34 instead of 4.18, 3.7 % high, an error that the measured-model loop of [Figure 32.1](#fig-32-1) would carry into the next design. Take $$\Delta L$$, and every other length, from the netlist extracted from the drawn layout.
+
+</div>
+
 ## <span class="secnum">32.8</span>Tape-out through openEBL
 
 The openEBL runs accept designs through GitHub: a designer adds a GDS file to the run's repository by pull request, automated checks run DRC and the design-for-test rules on it, and the merged designs are combined and fabricated. The chips are measured on an automated probe station and the data come back through a link in the same repository {% include cite.html keys="openebl" %}. The open designs and data of past runs are a rich source for learning, and for [Chapter 40]({% link chapters/40_analysis.md %}). [Lab 8]({% link labs/lab08_submit.md %}) runs the checks on the first chip and prepares the submission.
+
+<div class="tbox tbox-example" markdown="1">
+<div class="tbox-title">Worked Example 32.1 · A budget for the first chip</div>
+
+An openEBL design gets 605 × 410 µm, with its grating couplers in columns on the 127 µm pitch and the couplers of different circuits at least 60 µm apart ([Chapter 36]({% link chapters/36_verification.md %})). Three budgets follow from the run's rules and the PDK's models before anything is drawn.
+
+- **Area.** A column 410 µm tall holds four couplers, spanning 3 × 127 = 381 µm: two circuits of two couplers each, which [Lab 7]({% link labs/lab07_layout.md %}) places 116 µm apart. Four such columns fit across 605 µm: eight circuits, which Lab 7 spends on a loopback, an MZI, three rings and three cutback spirals.
+- **Signal.** Every circuit passes two couplers, 2 × 4.1 = 8.2 dB at the peak of the PDK's model. Away from the rings' resonances, everything between them adds at most 1 dB: 0.03 dB for the 140 µm loopback at 2 dB/cm, 0.63 dB for the MZI (two Y-branches at 0.28 dB, [Chapter 10]({% link chapters/10_mmi.md %}), and under 0.1 dB of waveguide), and 0.97 dB for the longest spiral, 4.87 mm. The deepest feature, the 16.7 dB dip of the 300 nm ring ([Table 12.1]({% link chapters/12_rings.md %}#tab-12-1)), reaches −24.9 dB, 35 dB inside a detector's 60 dB of range ([Chapter 39]({% link chapters/39_testing.md %})).
+- **Band.** The couplers' 1 dB band, 30.6 nm, holds 5.3 fringes of the MZI with $$\Delta L$$ = 100 µm (5.75 nm apart) and 3.3 free spectral ranges of the 10 µm rings (9.15 nm): enough fringes to fit a group index, and three resonances on each ring.
+
+The couplers own the budget: 8.2 dB of every 8.2–9.2 dB path, and the 30.6 nm in which anything can be read. So the loopback that measures them is not optional, and the most trustworthy results are those the couplers cannot disturb: fringe spacings, linewidths and extinctions, read against the envelope. The longest spiral's 0.97 dB is a small difference on top of 8.2 dB, which is why the rings, not the cutback, are the better loss measurement on this chip (Lab 7, Exercise 4). The numbers are computed in <code>figsrc/ch32_budget.py</code>.
+
+</div>
+
+<div class="tbox tbox-insight" markdown="1">
+<div class="tbox-title">Answer to the design question</div>
+
+The PDK carries the process into the tools: a layer table, validated cells with their compact models, a rule deck and a layer stack. Component simulation (femwell, MEEP) turns cross-sections and devices into compact models, S-matrices against wavelength; a netlist joins them, and a circuit simulator (SAX, or SiEPIC-Tools from the layout) predicts the response. For the test cell of [Figure 32.5](#fig-32-5) that is fringes 5.7 nm apart under 8.2 dB of loss at the peak, nearly all of it in the two PDK couplers. The layout is a GDS file of PDK cells and routed waveguides, drawn in KLayout with SiEPIC-Tools or written by gdsfactory; DRC, connectivity and design-for-test checks run on that file, and it leaves by pull request to the openEBL repository, whose measurements come back to update the models.
+
+For the first chip that means using the PDK's measured coupler and Y-branch for everything except the devices under test, generating the layout from a script so that lengths, labels and netlist all come from the drawing, and simulating the netlist extracted from that drawing, not the sketch, before the GDS file is submitted.
+
+</div>
 
 <div class="tbox tbox-specnote" markdown="1">
 <div class="tbox-title">Your first chip</div>

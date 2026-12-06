@@ -279,7 +279,7 @@ def fig_cases():
 
 
 # ====================================================================== Figure 29.6: self-consistent L-I-V-T
-ITH0, V0, RS, T0, I0, POUT0 = 0.020, 0.9, 6.0, 60.0, 0.100, 0.020          # the diode of Figure 27.5
+ITH0, V0, RS, T0, I0, POUT0 = 0.020, 0.9, 6.0, 60.0, 0.100, 0.020          # the diode of Figure 27.6
 
 
 def lasing(I, Z, eta):
@@ -310,7 +310,7 @@ def fig_livt():
     b.set_xlim(0, 400); b.set_ylim(0, 120)
     finish(b, "Current (mA)", "Active-region temperature rise (K)")
     tag(b, "b")
-    print(f"slope efficiency {eta:.3f} W/A (calibrated as in Figure 27.5)")
+    print(f"slope efficiency {eta:.3f} W/A (calibrated as in Figure 27.6)")
     save(fig, "ch29_livt")
 
 

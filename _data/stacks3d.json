@@ -172,7 +172,7 @@
  {
   "title": "III–V-on-silicon laser: gain section and taper",
   "short": "III–V on silicon",
-  "blurb": "The stack of Table 27.1. Under the gain section (front, with contacts) the silicon strip is 0.5 µm wide and the light lives in the III–V mesa; along the taper the mesa narrows to a 0.6 µm tip while the silicon widens to 1.5 µm, and the light moves down into the silicon (Figure 27.2). Both contacts are on top: electrons flow sideways through the thin n-InP layer, and implanted mesa edges steer the holes to the centre.",
+  "blurb": "The stack of Table 27.1. Under the gain section (front, with contacts) the silicon strip is 0.5 µm wide and the light lives in the III–V mesa; along the taper the mesa narrows to a 0.6 µm tip while the silicon widens to 1.5 µm, and the light moves down into the silicon (Figure 27.3). Both contacts are on top: electrons flow sideways through the thin n-InP layer, and implanted mesa edges steer the holes to the centre.",
   "orbit": "-62deg 64deg 80%",
   "slug": "hetero",
   "file": "stack-hetero.glb",
@@ -360,7 +360,7 @@
  {
   "title": "Oxide-aperture VCSEL, cut open",
   "short": "VCSEL",
-  "blurb": "The VCSEL of Figure 24.6 and Worked Example 24.2, with a quarter cut away. Under 20 p-type mirror pairs a one-wavelength cavity holds three wells, and below it 34 n-type pairs. One AlAs layer, oxidised in from the wall of the 20 µm mesa, leaves a 6 µm conducting aperture that funnels current and light into the centre; the light leaves through the ring contact.",
+  "blurb": "The VCSEL of Figure 24.7 and Worked Example 24.3, with a quarter cut away. Under 20 p-type mirror pairs a one-wavelength cavity holds three wells, and below it 34 n-type pairs. One AlAs layer, oxidised in from the wall of the 20 µm mesa, leaves a 6 µm conducting aperture that funnels current and light into the centre; the light leaves through the ring contact.",
   "orbit": "45deg 64deg 85%",
   "slug": "vcsel",
   "file": "stack-vcsel.glb",

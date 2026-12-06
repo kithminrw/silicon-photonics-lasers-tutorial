@@ -97,7 +97,7 @@ Heating one ring slides its comb against the other, and the coincidence jumps fr
 <div class="tbox tbox-example" markdown="1">
 <div class="tbox-title">Worked Example 26.1 · Two silicon rings for 40 nm of tuning</div>
 
-With $$n_g = 4.18$$, rings of 10 and 11 µm radius have FSRs of 9.148 and 8.316 nm, so $$\mathrm{FSR}_V = 9.148 \times 8.316/0.832 \approx 91$$ nm: one coincidence across more than the gain bandwidth, which covers a 40 nm range with margin. Shifting ring 2 by 0.83 nm, about 5 mW with the TiN heaters of Chapter 18 (8.32 nm per 51 mW, or 0.16 nm/mW, for ring 2), moves the lasing wavelength by 9.15 nm, a gearing of 11. The price of such a large gearing is selectivity: the neighbouring coincidences, one FSR away, are only slightly misaligned, so the rings' resonances must be narrow (low coupling) for a good SMSR. The demo shows the trade.
+With $$n_g = 4.18$$, rings of 10 and 11 µm radius have FSRs of 9.148 and 8.316 nm, so $$\mathrm{FSR}_V = 9.148 \times 8.316/0.832 \approx 91$$ nm: one coincidence across more than the gain bandwidth, enough for a 40 nm range, though only just at its edges (see the answer at the end of this chapter). Shifting ring 2 by 0.83 nm, about 5 mW with the TiN heaters of Chapter 18 (8.32 nm per 51 mW, or 0.16 nm/mW, for ring 2), moves the lasing wavelength by 9.15 nm, a gearing of 11. The price of such a large gearing is selectivity: the neighbouring coincidences, one FSR away, are only slightly misaligned, so the rings' resonances must be narrow (low coupling) for a good SMSR. The demo shows the trade.
 
 
 {% include try-playground.html q="circuit=ecl" text="Tune a Vernier-ring external-cavity laser in the Photonics Playground (Circuits tab)" %}
@@ -106,6 +106,13 @@ With $$n_g = 4.18$$, rings of 10 and 11 µm radius have FSRs of 9.148 and 8.316 
 **Try it.** Change the two radii and the heaters, and watch the combined filter pick one cavity mode under the gain.
 
 {% include demos/vernier.html %}
+
+<div class="tbox tbox-pitfall" markdown="1">
+<div class="tbox-title">FSR from the group index, not the effective index</div>
+
+A ring's resonances sit where $$m\lambda = n_\mathrm{eff}\,2\pi R$$, but their spacing is set by the group index: $$\mathrm{FSR} = \lambda^2/(n_g\,2\pi R)$$. With the strip's $$n_\mathrm{eff} = 2.446$$ in place of $$n_g = 4.18$$, the rings of Worked Example 26.1 seem to have FSRs of 15.6 and 14.2 nm and a Vernier FSR of 156 nm, 1.7 times the real 91 nm. A design checked that way believes the next coincidence lies safely outside the gain, when it is close enough to come back into the gain's wings at the edges of the tuning range. The same slip overstates the heater tuning: a change of $$10^{-3}$$ in $$n_\mathrm{eff}$$ moves a resonance by $$\lambda\,\Delta n_\mathrm{eff}/n_g = 0.37$$ nm, not 0.63 nm.
+
+</div>
 
 ## <span class="secnum">26.6</span>Self-injection locking
 
@@ -148,7 +155,7 @@ $$f_\mathrm{rep} = \frac{c}{2n_gL}, \qquad \tau \geq \frac{0.44}{\Delta\nu}, \qq
 
 </div>
 
-Here $$\Delta\nu$$ is the locked bandwidth, $$\tau$$ the pulse's full width at half maximum, and the numbers are those of a Gaussian pulse. The cavity sets the repetition rate; the bandwidth sets the pulse width. More locked modes give shorter pulses, not a different repetition rate. The 0.44 is the time–bandwidth product of a pulse without chirp, called **transform-limited**. A chirped pulse, whose frequency changes from its front to its back, is longer for the same spectrum.
+Here $$\Delta\nu$$ is the locked bandwidth (not a linewidth, as in Chapter 25), $$\tau$$ the pulse's full width at half maximum (not a lifetime), and the numbers are those of a Gaussian pulse. The cavity sets the repetition rate; the bandwidth sets the pulse width. More locked modes give shorter pulses, not a different repetition rate. The 0.44 is the time–bandwidth product of a pulse without chirp, called **transform-limited**. A chirped pulse, whose frequency changes from its front to its back, is longer for the same spectrum.
 
 **How the phases lock.** There are three ways:
 
@@ -175,6 +182,15 @@ With $$n_g = 3.5$$, a 20 GHz repetition rate needs $$L = c/(2n_gf_\mathrm{rep}) 
 **Try it.** Lock and unlock the modes, then change the cavity length, the locked bandwidth and the chirp.
 
 {% include demos/mll.html %}
+
+<div class="tbox tbox-insight" markdown="1">
+<div class="tbox-title">Answer to the design question</div>
+
+Two rings of 10 and 11 µm have resonances 9.148 and 8.316 nm apart, so their combs coincide only every 91 nm. Across the gain, only the coincidence nearest the gain peak passes light with little loss, and the cavity mode nearest to it lases. Heating ring 2 by 0.83 nm, about 5 mW, moves the coincidence by a whole comb step of 9.15 nm, so a 40 nm range takes about 22 mW on one ring; heating both rings together, with the phase section keeping a cavity mode under the peak, fills in between the steps. The neighbouring coincidences are only 0.83 nm out of line, so the selectivity has to come from narrow rings: with 15 % coupling the next supermode is 21 dB down ([Lab 11]({% link labs/lab11_vernier.md %})).
+
+The same lab shows the limit of this pair at the edges of the range. Tuned to 1570 nm, the next coincidence, at 1481 nm, is back in the wings of the demo's gain window and only 13.5 dB down, whatever the coupling. Decision: for a clean 1530–1570 nm with every rival 30 dB down in the filter, bring the radii to within 0.9 µm, 10 and 10.9 µm (a Vernier FSR of 102 nm), and weaken the coupling to $$\kappa^2 \approx 0.08$$; or use rings of 5 and 5.9 µm at 0.15, if their bend loss allows.
+
+</div>
 
 ## In 3D
 

@@ -1,0 +1,94 @@
+{% include demos/assets.html %}
+<div class="bd" id="bdPhasor" role="group" aria-label="Interactive demo: adding two phasors, and the interference that follows">
+  <div class="bd-head"><span>// try it · phasors: add two waves</span>
+    <span class="bd-seg" role="group" aria-label="Preset"><button type="button" data-pre="eq" aria-pressed="true">equal</button><button type="button" data-pre="half" aria-pressed="false">a = 0.5</button><button type="button" data-pre="quad" aria-pressed="false">quadrature</button></span></div>
+  <div class="bd-sliders">
+    <label class="bd-sl"><span>amplitude of E<sub>2</sub>, a (E<sub>1</sub> = 1) <b data-v="a"></b></span><input type="range" data-k="a" min="0" max="1.5" step="0.01" value="1" aria-label="amplitude of the second field relative to the first"></label>
+    <label class="bd-sl"><span>phase of E<sub>2</sub> relative to E<sub>1</sub>, δ <b data-v="d"></b></span><input type="range" data-k="d" min="-1" max="1" step="0.005" value="0.25" aria-label="phase difference in units of pi"></label>
+  </div>
+  <div class="bd-row">
+    <div class="bd-scope tall"><canvas data-c="p" aria-hidden="true"></canvas><span class="bd-tag">phasors E<sub>1</sub>, E<sub>2</sub> and their sum, turning at ω</span></div>
+    <div class="bd-scope tall"><canvas data-c="i" aria-hidden="true"></canvas><span class="bd-tag">power |E<sub>1</sub> + E<sub>2</sub>|² against δ</span></div>
+  </div>
+  <div class="bd-controls"><button type="button" class="bd-toggle" data-o="spin" aria-pressed="true">turn with time</button></div>
+  <div class="bd-read" aria-live="polite"><span>|E<sub>1</sub> + E<sub>2</sub>|² <b data-o="p">–</b></span><span>|E<sub>1</sub>|² + |E<sub>2</sub>|² <b data-o="inc">–</b></span><span>range over δ <b data-o="rng">–</b></span><span>fringe contrast <b data-o="v">–</b></span></div>
+  <p class="bd-caption" data-o="cap"></p>
+  <div class="bd-try"><p class="bd-try-h">Three things to try</p><ol>
+    <li><b>Cancel the light.</b> Press equal and slide δ to 1.00π: the two arrows point opposite ways and the power falls to 0.00. Now set a = 0.50: the null fills in to 0.25, and the fringe contrast drops from 1.00 to 0.80.</li>
+    <li><b>Find where the powers just add.</b> Press quadrature: at δ = 0.50π the arrows are at right angles, the cross term 2a cos δ is zero, and the power equals |E<sub>1</sub>|² + |E<sub>2</sub>|² = 2.00. That is the 3 dB point of a Mach–Zehnder.</li>
+    <li><b>Watch the real field.</b> With the phasors turning, the white dot on the real axis is the field an infinitely fast probe would record: it swings up and down at ω. A photodetector only sees the squared length of the gold arrow, which does not change as it turns.</li>
+  </ol></div>
+  <div class="bd-check"><p class="bd-check-q"><span class="bd-check-h">Check yourself</span>E<sub>2</sub> has half the amplitude of E<sub>1</sub>, so a quarter of its power. As δ goes once round, between which values does |E<sub>1</sub> + E<sub>2</sub>|² swing, in units of |E<sub>1</sub>|²?</p>
+    <div class="bd-check-opts" role="group" aria-label="Answers">
+      <button type="button" data-correct data-why="Fields add, not powers: in phase (1 + 0.5)² = 2.25, in anti-phase (1 − 0.5)² = 0.25. The average over δ is 1.25, the sum of the two powers.">From 0.25 to 2.25</button>
+      <button type="button" data-why="That adds and subtracts the powers, 1 ± 0.25. The cross term 2a cos δ = ±1.0 is four times larger than the weaker power itself, which is why even a faint reflection makes visible fringes.">From 0.75 to 1.25</button>
+      <button type="button" data-why="A complete null needs equal amplitudes, so that the two arrows can cancel. With a = 0.5 the shorter arrow can only take half off the longer one.">From 0 to 2.25</button>
+    </div>
+    <p class="bd-check-fb" aria-live="polite"></p>
+  </div>
+</div>
+<script>
+(function () {
+  var root = document.getElementById('bdPhasor'); if (!root || !window.BD) return;
+  var q = function (s) { return root.querySelector(s); }, ph = 0.6;
+  var S = BD.bind(root, { a: { fmt: function (x) { return x.toFixed(2); } }, d: { fmt: function (x) { return x.toFixed(2) + 'π'; } } }, function () { draw(); });
+  BD.seg(root, 'pre', function (v) {
+    var p = { eq: [1, 0.25], half: [0.5, 0.25], quad: [1, 0.5] }[v];
+    ['a', 'd'].forEach(function (k, i) { var el = q('[data-k="' + k + '"]'); el.value = p[i]; el.dispatchEvent(new Event('input')); });
+  });
+  var RM = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)');
+  var spinBtn = q('[data-o="spin"]'), spin = !(RM && RM.matches);
+  spinBtn.setAttribute('aria-pressed', spin ? 'true' : 'false');
+  BD.toggle(spinBtn, function (on) { spin = on; if (on) { last = 0; requestAnimationFrame(tick); } });
+  function arrow(g, x0, y0, x1, y1, col, w) {
+    var dx = x1 - x0, dy = y1 - y0, L = Math.sqrt(dx * dx + dy * dy); if (L < 0.5) return;
+    var ux = dx / L, uy = dy / L, hl = Math.min(9, 0.4 * L), hw = 0.55 * hl;
+    g.strokeStyle = col; g.fillStyle = col; g.lineWidth = w; g.beginPath(); g.moveTo(x0, y0); g.lineTo(x1 - ux * hl * 0.8, y1 - uy * hl * 0.8); g.stroke();
+    g.beginPath(); g.moveTo(x1, y1); g.lineTo(x1 - ux * hl - uy * hw, y1 - uy * hl + ux * hw); g.lineTo(x1 - ux * hl + uy * hw, y1 - uy * hl - ux * hw); g.closePath(); g.fill(); g.lineWidth = 1;
+  }
+  function draw() {
+    var a = S.a, d = S.d * Math.PI;
+    // complex plane, the phasors turning at the angle ph = ωt
+    var dv = BD.setup(q('[data-c="p"]')), g = dv.g, cx = dv.w / 2, cy = dv.h / 2 + 10, R = Math.min(dv.w - 24, dv.h - 52) / 2 / 2.5;
+    g.strokeStyle = BD.C.grid; g.beginPath(); g.moveTo(cx - 2.55 * R, cy); g.lineTo(cx + 2.55 * R, cy); g.moveTo(cx, cy - 2.55 * R); g.lineTo(cx, cy + 2.55 * R); g.stroke();
+    g.setLineDash([2, 4]); g.beginPath(); g.arc(cx, cy, R, 0, 7); g.stroke(); g.setLineDash([]);
+    g.fillStyle = BD.C.axis; g.fillText('Re', cx + 2.55 * R - 14, cy + 13); g.fillText('Im', cx + 5, cy - 2.55 * R + 9);
+    var e1x = Math.cos(ph), e1y = Math.sin(ph), e2x = a * Math.cos(ph + d), e2y = a * Math.sin(ph + d), sx = e1x + e2x, sy = e1y + e2y, m = Math.sqrt(sx * sx + sy * sy);
+    if (m > 0.02) { g.strokeStyle = 'rgba(224,184,90,.35)'; g.setLineDash([3, 3]); g.beginPath(); g.arc(cx, cy, m * R, 0, 7); g.stroke(); g.setLineDash([]); }
+    arrow(g, cx, cy, cx + R * e1x, cy - R * e1y, BD.C.blue, 2);
+    arrow(g, cx + R * e1x, cy - R * e1y, cx + R * sx, cy - R * sy, BD.C.green, 2);
+    arrow(g, cx, cy, cx + R * sx, cy - R * sy, BD.C.gold, 2.6);
+    g.strokeStyle = BD.C.dim; g.setLineDash([2, 3]); g.beginPath(); g.moveTo(cx + R * sx, cy - R * sy); g.lineTo(cx + R * sx, cy); g.stroke(); g.setLineDash([]);
+    g.fillStyle = BD.C.white; g.beginPath(); g.arc(cx + R * sx, cy, 3.5, 0, 7); g.fill();
+    var lx = 8, ly = dv.h - 34;
+    g.fillStyle = BD.C.blue; g.fillText('E₁', lx, ly); g.fillStyle = BD.C.green; g.fillText('E₂', lx + 26, ly); g.fillStyle = BD.C.gold; g.fillText('E₁ + E₂', lx + 52, ly);
+    g.fillStyle = BD.C.axis; g.fillText('dot: the real field', lx, ly + 14); g.fillText('Re{E e^{jωt}}', lx, ly + 27);
+    // power against the phase difference
+    var d2 = BD.setup(q('[data-c="i"]')), f = BD.frame(d2, { x: [-1, 1], y: [0, 6.5], pad: { l: 26, b: 22 },
+      xt: [[-1, '−π'], [-0.5, '−π/2'], [0, '0'], [0.5, 'π/2'], [1, 'π']], yt: [[0, '0'], [2, '2'], [4, '4'], [6, '6']] });
+    var xs = [], ys = [];
+    for (var i = 0; i <= 240; i++) { var u = -1 + 2 * i / 240; xs.push(u); ys.push(1 + a * a + 2 * a * Math.cos(Math.PI * u)); }
+    BD.hline(f, 1 + a * a, BD.C.dim, [4, 4], '1 + a²');
+    BD.line(f, xs, ys, BD.C.blue, 1.8);
+    var P = 1 + a * a + 2 * a * Math.cos(d);
+    BD.dot(f, S.d, P, BD.C.gold, 4.5);
+    // readouts and caption
+    q('[data-o="p"]').textContent = P.toFixed(2);
+    q('[data-o="inc"]').textContent = (1 + a * a).toFixed(2);
+    q('[data-o="rng"]').textContent = ((1 - a) * (1 - a)).toFixed(2) + ' – ' + ((1 + a) * (1 + a)).toFixed(2);
+    q('[data-o="v"]').textContent = (2 * a / (1 + a * a)).toFixed(2);
+    var c = 'A phasor is a wave’s complex amplitude: its length is the amplitude, its angle the phase, and the real field is its shadow on the real axis as it turns at ω. Two waves of the same frequency add as arrows, tip to tail, and a detector reads the squared length of the sum: |E₁ + E₂|² = |E₁|² + |E₂|² + 2|E₁||E₂| cos δ. ';
+    var cd = Math.cos(d);
+    if (Math.abs(cd) < 0.02) c += 'At δ = ±π/2 the arrows are at right angles, the cross term vanishes and the powers simply add. ';
+    else if (cd > 0.999) c += 'In phase, the arrows line up and the power is (1 + a)², more than the two powers added. ';
+    else if (cd < -0.999) c += 'In anti-phase they point opposite ways and the power is (1 − a)²' + (Math.abs(a - 1) < 0.005 ? ': with equal amplitudes the light cancels completely. ' : '. ');
+    c += 'Averaged over δ the cross term is zero: interference moves power between places or ports, as between the two outputs of the Mach–Zehnder of Chapter 11, but does not create or destroy it.';
+    q('[data-o="cap"]').innerHTML = c;
+  }
+  var run = true, last = 0;
+  function tick(tsm) { if (!run || !spin) return; if (last) ph += Math.min(0.05, (tsm - last) / 1000) * 1.6; last = tsm; draw(); requestAnimationFrame(tick); }
+  BD.observe(root, draw);
+  if (window.IntersectionObserver) new IntersectionObserver(function (es) { es.forEach(function (e) { var was = run; run = e.isIntersecting; if (run && !was) { last = 0; requestAnimationFrame(tick); } }); }).observe(root);
+  requestAnimationFrame(tick);
+})();
+</script>

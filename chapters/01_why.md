@@ -154,6 +154,13 @@ If the receiver needs −12 dBm average power at 50 Gb/s for the target error ra
   <figcaption><span class="capnum">Figure 1.3.</span> <strong>Decibels and milliwatts on one ruler.</strong> Every 10 dB is a factor of ten in power and every 3 dB a factor of two. The levels of Worked Example 1.1, the laser at +10 dBm, the received −2.7 dBm and the −12 dBm the receiver needs, turn the 12.7 dB of losses and the 9.3 dB of margin into lengths that simply add. Drawn by <code>figsrc/ch01_figs.py</code>.</figcaption>
 </figure>
 
+<div class="tbox tbox-pitfall" markdown="1">
+<div class="tbox-title">Average power is not OMA</div>
+
+Receiver sensitivities are quoted either as an average power or as an OMA, and the 9.3 dB margin of Worked Example 1.1 holds only for the first. If the −12 dBm is an OMA, compare it with the received OMA, $$2\bar P(r - 1)/(r + 1)$$. At 4 dB of extinction that is 0.86 times the −2.7 dBm average, or −3.35 dBm, and the margin shrinks to 8.7 dB. At 2 dB of extinction the OMA is only 0.45 times the average, −6.1 dBm, and the margin 5.9 dB. Check which definition the data sheet uses before you add up a budget.
+
+</div>
+
 The margin is not free energy to waste. At a wall-plug efficiency of 15 %, a laser delivering 10 mW draws about 67 mW; at 50 Gb/s that is 1.3 pJ for every bit, from the laser alone. Every 3 dB of margin given back halves it.
 
 **Try it.** Change the losses and the laser power, and watch the margin and the laser's share of the energy per bit.
@@ -215,6 +222,15 @@ Four wavelengths at 1546.12–1555.75 nm, 4 × 50 Gb/s NRZ over 2 km of single-m
 The [preface]({% link preface.md %}) suggests reading paths for physics-first readers, chip designers, laser specialists and test engineers, and the [tutorial outline]({% link outline.md %}) shows every chapter on one page. Each chapter has the same parts: what you will learn, a design question, derivations with key equations, worked examples with real numbers, *what this means for your design* boxes, interactive demos, links to free simulations by others, reading, and key takeaways. The [3D gallery]({% link devices-3d.md %}) shows devices from open process design kits.
 
 A few conventions hold throughout. Wavelengths are in vacuum unless stated otherwise; lengths on chips are in micrometres and nanometres. Time-harmonic fields vary as $$e^{j(\omega t - \beta z)}$$, the engineering convention; many physics texts use $$e^{-i(\omega t - kz)}$$, which flips the sign of every imaginary part ([Chapter 2]({% link chapters/02_em.md %})). "TE" and "TM" for waveguide modes mean the electric field mostly in the plane of the chip or mostly normal to it ([Chapter 5]({% link chapters/05_slab.md %})).
+
+<div class="tbox tbox-insight" markdown="1">
+<div class="tbox-title">Answer to the design question</div>
+
+Light beats copper once the distance or the data rate makes copper's loss, which grows with frequency, cost more than the fixed price of converting to light and back. At tens of gigahertz a centimetre of circuit-board trace loses as much as 5 km of fibre (about 1 dB against 0.2 dB/km), and the fibre's loss does not depend on the data rate. The 2 km, 200 Gb/s reference link is therefore far beyond copper, and the conversion is affordable: a 10 mW laser (1.3 pJ/bit at 15 % wall-plug efficiency) covers its 12.7 dB of losses with 9.3 dB to spare (Worked Example 1.1).
+
+To do it, the chip needs a laser brought in from a III–V material, modulators, filters to multiplex and demultiplex the wavelengths, fibre couplers of 3 dB or less, germanium detectors, and a heater on every ring. The couplers dominate the losses (6 dB for two, against 0.4 dB for the 2 km of fibre), and the heaters are not optional: 50 K of drift at 75 pm/K moves a ring by 3.75 nm, more than the 3.2 nm channel spacing. A designer therefore spends the effort on the couplers and on thermal control, and returns the margin left after penalties as laser power: Problem 3 brings the laser down to 0.62 pJ/bit.
+
+</div>
 
 <div class="tbox tbox-tryit" markdown="1">
 <div class="tbox-title">Explore further</div>

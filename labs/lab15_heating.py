@@ -6,7 +6,7 @@ Run it from a terminal:
     python lab15_heating.py              # prints every checkpoint and saves lab15_heating.png
     python lab15_heating.py --no-plot    # numbers only
 
-NumPy only (Matplotlib for the figure). The laser is the model of Figure 27.5: threshold 20 mA without heating,
+NumPy only (Matplotlib for the figure). The laser is the model of Figure 27.6: threshold 20 mA without heating,
 V = 0.9 V + 6 ohm x I, T0 = 60 K, and a slope efficiency chosen so that at 100 mA and 80 K/W it emits the 20 mW of
 Worked Example 27.1.
 The lab page explains each part: https://www.kithminrw.com/silicon-photonics-lasers-tutorial/labs/lab-15/
@@ -62,7 +62,7 @@ def part_a():
 
 
 # ---------------------------------------------------------------------------------------------------------
-# Part B. L-I curves and roll-over (Figure 27.5b)
+# Part B. L-I curves and roll-over (Figure 27.6b)
 # ---------------------------------------------------------------------------------------------------------
 def li_curve(Z, T_extra=0.0, Imax=0.7, n=701):
     I = np.linspace(0, Imax, n)
@@ -80,7 +80,7 @@ def part_b():
         out[Z] = (I, P)
         print(f"  Z_th {Z:5.0f} K/W: " + (f"peak {1e3 * P[k]:5.1f} mW at {1e3 * I[k]:4.0f} mA, {operate(I[k], Z)[1]:5.1f} K hot there"
                                          if roll else f"still rising at {1e3 * I[-1]:.0f} mA ({1e3 * P[-1]:.0f} mW)"))
-    print("  Figure 27.5b: at 80 K/W the output rolls over at 78 mW near 420 mA; at 40 K/W it keeps rising")
+    print("  Figure 27.6b: at 80 K/W the output rolls over at 78 mW near 420 mA; at 40 K/W it keeps rising")
     return out
 
 

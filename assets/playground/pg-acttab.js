@@ -303,9 +303,9 @@ function numbers() {
     const ph = R.dneff.map(d => 2 * (d - R.dneff[0]) * L / s.lam), kpi = ph.findIndex(p => p >= 1);
     row('V_π over ' + L + ' µm', kpi > 0 ? (R.V[kpi - 1] + (1 - ph[kpi - 1]) / (ph[kpi] - ph[kpi - 1]) * (R.V[kpi] - R.V[kpi - 1])).toFixed(2) + ' V' : '> ' + R.V[R.V.length - 1] + ' V');
     row('loss over ' + L + ' µm at 2 V', at(2) >= 0 ? (R.loss[at(2)] * L * 1e-4).toFixed(2) + ' dB' : '–');
-    const book = { 2e17: [106, 2.05, 4.7], 5e17: [69, 1.37, 13], 1e18: [50, 1.13, 28] }[s.pn.Na];
+    const book = { 2e17: [106, 2.04, 4.7], 5e17: [69, 1.41, 13], 1e18: [50, 1.09, 28] }[s.pn.Na];
     if (book && s.pn.Na === s.pn.Nd && s.pn.shape === 'lateral' && !s.pn.xj && Math.abs(s.pn.xc - 1.2) < 1e-6 && Math.abs(s.w - 0.5) < 1e-6 && Math.abs(s.lam - 1.55) < 1e-6)
-      $('pg-ac-cmp').textContent = 'Chapter 19, Table 19.1 (the depletion approximation with binned femwell weights) gives ' + book[0] + ' nm, ' + book[1] + ' V·cm at 2 V and ' + book[2] + ' dB/cm. Here Poisson’s equation is solved and the mode weights every cell, so the depletion edges are not abrupt.';
+      $('pg-ac-cmp').textContent = 'Chapter 19, Table 19.1 (the depletion approximation with femwell’s mode) gives ' + book[0] + ' nm, ' + book[1] + ' V·cm at 2 V and ' + book[2] + ' dB/cm. Here Poisson’s equation is solved, so the depletion edges are soft, not abrupt: that puts V_πL 1–3 % below the book’s.';
   } else if (R.kind === 'pd') {
     const n = pdNums(R, L), p = s.pd;
     row('Γ (absorption in the Ge)', R.Gamma.toFixed(3));

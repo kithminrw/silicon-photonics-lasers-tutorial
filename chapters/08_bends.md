@@ -67,6 +67,13 @@ In practice, silicon strip waveguides have negligible radiation loss at 1550 nm 
 
 Where a straight waveguide meets a circular bend, the mode changes shape abruptly: in the bend it is shifted outward and slightly narrower. The overlap between the straight and bent modes is less than one, so a little power is lost or converted into higher-order modes at each junction, twice per bend. For tight bends this junction loss can exceed the radiation loss ([Figure 8.2b](#fig-8-2)).
 
+<div class="tbox tbox-pitfall" markdown="1">
+<div class="tbox-title">Radiation is not the whole bend loss</div>
+
+A bend that passes the $$\gamma x_r$$ test of Worked Example 8.1 can still be lossy. At $$R = 2$$ µm the silicon strip radiates less than 0.001 dB per 90° turn, but the two straight–bend junctions of a circular bend cost 0.24 dB, so a route with ten such bends loses 2.4 dB where the radiation model promises under 0.01 dB. At 3 µm the ten bends cost 1.1 dB and at 5 µm 0.4 dB; the remedies below are aimed at exactly this loss. Count this loss per bend, not per centimetre: 0.24 dB over a 3.1 µm arc is 770 dB/cm, a figure that means nothing for a route of any other length.
+
+</div>
+
 Two remedies are common. A small **lateral offset** between the straight guide and the bend aligns the two modes' centres. A better one is to avoid the abrupt change of curvature altogether with an **Euler bend** (a clothoid), whose curvature rises linearly with path length from zero to a maximum and falls back again, so the mode can adapt continuously. Bézier bends do the same with polynomial curves.
 
 **Try it.** Compare a circular and an Euler 90° bend with the same footprint; the curvature plot shows the jump that the Euler bend removes.
@@ -136,6 +143,15 @@ Platforms with two guiding layers, such as silicon nitride above silicon, move l
   <img src="{{ '/assets/figs/ch08_converter.svg' | relative_url }}" style="width:600px" alt="Top view to scale of a 486 nanometre waveguide running beside a 1 micrometre waveguide, with TE0 entering the narrow guide and TE1 leaving the wide one, and a plot of TE0 and TE1 effective index against width showing that TE1 at 1 micrometre equals TE0 at 486 nanometres">
   <figcaption><span class="capnum">Figure 8.6.</span> <strong>A TE0-to-TE1 mode converter</strong> by phase matching (220 nm silicon, 1550 nm). (a) Top view to scale: TE0 of a narrow guide couples to TE1 of a 1.0 µm guide beside it (gap and length illustrative). (b) Effective indices against width from femwell (the data of <a href="{% link chapters/06_soi.md %}#fig-6-1">Figure 6.1</a>): TE1 of the 1.0 µm guide has \(n_\mathrm{eff} = 2.420\), equal to TE0 of a 486 nm guide, so these two widths are phase-matched. Drawn by <code>figsrc/ch08_figs.py</code> from <code>figsrc/ch06_sweep.json</code>.</figcaption>
 </figure>
+
+<div class="tbox tbox-insight" markdown="1">
+<div class="tbox-title">Answer to the design question</div>
+
+For the TE mode of a 500 × 220 nm silicon strip at 1550 nm, radiation stops mattering at about 2 µm, where the caustic lies $$\gamma x_r = 11$$ decay lengths out and a 90° turn radiates less than 0.001 dB. What limits a circular bend is the mode mismatch at its two ends, 0.24 dB per 90° at 2 µm and 0.04 dB at 5 µm. The practical answer is an Euler bend whose tightest radius stays above about 2 µm, or a circular bend of 5 µm or more where 0.04 dB a turn is acceptable. The TM mode needs about 12 µm, and the 1.2 × 0.4 µm nitride guide about 20 µm.
+
+A taper can be as short as Love's criterion allows where it is tightest, which from 500 nm to 3 µm is the wide end, where TE0 and TE2 crowd together. A linear taper there must be at least 14 µm long, so the PDK's 20 µm (margin 1.43) and 40 µm (margin 2.86) tapers are safe, and a profile shaped to the criterion reaches the 20 µm taper's margin in 12 µm. Choose by margin: about 20 µm linear, or 12 µm shaped, into a 3 µm low-loss section.
+
+</div>
 
 ## In 3D
 

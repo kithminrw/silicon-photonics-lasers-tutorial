@@ -8,7 +8,7 @@ flip-chip fits), Peck's humidity model (n = 2.7, Ea = 0.79 eV), and the lognorma
 (Ea = 0.61 eV, t50 = 1.064e6 h at 40 degC, sigma = 0.618) at the junction temperatures of Chapter 29's heat model
 (figsrc/ch29_thermal.json). The non-laser failure rates are illustrative assumptions.
 
-Figure 30.6 uses the laser of Figure 27.5 and Lab 18 (threshold 20 mA, T0 = 60 K, V = 0.9 V + 6 ohm x I, 0.262 W/A,
+Figure 30.6 uses the laser of Figure 27.6 and Lab 18 (threshold 20 mA, T0 = 60 K, V = 0.9 V + 6 ohm x I, 0.262 W/A,
 80 K/W) and a two-diode junction model; the four kinds of damage and their sizes are illustrative. Figure 30.8 uses
 Black's equation (current exponent 2, an illustrative 0.7 eV) normalised to an illustrative design rule of 1 MA/cm2 at
 105 degC, and the TiN heater of Table 18.1 (P_pi = 26 mW; resistivity 75 uOhm cm and length 100 um illustrative).

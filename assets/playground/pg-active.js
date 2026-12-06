@@ -117,13 +117,32 @@ function modePicture(M) {   // |E|² on the nodes, mirrored to the full width, f
   return { xs: Float64Array.from(xs), ys: Float64Array.from(m.ys), I: out };
 }
 // weights of the mode on the cells of another grid: Δn_eff = Σ_cell W_cell × (Δε in that cell), for the samples
-// whose material passes 'use'; samples outside the grid go to 'outside'
+// whose material passes 'use'; samples outside the grid go to 'outside'. Each sample stands for a small rectangle
+// (hx × hy, from forEachSample) and is shared between the cells it overlaps in proportion to the overlap. Dropping
+// it whole into the cell that holds its centre aliased: the rib mode's samples, 4.8 nm apart, against the PN grid's
+// 5 nm cells left most cells 4 % light and one cell in every 125 nm (0.06 and 0.19 µm from the rib's centre) 92 %
+// heavy, so V_πL jumped wherever a depletion edge crossed one (up to 12 % at 2e17 cm⁻³, Chapter 19).
 function weightsOn(M, xs, ys, use) {
   const nx = xs.length - 1, ny = ys.length - 1, W = new Float64Array(nx * ny), fastY = ny <= nx; let outside = 0;
-  M.m.forEachSample((x, y, mt, c, f) => {
+  // the cells [i0, i1] that [a, b] overlaps, with the overlap fractions
+  const span = (g, n, a, b, out) => {
+    out.length = 0; const lo = Math.max(a, g[0]), hi = Math.min(b, g[n]);
+    if (!(hi > lo)) return 0;
+    for (let i = cellOf(g, lo); i < n && g[i] < hi; i++) { const o = Math.min(hi, g[i + 1]) - Math.max(lo, g[i]); if (o > 0) out.push(i, o / (b - a)); }
+    return (hi - lo) / (b - a);
+  };
+  const SX = [], SY = [];
+  M.m.forEachSample((x, y, mt, c, f, hx, hy) => {
     const k = use(mt, c); if (!k) return;
-    if (x < xs[0] || x > xs[nx] || y < ys[0] || y > ys[ny]) { outside += f * k; return; }
-    const i = cellOf(xs, x), j = cellOf(ys, y); W[fastY ? i * ny + j : j * nx + i] += f * k;
+    if (!(hx > 0 && hy > 0)) {   // no footprint given: the old point rule
+      if (x < xs[0] || x > xs[nx] || y < ys[0] || y > ys[ny]) { outside += f * k; return; }
+      const i = cellOf(xs, x), j = cellOf(ys, y); W[fastY ? i * ny + j : j * nx + i] += f * k; return;
+    }
+    const fx = span(xs, nx, x - hx / 2, x + hx / 2, SX), fy = span(ys, ny, y - hy / 2, y + hy / 2, SY);
+    outside += f * k * (1 - fx * fy);
+    for (let p = 0; p < SX.length; p += 2) for (let q = 0; q < SY.length; q += 2) {
+      const i = SX[p], j = SY[q]; W[fastY ? i * ny + j : j * nx + i] += f * k * SX[p + 1] * SY[q + 1];
+    }
   });
   return { W, outside };
 }
@@ -257,7 +276,12 @@ export function solvePN(spec, M, progress) {
   // the mode's weights on this grid, and outside it (the slab beyond the contacts: p++ and n++)
   const nsi = M.N.si[0], WM = weightsOn(M, xs, ys, (mt, c) => mt === 'si' ? 1 : 0);
   let outRe = 0, outIm = 0;
-  M.m.forEachSample((x, y, mt, c, f) => { if (mt !== 'si' || (x >= xs[0] && x <= xs[nx])) return; const s = x < 0 ? soref(0, 1e20, spec.lam) : soref(1e20, 0, spec.lam); outRe += f * 2 * nsi * s[0]; outIm += f * 2 * nsi * s[1]; });
+  M.m.forEachSample((x, y, mt, c, f, hx) => {   // the share of each sample beyond the grid (weightsOn has the rest)
+    if (mt !== 'si') return;
+    const fo = hx > 0 ? 1 - Math.max(0, Math.min(x + hx / 2, xs[nx]) - Math.max(x - hx / 2, xs[0])) / hx : (x >= xs[0] && x <= xs[nx]) ? 0 : 1;
+    if (!(fo > 0)) return;
+    const s = x < 0 ? soref(0, 1e20, spec.lam) : soref(1e20, 0, spec.lam); outRe += fo * f * 2 * nsi * s[0]; outIm += fo * f * 2 * nsi * s[1];
+  });
   const dne = [], dk = [], loss = [], VpiL = [], Cap = [];
   sols.forEach(s => {
     let re = outRe, im = outIm;

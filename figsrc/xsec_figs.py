@@ -1,11 +1,13 @@
-"""Dimensioned facet cross-sections of the lasers and amplifiers of Section 24.9, with their computed modes.
+"""Dimensioned facet cross-sections of the lasers and amplifiers of Section 24.9, with their computed modes:
+ch24_xsec_ridge (Figure 24.11), ch24_xsec_bh (24.12), ch24_xsec_vcsel (24.8, in Section 24.8), ch24_xsec_hetero (Figure 27.2)
+and ch24_xsec_soa (Figure 28.3); the file names are kept from when all five were in Section 24.9.
 
 Run from the repository root:  python -I -X utf8 figsrc/xsec_figs.py [ridge bh vcsel hetero soa]
 Draws assets/figs/ch24_xsec_*.svg from the stacks of xsec_devices.py, the modes of xsec_modes.json (finite-difference
 and transfer-matrix solutions, see xsec_modes.py) and, for the III-V-on-silicon laser, the femwell modes of
 ch27_hybrid.json (Table 27.1). Prints the numbers the figures and captions quote.
 
-Generic, illustrative stacks (Table 24.1, Table 27.1, Worked Example 24.2, tools/export_stacks.py): not any company's
+Generic, illustrative stacks (Table 24.1, Table 27.1, Worked Example 24.3, tools/export_stacks.py): not any company's
 process. Every panel is to scale (x : y = 1 : 1), in micrometres.
 """
 import json, os, sys

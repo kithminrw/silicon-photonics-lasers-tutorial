@@ -345,6 +345,15 @@ A viewer shows geometry, not intent. Each problem met in this chapter looks fine
 
 </div>
 
+<div class="tbox tbox-insight" markdown="1">
+<div class="tbox-title">Answer to the design question</div>
+
+A drawing becomes masks through numbers. Each patterning step is one layer/datatype pair: in the EBeam PDK only Si 1/0, the heater and routing metals and the pad openings are fabricated (openEBL's passive runs make only 1/0), the labels, outlines, pins and floorplan only guide the tools, and the foundry derives its masks from the drawn layers by Booleans. GDSII stores every vertex as a 32-bit integer of database units, 1 nm for ±2.15 m of range, with no holes and, by Release 6.0, at most 200 vertices per polygon. A curve is approximated twice. Discretising a 10 µm ring with 228 vertices keeps the sagitta to 0.97 nm but leaves the ring 0.63 nm small, a systematic 0.06 nm blue shift of every resonance; snapping to a 1 nm grid adds a width error of 0.26 nm (standard deviation), below real sidewall roughness and smoothed by the lithography, while a 5 nm grid adds 1.95 nm rms, as large as the roughness and periodic. Off-grid ports leave 1 nm slivers.
+
+So draw with a 1 nm database unit and a few hundred vertices per circle (more buy nothing once the sagitta is below half a grid step), keep ports on the grid and routes Manhattan, take every length from the drawn layout, and compare versions by XOR, not byte by byte; on a 5 nm-grid process, check rings and gratings for the periodic width ripple before tape-out.
+
+</div>
+
 <div class="tbox tbox-specnote" markdown="1">
 <div class="tbox-title">Your first chip</div>
 

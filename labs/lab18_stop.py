@@ -62,7 +62,7 @@ def foster_freq(f, tau, R):
 # Part B. Light, voltage and temperature together (Section 29.5)
 # ---------------------------------------------------------------------------------------------------------
 ITH0, T0, V0, RS = 0.020, 60.0, 0.9, 6.0                  # threshold at the heat-sink temperature, K, V, ohm
-ETA = 0.020 / (0.100 - ITH0 * math.exp(80.0 * (0.100 * 1.5 - 0.020) / T0))   # Figure 27.5's calibration: 0.262 W/A
+ETA = 0.020 / (0.100 - ITH0 * math.exp(80.0 * (0.100 * 1.5 - 0.020) / T0))   # Figure 27.6's calibration: 0.262 W/A
 
 
 def operating_point(I, Z, damping=0.3, tol=1e-9, maxit=2000):

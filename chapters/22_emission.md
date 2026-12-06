@@ -48,7 +48,11 @@ Take two levels, 1 below 2, separated by $$h\nu$$, with populations $$N_1$$ and 
   <figcaption><span class="capnum">Figure 22.1.</span> <strong>The three radiative processes.</strong> (a) Absorption: a photon of energy \(h\nu = E_2 - E_1\) lifts an electron from level 1 to level 2 (dashed circle: where it was). (b) Stimulated emission: an incoming photon makes the electron drop, and a second photon leaves with the same frequency, direction, phase and polarisation; this is the amplifying process. (c) Spontaneous emission: the electron drops on its own after a time of order \(\tau_{sp}\), and its photon leaves in any direction (dashed arrows) with a random phase. Drawn by <code>figsrc/ch22_figs.py</code>.</figcaption>
 </figure>
 
-Requiring that the three rates reproduce the thermal equilibrium of the levels (Boltzmann) and of the radiation (Planck) gives the **Einstein relations** {% include cite.html keys="salehteich,siegman" %}:
+In thermal equilibrium the upward and downward rates balance, $$B_{12}\rho N_1 = A_{21}N_2 + B_{21}\rho N_2$$, and the levels follow Boltzmann's law, $$N_2/N_1 = e^{-h\nu/kT}$$ (for equal degeneracies). Solved for the radiation, the balance gives
+
+$$\rho(\nu) = \frac{A_{21}/B_{21}}{(B_{12}/B_{21})\,e^{h\nu/kT} - 1}.$$
+
+Planck's law for thermal radiation in a medium of index $$n$$ is $$\rho(\nu) = (8\pi n^3h\nu^3/c^3)/(e^{h\nu/kT} - 1)$$. The two agree at every temperature only if the factor in front of the exponential is 1 and the numerators are equal. These are the **Einstein relations** {% include cite.html keys="salehteich,siegman" %}:
 
 <div class="tbox tbox-keyeq" markdown="1">
 <div class="tbox-title">Einstein relations (equal degeneracies)</div>
@@ -57,7 +61,7 @@ $$B_{12} = B_{21}, \qquad \frac{A_{21}}{B_{21}} = \frac{8\pi n^3h\nu^3}{c^3}$$
 
 </div>
 
-The first says that absorption and stimulated emission are the same process run in opposite directions, with the same strength. The second ties the spontaneous rate to the stimulated one: a transition that emits spontaneously fast also amplifies strongly. It is the reason short-wavelength lasers are hard (the spontaneous rate grows as $$\nu^3$$), and the reason a laser always carries some spontaneous-emission noise ([Chapter 25]({% link chapters/25_dynamics.md %})).
+The first says that absorption and stimulated emission are the same process run in opposite directions, with the same strength. The second ties the spontaneous rate to the stimulated one: a transition that emits spontaneously fast also amplifies strongly. It is the reason short-wavelength lasers are hard (the spontaneous rate grows as $$\nu^3$$), and the reason a laser always carries some spontaneous-emission noise ([Chapter 25]({% link chapters/25_dynamics.md %})). Because $$8\pi n^3\nu^2/c^3$$ is the number of optical modes per unit volume and per unit frequency, the second relation also says that an excited emitter puts exactly as much light spontaneously into any one mode as one photon in that mode would stimulate; [Chapter 28]({% link chapters/28_soa.md %}) uses this to find an amplifier's noise.
 
 ## <span class="secnum">22.3</span>Population inversion and gain
 
@@ -70,7 +74,15 @@ $$\gamma(\nu) = \sigma(\nu)\,(N_2 - N_1), \qquad \sigma(\nu) = \frac{\lambda^2}{
 
 </div>
 
-where $$\sigma$$ is the **transition cross-section** and $$g(\nu)$$ the normalised lineshape (Section 22.4). The intensity grows as $$e^{\gamma z}$$ when $$\gamma > 0$$, which needs **population inversion**, $$N_2 > N_1$$. In thermal equilibrium the lower level is always the fuller one, so inversion must be pumped. How hard depends on the level scheme ([Figure 22.2](#fig-22-2)):
+where $$\sigma$$ is the **transition cross-section** and $$g(\nu)$$ the normalised lineshape (Section 22.4). In this chapter $$g$$ is the lineshape and $$\gamma$$ the gain coefficient; from [Chapter 23]({% link chapters/23_gain.md %}) on, $$g$$ is the gain.
+
+**The cross-section follows from the lifetime.** A beam of intensity $$I$$ carries an energy density $$nI/c$$, and only the fraction $$g(\nu)\,\mathrm{d}\nu$$ of the transitions lies within $$\mathrm{d}\nu$$ of its frequency. Each upper-level electron is therefore stimulated at the rate $$B_{21}g(\nu)\,nI/c$$, and each lower-level electron absorbs at the same rate. Every net event adds $$h\nu$$ to the beam:
+
+$$\frac{\mathrm{d}I}{\mathrm{d}z} = (N_2 - N_1)\,B_{21}\,g(\nu)\,\frac{n}{c}\,h\nu\,I \quad\Longrightarrow\quad \sigma = \frac{nh\nu B_{21}}{c}\,g(\nu) = \frac{c^2}{8\pi n^2\nu^2\tau_{sp}}\,g(\nu),$$
+
+using $$B_{21} = A_{21}c^3/(8\pi n^3h\nu^3)$$ and $$A_{21} = 1/\tau_{sp}$$. With $$c/\nu = \lambda$$, the vacuum wavelength, this is the formula in the box. For erbium in silica ($$\tau_{sp} \approx 10$$ ms, $$n = 1.45$$) and a line 30 nm wide, taken as Lorentzian, it gives $$\sigma \approx 7\times10^{-21}$$ cm² at 1530 nm: a long lifetime and a broad line make a small cross-section.
+
+The intensity grows as $$e^{\gamma z}$$ when $$\gamma > 0$$, which needs **population inversion**, $$N_2 > N_1$$. In thermal equilibrium the lower level is always the fuller one, so inversion must be pumped. How hard depends on the level scheme ([Figure 22.2](#fig-22-2)):
 
 - **Two levels**: the pump drives absorption and stimulated emission equally, so at best $$N_2 \to N_1$$: transparency, never gain.
 - **Three levels** (pump 1 → 3, fast 3 → 2, laser 2 → 1): the lower laser level is the ground state, so more than half of all the atoms must be pumped out of it before there is any gain. The pump rate must exceed the spontaneous rate.
@@ -89,6 +101,13 @@ where $$\sigma$$ is the **transition cross-section** and $$g(\nu)$$ the normalis
 <div class="tbox-title">Worked Example 22.1 · Pumping erbium</div>
 
 Erbium ions in silica glass emit near 1530 nm from a level with a spontaneous lifetime of about 10 ms, and the transition ends on the ground state: a three-level system. Transparency needs a pump rate comparable to $$1/\tau_{sp} = 100$$ s⁻¹. With a pump absorption cross-section of about $$2.5\times10^{-21}$$ cm² at 980 nm (photon energy $$2.0\times10^{-19}$$ J), that takes an intensity of about $$2.0\times10^{-19}/(2.5\times10^{-21} \times 0.01) \approx 8$$ kW/cm². In a fibre core of 20 µm², it is a couple of milliwatts. The long lifetime makes erbium easy to invert and slow to respond, which is why erbium-doped fibre amplifiers do not distort fast data ([Chapter 28]({% link chapters/28_soa.md %})).
+
+</div>
+
+<div class="tbox tbox-pitfall" markdown="1">
+<div class="tbox-title">Gain counts N₂ − N₁, not N₂</div>
+
+It is tempting to estimate the gain as $$\sigma N_2$$, the cross-section times the excited population, but that forgets the absorption by the lower level. Take erbium, whose lower laser level is the ground state, with 40 % of its ions excited and, for illustration, $$10^{20}$$ ions per cm³ and $$\sigma = 7\times10^{-21}$$ cm² for both absorption and emission. $$\sigma N_2$$ promises +0.28 cm⁻¹ (+1.2 dB/cm); the real coefficient, $$\sigma(N_2 - N_1)$$, is −0.14 cm⁻¹, a loss of 0.6 dB/cm. In a three-level system nothing amplifies until half the ions are excited. The shortcut works only in a four-level system, where $$N_1 \approx 0$$.
 
 </div>
 
@@ -117,7 +136,7 @@ In a semiconductor, the lowest conduction-band states and the highest valence-ba
   <figcaption><span class="capnum">Figure 22.4.</span> <strong>Direct and indirect band gaps.</strong> Electrons (filled dots) collect at the lowest conduction-band states, holes (open circles) at the top of the valence band. (a) In a direct-gap material, here the InGaAsP alloy with a 0.80 eV gap, both sit at \(k = 0\): the electron drops straight down and emits a 1550 nm photon, whose momentum is too small to show on this axis. (b) In silicon (1.12 eV) the conduction-band minimum lies near the zone edge, so the drop also needs a phonon to carry the momentum. (c) Germanium's lowest valleys sit at the zone edge (0.66 eV), but its direct valley is only 0.14 eV higher (0.80 eV); strain and n-doping fill it. Parabolic valleys; energies to scale (band gaps from Appendix B), the momentum axis schematic. Drawn by <code>figsrc/ch22_figs.py</code>.</figcaption>
 </figure>
 
-The consequence is in the radiative recombination coefficient: about $$10^{-10}$$ cm³/s in InGaAsP but about $$10^{-14}$$ cm³/s in silicon. At $$10^{18}$$ carriers per cm³ the radiative lifetime is 10 ns in InGaAsP and 100 µs in silicon, so in silicon defects and Auger recombination, which take microseconds or less, win almost every time: silicon emits a percent of its electrons as light at best, usually far less. Other routes to light on silicon follow:
+The consequence is in the radiative recombination coefficient $$B$$ (the $$B$$ of the ABC model of [Chapter 23]({% link chapters/23_gain.md %}), not an Einstein coefficient): about $$10^{-10}$$ cm³/s in InGaAsP but about $$10^{-14}$$ cm³/s in silicon. At $$10^{18}$$ carriers per cm³ the radiative lifetime is 10 ns in InGaAsP and 100 µs in silicon, so in silicon defects and Auger recombination, which take microseconds or less, win almost every time: silicon emits a percent of its electrons as light at best, usually far less. Other routes to light on silicon follow:
 
 - **Germanium** is indirect too, but its direct valley lies only 0.14 eV above the indirect one; tensile strain and heavy n-doping push electrons into it, and germanium lasers have been shown, though inefficient {% include cite.html keys="zhou2015" %}.
 - **Erbium** ions in oxides or nitrides emit at 1530 nm through an atomic transition that does not care about silicon's bands, and make optical amplifiers on a chip, but not efficient electrically pumped lasers.

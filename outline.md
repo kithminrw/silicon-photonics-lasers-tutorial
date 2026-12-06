@@ -34,7 +34,7 @@ Demos: Polarisation ellipse; Snell, Fresnel and total internal reflection; Wave 
 
 *How much light gets from one Gaussian mode into another?*
 
-3.1 The paraxial wave equation · 3.2 The Gaussian beam · 3.3 Beam transformation with q and ABCD · 3.4 Optical fibres · 3.5 Mode overlap and coupling efficiency · 3.6 Gaussian beams in photonic chips
+3.1 The paraxial wave equation · 3.2 The Gaussian beam · 3.3 Beam transformation with q and ABCD · 3.4 Optical fibres · 3.5 Mode overlap and coupling efficiency · 3.6 Gaussian beams in photonic chips · 3.7 Step-index fibre modes in detail
 
 Demos: Gaussian beam and lens; Fibre modes
 
@@ -54,7 +54,7 @@ How a strip of high-index material guides light: slab and channel waveguides on 
 
 *What sets the number of guided modes and their effective index?*
 
-5.1 The ray picture and transverse resonance · 5.2 TE and TM modes · 5.3 Effective index and normalised parameters · 5.4 Cut-off and the single-mode condition · 5.5 Confinement and the evanescent field · 5.6 Group index of a slab mode
+5.1 The ray picture and transverse resonance · 5.2 TE and TM modes · 5.3 Effective index and normalised parameters · 5.4 Cut-off and the single-mode condition · 5.5 Confinement and the evanescent field · 5.6 Group index of a slab mode · 5.7 What a mode is
 
 Demos: Slab-waveguide mode solver
 
@@ -106,7 +106,7 @@ Demos: MMI self-imaging
 
 *How does the arm-length difference set the spectrum?*
 
-11.1 Interference and optical phase · 11.2 The MZI transfer function · 11.3 Unbalanced MZIs · 11.4 Tuning and switching · 11.5 Cascaded and lattice filters · 11.6 MZIs as test structures
+11.1 Interference and optical phase · 11.2 The MZI transfer function · 11.3 Unbalanced MZIs · 11.4 Tuning and switching · 11.5 Cascaded and lattice filters · 11.6 MZIs as test structures · 11.7 Scattering parameters · 11.8 Reciprocity and losslessness · 11.9 Cascading two-ports · 11.10 A transmitter-to-receiver chain · 11.11 S-parameters on the RF side
 
 Demos: Mach–Zehnder interferometer
 
@@ -142,7 +142,7 @@ Getting light on and off the chip: grating couplers, edge couplers, fibre arrays
 
 *Which period and angle couple 1550 nm TE light into a fibre tilted at 8°, and how much of the light can you expect to get?*
 
-15.1 Phase matching · 15.2 Directionality · 15.3 Mode matching to the fibre · 15.4 Bandwidth and polarisation · 15.5 Back-reflection · 15.6 Focusing, SWG and 2D grating couplers · 15.7 Grating couplers in practice
+15.1 Phase matching · 15.2 Directionality · 15.3 Mode matching to the fibre · 15.4 Bandwidth and polarisation · 15.5 Back-reflection · 15.6 Focusing, SWG and 2D grating couplers · 15.7 Grating couplers in practice · 15.8 Polarisation diversity with 2D grating couplers
 
 Demos: Grating-coupler phase matching · Grating-coupler efficiency budget
 
@@ -300,7 +300,7 @@ Demos: Circuit simulator
 
 *Which solver, and how fine a grid, gives an answer you can trust in a time you can afford?*
 
-33.1 What every simulator does · 33.2 Mode solvers · 33.3 Eigenmode expansion · 33.4 Beam propagation · 33.5 FDTD: the Yee grid and the leapfrog · 33.6 Stability and numerical dispersion · 33.7 Absorbing boundaries: the perfectly matched layer · 33.8 Sources, monitors and the Fourier transform · 33.9 Materials, meshes and symmetry · 33.10 Convergence and cost · 33.11 2D, 2.5D and frequency-domain solvers · 33.12 Semi-analytic, circuit and multiphysics solvers · 33.13 Choosing a method
+33.1 What every simulator does · 33.2 Mode solvers · 33.3 Eigenmode expansion · 33.4 Beam propagation · 33.5 FDTD: the Yee grid and the leapfrog · 33.6 Stability and numerical dispersion · 33.7 Absorbing boundaries: the perfectly matched layer · 33.8 Sources, monitors and the Fourier transform · 33.9 Materials, meshes and symmetry · 33.10 Convergence and cost · 33.11 2D, 2.5D and frequency-domain solvers · 33.12 Semi-analytic, circuit and multiphysics solvers · 33.13 Choosing a method · 33.14 Inverse design and the adjoint method
 
 Demos: FDTD in the browser
 
@@ -308,7 +308,7 @@ Demos: FDTD in the browser
 
 *You need the loss of a 2 µm-radius silicon bend to within 0.01 dB. Which tool, which settings, and how do you know the answer is right?*
 
-34.1 From a solver to a tool · 34.2 Ansys Lumerical · 34.3 Tidy3D · 34.4 Open tools · 34.5 Setting up a run, step by step · 34.6 One problem, three tools: a 2 µm bend · 34.7 Benchmarks: six devices, five tools · 34.8 Choosing a tool
+34.1 From a solver to a tool · 34.2 Ansys Lumerical · 34.3 Tidy3D · 34.4 Open tools · 34.5 Setting up a run, step by step · 34.6 One problem, three tools: a 2 µm bend · 34.7 Benchmarks: six devices, five tools {#benchmarks} · 34.8 Choosing a tool
 
 ### [35. Layout with KLayout and GDSII]({% link chapters/35_layout.md %})
 
@@ -320,7 +320,7 @@ Demos: FDTD in the browser
 
 *How do you know, before the chips come back, that the file you send is the chip you meant?*
 
-36.1 What can go wrong · 36.2 Design rules · 36.3 How a DRC engine works · 36.4 Running DRC in KLayout · 36.5 Curved geometry, grids and waivers · 36.6 Connectivity and layout versus schematic · 36.7 Design-for-test rules · 36.9 A pre-fabrication checklist
+36.1 What can go wrong · 36.2 Design rules · 36.3 How a DRC engine works · 36.4 Running DRC in KLayout · 36.5 Curved geometry, grids and waivers · 36.6 Connectivity and layout versus schematic · 36.7 Design-for-test rules · 36.8 Foundry sign-off · 36.9 A pre-fabrication checklist
 
 ## Part IX · Fabrication, Testing and Data Analysis
 
@@ -330,7 +330,7 @@ How photonic chips are made and measured: fabrication and its variations, test s
 
 *Which process step sets which dimension of a device, and how well can it be held?*
 
-37.1 SOI wafers · 37.2 Lithography · 37.3 Etching and cladding · 37.4 Doping, metals and germanium · 37.5 Other platforms · 37.6 Access
+37.1 SOI wafers · 37.2 Lithography · 37.3 Etching and cladding · 37.4 Doping, metals and germanium · 37.5 Other platforms · 37.6 Access · 37.7 Which step sets which dimension · 37.8 Alignment, gap fill and polishing · 37.9 Electron-beam lithography in practice · 37.10 Measuring what was made
 
 ### [38. Fabrication Variation]({% link chapters/38_variation.md %})
 
@@ -344,7 +344,7 @@ Demos: Wafer-map Monte Carlo
 
 *How do you trust a measured spectrum?*
 
-39.1 The passive test setup · 39.2 Automated testing and design for test · 39.3 Calibration and de-embedding · 39.4 Testing active devices · 39.5 Testing lasers · 39.6 High-speed testing · 39.7 Wafer-scale testing · 39.8 Testing edge couplers: lensed fibre arrays
+39.1 The passive test setup · 39.2 Automated testing and design for test · 39.3 Calibration and de-embedding · 39.4 Testing active devices · 39.5 Testing lasers · 39.6 High-speed testing · 39.7 Wafer-scale testing · 39.8 Testing edge couplers: lensed fibre arrays · 39.9 A sweep you can trust: step, speed and wavelength · 39.10 What else moves a measured spectrum: power, ranges and placement · 39.11 Electrical measurements on the bench · 39.12 High-speed and laser measurements in more depth
 
 Demos: Virtual test bench
 
@@ -352,7 +352,7 @@ Demos: Virtual test bench
 
 *How do you extract physical parameters, with error bars, from measured spectra?*
 
-40.1 Data formats and open datasets · 40.2 Calibrating out the grating couplers · 40.3 Propagation loss by cutback · 40.4 Group index from interferometers and rings · 40.5 Fitting ring resonances · 40.6 Bragg-grating parameters · 40.7 Statistics across a wafer · 40.8 Back to compact models
+40.1 Data formats and open datasets · 40.2 Calibrating out the grating couplers · 40.3 Propagation loss by cutback · 40.4 Group index from interferometers and rings · 40.5 Fitting ring resonances · 40.6 Bragg-grating parameters · 40.7 Statistics across a wafer · 40.8 Back to compact models · 40.9 Fitting a ring resonance step by step · 40.10 Error bars for the group index, the couplers and the splitters · 40.11 Width and thickness from the measured indices · 40.12 Laser and photodiode data
 
 Demos: Ring-fit playground
 
@@ -375,6 +375,18 @@ Demos: Link budget · Coherent transmission
 42.1 Biosensing with evanescent fields · 42.2 LiDAR and optical phased arrays · 42.3 Quantum photonics · 42.4 Photonic computing · 42.5 Microwave photonics and frequency combs · 42.6 On-chip spectrometers · 42.7 Optical gyroscopes · 42.8 Visible and mid-infrared photonics
 
 Demos: Ring biosensor · Optical phased array · Programmable MZI mesh
+
+### [43. Nonlinear Integrated Photonics]({% link chapters/43_nonlinear.md %})
+
+*Could one laser and a high-Q ring replace the four lasers of the reference link, and what waveguide, Q and pump power would that take?*
+
+43.1 Second- and third-order nonlinearity · 43.2 The Kerr effect and the nonlinear parameter · 43.3 Two-photon and free-carrier absorption · 43.4 Self-phase modulation · 43.5 Four-wave mixing and phase matching · 43.6 Resonant enhancement in rings · 43.7 Thermal and Kerr bistability · 43.8 Kerr microcombs · 43.9 Second-harmonic generation in thin-film lithium niobate · 43.10 Electro-optic combs and supercontinuum
+
+### [44. Quantum Photonics on a Chip]({% link chapters/44_quantum.md %})
+
+*A six-photon experiment sends one photon from each of six silicon ring sources through 30 components to six detectors. What do the sources, the components and the detectors each have to achieve for it to record events at a usable rate?*
+
+44.1 What changes when light is quantum · 44.2 Photon pairs from a silicon ring · 44.3 Two photons on a beam splitter · 44.4 Linear-optical circuits for qubits · 44.5 Single-photon detectors · 44.6 Loss budgets for quantum circuits · 44.7 Quantum key distribution and quantum computers
 
 ## Hands-On Labs
 

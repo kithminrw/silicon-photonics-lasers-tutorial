@@ -1,0 +1,172 @@
+{% include demos/assets.html %}
+<div class="bd" id="bdLPmodes" role="group" aria-label="Interactive demo: LP modes of a step-index fibre, their patterns and the b–V diagram">
+  <div class="bd-head"><span>// try it · LP modes of a step-index fibre</span>
+    <span class="bd-seg" role="group" aria-label="Preset"><button type="button" data-pre="s55" aria-pressed="true">SMF 1550</button><button type="button" data-pre="s31" aria-pressed="false">SMF 1310</button><button type="button" data-pre="uh" aria-pressed="false">UHNA</button><button type="button" data-pre="v8" aria-pressed="false">V = 8</button></span></div>
+  <div class="bd-head"><span>show</span>
+    <span class="bd-seg" role="group" aria-label="Quantity drawn"><button type="button" data-show="I" aria-pressed="true">intensity</button><button type="button" data-show="E" aria-pressed="false">field</button></span>
+    <span class="bd-seg" role="group" aria-label="Azimuthal form"><button type="button" data-az="cos" aria-pressed="true"><span class="nc">cos lφ</span></button><button type="button" data-az="sin" aria-pressed="false"><span class="nc">sin lφ</span></button></span></div>
+  <div class="bd-sliders">
+    <label class="bd-sl"><span>V-number, V = 2πa·NA/λ <b data-v="V"></b></span><input type="range" data-k="V" min="0.5" max="10" step="0.005" value="2.044" aria-label="V-number"></label>
+  </div>
+  <div class="bd-row">
+    <div class="bd-scope tall"><canvas data-c="m" aria-hidden="true"></canvas><span class="bd-tag">mode in the cross-section, to scale</span></div>
+    <div class="bd-scope tall"><canvas data-c="b" aria-hidden="true"></canvas><span class="bd-tag">b against V for every LP mode</span></div>
+  </div>
+  <div class="bd-read" aria-live="polite"><span>V <b data-o="v">–</b></span><span>guided LP modes <b data-o="n">–</b></span><span>modes with both polarisations <b data-o="nt">–</b></span><span>chosen mode: b <b data-o="b">–</b></span><span>its cut-off V <b data-o="vc">–</b></span><span class="bd-pill" data-o="pill" hidden></span></div>
+  <div class="bd-controls" data-o="list" role="group" aria-label="Guided modes: choose one to draw"></div>
+  <p class="bd-caption" data-o="cap"></p>
+  <div class="bd-try"><p class="bd-try-h">Three things to try</p><ol>
+    <li><b>Cross the cut-off.</b> From SMF 1550, slide V past 2.405: LP11 appears with b = 0, its field spread far into the cladding. Choose SMF 1310 (V = 2.42): LP11 is guided, but with b = 0.003 it is lost in the first bend.</li>
+    <li><b>Count the modes.</b> Go to V = 8: ten LP modes, 34 with both polarisations and orientations, close to V²/2 = 32.</li>
+    <li><b>Turn a lobe pattern.</b> Choose LP21 and switch cos lφ to sin lφ: the four lobes turn by 45°. The two forms, each in two polarisations, are four modes with the same b.</li>
+  </ol></div>
+  <div class="bd-check"><p class="bd-check-q"><span class="bd-check-h">Check yourself</span>At V = 4, which modes does the fibre guide?</p>
+    <div class="bd-check-opts" role="group" aria-label="Answers">
+      <button type="button" data-correct data-why="LP02 and LP21 both start at 3.832, the first zero of J₁, so above it the fibre guides LP01, LP11, LP21 and LP02; LP31 waits for 5.136.">LP01, LP11, LP21 and LP02</button>
+      <button type="button" data-why="LP11 starts at 2.405, but LP21 and LP02 both start at 3.832, below V = 4.">LP01 and LP11 only</button>
+      <button type="button" data-why="LP31 needs V above 5.136, the first zero of J₂.">LP01, LP11, LP21, LP02 and LP31</button>
+    </div>
+    <p class="bd-check-fb" aria-live="polite"></p>
+  </div>
+</div>
+<script>
+(function () {
+  var root = document.getElementById('bdLPmodes'); if (!root || !window.BD) return;
+  var q = function (s) { return root.querySelector(s); };
+  /* Bessel functions (checked against SciPy by figsrc/ch03_bessel_check.py: J to 2e-12 absolute, K to 1e-13 relative).
+     J_n: power series below x = 12, else Hankel's asymptotic series for J0, J1 and upward recurrence (n < x).
+     K0, K1: their power series up to x = 2, else the trapezoid rule on K_v(x) = ∫ exp(-x cosh t) cosh(vt) dt; K_n by upward recurrence. */
+  var EG = 0.5772156649015329;
+  function hankelJ(nu, x) {
+    var mu = 4 * nu * nu, P = 0, Q = 0, a = 1, last = 1e300;
+    for (var k = 0; k < 60; k++) {
+      var term = a / Math.pow(x, k); if (Math.abs(term) > last) break; last = Math.abs(term);
+      if (k % 2 === 0) P += ((k / 2) % 2 ? -1 : 1) * term; else Q += (((k - 1) / 2) % 2 ? -1 : 1) * term;
+      a *= (mu - (2 * k + 1) * (2 * k + 1)) / ((k + 1) * 8); if (a === 0) break;
+    }
+    var chi = x - (nu / 2 + 0.25) * Math.PI;
+    return Math.sqrt(2 / (Math.PI * x)) * (P * Math.cos(chi) - Q * Math.sin(chi));
+  }
+  function besJ(n, x) {
+    if (n < 0) return (n % 2 ? -1 : 1) * besJ(-n, x);
+    if (x < 12) {
+      var t = 1, k; for (k = 1; k <= n; k++) t *= x / (2 * k);
+      var s = t, big = Math.abs(t), qq = -x * x / 4;
+      for (k = 1; k < 200; k++) { t *= qq / (k * (k + n)); s += t; if (Math.abs(t) > big) big = Math.abs(t); if (Math.abs(t) <= 1e-17 * big && k > x / 2) break; }
+      return s;
+    }
+    var j0 = hankelJ(0, x), j1 = hankelJ(1, x); if (n === 0) return j0;
+    for (var i = 1; i < n; i++) { var j2 = 2 * i / x * j1 - j0; j0 = j1; j1 = j2; }
+    return j1;
+  }
+  function besK01(x) {
+    if (x <= 2) {
+      var y = x * x / 4, t0 = 1, t1 = 1, i0 = 0, i1 = 0, s0 = 0, s1 = 0, H = 0;
+      for (var k = 0; k < 40; k++) {
+        if (k > 0) { t0 *= y / (k * k); t1 *= y / (k * (k + 1)); H += 1 / k; }
+        i0 += t0; i1 += t1; s0 += H * t0; s1 += (2 * H + 1 / (k + 1) - 2 * EG) * t1;
+      }
+      var L = Math.log(x / 2);
+      return [-(L + EG) * i0 + s0, 1 / x + L * (x / 2) * i1 - (x / 4) * s1];
+    }
+    var h = Math.min(0.25, 0.7 / Math.sqrt(x)), a0 = 0.5, a1 = 0.5;
+    for (var j = 1; j < 2000; j++) { var c = Math.cosh(j * h), e = Math.exp(-x * (c - 1)); a0 += e; a1 += e * c; if (e * c < 1e-17) break; }
+    var f = h * Math.exp(-x); return [a0 * f, a1 * f];
+  }
+  function besK(n, x) { n = Math.abs(n); var k = besK01(x), k0 = k[0], k1 = k[1]; if (n === 0) return k0;
+    for (var i = 1; i < n; i++) { var k2 = k0 + 2 * i / x * k1; k0 = k1; k1 = k2; } return k1; }
+  // zeros of J_n, n = 0..12, below 14
+  var Z = [];
+  for (var n = 0; n <= 12; n++) { Z.push([]); var px = 0.05, pv = besJ(n, px);
+    for (var x = 0.1; x < 14; x += 0.05) { var v = besJ(n, x); if (v * pv < 0) { var lo = x - 0.05, hi = x;
+        for (var it = 0; it < 50; it++) { var mid = (lo + hi) / 2; if (besJ(n, mid) * besJ(n, lo) <= 0) hi = mid; else lo = mid; } Z[n].push((lo + hi) / 2); } pv = v; } }
+  function cutoff(l, m) { return l === 0 ? (m === 1 ? 0 : Z[1][m - 2]) : Z[l - 1][m - 1]; }
+  function upper(l, m) { return Z[l][m - 1]; }
+  // characteristic function of LP_lm (pole-free form): u J_{l-1}(u) K_l(w) + w K_{l-1}(w) J_l(u)
+  function F(l, u, V) { var w = Math.sqrt(Math.max(V * V - u * u, 1e-24)); return u * besJ(l - 1, u) * besK(l, w) + w * besK(l - 1, w) * besJ(l, u); }
+  function solve(l, m, V) {   // u of LP_lm at V, or NaN if not guided (Illinois regula falsi)
+    var a = cutoff(l, m), c = Math.min(upper(l, m), V); if (!(V > a)) return NaN;
+    a += 1e-9; c -= 1e-9; var fa = F(l, a, V), fc = F(l, c, V), side = 0;
+    if (!(fa * fc < 0)) return NaN;
+    for (var i = 0, wd = c - a; i < 100; i++) {
+      var r = (a * fc - c * fa) / (fc - fa);
+      if (i % 3 === 2) { if (c - a > 0.3 * wd) r = (a + c) / 2; wd = c - a; }   // a bisection step when regula falsi stalls (steep K_l near cut-off)
+      var fr = F(l, r, V);
+      if (fr * fc > 0) { c = r; fc = fr; if (side === -1) fa /= 2; side = -1; } else if (fr * fa > 0) { a = r; fa = fr; if (side === 1) fc /= 2; side = 1; } else return r;
+      if (Math.abs(c - a) < 1e-12) break;
+    }
+    return (a + c) / 2;
+  }
+  var MODES = []; for (var l = 0; l <= 11; l++) for (var m = 1; m <= 4; m++) if (cutoff(l, m) < 10) MODES.push([l, m]);
+  function guided(V) { var out = []; MODES.forEach(function (lm) { var u = solve(lm[0], lm[1], V); if (isFinite(u)) out.push({ l: lm[0], m: lm[1], u: u, w: Math.sqrt(V * V - u * u), b: 1 - u * u / (V * V) }); });
+    return out.sort(function (A, B) { return B.b - A.b; }); }
+  // b–V curves, once
+  var CURVES = MODES.map(function (lm) { var vc = cutoff(lm[0], lm[1]), xs = [vc], ys = [0];
+    for (var i = 1; i <= 70; i++) { var V = vc + (10 - vc) * Math.pow(i / 70, 1.5), u = solve(lm[0], lm[1], V); if (isFinite(u)) { xs.push(V); ys.push(1 - u * u / (V * V)); } }
+    return { l: lm[0], m: lm[1], x: xs, y: ys }; });
+  var sel = 'LP01', show = 'I', az = 'cos', ms = [];
+  var S = BD.bind(root, { V: { fmt: function (x) { return x.toFixed(3); } } }, function () { draw(); });
+  BD.seg(root, 'pre', function (p) { var el = q('[data-k="V"]'); el.value = { s55: 2.044, s31: 2.423, uh: 1.773, v8: 8 }[p]; el.dispatchEvent(new Event('input')); });
+  BD.seg(root, 'show', function (v) { show = v; draw(); });
+  BD.seg(root, 'az', function (v) { az = v; draw(); });
+  var list = q('[data-o="list"]'), listKey = '';
+  list.addEventListener('click', function (e) { var b = e.target.closest('button'); if (!b) return; sel = b.getAttribute('data-mode'); draw(); });
+  function name(md) { return 'LP' + md.l + md.m; }
+  function draw() {
+    var V = S.V; ms = guided(V);
+    var cur = ms.filter(function (md) { return name(md) === sel; })[0] || ms[0]; sel = name(cur);
+    // mode buttons: rebuilt when the set of modes changes, labels refreshed every time
+    var key = ms.map(name).join(',');
+    if (key !== listKey) { listKey = key; list.innerHTML = ''; ms.forEach(function (md) { var b = document.createElement('button'); b.type = 'button'; b.className = 'bd-toggle'; b.setAttribute('data-mode', name(md)); list.appendChild(b); }); }
+    list.querySelectorAll('button').forEach(function (b, i) { var md = ms[i]; b.textContent = name(md) + ' · b ' + md.b.toFixed(3); b.setAttribute('aria-pressed', name(md) === sel ? 'true' : 'false'); });
+    // ---- the mode in the cross-section: radial profile tabulated, then cos/sin(l phi) per pixel
+    var cv = q('[data-c="m"]'), d = BD.setup(cv), g = d.g, top = 22, side = Math.max(60, Math.min(d.w - 8, d.h - top - 6)), x0 = Math.round((d.w - side) / 2), y0 = top;
+    var RV = 2.2, pa = side / (2 * RV), NR = 600, prof = new Float64Array(NR + 1), Ju = besJ(cur.l, cur.u), Kw = besK(cur.l, cur.w);
+    for (var i = 0; i <= NR; i++) { var R = RV * Math.SQRT2 * i / NR; prof[i] = R <= 1 ? besJ(cur.l, cur.u * R) / Ju : besK(cur.l, Math.max(cur.w * R, 1e-12)) / Kw; }
+    var nx = Math.round(side), img = g.createImageData(nx, nx), dd = img.data, mx = 0, buf = new Float64Array(nx * nx), j, k;
+    for (j = 0; j < nx; j++) for (k = 0; k < nx; k++) {
+      var X = (k + 0.5 - nx / 2) / pa, Y = (nx / 2 - j - 0.5) / pa, rr = Math.sqrt(X * X + Y * Y), fi = rr / (RV * Math.SQRT2) * NR, i0 = Math.min(NR - 1, Math.floor(fi)), t = fi - i0;
+      var ang = cur.l === 0 ? 1 : (az === 'cos' ? Math.cos(cur.l * Math.atan2(Y, X)) : Math.sin(cur.l * Math.atan2(Y, X)));
+      var val = (prof[i0] * (1 - t) + prof[i0 + 1] * t) * ang; buf[j * nx + k] = val; if (Math.abs(val) > mx) mx = Math.abs(val);
+    }
+    for (j = 0; j < nx * nx; j++) {
+      var vn = buf[j] / (mx || 1), p = 4 * j;
+      if (show === 'I') { dd[p] = 255; dd[p + 1] = 214; dd[p + 2] = 120; dd[p + 3] = Math.round(255 * Math.pow(vn * vn, 0.7)); }
+      else { var pos = vn >= 0; dd[p] = pos ? 255 : 72; dd[p + 1] = pos ? 84 : 160; dd[p + 2] = pos ? 62 : 255; dd[p + 3] = Math.round(255 * Math.pow(Math.abs(vn), 0.8)); }
+    }
+    var oc = document.createElement('canvas'); oc.width = nx; oc.height = nx; oc.getContext('2d').putImageData(img, 0, 0);
+    g.fillStyle = BD.GEO.ox; g.fillRect(x0, y0, side, side);
+    g.imageSmoothingEnabled = true; g.drawImage(oc, x0, y0, side, side);
+    var cx = x0 + side / 2, cy = y0 + side / 2;
+    g.strokeStyle = BD.GEO.si; g.lineWidth = 1.6; g.beginPath(); g.arc(cx, cy, pa, 0, 7); g.stroke(); g.lineWidth = 1;
+    BD.dim(g, cx, cy + pa + 8 > y0 + side - 4 ? cy : cy, cx + pa, cy, '', BD.C.white);
+    BD.label(g, 'a', cx + pa / 2 - 3, cy - 5, BD.C.white);
+    var title = name(cur) + (cur.l ? (az === 'cos' ? ' · cos ' : ' · sin ') + cur.l + 'φ' : '');
+    BD.label(g, title, Math.max(4, d.w - 6 - g.measureText(title).width), y0 + side - 6, BD.C.gold);
+    BD.label(g, 'core edge r = a', 6, y0 + side - 6 > d.h - 4 ? d.h - 6 : y0 + side - 6, BD.GEO.si);
+    // ---- b–V chart
+    var d2 = BD.setup(q('[data-c="b"]')), f = BD.frame(d2, { x: [0, 10], y: [0, 1], pad: { l: 32, b: 22 }, xt: [[0, '0'], [2.405, '2.405'], [5, '5'], [7.5, '7.5'], [10, '10']], yt: [[0, '0'], [0.5, '0.5'], [1, '1']], xl: 'V' });
+    CURVES.forEach(function (cu) { var nm = 'LP' + cu.l + cu.m; if (nm !== sel) BD.line(f, cu.x, cu.y, cu.l === 0 && cu.m === 1 ? BD.C.blue : BD.C.dim, 1.1); });
+    CURVES.forEach(function (cu) { if ('LP' + cu.l + cu.m === sel) BD.line(f, cu.x, cu.y, BD.C.gold, 2.2); });
+    BD.vline(f, V, BD.C.white, [3, 3], 'V = ' + V.toFixed(2));
+    ms.forEach(function (md) { BD.dot(f, V, md.b, name(md) === sel ? BD.C.gold : BD.C.blue, name(md) === sel ? 4.5 : 3); });
+    var lx = f.X(V) + 6, lab = sel + ' b = ' + cur.b.toFixed(3); d2.g.fillStyle = BD.C.gold;
+    if (lx + d2.g.measureText(lab).width > d2.w - 4) { d2.g.textAlign = 'right'; lx = f.X(V) - 6; }
+    d2.g.fillText(lab, lx, Math.max(f.p.t + 22, Math.min(d2.h - f.p.b - 4, f.Y(cur.b) - 6))); d2.g.textAlign = 'left';
+    // ---- readouts
+    var nt = ms.reduce(function (s, md) { return s + (md.l === 0 ? 2 : 4); }, 0);
+    q('[data-o="v"]').textContent = V.toFixed(3);
+    q('[data-o="n"]').textContent = ms.length;
+    q('[data-o="nt"]').textContent = nt + ' (V²/2 ≈ ' + (V * V / 2).toFixed(0) + ')';
+    q('[data-o="b"]').textContent = cur.b.toFixed(4);
+    q('[data-o="vc"]').textContent = cutoff(cur.l, cur.m).toFixed(3);
+    BD.pill(q('[data-o="pill"]'), ms.length === 1 ? 'single-mode' : ms.length < 6 ? 'few-mode' : 'multimode', ms.length === 1 ? 'ok' : 'warn');
+    var c = 'LP<sub>' + cur.l + cur.m + '</sub> has ' + (cur.l ? 2 * cur.l + ' lobes around the axis (' + cur.l + ' nodal diameters) and ' : 'no azimuthal variation and ') + (cur.m - 1) + ' nodal ring' + (cur.m === 2 ? '' : 's') + ' inside. ';
+    if (cur.b < 0.05) c += '<b>It is close to cut-off</b> (b = ' + cur.b.toFixed(3) + '): its field reaches far into the cladding, and the smallest bend strips it. ';
+    else c += 'With b = ' + cur.b.toFixed(2) + ', n<sub>eff</sub> lies ' + (100 * cur.b).toFixed(0) + ' % of the way from the cladding index to the core index. ';
+    c += cur.l ? 'Each LP mode with l ≥ 1 is four modes: cos and sin forms, each in two polarisations. ' : 'LP<sub>0m</sub> modes come in two polarisations. ';
+    q('[data-o="cap"]').innerHTML = c;
+  }
+  BD.observe(root, draw);
+})();
+</script>

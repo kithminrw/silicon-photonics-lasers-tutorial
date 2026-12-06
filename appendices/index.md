@@ -12,7 +12,7 @@ Appendices
 # Reference Material
 {: .part-title }
 
-Formulas, material constants, a glossary, a directory of the open tools, PDKs and datasets used in the tutorial, and further reading with free simulations by others.
+Formulas, material constants, a glossary, a directory of the open tools, PDKs and datasets used in the tutorial, further reading with free simulations by others, a table of symbols and a maths primer.
 {: .part-blurb }
 
 - [A. Formula Sheet]({% link appendices/a_formulas.md %})
@@ -20,3 +20,5 @@ Formulas, material constants, a glossary, a directory of the open tools, PDKs an
 - [C. Glossary]({% link appendices/c_glossary.md %})
 - [D. Open Tools, PDKs and Data]({% link appendices/d_tools.md %})
 - [E. Further Reading and Free Simulations]({% link appendices/e_reading.md %})
+- [F. Symbols]({% link appendices/f_symbols.md %})
+- [G. Maths Primer]({% link appendices/g_maths.md %})

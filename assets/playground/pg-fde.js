@@ -191,12 +191,15 @@ export function solveTE(geo, mats, lam, opt) {
   }
   const Sfull = geo.half ? 2 * Sz : Sz;
   // ---- the perturbation, sample by sample: Δn_eff = Σ coef × Δε_c(x, y)
+  // cb(x, y, mat, component, coef, hx, hy): each sample stands for an hx × hy rectangle centred on (x, y), so that a
+  // caller putting the weights on another grid can share each one between the cells it overlaps (pg-active.js
+  // weightsOn). Dropping each sample into the one cell holding its centre aliases when the two spacings are close.
   function forEachSample(cb) {
     const visit = (c, i, j, amp2, area) => {
-      const [x0, x1, y0, y1] = cellBox(c, i, j), base = amp2 * area / (2 * Sfull);
+      const [x0, x1, y0, y1] = cellBox(c, i, j), base = amp2 * area / (2 * Sfull), hx = (x1 - x0) / S, hy = (y1 - y0) / S;
       if (c === 2) {
         const f = base / (S * S);
-        for (let a = 0; a < S; a++) for (let b = 0; b < S; b++) { const X = x0 + (x1 - x0) * (a + 0.5) / S, Y = y0 + (y1 - y0) * (b + 0.5) / S, mt = matAt(X, Y); cb(X, Y, mt, 2, f); if (geo.half) cb(-X, Y, mt, 2, f); }
+        for (let a = 0; a < S; a++) for (let b = 0; b < S; b++) { const X = x0 + (x1 - x0) * (a + 0.5) / S, Y = y0 + (y1 - y0) * (b + 0.5) / S, mt = matAt(X, Y); cb(X, Y, mt, 2, f, hx, hy); if (geo.half) cb(-X, Y, mt, 2, f, hx, hy); }
         return;
       }
       const avg = c === 0 ? eX[node(i, j)] : eY[node(i, j)];
@@ -205,7 +208,7 @@ export function solveTE(geo, mats, lam, opt) {
         for (let q = 0; q < S; q++) { const X = c === 0 ? x0 + (x1 - x0) * (q + 0.5) / S : x0 + (x1 - x0) * (o + 0.5) / S, Y = c === 0 ? y0 + (y1 - y0) * (o + 0.5) / S : y0 + (y1 - y0) * (q + 0.5) / S, mt = matAt(X, Y), e = mats[mt][c]; h += 1 / e; pts.push([X, Y, mt, e]); }
         const a = h / S;   // mean of 1/ε along; this row's average is 1/a, and the cell's the mean over rows
         // δ(1/a) / S rows: δε_avg = (1/S) Σ_rows (1/a²)(1/S) Σ δε/ε²
-        pts.forEach(([X, Y, mt, e]) => { const f = base / (S * S) / (a * a * e * e); cb(X, Y, mt, c, f); if (geo.half) cb(-X, Y, mt, c, f); });
+        pts.forEach(([X, Y, mt, e]) => { const f = base / (S * S) / (a * a * e * e); cb(X, Y, mt, c, f, hx, hy); if (geo.half) cb(-X, Y, mt, c, f, hx, hy); });
       }
       void avg;
     };

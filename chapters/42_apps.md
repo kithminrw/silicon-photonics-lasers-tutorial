@@ -41,7 +41,7 @@ $$S = \frac{\mathrm{d}\lambda}{\mathrm{d}n_c} = \frac{\lambda}{n_g}\,\frac{\part
 
 </div>
 
-with $$\sigma_\lambda$$ the noise in tracking the resonance. Computed with femwell for a 500 × 220 nm silicon strip in water (<code>figsrc/ch42_sensor.py</code>), $$S$$ is 54 nm per refractive-index unit (RIU) for TE light and 206 nm/RIU for TM. TM's field reaches far further into the water above the strip ([Figure 42.1](#fig-42-1)), so half of a change in the water's index appears in its effective index, against 15 % for TE. Thinner or slotted waveguides and subwavelength gratings push more of the field into the analyte still.
+with $$n_c$$ the refractive index of the cladding fluid (the analyte) and $$\sigma_\lambda$$ the noise in tracking the resonance. Computed with femwell for a 500 × 220 nm silicon strip in water (<code>figsrc/ch42_sensor.py</code>), $$S$$ is 54 nm per refractive-index unit (RIU) for TE light and 206 nm/RIU for TM. TM's field reaches far further into the water above the strip ([Figure 42.1](#fig-42-1)), so half of a change in the water's index appears in its effective index, against 15 % for TE. Thinner or slotted waveguides and subwavelength gratings push more of the field into the analyte still.
 
 <figure id="fig-42-1">
   <img src="{{ '/assets/figs/ch42_sensor.svg' | relative_url }}" style="width:640px" alt="Power density of the TE0 and TM0 modes of a 500 by 220 nm silicon strip on oxide covered by water at 1550 nm: the TE mode stays mostly inside the silicon and spreads sideways, the TM mode reaches much further into the water above and the oxide below; insets give effective indices 2.426 and 1.703, index sensitivities 0.15 and 0.50, and bulk sensitivities 54 and 206 nm per RIU">
@@ -57,13 +57,20 @@ If the resonance can be tracked to $$\sigma_\lambda = 1$$ pm, the limit of detec
 
 </div>
 
+<div class="tbox tbox-pitfall" markdown="1">
+<div class="tbox-title">A detection limit without its averaging time</div>
+
+A limit of detection is only as good as the $$\sigma_\lambda$$ behind it, and $$\sigma_\lambda$$ depends on how long each resonance position was averaged. If Worked Example 42.1's 1 pm is the scatter of positions each averaged over 10 s, an experiment that must follow binding every 0.1 s sees white noise $$\sqrt{100} = 10$$ times larger, 10 pm, and a TM detection limit of $$1.5\times10^{-4}$$ RIU, not $$1.5\times10^{-5}$$. Quoting $$1\sigma$$ instead of $$3\sigma$$ makes the same sensor look three times better again ($$4.9\times10^{-6}$$ RIU). Averaging longer helps only until drift takes over: 10 mK of temperature change moves the resonance by 0.75 pm at 75 pm/K, comparable with the 1 pm being averaged down, which is what the reference ring is for. Quote $$\sigma_\lambda$$ with its averaging time, and the detection limit with its multiple of $$\sigma$$.
+
+</div>
+
 **Try it.** Change the analyte index, the Q and the tracking noise, for TE and TM.
 
 {% include demos/biosensor.html %}
 
 ## <span class="secnum">42.2</span>LiDAR and optical phased arrays
 
-**Optical phased arrays** (OPAs) steer a beam without moving parts ([Figure 42.2](#fig-42-2)). A row of grating emitters, each fed through its own phase shifter ([Chapter 18]({% link chapters/18_thermal.md %})), radiates waves that add up in the direction where the path difference compensates the phase step: $$\sin\theta = \Delta\phi\,\lambda/(2\pi d)$$ for emitters a pitch $$d$$ apart. The beam's width is set by the aperture: about $$0.886\,\lambda/(Nd)$$ radians between the half-power points, broadening as $$1/\cos\theta$$ when steered. The central difficulty is **grating lobes**: unless $$d \le \lambda/2$$ (0.78 µm at 1550 nm), the same phases add up in other directions too, and silicon waveguides couple when packed that closely. Designs use non-uniform spacing, waveguides of alternating widths that do not couple, or accept a limited steering range. Steering in the other direction comes from the wavelength, through the emitters' grating angle ([Chapter 15]({% link chapters/15_gc.md %})).
+**Optical phased arrays** (OPAs) steer a beam without moving parts ([Figure 42.2](#fig-42-2)). A row of grating emitters, each fed through its own phase shifter ([Chapter 18]({% link chapters/18_thermal.md %})), radiates waves that add up in the direction where the path difference compensates the phase step: $$\sin\theta = \Delta\phi\,\lambda/(2\pi d)$$ for emitters a pitch $$d$$ apart. The beam's width is set by the aperture: for $$N$$ emitters, about $$0.886\,\lambda/(Nd)$$ radians between the half-power points, broadening as $$1/\cos\theta$$ when steered. The central difficulty is **grating lobes**: unless $$d \le \lambda/2$$ (0.78 µm at 1550 nm), the same phases add up in other directions too, and silicon waveguides couple when packed that closely. Designs use non-uniform spacing, waveguides of alternating widths that do not couple, or accept a limited steering range. Steering in the other direction comes from the wavelength, through the emitters' grating angle ([Chapter 15]({% link chapters/15_gc.md %})).
 
 <figure id="fig-42-2">
   <img src="{{ '/assets/figs/ch42_opa.svg' | relative_url }}" style="width:640px" alt="(a) Top view of an eight-channel optical phased array: a tree of splitters, a phase shifter on every arm, and a fan-in to closely spaced grating emitters. (b) Far field of 16 emitters steered to 20 degrees: with a pitch of half a wavelength one beam 6.75 degrees wide; with a 2 µm pitch a beam 2.6 degrees wide and an equally strong grating lobe at minus 25.7 degrees">
@@ -94,7 +101,7 @@ A 1 GHz sweep in 10 µs gives a range resolution of $$3\times10^8/(2\times10^9) 
 
 ## <span class="secnum">42.3</span>Quantum photonics
 
-Integrated photonics is one of the leading platforms for quantum information with light ([Figure 42.4](#fig-42-4)):
+Integrated photonics is one of the leading platforms for quantum information with light ([Figure 42.4](#fig-42-4)); [Chapter 44]({% link chapters/44_quantum.md %}) treats it in depth, from photon-pair sources to loss budgets:
 
 - **Sources**: spontaneous four-wave mixing in silicon or silicon-nitride rings converts two pump photons into a signal–idler pair, heralded single photons and entangled pairs, on a chip ([Chapter 7]({% link chapters/07_loss.md %}) describes the nonlinearity).
 - **Circuits**: meshes of MZIs implement arbitrary unitary transformations on photons in many waveguides, the linear optics of quantum gates and boson sampling, with heaters as the knobs ([Chapter 11]({% link chapters/11_mzi.md %})).
@@ -128,7 +135,7 @@ A mesh of $$N(N-1)/2$$ MZIs, each with two phase shifters, plus $$N$$ phase shif
 
 ## <span class="secnum">42.5</span>Microwave photonics and frequency combs
 
-Light can carry and process radio-frequency signals. Ring filters ([Chapter 12]({% link chapters/12_rings.md %})) tunable over gigahertz, true-time delays for phased-array antennas, and low-noise optoelectronic oscillators are all built from the same blocks. **Kerr frequency combs** in high-Q silicon-nitride rings convert a continuous laser into hundreds of equally spaced lines by four-wave mixing ([Figure 42.6](#fig-42-6)). They are sources for dense WDM ([Chapter 26]({% link chapters/26_tunable.md %})), for spectroscopy, for optical clocks and for low-noise microwave generation from the comb spacing.
+Light can carry and process radio-frequency signals. Ring filters ([Chapter 12]({% link chapters/12_rings.md %})) tunable over gigahertz, true-time delays for phased-array antennas, and low-noise optoelectronic oscillators are all built from the same blocks. **Kerr frequency combs** ([Chapter 43]({% link chapters/43_nonlinear.md %}) derives their threshold) in high-Q silicon-nitride rings convert a continuous laser into hundreds of equally spaced lines by four-wave mixing ([Figure 42.6](#fig-42-6)). They are sources for dense WDM ([Chapter 26]({% link chapters/26_tunable.md %})), for spectroscopy, for optical clocks and for low-noise microwave generation from the comb spacing.
 
 <figure id="fig-42-6">
   <img src="{{ '/assets/figs/ch42_comb.svg' | relative_url }}" style="width:600px" alt="(a) A silicon nitride ring beside a bus waveguide, with a continuous-wave pump entering and a comb leaving; the line spacing equals the ring's free spectral range. (b) Schematic comb spectrum: equally spaced lines under a sech-squared envelope centred on a stronger pump line">
@@ -184,7 +191,7 @@ The Earth turns at 15°/h, $$7.29\times10^{-5}$$ rad/s. A spiral 1 m long at a m
 
 </div>
 
-A longer spiral collects more phase but loses more light. The detected power falls as $$e^{-\alpha\ell}$$, and the shot-noise-limited phase noise grows as $$1/\sqrt{P}$$, so the signal-to-noise ratio grows as $$\ell e^{-\alpha\ell/2}$$, which peaks at $$\ell = 2/\alpha$$, a loss of 8.7 dB. Chip gyroscopes therefore need the lowest-loss waveguides: at 0.1 dB/cm the best spiral is 0.87 m long, at 0.01 dB/cm 8.7 m ([Figure 42.8b](#fig-42-8)). Backscattering, the Kerr effect and thermal drift limit real devices further. Reciprocity helps against drift: a passive silicon network whose two paths share their thermal fluctuations and fabrication errors detected phase shifts about 30 times smaller than earlier integrated gyroscopes {% include cite.html keys="khial2018" %}.
+A longer spiral collects more phase but loses more light. The detected power falls as $$e^{-\alpha\ell}$$, with $$\alpha$$ the waveguide's power loss coefficient, and the shot-noise-limited phase noise grows as $$1/\sqrt{P}$$, so the signal-to-noise ratio grows as $$\ell e^{-\alpha\ell/2}$$, which peaks at $$\ell = 2/\alpha$$, a loss of 8.7 dB. Chip gyroscopes therefore need the lowest-loss waveguides: at 0.1 dB/cm the best spiral is 0.87 m long, at 0.01 dB/cm 8.7 m ([Figure 42.8b](#fig-42-8)). Backscattering, the Kerr effect and thermal drift limit real devices further. Reciprocity helps against drift: a passive silicon network whose two paths share their thermal fluctuations and fabrication errors detected phase shifts about 30 times smaller than earlier integrated gyroscopes {% include cite.html keys="khial2018" %}.
 
 **Resonant and laser gyroscopes.** A ring turns the Sagnac effect into a frequency splitting between its clockwise and anticlockwise resonances, $$\Delta\nu = 4A\Omega/(n_g\lambda P)$$ for an area A and a perimeter P, or $$D\Omega/(n_g\lambda)$$ for a circle of diameter D. For D = 18 mm and $$n_g$$ = 1.5 at 1550 nm, the Earth's rotation splits the resonances by only 0.56 Hz. Brillouin lasers in high-Q rings lase both ways with sub-hertz linewidths, and their beat note measures that splitting: a chip-scale ring laser gyroscope of this kind has measured the Earth's rotation {% include cite.html keys="lai2020" %}.
 

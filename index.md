@@ -24,14 +24,14 @@ permalink: /
   <div><b>3.48 / 1.44</b><span>index of Si and SiO₂ at 1550 nm</span></div>
   <div><b>1310 · 1550</b><span>O and C bands (nm)</span></div>
   <div><b>127 µm</b><span>fibre-array pitch</span></div>
-  <div><b>41</b><span>chapters in ten parts</span></div>
+  <div><b>44</b><span>chapters in ten parts</span></div>
 </div>
 
 A photonic integrated circuit does with light what an electronic chip does with charge: it generates, routes, filters, modulates and detects signals, on a wafer, in volume. This tutorial builds that picture from the ground up. Every concept follows the same pattern: a short derivation, a worked example with real numbers, an interactive demo you can play with, and a *what this means for your design* box. Where the open process design kits allow it, you can turn the real device over in 3D.
 
 <figure class="chain-figure">
   <img src="{{ '/assets/figs/pic-chain.svg' | relative_url }}" alt="The building blocks of a photonic link, from laser to photodetector, with the chapters that cover each">
-  <figcaption>The blocks of a photonic link and the chapters that cover each. The reference link of Chapters 1 and 40 is a four-wavelength version of this chain.</figcaption>
+  <figcaption>The blocks of a photonic link and the chapters that cover each. The reference link of Chapters 1 and 41 is a four-wavelength version of this chain.</figcaption>
 </figure>
 
 ## What is inside
@@ -46,8 +46,8 @@ A photonic integrated circuit does with light what an electronic chip does with 
   <div class="card"><span class="card-label">Part VII · Ch 29–30</span><h3><a href="{% link parts/part-7.md %}">Heat, stress and reliability</a></h3><p>Self-heating models of lasers, thermal stress and STOP analysis, and how lasers and their packages age, fail and are qualified.</p></div>
   <div class="card"><span class="card-label">Part VIII · Ch 31–36</span><h3><a href="{% link parts/part-8.md %}">Design, simulation and layout</a></h3><p>Design principles and simulation workflows, how mode solvers, EME and FDTD work, Lumerical and Tidy3D in practice, layout in KLayout and GDSII, and verification before tape-out.</p></div>
   <div class="card"><span class="card-label">Part IX · Ch 37–40</span><h3><a href="{% link parts/part-9.md %}">Fabrication, testing and data</a></h3><p>Fabrication and its variations, test setups and data analysis.</p></div>
-  <div class="card"><span class="card-label">Part X · Ch 41–42</span><h3><a href="{% link parts/part-10.md %}">Systems and applications</a></h3><p>Optical links and transceivers, and the sensing, LiDAR, quantum and computing systems built from the same blocks.</p></div>
-  <div class="card"><span class="card-label">Labs · 18</span><h3><a href="{% link labs.md %}">Hands-on labs</a></h3><p>Simulate devices with free solvers, lay out and submit an openEBL chip, analyse openEBL-style measurements, and model lasers and the reference link.</p></div>
+  <div class="card"><span class="card-label">Part X · Ch 41–44</span><h3><a href="{% link parts/part-10.md %}">Systems and applications</a></h3><p>Optical links and transceivers, and the sensing, LiDAR, quantum and computing systems built from the same blocks.</p></div>
+  <div class="card"><span class="card-label">Labs · 19</span><h3><a href="{% link labs.md %}">Hands-on labs</a></h3><p>Simulate devices with free solvers, lay out and submit an openEBL chip, analyse openEBL-style measurements, and model lasers and the reference link.</p></div>
   <div class="card"><span class="card-label">Gallery and appendices</span><h3><a href="{% link devices-3d.md %}">PDK devices in 3D</a></h3><p>Devices from the SiEPIC EBeam, CORNERSTONE and Luxtelligence open PDKs, with credit to their designers; plus formulas, constants, a glossary and a directory of open tools.</p></div>
 </div>
 
@@ -61,4 +61,4 @@ The tutorial has learned from the teaching material of the field, above all Chro
 
 **How this tutorial is made.** Its text, figures, demos and labs were written and drawn for it with the help of AI tools; nothing is copied from elsewhere ([Preface]({% link preface.md %})). It may still contain mistakes, and any mistake will be corrected as soon as it is pointed out.
 
-Version 1.0 (November 2026): all ten parts (Chapters 1–41) are complete, with fifty-seven interactive demos, nineteen hands-on labs, a quiz at the end of every chapter, five appendices and the 3D gallery.
+Version 1.0 (November 2026): all ten parts (Chapters 1–44) are complete, with fifty-nine interactive demos, nineteen hands-on labs, a quiz at the end of every chapter, seven appendices and the 3D gallery.

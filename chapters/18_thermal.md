@@ -59,20 +59,27 @@ Heaters ([Figure 18.1](#fig-18-1)) are resistors driven by a current or a voltag
 
 ## <span class="secnum">18.3</span>Thermal circuits
 
-Heat obeys an equation of the same form as current in a resistor network. A heater dissipating $$P$$ over a length $$L$$ raises the waveguide by $$\Delta T = P\,R_\mathrm{th}$$, with a thermal resistance $$R_\mathrm{th} = 1/(G'L)$$ set by the conductance per unit length $$G'$$ between the heater and the heat sink, mostly the silicon substrate below the BOX. The phase shift is then
+Heat obeys an equation of the same form as current in a resistor network: temperature plays the part of voltage, and heat flow that of current ([Figure 18.2](#fig-18-2)a). Four steps lead from that circuit to the power for a π shift.
 
-$$\Delta\phi = \frac{2\pi}{\lambda}\,\frac{\mathrm{d}n_\mathrm{eff}}{\mathrm{d}T}\,\Delta T\,L = \frac{2\pi}{\lambda}\,\frac{\mathrm{d}n_\mathrm{eff}}{\mathrm{d}T}\,\frac{P}{G'},$$
+1. **Conductance.** Along a long heater the heat flows across the cross-section, from the heater to the heat sink (mostly the silicon substrate below the BOX), not along the waveguide. Each slice $$\mathrm{d}z$$ of it conducts $$G'\,\mathrm{d}z$$, where $$G'$$ is the thermal conductance per unit length of the cross-section, in W/(m·K). The slices conduct in parallel, so their conductances add to $$G'L$$, and the thermal resistance is $$R_\mathrm{th} = 1/(G'L)$$.
+2. **Temperature.** A heater dissipating $$P$$ over the length $$L$$ raises the waveguide by $$\Delta T = P\,R_\mathrm{th} = P/(G'L)$$.
+3. **Phase.** The effective index rises by $$(\mathrm{d}n_\mathrm{eff}/\mathrm{d}T)\,\Delta T$$ along the whole heater, and the phase by $$2\pi/\lambda$$ times that change times $$L$$.
+4. **Length.** Substituting the temperature of step 2, the $$L$$ of the phase cancels the $$1/L$$ of the temperature:
 
-and the length cancels:
+$$\Delta\phi = \frac{2\pi}{\lambda}\,\frac{\mathrm{d}n_\mathrm{eff}}{\mathrm{d}T}\,\Delta T\,L = \frac{2\pi}{\lambda}\,\frac{\mathrm{d}n_\mathrm{eff}}{\mathrm{d}T}\,\frac{P}{G'}.$$
+
+Setting $$\Delta\phi = \pi$$ and solving for $$P$$ gives
 
 <div class="tbox tbox-keyeq" markdown="1">
-<div class="tbox-title">Power for a π phase shift</div>
+<div class="tbox-title">Power for a <span class="nc">π</span> phase shift</div>
 
 $$P_\pi = \frac{\lambda\,G'}{2\,\mathrm{d}n_\mathrm{eff}/\mathrm{d}T}$$
 
 </div>
 
-A longer heater spreads the same power over more waveguide: the temperature rise falls as $$1/L$$ while the phase accumulates over $$L$$. Only the cross-section, through $$G'$$, sets $$P_\pi$$. The same network has a heat capacity $$C_\mathrm{th}$$, and the response to a step of power rises with a time constant of order $$\tau = R_\mathrm{th}C_\mathrm{th}$$ ([Figure 18.2](#fig-18-2)).
+A longer heater spreads the same power over more waveguide: the temperature rise falls as $$1/L$$ while the phase accumulates over $$L$$. Only the cross-section, through $$G'$$, sets $$P_\pi$$; put another way, a π shift needs a fixed product $$\Delta T\,L = \lambda/(2\,\mathrm{d}n_\mathrm{eff}/\mathrm{d}T)$$. The slice picture ignores the heat that leaks past the heater's ends, but the result survives it. Integrating the heat equation along a straight waveguide in an unchanging stack gives the cross-section's own equation for $$\int\Delta T\,\mathrm{d}z$$, with the whole power $$P$$ as its source, so $$\int\Delta T\,\mathrm{d}z = P/G'$$ and the phase is the same for a heater of any length. A short heater stays cooler under its middle than $$P/(G'L)$$, and the waveguide beyond its ends makes up the difference (<code>figsrc/ch18_checks.py</code> checks this on a model stack).
+
+The same network has a heat capacity $$C_\mathrm{th}$$, and the response to a step of power rises with a thermal time constant of order $$\tau = R_\mathrm{th}C_\mathrm{th}$$ ([Figure 18.2](#fig-18-2)). The heat capacity grows with the heated length, $$C_\mathrm{th} = C'L$$ with $$C'$$ the heat capacity per unit length, so $$\tau = C'/G'$$ does not depend on length either, which is why Table 18.1 can quote rise times without one.
 
 <figure id="fig-18-2">
   <img src="{{ '/assets/figs/ch18_circuit.svg' | relative_url }}" style="width:600px" alt="Left: the thermal equivalent circuit, a current source for the heater power feeding a node for the waveguide temperature rise, with a resistor R_th equal to one over G-prime L and a capacitor C_th both connected to ground, the substrate heat sink. Right: the normalised temperature rise of the waveguide after a power step for the plain TiN heater, from the heat equation, almost on top of a single RC exponential with the same 63 percent time, with the 10 and 90 percent points marked 16 microseconds apart">
@@ -82,7 +89,7 @@ A longer heater spreads the same power over more waveguide: the temperature rise
 To get numbers, the heat equation was solved over the cross-section of a 500 × 220 nm rib on a 2 µm BOX with scikit-fem, for a TiN heater 1.7 µm above the silicon and for heating in the doped rib and slab (<code>figsrc/ch18_heater.py</code>). [Table 18.1](#tab-18-1) collects the results.
 
 <div class="tbox tbox-example" markdown="1">
-<div class="tbox-title">Worked Example 18.1 · P<sub>π</sub> of a TiN heater</div>
+<div class="tbox-title">Worked Example 18.1 · P<sub><span class="nc">π</span></sub> of a TiN heater</div>
 
 For the plain TiN heater, the solver gives a waveguide temperature rise of 0.160 K per mW/mm of heater, so $$G' = 6.24$$ W/(m·K). With $$\mathrm{d}n_\mathrm{eff}/\mathrm{d}T = 1.89 \times 10^{-4}$$ /K,
 
@@ -136,6 +143,13 @@ Heat does not stay where it is made. In the plain TiN cross-section a waveguide 
   <figcaption><span class="capnum">Figure 18.4.</span> <strong>Thermal crosstalk.</strong> Temperature rise at the height of the waveguide, as a fraction of the heated waveguide's, against the distance to a neighbour, for the plain and undercut designs of Table 18.1. Plain TiN: 37 % at 5 µm and 8 % at 10 µm; with the undercut the heat spreads along the membrane, 32 % at 10 µm. Doped-silicon heaters (dashed) spread their heat a little less. The curves stop at 12 µm, the edge of the stored solution and of the undercut membrane; the trenched design is left out because its trenches fill the space beside the waveguide. Steady 2D solutions of <code>figsrc/ch18_heater.py</code>, sampled every 0.1 µm at the waveguide's mid-height. Drawn by <code>figsrc/ch18_figs.py</code>.</figcaption>
 </figure>
 
+<div class="tbox tbox-pitfall" markdown="1">
+<div class="tbox-title">Heating both arms of a Mach–Zehnder</div>
+
+Table 18.1's $$P_\pi$$ is the phase of the heated waveguide alone. An interferometer responds to the difference between its arms, and the unheated arm warms too, by the fraction $$x$$ of [Figure 18.4](#fig-18-4), so the differential phase needs $$P_\pi/(1 - x)$$. With plain TiN and arms 10 µm apart, that is 27.9 mW instead of 25.6 mW; with arms 5 µm apart, 40.8 mW. An undercut is worse, because the membrane carries the heat sideways to the other arm: its 4.3 mW becomes 6.3 mW at 10 µm and 16.4 mW at 5 µm, nearly four times the table's value and as much as a trenched heater needs. Space the arms further apart (5 % crosstalk at 12 µm for plain TiN), cut a trench between them or give each arm its own membrane, and measure $$P_\pi$$ on the interferometer, not on a lone waveguide.
+
+</div>
+
 A ring on a WDM channel must stay within a small fraction of its passband of its laser, whatever the room and the neighbouring heaters do. This needs a **feedback loop**: a monitor photodiode on the drop port (or a tap on the through port), and a controller that adjusts the heater. Because the optimum is a maximum, not a zero crossing, the classic controller **dithers** the heater power slightly at a known frequency; a lock-in detector then reads the sign of the slope, and an integrator climbs to the peak ([Figure 18.5](#fig-18-5)).
 
 <figure id="fig-18-5">
@@ -157,6 +171,15 @@ A 7.2 µm ring has an FSR of 13.7 nm (rib, $$n_g = 3.89$$). With $$2P_\pi = 51$$
 **Try it.** Lock a drop ring to its laser while the room temperature swings.
 
 {% include demos/lock.html %}
+
+<div class="tbox tbox-insight" markdown="1">
+<div class="tbox-title">Answer to the design question</div>
+
+About 26 mW and 16 µs for a plain TiN heater on 220 nm SOI, at any length, because $$P_\pi = \lambda G'/(2\,\mathrm{d}n_\mathrm{eff}/\mathrm{d}T)$$ depends only on the cross-section. Isolation trades one for the other: deep trenches give 16.3 mW in 20 µs, an undercut 4.3 mW in 184 µs, and $$P_\pi$$ times the 10–90 % rise stays between 270 and 790 mW·µs across Table 18.1. A doped-silicon heater is the fastest, 21.6 mW in 13 µs. Seen as a single pole, the plain heater's 7.5 µs time constant puts its corner at 21 kHz, which is why a 20 kHz dither suits it; an undercut heater's 78 µs puts the corner at 2 kHz, where the same dither would shrink to a tenth.
+
+The reference link's rings only follow the room and their neighbours, so power, not speed, decides. Eight plain TiN heaters at up to 20 mW each cost 0.80 pJ/bit (Worked Example 18.2); trenches would cut that to 0.51 pJ/bit and an undercut to 0.13 pJ/bit, at the price of a loop ten times slower and 32 % crosstalk at 10 µm. The decision: plain TiN heaters on the first chip, deep trenches as the first upgrade if the energy budget tightens, and undercuts kept for isolated phase shifters that may be slow.
+
+</div>
 
 <div class="tbox tbox-specnote" markdown="1">
 <div class="tbox-title">Reference-link choice</div>

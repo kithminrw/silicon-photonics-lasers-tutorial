@@ -597,6 +597,34 @@ Q = {
    ("Always 500 days of service", F, "The field swings are smaller and slower, so each test cycle stands for a different number of field cycles."),
    ("Nothing: temperature cycling does not age joints", F, "Cycling drives the fatigue that cracks die attaches and bumps.")]),
 ],
+44: [
+ ("Why can't a quantum circuit amplify away its loss?", [
+   ("An amplifier adds at least one noise photon per mode, and an unknown quantum state cannot be copied", T, "N photons survive with η^N, so loss compounds; the 3 dB noise-figure limit and no-cloning forbid recovering it."),
+   ("Amplifiers do not work at 1550 nm", F, "SOAs and EDFAs work there; they add noise, which a single photon cannot afford."),
+   ("Single photons travel too fast to amplify", F, "Speed is irrelevant; the noise and no-cloning are the reasons.")]),
+ ("How does a ring source's pair rate scale with pump power P and loaded Q?", [
+   ("As P² Q³", T, "Pump build-up and photon escape make the amplitude grow as P Q²; the rate is its square times a bandwidth ∝ 1/Q: 4.4 × 10⁸ pairs/s at 1 mW and Q = 10⁵."),
+   ("As P Q", F, "That is the circulating pump power, not the pair rate."),
+   ("As P Q²", F, "That is the pair amplitude; the rate goes as its square times the linewidth.")]),
+ ("Two identical photons meet on a 60:40 coupler. What is the HOM dip visibility?", [
+   ("About 92 %", T, "V = 2t²κ²/(t⁴ + κ⁴) = 0.48/0.52 = 0.923: forgiving, since V ≈ 1 − 8ε²."),
+   ("60 %", F, "Visibility is not the splitting ratio; near 50:50 it falls only quadratically."),
+   ("Zero: HOM needs exactly 50:50", F, "An unequal split only makes the dip shallower.")]),
+],
+43: [
+ ("Why are continuous-wave Kerr microcombs at 1550 nm made in silicon nitride rather than silicon?", [
+   ("Silicon's two-photon absorption, and the free carriers it creates, add loss that grows with power", T, "Silicon's figure of merit n2/(λβ_TPA) is only about 0.55, and its free carriers absorb more still under continuous light; nitride has no TPA at 1550 nm."),
+   ("Silicon nitride has a larger Kerr coefficient", F, "Its n2, about 2.5 × 10⁻¹⁹ m²/W, is 24 times smaller than silicon's; nitride wins on loss and power handling."),
+   ("Silicon has no Kerr effect", F, "Silicon's n2 is about 6 × 10⁻¹⁸ m²/W, and its γ is about 200 W⁻¹m⁻¹ in a strip.")]),
+ ("How does a ring's parametric threshold change if its loaded Q rises tenfold?", [
+   ("It falls a hundredfold", T, "P_th ∝ n_g²V/(n2 λ Q_L²): 6.7 mW at Q_L = 10⁶ becomes 67 µW at 10⁷ for a 400 GHz nitride ring."),
+   ("It falls tenfold", F, "Q enters squared: once through the build-up and once through the linewidth that the gain must overcome."),
+   ("It does not change", F, "The threshold depends strongly on Q; that is why comb rings use the lowest-loss nitride.")]),
+ ("A silicon ring's dip looks like a wide triangle when the laser sweeps from blue to red, and narrow when it sweeps back. Why?", [
+   ("Absorbed light heats the ring and drags its resonance to the red ahead of the laser", T, "Thermal bistability: above a shift of 0.77 linewidths the ring has two stable states, so the up and down sweeps differ."),
+   ("The ring is over-coupled", F, "Coupling sets the width and depth of the dip, but not a dependence on sweep direction."),
+   ("Backscattering splits the resonance", F, "Splitting gives a symmetric doublet that does not depend on sweep direction.")]),
+],
 }
 
 out = {}
