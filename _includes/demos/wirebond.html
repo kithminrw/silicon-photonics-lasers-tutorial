@@ -1,0 +1,132 @@
+{% include demos/assets.html %}
+<div class="bd" id="bdWb" role="group" aria-label="Interactive demo: a wire bond or flip-chip bump between two chips at high frequency">
+  <div class="bd-head"><span>// try it · a bond between two chips, from DC to 100 GHz</span></div>
+  <div class="bd-sliders">
+    <label class="bd-sl"><span>bond length (1 nH/mm) <b data-v="len"></b></span><input type="range" data-k="len" min="0.1" max="3" step="0.01" value="1" aria-label="bond length"></label>
+    <label class="bd-sl"><span>pad capacitance, each end <b data-v="cp"></b></span><input type="range" data-k="cp" min="0" max="200" step="1" value="50" aria-label="pad capacitance"></label>
+    <label class="bd-sl"><span>source impedance <b data-v="r1"></b></span><input type="range" data-k="r1" min="10" max="100" step="1" value="50" aria-label="source impedance"></label>
+    <label class="bd-sl"><span>load impedance <b data-v="r2"></b></span><input type="range" data-k="r2" min="10" max="100" step="1" value="50" aria-label="load impedance"></label>
+  </div>
+  <div class="bd-controls"><button type="button" class="bd-toggle" data-act="fc" aria-pressed="false">flip-chip bump (20 pH) instead</button></div>
+  <div class="bd-row">
+    <div class="bd-scope"><canvas data-c="s" aria-hidden="true"></canvas><span class="bd-tag">the connection and its circuit</span></div>
+    <div class="bd-scope"><canvas data-c="p" aria-hidden="true"></canvas><span class="bd-tag">|S21| and |S11| against frequency</span></div>
+  </div>
+  <div class="bd-read" aria-live="polite"><span>3 dB bandwidth <b data-o="f3">–</b></span><span>inductance <b data-o="L">–</b></span><span>LC resonance <b data-o="flc">–</b></span><span>worst |S11| to 25 GHz <b data-o="s11">–</b></span><span class="bd-pill" data-o="pill" hidden></span></div>
+  <p class="bd-caption" data-o="cap"></p>
+  <div class="bd-try"><p class="bd-try-h">Three things to try</p><ol>
+    <li><b>Find the longest bond.</b> With 50 fF pads in 50 Ω, shorten the bond until the bandwidth passes 25 GHz, just below 0.77 mm. The worst reflection up to 25 GHz is then −3 dB; keep shortening to 0.40 mm to bring it down to −10 dB.</li>
+    <li><b>Change the pads.</b> On a 1 mm bond, remove the pads: the bandwidth falls from 18.9 to 15.9 GHz. At 200 fF it is back at 15.9 GHz. A little capacitance helps; a lot hurts.</li>
+    <li><b>Flip the chip.</b> Switch to the bump: 80 GHz with 50 fF pads, and the pads now set the limit. Halve them to 25 fF and the bandwidth jumps past 300 GHz.</li>
+  </ol></div>
+  <div class="bd-check"><p class="bd-check-q"><span class="bd-check-h">Check yourself</span>A 1 mm bond on 50 fF pads resonates at 22.5 GHz. At what frequency does a 2 mm bond on the same pads resonate?</p>
+    <div class="bd-check-opts" role="group" aria-label="Answers">
+      <button type="button" data-correct data-why="The resonance goes as 1/√(LC). Twice the length is twice the inductance, so the resonance falls by √2, to 15.9 GHz.">About 16 GHz</button>
+      <button type="button" data-why="That would need the frequency to fall in proportion to the inductance; it falls only as its square root.">About 11 GHz</button>
+      <button type="button" data-why="More inductance lowers the resonance, it does not raise it.">About 32 GHz</button>
+    </div>
+    <p class="bd-check-fb" aria-live="polite"></p>
+  </div>
+</div>
+<script>
+(function () {
+  var root = document.getElementById('bdWb'); if (!root || !window.BD) return;
+  var q = function (s) { return root.querySelector(s); };
+  var LMM = 1e-9, LBUMP = 20e-12, FLANE = 25e9;   // H per mm of wire bond, H per flip-chip bump, the 25 GHz lane
+  var flip = false;
+  var S = BD.bind(root, { len: { fmt: function (x) { return x.toFixed(2) + ' mm'; } }, cp: { fmt: function (x) { return x.toFixed(0) + ' fF'; } },
+    r1: { fmt: function (x) { return x.toFixed(0) + ' Ω'; } }, r2: { fmt: function (x) { return x.toFixed(0) + ' Ω'; } } }, function () { draw(); });
+  BD.toggle(q('[data-act="fc"]'), function (on) { flip = on; draw(); });
+  // |S21| and |S11| of shunt C, series L, shunt C between real R1 and R2 (power waves), from the ABCD matrix
+  function sp(f, L, C, R1, R2) {
+    var w = 2 * Math.PI * f, A = 1 - w * w * L * C, Bi = w * L, Ci = 2 * w * C - w * w * w * C * C * L;
+    var dr = A * (R2 + R1), di = Bi + Ci * R1 * R2, m = Math.sqrt(dr * dr + di * di), nr = A * (R2 - R1), ni = Bi - Ci * R1 * R2;
+    return [2 * Math.sqrt(R1 * R2) / m, Math.sqrt(nr * nr + ni * ni) / m];
+  }
+  function f3(L, C, R1, R2) {   // first frequency where |S21| is 3 dB below its DC value: log scan, then bisection
+    var th = sp(1, L, C, R1, R2)[0] * Math.pow(10, -3 / 20), lo = 1e8, hi = 0, prev = 1e8, i, f;
+    for (i = 1; i <= 500; i++) { f = 1e8 * Math.pow(5e4, i / 500); if (sp(f, L, C, R1, R2)[0] < th) { lo = prev; hi = f; break; } prev = f; }
+    if (!hi) return Infinity;
+    for (i = 0; i < 40; i++) { f = (lo + hi) / 2; if (sp(f, L, C, R1, R2)[0] > th) lo = f; else hi = f; }
+    return (lo + hi) / 2;
+  }
+  function ghz(f) { return !isFinite(f) || f > 5e12 ? '> 5 THz' : f >= 1e12 ? (f / 1e12).toFixed(2) + ' THz' : (f / 1e9).toFixed(f < 1e11 ? 1 : 0) + ' GHz'; }
+  function db(x) { return (20 * Math.log10(x)).toFixed(1).replace('-', '−') + ' dB'; }
+  function schematic(L, C) {
+    var d = BD.setup(q('[data-c="s"]')), g = d.g, w = d.w, h = d.h, yS = Math.round(h * 0.38), pad = BD.C.gold;
+    g.lineWidth = 1;
+    if (!flip) {   // side view: two chips, a bond whose span grows with its length
+      var span = Math.max(34, Math.min(w - 90, 34 + (w - 124) * S.len / 3)), xa = (w - span) / 2, xb = xa + span;
+      g.fillStyle = 'rgba(224,184,90,.22)'; g.fillRect(10, yS, xa + 9 - 10, 20);
+      g.fillStyle = 'rgba(157,179,204,.32)'; g.fillRect(xb - 9, yS, w - 10 - (xb - 9), 20);
+      g.fillStyle = pad; g.fillRect(xa - 6, yS - 3, 12, 3); g.fillRect(xb - 6, yS - 3, 12, 3);
+      var top = Math.max(24, yS - 12 - span * 0.2), peak = 0.25 * (yS - 3) + 0.75 * top;
+      g.strokeStyle = '#f3d48a'; g.lineWidth = 1.6; g.beginPath(); g.moveTo(xa, yS - 3); g.bezierCurveTo(xa, top, xb, top, xb, yS - 3); g.stroke(); g.lineWidth = 1;
+      BD.label(g, S.len.toFixed(2) + ' mm, ' + (L * 1e9).toFixed(2) + ' nH', (xa + xb) / 2, Math.max(24, peak - 5), '#f3d48a', 'center');
+      BD.label(g, 'driver', 12, yS + 32, BD.C.axis); BD.label(g, 'PIC', w - 12, yS + 32, BD.C.axis, 'right');
+    } else {        // the driver turned face down on bumps over the photonic chip
+      var x0 = Math.round(w * 0.28), x1 = Math.round(w * 0.72);
+      g.fillStyle = 'rgba(157,179,204,.32)'; g.fillRect(10, yS, w - 20, 20);
+      g.fillStyle = 'rgba(224,184,90,.22)'; g.fillRect(x0, yS - 28, x1 - x0, 16);
+      g.fillStyle = pad; for (var k = 0; k < 5; k++) { g.beginPath(); g.arc(x0 + 10 + (x1 - x0 - 20) * k / 4, yS - 6, 5, 0, 7); g.fill(); }
+      BD.label(g, 'driver, face down', (x0 + x1) / 2, yS - 33, BD.C.axis, 'center');
+      BD.label(g, 'PIC', 12, yS + 32, BD.C.axis); BD.label(g, 'bumps, 20 pH', w - 12, yS + 32, '#f3d48a', 'right');
+    }
+    // the circuit: source and R1, shunt C, series L, shunt C, load R2
+    var yc = Math.round(h * 0.73), yg = h - 10, ym = (yc + yg) / 2, xs = 16, x1c = Math.round(w * 0.34), x2c = Math.round(w * 0.66), xe = w - 18;
+    var xi0 = x1c + (x2c - x1c) * 0.2, xi1 = x2c - (x2c - x1c) * 0.2, r = (xi1 - xi0) / 8;
+    g.strokeStyle = BD.C.axis; g.lineWidth = 1.2; g.beginPath();
+    g.moveTo(xs, yg); g.lineTo(xe, yg);                                   // ground rail
+    g.moveTo(xs, yg); g.lineTo(xs, ym + 7); g.moveTo(xs, ym - 7); g.lineTo(xs, yc); g.lineTo(xs + 10, yc);   // source branch
+    g.moveTo(xs + 36, yc); g.lineTo(xi0, yc); g.moveTo(xi1, yc); g.lineTo(xe, yc); g.lineTo(xe, ym - 9); g.moveTo(xe, ym + 9); g.lineTo(xe, yg);
+    [x1c, x2c].forEach(function (x) { g.moveTo(x, yc); g.lineTo(x, ym - 3); g.moveTo(x - 8, ym - 3); g.lineTo(x + 8, ym - 3); g.moveTo(x - 8, ym + 3); g.lineTo(x + 8, ym + 3); g.moveTo(x, ym + 3); g.lineTo(x, yg); });
+    g.stroke();
+    g.beginPath(); g.arc(xs, ym, 7, 0, 7); g.stroke();
+    g.beginPath(); for (var j = 0; j <= 12; j++) { var u = -4 + 8 * j / 12; g[j ? 'lineTo' : 'moveTo'](xs + u, ym - 2.5 * Math.sin(Math.PI * u / 4)); } g.stroke();
+    g.strokeRect(xs + 10, yc - 5, 26, 10); g.strokeRect(xe - 5, ym - 9, 10, 18);
+    g.strokeStyle = '#f3d48a'; g.lineWidth = 1.5; g.beginPath();
+    for (k = 0; k < 4; k++) { g.moveTo(xi0 + 2 * r * k, yc); g.arc(xi0 + r * (2 * k + 1), yc, r, Math.PI, 0); }
+    g.stroke(); g.lineWidth = 1;
+    g.fillStyle = BD.C.axis; [x1c, x2c].forEach(function (x) { g.beginPath(); g.arc(x, yc, 2.2, 0, 7); g.fill(); });
+    BD.label(g, 'R₁ ' + S.r1.toFixed(0) + ' Ω', xs + 2, yc - 9, BD.C.axis);
+    BD.label(g, flip ? '20 pH' : (L * 1e9).toFixed(2) + ' nH', (x1c + x2c) / 2, yc - r - 5, '#f3d48a', 'center');
+    BD.label(g, 'R₂ ' + S.r2.toFixed(0) + ' Ω', xe + 4, yc - 9, BD.C.axis, 'right');
+    BD.label(g, S.cp.toFixed(0) + ' fF', x1c + 11, ym + 3, BD.C.teal); BD.label(g, S.cp.toFixed(0) + ' fF', x2c + 11, ym + 3, BD.C.teal);
+  }
+  function draw() {
+    var L = flip ? LBUMP : S.len * LMM, C = S.cp * 1e-15, R1 = S.r1, R2 = S.r2, i;
+    var fb = f3(L, C, R1, R2), s0 = sp(1, L, C, R1, R2)[0], flc = C > 0 ? 1 / (2 * Math.PI * Math.sqrt(L * C)) : Infinity, worst = 0;
+    for (i = 0; i <= 250; i++) worst = Math.max(worst, sp(FLANE * i / 250 + 1, L, C, R1, R2)[1]);
+    schematic(L, C);
+    // ---- |S21| and |S11| against frequency
+    var d2 = BD.setup(q('[data-c="p"]')), f2 = BD.frame(d2, { x: [0, 100], y: [-40, 3], pad: { l: 40, b: 22, t: 30 },
+      xt: [[0, '0'], [25, '25'], [50, '50'], [75, '75'], [100, '100 GHz']], yt: [[-40, '−40'], [-30, '−30'], [-20, '−20'], [-10, '−10'], [0, '0 dB']] });
+    var fs = [], a = [], b = [];
+    for (i = 0; i <= 400; i++) { var f = 0.05e9 + (100e9 - 0.05e9) * i / 400, s = sp(f, L, C, R1, R2); fs.push(f / 1e9); a.push(20 * Math.log10(s[0])); b.push(20 * Math.log10(s[1])); }
+    BD.hline(f2, 20 * Math.log10(s0) - 3, BD.C.dim, [3, 3]);
+    BD.vline(f2, 25, BD.C.dim, [3, 3], '25 GHz');
+    if (isFinite(fb) && fb < 100e9) BD.vline(f2, fb / 1e9, BD.C.gold, [4, 3], '3 dB', 12);
+    BD.line(f2, fs, b, BD.C.red, 1.6, [5, 3]); BD.line(f2, fs, a, BD.C.blue, 2.2);
+    var g2 = d2.g; g2.textAlign = 'right'; g2.fillStyle = BD.C.red; g2.fillText('|S11| dashed', d2.w - 12, 25);
+    var wd = g2.measureText('|S11| dashed').width; g2.fillStyle = BD.C.blue; g2.fillText('|S21|', d2.w - 12 - wd - 10, 25); g2.textAlign = 'left';
+    // ---- readouts and caption
+    q('[data-o="f3"]').textContent = ghz(fb);
+    q('[data-o="L"]').textContent = flip ? '20 pH' : (L * 1e9).toFixed(2) + ' nH';
+    q('[data-o="flc"]').textContent = C > 0 ? ghz(flc) : 'no pads';
+    q('[data-o="s11"]').textContent = db(worst);
+    var ok = fb >= FLANE, clean = 20 * Math.log10(worst) <= -10;
+    BD.pill(q('[data-o="pill"]'), ok && clean ? 'fits a 25 GHz lane' : ok ? 'fast enough, but reflects' : 'too slow for 25 GHz', ok && clean ? 'ok' : ok ? 'warn' : 'bad');
+    var c = flip ? 'A flip-chip bump has only tens of picohenries, so it hardly matters: the pads and the source and load resistances set the bandwidth. '
+      : C > 0 ? 'The bond\'s inductance and the pads form a low-pass filter (C–L–C) that resonates at ' + ghz(flc) + ': below it the signal passes, above it the bond reflects it back. '
+      : 'Without pads the bond is a lone inductance, 3 dB down where 2πfL equals R₁ + R₂, here at ' + ghz(fb) + '. ';
+    var f0 = f3(L, 0, R1, R2);
+    if (C > 0) c += fb > 1.02 * f0 ? 'Here the pads stretch the flat part of the response: without them the bandwidth would be ' + ghz(f0) + '. '
+      : fb < 0.98 * f0 ? 'Here the pads load the line: without them the bandwidth would be ' + ghz(f0) + '. ' : '';
+    if (Math.abs(R1 - R2) > 0.5) c += 'With unequal source and load, part of the signal is reflected even at DC (|S21| starts at ' + db(s0) + '), and the 3 dB point is counted from there. ';
+    c += ok && !clean ? 'The 3 dB bandwidth is enough, but reflections above −10 dB bounce between the chips and close the eye. ' : '';
+    c += ' <i>Lossless model: 1 nH/mm of bond, 20 pH per bump, equal pads at both ends; S-parameters referred to the source and load resistances.</i>';
+    q('[data-o="cap"]').innerHTML = c;
+  }
+  BD.observe(root, draw);
+})();
+</script>

@@ -61,4 +61,4 @@ The tutorial has learned from the teaching material of the field, above all Chro
 
 **How this tutorial is made.** Its text, figures, demos and labs were written and drawn for it with the help of AI tools; nothing is copied from elsewhere ([Preface]({% link preface.md %})). It may still contain mistakes, and any mistake will be corrected as soon as it is pointed out.
 
-Version 1.0 (November 2026): all ten parts (Chapters 1–45) are complete, with fifty-nine interactive demos, nineteen hands-on labs, a quiz at the end of every chapter, seven appendices and the 3D gallery.
+Version 1.0 (November 2026): all ten parts (Chapters 1–45) are complete, with sixty-six interactive demos, nineteen hands-on labs, a quiz at the end of every chapter, seven appendices and the 3D gallery.

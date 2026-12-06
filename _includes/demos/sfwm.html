@@ -1,0 +1,127 @@
+{% include demos/assets.html %}
+<div class="bd" id="bdSfwm" role="group" aria-label="Interactive demo: a silicon ring photon-pair source">
+  <div class="bd-head"><span>// try it · pair source (10 µm Si ring, CW pump)</span>
+    <span class="bd-seg" role="group" aria-label="Detector class"><button type="button" data-det="snspd" aria-pressed="true">SNSPD</button><button type="button" data-det="spad" aria-pressed="false">SPAD</button></span></div>
+  <div class="bd-sliders">
+    <label class="bd-sl"><span>pump power P <b data-v="P"></b></span><input type="range" data-k="P" min="-7" max="-2" step="0.01" value="-3" aria-label="pump power, log scale"></label>
+    <label class="bd-sl"><span>loaded Q<sub>L</sub> <b data-v="Q"></b></span><input type="range" data-k="Q" min="4" max="6" step="0.01" value="5" aria-label="loaded quality factor, log scale"></label>
+    <label class="bd-sl"><span>ring loss <b data-v="a"></b></span><input type="range" data-k="a" min="0.1" max="8" step="0.01" value="3.68" aria-label="propagation loss in dB per cm"></label>
+    <label class="bd-sl"><span>detector efficiency <b data-v="e"></b></span><input type="range" data-k="e" min="0.05" max="1" step="0.01" value="0.9" aria-label="detector efficiency"></label>
+    <label class="bd-sl"><span>dark counts D <b data-v="D"></b></span><input type="range" data-k="D" min="0" max="5" step="0.05" value="2" aria-label="dark counts per second, log scale"></label>
+    <label class="bd-sl"><span>circuit components k <b data-v="k"></b></span><input type="range" data-k="k" min="0" max="100" step="1" value="30" aria-label="number of circuit components, 0.2 dB each"></label>
+  </div>
+  <div class="bd-row">
+    <div class="bd-scope tall"><canvas data-c="r" aria-hidden="true"></canvas><span class="bd-tag">rates (per second) against pump power</span></div>
+    <div class="bd-scope tall"><canvas data-c="c" aria-hidden="true"></canvas><span class="bd-tag">coincidence-to-accidental ratio (CAR)</span></div>
+  </div>
+  <div class="bd-read" aria-live="polite"><span>pair rate ℛ <b data-o="R">–</b></span><span>heralded (coincidences) <b data-o="H">–</b></span><span>CAR <b data-o="car">–</b></span><span>6 photons survive k parts <b data-o="surv">–</b></span><span>escape η · Q<sub>i</sub> <b data-o="eta">–</b></span><span class="bd-pill warn" data-o="pill" hidden></span></div>
+  <p class="bd-caption" data-o="cap"></p>
+  <div class="bd-try"><p class="bd-try-h">Three things to try</p><ol>
+    <li><b>Trade brightness for the CAR.</b> At 1 mW the ring of Worked Example 44.1 makes 4.4 × 10⁸ pairs/s, but the CAR is only 4.4. Drop the pump to 0.1 mW: the rate falls a hundredfold, the CAR climbs to 436, and 5.4 × 10⁵ coincidences per second are still recorded.</li>
+    <li><b>Lower the ring's loss.</b> At 3.68 dB/cm, Q<sub>i</sub> = 2 × 10⁵ and Q<sub>L</sub> = 10⁵ is critical coupling (η = 0.5). At 1 dB/cm the same Q<sub>L</sub> is overcoupled, η = 0.86, and the rate grows as η⁴, about nine times. Raise Q<sub>L</sub> past Q<sub>i</sub> and the ring cannot be built.</li>
+    <li><b>Count the photons that survive.</b> Six photons through 30 components of 0.2 dB arrive together 2.5 × 10⁻⁴ of the time. Halve the components and it is 1.6 × 10⁻², 63 times better. Switch to SPADs: the CAR at 0.1 mW falls to 223.</li>
+  </ol></div>
+  <div class="bd-check"><p class="bd-check-q"><span class="bd-check-h">Check yourself</span>Well above the CAR's peak, you double the pump power. What happens?</p>
+    <div class="bd-check-opts" role="group" aria-label="Answers">
+      <button type="button" data-correct data-why="The rate goes as P², and once multiple pairs dominate the accidentals the CAR is about 1/(ℛτw), so it falls as P⁻². Try 0.5 and 1 mW.">Four times the pairs, a quarter of the CAR</button>
+      <button type="button" data-why="SFWM annihilates two pump photons per pair, so the rate goes as P², not P.">Twice the pairs, the same CAR</button>
+      <button type="button" data-why="The rate goes as P², but the CAR falls: above the peak, photons from different pairs make the accidentals.">Four times the pairs, four times the CAR</button>
+    </div>
+    <p class="bd-check-fb" aria-live="polite"></p>
+  </div>
+</div>
+<script>
+(function () {
+  var root = document.getElementById('bdSfwm'); if (!root || !window.BD) return;
+  var q = function (s) { return root.querySelector(s); };
+  var SUP = { '-': '⁻', '0': '⁰', '1': '¹', '2': '²', '3': '³', '4': '⁴', '5': '⁵', '6': '⁶', '7': '⁷', '8': '⁸', '9': '⁹' };
+  function sup(n) { return String(n).split('').map(function (ch) { return SUP[ch]; }).join(''); }
+  function sci(v) {   // 2 significant figures, powers of ten outside 0.01 ... 10^4
+    if (!isFinite(v)) return '–'; if (v === 0) return '0';
+    if (v >= 0.01 && v < 1e4) return v < 1 ? v.toFixed(3) : v < 100 ? v.toFixed(1) : v.toFixed(0);
+    var e = Math.floor(Math.log10(v)), m = v / Math.pow(10, e);
+    if (m.toFixed(1) === '10.0') { m = 1; e++; }
+    return m.toFixed(1) + ' × 10' + sup(e);
+  }
+  function pw(p) { return p >= 1e-3 ? (p * 1e3).toPrecision(3) + ' mW' : p >= 1e-6 ? (p * 1e6).toPrecision(3) + ' µW' : (p * 1e9).toPrecision(3) + ' nW'; }
+  // ---- figsrc/ch44_quantum.py: ring(), qi_from_loss(), car(), window(), DET, ETA_CH
+  var C0 = 299792458, LAM = 1.55e-6, NG = 4.18, GAMMA = 2 * Math.PI * 6e-18 / (LAM * 0.1e-12), LRING = 2 * Math.PI * 10e-6;
+  var ETA_CH = Math.pow(10, -0.4);   // each arm: output coupler 3 dB + pump-rejection filter 1 dB
+  var DETS = { snspd: { eta: 0.9, dark: 100, win: 0.1e-9 }, spad: { eta: 0.2, dark: 2000, win: 1e-9 } }, det = 'snspd';
+  function qiFromLoss(dbcm) { return 2 * Math.PI * NG / (LAM * dbcm * 100 / 4.343); }
+  function ringSrc(P, QL, Qi) {
+    var eta = 1 - QL / Qi, B = 2 * eta * QL * LAM / (Math.PI * NG * LRING), dnu = C0 / (LAM * QL);
+    return { eta: eta, B: B, dnu: dnu, R: Math.PI / 4 * Math.pow(GAMMA * P * LRING, 2) * Math.pow(B, 4) * dnu, Pc: B * P, G: 2 * Math.PI * C0 / (LAM * QL) };
+  }
+  function carOf(R, es, ei, D, w, G) {
+    var cap = 1 - Math.exp(-G * w / 2), Ss = R * es + D, Si = R * ei + D, Cc = R * es * ei * cap, A = Ss * Si * w;
+    return { Cc: Cc, A: A, car: Cc / A };
+  }
+  function win(G) { return Math.max(DETS[det].win, 6 / G); }
+  var S = BD.bind(root, {
+    P: { map: function (v) { return Math.pow(10, v); }, fmt: pw },
+    Q: { map: function (v) { return Math.pow(10, v); }, fmt: function (x) { return sci(x).replace(/^1\.0 × /, ''); } },
+    a: { fmt: function (x) { return x.toFixed(2) + ' dB/cm'; } }, e: { fmt: function (x) { return (100 * x).toFixed(0) + ' %'; } },
+    D: { map: function (v) { return Math.pow(10, v); }, fmt: function (x) { return (x < 100 ? x.toPrecision(2) : x.toFixed(0)) + ' /s'; } },
+    k: { fmt: function (x) { return x.toFixed(0) + ' × 0.2 dB'; } }
+  }, function () { draw(); });
+  BD.seg(root, 'det', function (v) {   // a detector class sets the efficiency, dark counts and shortest window (jitter)
+    det = v; var o = DETS[v], set = function (key, val) { var el = q('[data-k="' + key + '"]'); el.value = val; el.dispatchEvent(new Event('input')); };
+    set('e', o.eta); set('D', Math.log10(o.dark));
+  });
+  var NP = 300, PS = [];
+  for (var i = 0; i <= NP; i++) PS.push(Math.pow(10, -7 + 5 * i / NP));
+  var XT = [[1e-7, '0.1 µW'], [1e-6, ''], [1e-5, '10 µW'], [1e-4, ''], [1e-3, '1 mW'], [1e-2, '10 mW']];
+  function draw() {
+    var P = S.P, QL = S.Q, Qi = qiFromLoss(S.a), ed = S.e, D = S.D, es = ETA_CH * ed, ok = QL < Qi;
+    var dr = BD.setup(q('[data-c="r"]')), fr = BD.frame(dr, { x: [1e-7, 1e-2], y: [1, 1e12], xlog: true, ylog: true, pad: { l: 34, b: 22 }, xt: XT,
+      yt: [[1, '1'], [1e3, '10³'], [1e6, '10⁶'], [1e9, '10⁹'], [1e12, '10¹²']] });
+    var dc = BD.setup(q('[data-c="c"]')), fc = BD.frame(dc, { x: [1e-7, 1e-2], y: [0.1, 1e9], xlog: true, ylog: true, pad: { l: 34, b: 22 }, xt: XT,
+      yt: [[1, '1'], [1e3, '10³'], [1e6, '10⁶'], [1e9, '10⁹']] });
+    var surv = Math.pow(10, -6 * S.k * 0.2 / 10);
+    q('[data-o="surv"]').textContent = sci(surv);
+    if (!ok) {
+      ['R', 'H', 'car'].forEach(function (s) { q('[data-o="' + s + '"]').textContent = '–'; });
+      q('[data-o="eta"]').textContent = '– · ' + sci(Qi);
+      BD.pill(q('[data-o="pill"]'), 'Q_L above Q_i: lower the loss or Q_L', 'bad');
+      BD.label(dr.g, 'Q_L ≥ Q_i: no such ring', fr.p.l + 6, dr.h / 2, BD.C.red); BD.label(dc.g, 'Q_L ≥ Q_i: no such ring', fc.p.l + 6, dc.h / 2, BD.C.red);
+      q('[data-o="cap"]').innerHTML = 'The loaded Q can never exceed the intrinsic Q set by the loss: Q<sub>i</sub> = 2πn<sub>g</sub>/(λα) = ' + sci(Qi) + ' at ' + S.a.toFixed(2) + ' dB/cm.';
+      return;
+    }
+    var r0 = ringSrc(P, QL, Qi), w = win(r0.G), cur = carOf(r0.R, es, es, D, w, r0.G);
+    var Rs = [], Cs = [], As = [], CARs = [], best = 0, bP = 0;
+    PS.forEach(function (p) { var r = ringSrc(p, QL, Qi), o = carOf(r.R, es, es, D, w, r.G);
+      Rs.push(r.R); Cs.push(o.Cc); As.push(o.A); CARs.push(o.car); if (o.car > best) { best = o.car; bP = p; } });
+    // ---- rates; shaded where more than 100 mW circulates and two-photon absorption makes the model optimistic
+    var g = dr.g, Ptpa = 0.1 / r0.B, xt = Math.max(fr.X(Ptpa), fr.p.l);
+    if (xt < dr.w - fr.p.r) { g.fillStyle = 'rgba(240,138,106,.09)'; g.fillRect(xt, fr.p.t, dr.w - fr.p.r - xt, dr.h - fr.p.t - fr.p.b);
+      BD.label(g, 'TPA', dr.w - fr.p.r - 4, dr.h - fr.p.b - 5, BD.C.red, 'right'); }
+    BD.hline(fr, D, BD.C.dim, [3, 3]);
+    BD.line(fr, PS, As, BD.C.red, 1.4); BD.line(fr, PS, Cs, BD.C.blue, 1.8); BD.line(fr, PS, Rs, BD.C.gold, 2);
+    BD.vline(fr, P, BD.C.white, [4, 3]); BD.dot(fr, P, r0.R, BD.C.gold, 4); BD.dot(fr, P, cur.Cc, BD.C.blue, 3.5);
+    var lx = fr.p.l + 5;
+    BD.label(g, 'pairs ℛ', lx, fr.p.t + 10, BD.C.gold); BD.label(g, 'coincidences', lx, fr.p.t + 22, BD.C.blue);
+    BD.label(g, 'accidentals', lx, fr.p.t + 34, BD.C.red); BD.label(g, '- - dark counts D', lx, fr.p.t + 46, BD.C.dim);
+    // ---- CAR
+    BD.hline(fc, 1, BD.C.dim, [3, 3]);
+    BD.line(fc, PS, CARs, BD.C.gold, 2);
+    BD.vline(fc, P, BD.C.white, [4, 3]); BD.dot(fc, P, cur.car, BD.C.gold, 4);
+    if (best > 0.1 && best < 1e9) { BD.dot(fc, bP, best, BD.C.teal, 3);
+      var gc = dc.g, lab = 'peak ' + sci(best) + ' at ' + pw(bP), tw = gc.measureText(lab).width, bx = fc.X(bP), by = Math.max(fc.Y(best) - 7, 26);
+      BD.label(gc, lab, Math.min(Math.max(bx - tw / 2, fc.p.l + 2), dc.w - fc.p.r - tw - 2), by, BD.C.teal); }
+    // ---- readouts
+    q('[data-o="R"]').textContent = sci(r0.R) + ' /s';
+    q('[data-o="H"]').textContent = sci(cur.Cc) + ' /s';
+    q('[data-o="car"]').textContent = sci(cur.car);
+    q('[data-o="eta"]').textContent = r0.eta.toFixed(2) + ' · ' + sci(Qi);
+    BD.pill(q('[data-o="pill"]'), r0.Pc > 0.1 ? (r0.Pc * 1e3).toFixed(0) + ' mW circulates: TPA' : '', 'warn');
+    var c = 'Build-up B = ' + r0.B.toFixed(0) + ', so ' + pw(r0.Pc) + ' circulates; linewidth ' + (r0.dnu / 1e9).toFixed(2) + ' GHz. ';
+    c += 'The window, τ<sub>w</sub> = ' + (w * 1e9).toFixed(2) + ' ns (6/Γ, at least the detector\'s jitter limit), holds ' + (100 * (1 - Math.exp(-r0.G * w / 2))).toFixed(0) + ' % of the pairs; ';
+    c += 'each arm loses 4 dB (output coupler and pump filter) before a ' + (100 * ed).toFixed(0) + ' % detector, so the heralding efficiency is ' + (100 * es).toFixed(1) + ' %. ';
+    c += 'Pairs per window ℛτ<sub>w</sub> = ' + sci(r0.R * w) + '. Each photon keeps ' + (100 * Math.pow(10, -S.k * 0.02)).toFixed(1) + ' % through the circuit. ';
+    c += '<i>Model of <code>figsrc/ch44_quantum.py</code>: one pair of resonances, noise from dark counts only.</i>';
+    q('[data-o="cap"]').innerHTML = c;
+  }
+  BD.observe(root, draw);
+})();
+</script>

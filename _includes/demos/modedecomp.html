@@ -1,0 +1,133 @@
+{% include demos/assets.html %}
+<div class="bd" id="bdModeDecomp" role="group" aria-label="Interactive demo: a Gaussian beam launched into a 2 micrometre silicon film, split into guided modes">
+  <div class="bd-head"><span>// try it · launching a beam into a 2 µm Si film (TE, 1550 nm)</span></div>
+  <div class="bd-sliders">
+    <label class="bd-sl"><span>beam waist w<sub>0</sub> <b data-v="w0"></b></span><input type="range" data-k="w0" min="0.15" max="2.5" step="0.01" value="0.5" aria-label="beam waist"></label>
+    <label class="bd-sl"><span>offset x<sub>0</sub> from the centre <b data-v="x0"></b></span><input type="range" data-k="x0" min="-1.2" max="1.2" step="0.01" value="0" aria-label="beam offset"></label>
+    <label class="bd-sl"><span>tilt inside the silicon <b data-v="tilt"></b></span><input type="range" data-k="tilt" min="-80" max="80" step="0.5" value="0" aria-label="beam tilt"></label>
+  </div>
+  <div class="bd-scope"><canvas data-c="z" aria-hidden="true"></canvas><span class="bd-tag">|E|² of the guided part along the film</span></div>
+  <div class="bd-scope"><canvas data-c="b" aria-hidden="true"></canvas><span class="bd-tag">power in each TE mode and radiated</span></div>
+  <div class="bd-read" aria-live="polite"><span>strongest mode <b data-o="m1">–</b></span><span>next <b data-o="m2">–</b></span><span>guided <b data-o="gd">–</b></span><span>radiated <b data-o="rd">–</b></span></div>
+  <p class="bd-caption" data-o="cap"></p>
+  <div class="bd-try"><p class="bd-try-h">Three things to try</p><ol>
+    <li><b>Move the beam off centre.</b> At the default, a centred 0.5 µm beam, TE0 takes 89.2 % and TE2 10.6 %, and the odd modes nothing. Slide x<sub>0</sub> to 0.5 µm: TE0 51.4 %, TE1 42.6 %, and the light now crosses the film every L<sub>π</sub> = 13.7 µm (Worked Example 5.3).</li>
+    <li><b>Match the mode.</b> Centre the beam and widen it to about 0.76 µm: TE0 takes 99.1 % and the map barely changes along z.</li>
+    <li><b>Tilt past the critical angle.</b> Rays steeper than 65.5° from the axis are not guided. At a 0.3 µm waist, tilt to 70°: less than half the power stays in the film.</li>
+  </ol></div>
+  <div class="bd-check"><p class="bd-check-q"><span class="bd-check-h">Check yourself</span>A centred beam puts power into TE0 and TE2. How far along the film does its pattern repeat?</p>
+    <div class="bd-check-opts" role="group" aria-label="Answers">
+      <button type="button" data-correct data-why="Two modes beat over 2π/(β₀ − β₂); TE1 carries no power, so L_π, set by TE0 and TE1, does not appear. Here that is about 10.2 µm, the period of the pattern on the map.">After 2π/(β<sub>0</sub> − β<sub>2</sub>), the TE0–TE2 beat length</button>
+      <button type="button" data-why="L_π = π/(β₀ − β₁) needs both TE0 and TE1 to carry power. A centred beam is even and excites no odd mode.">After L<sub>π</sub> = π/(β<sub>0</sub> − β<sub>1</sub>)</button>
+      <button type="button" data-why="Each mode keeps its shape, but two modes with different β drift in phase, so their sum changes along z and repeats only after a beat length.">Never: it keeps its shape</button>
+    </div>
+    <p class="bd-check-fb" aria-live="polite"></p>
+  </div>
+</div>
+<script>
+(function () {
+  var root = document.getElementById('bdModeDecomp'); if (!root || !window.BD) return;
+  var q = function (s) { return root.querySelector(s); };
+  // Worked Example 5.3: symmetric slab, 2 um of Si (3.476) in SiO2 (1.444), 1550 nm, TE (port of figsrc/ch05_modes.py)
+  var N1 = 3.476, N2 = 1.444, LAM = 1.55, D = 2.0, K0 = 2 * Math.PI / LAM, A = D / 2;
+  function slabF(ne) { var ka = K0 * Math.sqrt(Math.max(N1 * N1 - ne * ne, 1e-18)), ga = K0 * Math.sqrt(Math.max(ne * ne - N2 * N2, 0)); return ka * D - 2 * Math.atan(ga / ka); }
+  var NE = [], lo = N2 + 1e-9, hi = N1 - 1e-9, Flo = slabF(lo);
+  for (var m = 0; m < 40 && Flo > m * Math.PI; m++) {
+    var a = lo, b = hi;
+    for (var it = 0; it < 70; it++) { var c = (a + b) / 2; if (slabF(c) > m * Math.PI) a = c; else b = c; }
+    NE.push((a + b) / 2);
+  }
+  var NM = NE.length, BETA = NE.map(function (n) { return K0 * n; });
+  var KA = NE.map(function (n) { return K0 * Math.sqrt(N1 * N1 - n * n); }), GA = NE.map(function (n) { return K0 * Math.sqrt(n * n - N2 * N2); });
+  var NRM = NE.map(function (n, k) { var ka = KA[k], ga = GA[k];
+    return Math.sqrt(k % 2 === 0 ? A + Math.sin(2 * ka * A) / (2 * ka) + Math.pow(Math.cos(ka * A), 2) / ga : A - Math.sin(2 * ka * A) / (2 * ka) + Math.pow(Math.sin(ka * A), 2) / ga); });
+  function prof(k, x) {   // normalised TE mode k (integral of E^2 dx = 1), exact closed form
+    var ka = KA[k], ga = GA[k], ax = Math.abs(x), v;
+    if (k % 2 === 0) v = ax <= A ? Math.cos(ka * x) : Math.cos(ka * A) * Math.exp(-ga * (ax - A));
+    else v = ax <= A ? Math.sin(ka * x) : (x < 0 ? -1 : 1) * Math.sin(ka * A) * Math.exp(-ga * (ax - A));
+    return v / NRM[k];
+  }
+  // overlap grid: -10 to 10 um in 0.005 um steps, rectangle rule (as demo_port in the figure script)
+  var DX = 0.005, NX = 4001, XS = new Float64Array(NX), PHI = [], ER = new Float64Array(NX), EI = new Float64Array(NX), i, j, k;
+  for (i = 0; i < NX; i++) XS[i] = -10 + i * DX;
+  for (k = 0; k < NM; k++) { PHI.push(new Float64Array(NX)); for (i = 0; i < NX; i++) PHI[k][i] = prof(k, XS[i]); }
+  var LPI = Math.PI / (BETA[0] - BETA[1]), LZ = 3 * LPI, XM = 1.6;
+  var S = BD.bind(root, {
+    w0: { fmt: function (x) { return x.toFixed(2) + ' µm'; } },
+    x0: { fmt: function (x) { return (x < 0 ? '−' : '') + Math.abs(x).toFixed(2) + ' µm'; } },
+    tilt: { fmt: function (x) { return (x < 0 ? '−' : '') + Math.abs(x).toFixed(1) + '°'; } }
+  }, function () { draw(); });
+  var CR = new Float64Array(NM), CI = new Float64Array(NM), SH = new Float64Array(NM);
+  function coeffs(w0, x0, tilt) {
+    var kt = K0 * N1 * Math.sin(tilt * Math.PI / 180), s = 0;   // only where the beam is above 1e-18 of its peak (|x - x0| < 6.5 w0)
+    var i0 = Math.max(0, Math.floor((x0 - 6.5 * w0 + 10) / DX)), i1 = Math.min(NX - 1, Math.ceil((x0 + 6.5 * w0 + 10) / DX));
+    for (i = i0; i <= i1; i++) { var u = (XS[i] - x0) / w0, am = Math.exp(-u * u), ph = -kt * (XS[i] - x0); ER[i] = am * Math.cos(ph); EI[i] = am * Math.sin(ph); s += am * am; }
+    var nr = DX / Math.sqrt(s * DX);
+    for (k = 0; k < NM; k++) { var p = PHI[k], cr = 0, ci = 0; for (i = i0; i <= i1; i++) { cr += p[i] * ER[i]; ci += p[i] * EI[i]; } CR[k] = cr * nr; CI[k] = ci * nr; SH[k] = CR[k] * CR[k] + CI[k] * CI[k]; }
+  }
+  // colour map for |E|^2 on the dark panel: transparent, blue, gold, white
+  var LUT = new Uint32Array(256), STOPS = [[0, 127, 184, 240, 0], [0.35, 127, 184, 240, 0.55], [0.72, 224, 184, 90, 0.92], [1, 255, 248, 230, 1]];
+  for (i = 0; i < 256; i++) {
+    var v = i / 255, s0 = 0; while (s0 < STOPS.length - 2 && v > STOPS[s0 + 1][0]) s0++;
+    var P0 = STOPS[s0], P1 = STOPS[s0 + 1], t = (v - P0[0]) / (P1[0] - P0[0]), ch = [1, 2, 3, 4].map(function (n) { return P0[n] + t * (P1[n] - P0[n]); });
+    LUT[i] = ((Math.round(255 * ch[3]) << 24) | (Math.round(ch[2]) << 16) | (Math.round(ch[1]) << 8) | Math.round(ch[0])) >>> 0;
+  }
+  var oc = document.createElement('canvas'), ox = oc.getContext('2d'), img = null, u32 = null, IB = null, RP = null, nzC = 0, nyC = 0;
+  var COL = function (k) { return k % 2 ? BD.C.blue : BD.C.gold; };
+  function drawMap() {
+    var d = BD.setup(q('[data-c="z"]')), g = d.g;
+    var f = BD.frame(d, { x: [0, LZ], y: [-XM, XM], pad: { l: 30, r: 10, b: 24 },
+      xt: [[0, '0'], [LPI, LPI.toFixed(1)], [2 * LPI, (2 * LPI).toFixed(1)], [LZ, LZ.toFixed(1) + ' µm']], yt: [[-1, '−1'], [0, '0'], [1, '1 µm']] });
+    var pw = d.w - f.p.l - f.p.r, ph = d.h - f.p.t - f.p.b; if (pw < 4 || ph < 4) return;
+    var nz = Math.min(Math.round(pw), 360), ny = Math.min(Math.round(ph), 100);
+    if (nz !== nzC || ny !== nyC) {
+      nzC = nz; nyC = ny; oc.width = nz; oc.height = ny; img = ox.createImageData(nz, ny); u32 = new Uint32Array(img.data.buffer); IB = new Float32Array(nz * ny);
+      RP = new Float64Array(NM * ny); for (k = 0; k < NM; k++) for (j = 0; j < ny; j++) RP[k * ny + j] = prof(k, XM - (j + 0.5) / ny * 2 * XM);
+    }
+    var act = []; for (k = 0; k < NM; k++) if (SH[k] > 1e-7) act.push(k);
+    var na = act.length, ar = new Float64Array(na), ai = new Float64Array(na), mx = 0;
+    for (i = 0; i < nz; i++) {
+      var z = (i + 0.5) / nz * LZ;
+      for (var n = 0; n < na; n++) { var kk = act[n], th = (BETA[kk] - BETA[0]) * z, cs = Math.cos(th), sn = Math.sin(th); ar[n] = CR[kk] * cs + CI[kk] * sn; ai[n] = CI[kk] * cs - CR[kk] * sn; }
+      for (j = 0; j < ny; j++) { var er = 0, ei = 0; for (n = 0; n < na; n++) { var pr = RP[act[n] * ny + j]; er += pr * ar[n]; ei += pr * ai[n]; } var I = er * er + ei * ei; IB[j * nz + i] = I; if (I > mx) mx = I; }
+    }
+    var sc = mx > 0 ? 255 / mx : 0; for (i = 0; i < IB.length; i++) u32[i] = LUT[Math.min(255, (IB[i] * sc) | 0)];
+    ox.putImageData(img, 0, 0); g.imageSmoothingEnabled = true; g.drawImage(oc, f.p.l, f.p.t, pw, ph);
+    BD.hline(f, A, BD.C.gold, [4, 3]); BD.hline(f, -A, BD.C.gold, [4, 3]);
+    BD.vline(f, LPI, BD.C.dim, [2, 3], 'Lπ'); BD.vline(f, 2 * LPI, BD.C.dim, [2, 3], '2Lπ');
+    BD.label(g, 'SiO₂', d.w - f.p.r - 4, f.Y(1.3) + 3, BD.C.axis, 'right'); BD.label(g, 'Si', d.w - f.p.r - 4, f.Y(0.75) + 3, BD.C.axis, 'right');
+    if (Math.abs(S.x0) <= XM) { var yy = f.Y(S.x0), xx = f.p.l; g.fillStyle = BD.C.red; g.beginPath(); g.moveTo(xx, yy); g.lineTo(xx - 7, yy - 4); g.lineTo(xx - 7, yy + 4); g.fill(); }
+  }
+  function drawBars(rad) {
+    var d = BD.setup(q('[data-c="b"]')), g = d.g, n = NM + 1;
+    var f = BD.frame(d, { x: [0, n], y: [0, 100], pad: { l: 34, r: 8, b: 22 }, yt: [[0, '0'], [25, ''], [50, '50'], [75, ''], [100, '100 %']] });
+    var slot = f.X(1) - f.X(0), bw = Math.max(3, slot * 0.62);
+    for (k = 0; k < n; k++) {
+      var val = 100 * (k < NM ? SH[k] : rad), x = f.X(k + 0.5), y = f.Y(Math.min(100, val)), y0 = f.Y(0);
+      g.fillStyle = k < NM ? COL(k) : BD.C.red; g.fillRect(x - bw / 2, y, bw, Math.max(val > 0.05 ? 1 : 0, y0 - y));
+      var lab = k < NM ? (slot >= 24 ? 'TE' + k : '' + k) : (slot >= 24 ? 'rad.' : 'r');
+      BD.label(g, lab, x, d.h - f.p.b + 12, k < NM ? BD.C.axis : BD.C.red, 'center');
+      if (val >= (slot >= 30 ? 0.5 : 5)) BD.label(g, val.toFixed(slot >= 30 || val < 10 ? 1 : 0), x, Math.max(y - 4, f.p.t + 8), BD.C.white, 'center');
+    }
+  }
+  function nm(k) { return k < NM ? 'TE' + k : 'radiated'; }
+  function draw() {
+    coeffs(S.w0, S.x0, S.tilt);
+    var gs = 0; for (k = 0; k < NM; k++) gs += SH[k];
+    var rad = Math.max(0, 1 - gs), ord = []; for (k = 0; k < NM; k++) ord.push(k); ord.sort(function (p, r) { return SH[r] - SH[p]; });
+    drawMap(); drawBars(rad);
+    q('[data-o="m1"]').textContent = nm(ord[0]) + ' ' + (100 * SH[ord[0]]).toFixed(1) + ' %';
+    q('[data-o="m2"]').textContent = nm(ord[1]) + ' ' + (100 * SH[ord[1]]).toFixed(1) + ' %';
+    q('[data-o="gd"]').textContent = (100 * gs).toFixed(1) + ' %';
+    q('[data-o="rd"]').textContent = (100 * rad).toFixed(1) + ' %';
+    var odd = 0; for (k = 1; k < NM; k += 2) odd += SH[k];
+    var c;
+    if (rad > 0.3) c = '<b>Most of the light is lost.</b> ' + (100 * rad).toFixed(0) + ' % of the power belongs to radiation modes: a beam this narrow or this steep has parts that no guided mode contains, and they leave the film within a few micrometres. The map shows only the guided part.';
+    else if (SH[ord[0]] > 0.97) c = '<b>Almost a single mode.</b> ' + nm(ord[0]) + ' takes ' + (100 * SH[ord[0]]).toFixed(1) + ' % of the power, so the field hardly changes shape along the film: a mode is the field that keeps its profile.';
+    else if (odd < 1e-6) c = '<b>A symmetric launch.</b> The beam is even in x, so its overlap with every odd mode vanishes and only TE0, TE2, … are excited. They beat over 2π/(β₀ − β₂) = ' + (2 * Math.PI / (BETA[0] - BETA[2])).toFixed(1) + ' µm, and the spot breathes rather than moves.';
+    else c = 'Each mode keeps its share of the power, but their phases drift apart, so the sum changes shape: the light zig-zags across the film as TE0 and TE1 beat, crossing over in L<sub>π</sub> = ' + LPI.toFixed(1) + ' µm, with finer ripples from the higher modes.';
+    q('[data-o="cap"]').innerHTML = c;
+  }
+  BD.observe(root, draw);
+})();
+</script>

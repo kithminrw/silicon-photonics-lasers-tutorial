@@ -232,6 +232,10 @@ A 2 µm silicon film in oxide at 1550 nm has $$V = 25.6$$, so it guides nine TE 
   <figcaption><span class="capnum">Figure 5.7.</span> <strong>Light launched into a 2 µm silicon film</strong> (TE, 1550 nm). (a) Share of the power in each guided mode and radiated, from the overlap integral, for a centred beam of waist 0.5 µm (even modes only), the same beam 0.5 µm off centre, and a 0.3 µm beam tilted by 20° inside the silicon (a spread of modes). (b) \(\lvert E\rvert^2\) of the guided part for the offset beam: TE0 and TE1 beat, so the light crosses the film every \(L_\pi = 13.7\) µm, with a mirrored image at \(3L_\pi\). (c) The tilted beam follows the ray (dashed) for its first bounce, then spreads into an interference pattern: a film only nine modes thick is too thin for the ray picture to hold for long. Film faces dashed; the vertical axis is stretched. Drawn by <code>figsrc/ch05_modes.py</code>.</figcaption>
 </figure>
 
+**Try it.** Launch a Gaussian beam into the 2 µm film of Worked Example 5.3: the bars give the share of each guided mode from the overlap integral, and the map shows the guided part beating along the film.
+
+{% include demos/modedecomp.html %}
+
 <div class="tbox tbox-insight" markdown="1">
 <div class="tbox-title">Answer to the design question</div>
 

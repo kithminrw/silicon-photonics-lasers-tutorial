@@ -7,13 +7,13 @@ across the **Si, SiN, thin-film LiNbO₃ (TFLN), BaTiO₃ (BTO) and InP** platfo
 
 **Read it online:** <https://www.kithminrw.com/silicon-photonics-lasers-tutorial/>
 
-> **Status: version 1.0 (November 2026), complete.** 45 chapters in ten parts, 59 interactive demos, 19 labs, a quiz at
+> **Status: version 1.0 (November 2026), complete.** 45 chapters in ten parts, 66 interactive demos, 19 labs, a quiz at
 > the end of every chapter, seven appendices and 44 explorable 3D models. Corrections are very welcome (see [Contributing](#contributing)).
 
 ## What makes it different
 
 - **Interactive demos in every chapter.** Small physical models that run in the browser with no
-  installation: change a slider and watch the light. There are fifty-nine, including a slab-waveguide
+  installation: change a slider and watch the light. There are sixty-six, including a slab-waveguide
   mode solver, a full-vectorial 2D mode solver, sidewall roughness loss, taper adiabaticity, exact fibre LP modes, Fresnel reflection and evanescent fields, Gaussian-beam coupling,
   directional couplers, MMI self-imaging, Mach–Zehnder interferometers, ring resonators, Bragg gratings by
   transfer matrix, a four-ring demultiplexer, grating-coupler phase matching and efficiency budget, an inverse-taper edge coupler from

@@ -21,6 +21,7 @@ CASES = [("box", "Si strip,\n2 µm BOX"), ("slab", "Si slab,\n2 µm BOX"), ("shu
 CCOL = {"box": RED, "slab": AMBER, "shunt": TEAL, "thin": BLUE, "native": MUTED}
 P_DISS = 0.130                                   # W (Worked Example 27.1)
 RING_PM_K, HEATER_NM_MW = 75.0, 0.27             # Chapter 18: ring drift and heater efficiency
+# (a 1550 nm ring; Worked Example 29.2 uses a 1310 nm ring, 63 pm/K and about 0.23 nm/mW, in its text)
 LASER_NM_K = 0.10                                # DFB / Bragg-mirror laser line, Worked Example 27.1
 
 

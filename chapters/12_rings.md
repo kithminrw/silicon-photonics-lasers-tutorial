@@ -156,7 +156,7 @@ A fit to the 250 nm-gap ring of Table 12.1 returns the pair 0.99855 and 0.99742,
 ## <span class="secnum">12.6</span>Non-idealities
 
 - **Split resonances.** Sidewall roughness backscatters a little light into the counter-propagating mode of the ring. In high-Q rings the clockwise and counter-clockwise modes then couple and split each resonance into a doublet ([Figure 12.6](#fig-12-6)).
-- **Thermal drift.** Silicon's thermo-optic coefficient moves a ring's resonances by about 70–80 pm per kelvin, several times a typical resonance width ([Chapter 18]({% link chapters/18_thermal.md %})).
+- **Thermal drift.** Silicon's thermo-optic coefficient ([Section 18.1]({% link chapters/18_thermal.md %}#181the-thermo-optic-effect)) moves a ring's resonances by about 70–80 pm per kelvin, several times a typical resonance width ([Chapter 18]({% link chapters/18_thermal.md %})).
 - **Fabrication.** A 1 nm change of width or thickness moves the resonance by about 0.6 or 1.4 nm ([Chapter 6]({% link chapters/06_soi.md %})), so rings never land exactly where designed.
 - **Dispersion and bending.** The FSR changes slowly with wavelength because $$n_g$$ does, and in small rings the bend changes $$n_\mathrm{eff}$$ and adds loss ([Chapter 8]({% link chapters/08_bends.md %})).
 

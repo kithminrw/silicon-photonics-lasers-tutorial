@@ -9,7 +9,8 @@
 > chapter numbers are those of the day each note was written. Further work, if any, is corrections.
 
 > **Revision of 6 Dec 2026 (version 1.1).** 45 chapters (new: 43 Nonlinear Integrated Photonics, 44 Quantum Photonics on
-> a Chip, 45 S-Parameters and Network Analysis, all in Part X), 59 demos (new: `lpmodes` Ch 3, `sparams` Ch 45; `phasor` in Appendix G), 132 quiz questions,
+> a Chip, 45 S-Parameters and Network Analysis, all in Part X), 66 demos (new: `lpmodes` Ch 3, `modedecomp` Ch 5,
+> `bands` Ch 13, `wirebond` Ch 17, `noise` Ch 21, `bistable` Ch 43, `hom` and `sfwm` Ch 44, `sparams` Ch 45; `phasor` in Appendix G), 132 quiz questions,
 > seven appendices (new: F Symbols, G Maths Primer). Every chapter now answers its opening design question in an
 > "Answer to the design question" box, and every chapter has a pitfall box; derivations promised by "derive" objectives
 > were filled in (Ch 2, 3, 5, 9–12, 13, 17, 18, 22, 24, 25, 28, 33). Part IX was rebuilt to practitioner depth (Ch 37
@@ -28,14 +29,14 @@
 > Google Search Console, since a project site cannot have a root robots.txt.
 > **Still open from that revision** (each has its script ready): Ch 6 mode hybridisation and dispersion sections and their
 > demos (`figsrc/ch06_fdmodes.py` is a validated full-vector solver; `ch06_hybrid.py`, `ch06_disp.py` are untested
-> drafts; first numbers: oxide top TE1/TM0 cross at ≈ 662 nm, air top anticross at ≈ 655 nm); Ch 17 electrical
-> packaging and Ch 21 noise-regime sections (`figsrc/ch17_package.py` → `ch17_bonds.svg`, `figsrc/ch21_noise.py` →
-> `ch21_regimes.svg`, both drawn, not yet placed); the Poincaré sphere in the `polar` demo; the `align` demo's
-> whole-array mode; demos `modedecomp`, `bands` (ports in `ch05_modes.py`, `ch13_regimes.py`), `bistable`/`qpm`
-> (Ch 43), `hom`/`sfwm` (Ch 44); Fig 33.12 from `figsrc/ch33_adjoint.py run` and its MEEP check; a quiz question on
-> §33.14; the `sparams` demo still draws a few labels on its hidden panel and one at a non-finite position at the 2 km spacing (invisible, but flagged by `tools/demo_audit.js`). Flagged but unchanged: Worked Example 29.3's worst case should be at −40 °C (1.28 µm, 3.2 dB); WE 29.2 uses the
-> 1550 nm drift for a 1310 nm ring (≈ 63 not 75 pm/K); Ch 16's reference-link edge couplers against Table 41.1's grating
-> couplers; WE 33.2 "formula" → "relation"; Ch 10's 6 µm guide has 20 guided modes, not 19 (the 20th at cut-off).
+> drafts; first numbers: oxide top TE1/TM0 cross at ≈ 662 nm, air top anticross at ≈ 655 nm; run the sweeps only when
+> no long GPU benchmark is running, as the machine has little memory to spare); the Poincaré sphere in the `polar` demo;
+> the `align` demo's whole-array mode; a `qpm` (frequency-doubler) demo for Ch 43; Fig 33.12 from
+> `figsrc/ch33_adjoint.py run` and its MEEP check; a quiz question on §33.14; the `sparams` demo still draws a few labels
+> on its hidden panel and one at a non-finite position at the 2 km spacing (invisible). Fixed on 6 Dec: Worked Example
+> 29.3 (worst case at −40 °C, 1.28 µm, 3.2 dB), Worked Example 29.2 (a 1310 nm ring, 63 pm/K, 0.26 nm), Ch 16's
+> reference-link box (now grating couplers, as Table 41.1). Still flagged: WE 33.2 "formula" → "relation"; Ch 10's 6 µm
+> guide has 20 guided modes, not 19 (the 20th at cut-off).
 > Cross-links still worth adding: Ch 20.2, 21, 25.5, 27.10 and 39.6 to Chapter 45 (Sections 45.4–45.5).
 
 > **Photonics Playground (2 Dec 2026, phase 1).** A new full-screen section at /playground/ (`playground/index.html`,

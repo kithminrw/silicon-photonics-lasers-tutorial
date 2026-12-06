@@ -1,0 +1,117 @@
+{% include demos/assets.html %}
+<div class="bd" id="bdBistable" role="group" aria-label="Interactive demo: thermal and Kerr bistability of a ring resonator swept in wavelength">
+  <div class="bd-head"><span>// try it · thermal bistability of the 10 µm Si ring</span></div>
+  <div class="bd-sliders">
+    <label class="bd-sl"><span>power in the bus <b data-v="P"></b></span><input type="range" data-k="P" min="-3" max="0.5" step="0.001" value="-0.523" aria-label="input power"></label>
+    <label class="bd-sl"><span>loaded Q <b data-v="Q"></b></span><input type="range" data-k="Q" min="4" max="6.3" step="0.001" value="5.1206" aria-label="loaded Q"></label>
+    <label class="bd-sl"><span>thermal shift per stored power <b data-v="th"></b></span><input type="range" data-k="th" min="0" max="1.5" step="0.001" value="0.308" aria-label="thermal shift per milliwatt of stored power"></label>
+  </div>
+  <div class="bd-row">
+    <div class="bd-scope tall"><canvas data-c="u" aria-hidden="true"></canvas><span class="bd-tag">stored power: both branches</span></div>
+    <div class="bd-scope tall"><canvas data-c="t" aria-hidden="true"></canvas><span class="bd-tag">through port (dB), swept up and down</span></div>
+  </div>
+  <div class="bd-read" aria-live="polite"><span class="bd-pill" data-o="pill" hidden></span><span>linewidth (FWHM) <b data-o="w">–</b></span><span>stored power, cold peak <b data-o="pc">–</b></span><span>shift at full build-up <b data-o="s">–</b></span><span>bistable above <b data-o="pb">–</b></span><span>hysteresis <b data-o="hy">–</b></span></div>
+  <p class="bd-caption" data-o="cap"></p>
+  <div class="bd-try"><p class="bd-try-h">Three things to try</p><ol>
+    <li><b>Find the threshold.</b> At the default, 0.3 mW into the ring of Figure 43.2, the shift at full build-up is 2.7 linewidths and the dip is a triangle. Lower the power: below 87 µW the shift drops under 0.770 linewidths, the two sweeps agree and the pill reads SINGLE-VALUED.</li>
+    <li><b>Raise the Q.</b> The shift in linewidths grows as P Q<sub>L</sub><sup>2</sup>: the build-up rises as Q<sub>L</sub> and the linewidth falls as 1/Q<sub>L</sub>. At Q<sub>L</sub> = 10<sup>6</sup> even 10 µW is bistable.</li>
+    <li><b>Leave only the Kerr effect.</b> Set the thermal shift to zero: the 0.019 pm/mW Kerr shift needs about 17 times the power to reach the same triangle.</li>
+  </ol></div>
+  <div class="bd-check"><p class="bd-check-q"><span class="bd-check-h">Check yourself</span>You park the laser on the blue flank of the triangle, and the chip warms by a fraction of a kelvin. What happens?</p>
+    <div class="bd-check-opts" role="group" aria-label="Answers">
+      <button type="button" data-correct data-why="On the blue side, more heat moves the resonance away from the laser, so less light is stored and the ring cools again: the thermal lock follows the drift.">The resonance moves red, away from the laser, so the ring stores less and cools: it locks</button>
+      <button type="button" data-why="That runaway happens on the red side, where a shift towards the laser stores more light and heats the ring further.">The ring heats up without limit and jumps off resonance</button>
+      <button type="button" data-why="The thermal shift depends on the stored power, which changes with the detuning; the ring always reacts.">Nothing: the ring does not react to small changes</button>
+    </div>
+    <p class="bd-check-fb" aria-live="polite"></p>
+  </div>
+</div>
+<script>
+(function () {
+  var root = document.getElementById('bdBistable'); if (!root || !window.BD) return;
+  var q = function (s) { return root.querySelector(s); };
+  // figsrc/ch43_figs.py: 10 um Si ring, Q_L 1.32e5, Q_i 3.7e5 (the ratio Q_i/Q_L is kept as Q_L changes, so the dip depth stays),
+  // build-up B = 2 lambda Q_L^2 / (pi n_g L Q_c) = 0.0024167 Q_L, T_min = -10.86 dB, Kerr shift per stored power 0.0186 pm/mW.
+  // Steady state of a Lorentzian: u = 1/(1 + 4 (delta - s u)^2) in linewidths; written with x = 2 (delta - s u):
+  // u = 1/(1 + x^2), delta = x/2 + s u. Bistable for s > 4/(3 sqrt 3) = 0.770.
+  var BQ = 0.0024167454, TMIN = 0.0820745, SK = 0.0185978, LPM = 1.55e6, SC = 4 / (3 * Math.sqrt(3));
+  var sig = function (x, n) { var e = Math.pow(10, Math.floor(Math.log10(x)) - n + 1); return Math.round(x / e) * e; };
+  var S = BD.bind(root, {
+    P: { map: function (v) { return sig(Math.pow(10, v), 2); }, fmt: function (x) { return x >= 1 ? x.toFixed(1) + ' mW' : x >= 0.1 ? x.toFixed(2) + ' mW' : (1000 * x).toFixed(x >= 0.01 ? 0 : 1) + ' µW'; } },
+    Q: { map: function (v) { return sig(Math.pow(10, v), 3); }, fmt: function (x) { return x >= 1e6 ? (x / 1e6).toFixed(2) + ' M' : Math.round(x / 1000) + ' 000'; } },
+    th: { fmt: function (x) { return x.toFixed(3) + ' pm/mW'; } }
+  }, function () { draw(); });
+  function dl(x, s) { return x / 2 + s / (1 + x * x); }
+  function bis(fn, a, b) { var fa = fn(a); for (var k = 0; k < 64; k++) { var m = (a + b) / 2, fm = fn(m); if ((fm > 0) === (fa > 0)) { a = m; fa = fm; } else b = m; } return (a + b) / 2; }
+  function ticks(lo, hi, n, unit, sc) {   // linear ticks; values in plot units, labels divided by sc
+    sc = sc || 1; var st = BD.nice((hi - lo) / sc / n), dg = st >= 1 ? 0 : Math.min(4, -Math.floor(Math.log10(st) + 1e-9)), out = [];
+    for (var v = Math.ceil(lo / sc / st - 1e-9) * st; v <= hi / sc + 1e-9 * st; v += st) out.push([v * sc, (v < -1e-12 ? '−' : '') + Math.abs(v).toFixed(dg)]);
+    if (out.length) out[out.length - 1][1] += ' ' + unit; return out;
+  }
+  var N = 1200;
+  function draw() {
+    var P = S.P, QL = S.Q, w = LPM / QL, B = BQ * QL, Spm = (S.th + SK) * B * P, s = Spm / w, bi = s > SC;
+    var x1, x2, dup, ddn, xa, xb;
+    if (bi) {
+      var hf = function (x) { return 4 * s * x - (1 + x * x) * (1 + x * x); };
+      x2 = bis(hf, 0, 1 / Math.sqrt(3)); x1 = bis(hf, 1 / Math.sqrt(3), Math.cbrt(4 * s) + 1);
+      dup = dl(x2, s); ddn = dl(x1, s);
+      xa = bis(function (x) { return dl(x, s) - dup; }, x1, 2 * dup + 2);
+      xb = bis(function (x) { return dl(x, s) - ddn; }, 2 * (ddn - s) - 2, x2);
+    }
+    var dlo = -3 - 0.04 * s, dhi = (bi ? dup : s) + 3 + 0.12 * s, t0 = Math.asinh(2 * (dlo - s) - 2), t1 = Math.asinh(2 * dhi + 2);
+    var XS = new Float64Array(N); for (var i = 0; i < N; i++) XS[i] = Math.sinh(t0 + (t1 - t0) * i / (N - 1));
+    var pt = function (x) { return [dl(x, s) * w, 1 / (1 + x * x)]; };
+    var up = [], dn = [], mid = [], lowB = [], upB = [];
+    for (i = 0; i < N; i++) {
+      var x = XS[i], p = pt(x);
+      if (!bi) { up.push(p); dn.push(p); upB.push(p); continue; }
+      if (x < x2) { up.push(p); upB.push(p); } else if (x <= x1) mid.push(p); else lowB.push(p);
+      if (x < xb) dn.push(p);
+    }
+    if (bi) {
+      up.push(pt(x2)); up.push(pt(xa)); upB.push(pt(x2)); mid.unshift(pt(x2)); mid.push(pt(x1)); lowB.unshift(pt(x1));
+      dn.push(pt(xb)); dn.push(pt(x1));
+      for (i = 0; i < N; i++) { if (XS[i] > xa) up.push(pt(XS[i])); if (XS[i] > x1) dn.push(pt(XS[i])); }
+    }
+    var col = function (a, j) { return a.map(function (r) { return r[j]; }); };
+    var xr = [dlo * w, dhi * w], xt = ticks(xr[0], xr[1], 4, xr[1] - xr[0] > 3000 ? 'nm' : 'pm', xr[1] - xr[0] > 3000 ? 1000 : 1);
+    var cold = { x: [], y: [] }; for (i = 0; i <= 300; i++) { var dd = dlo + (dhi - dlo) * i / 300; cold.x.push(dd * w); cold.y.push(1 / (1 + 4 * dd * dd)); }
+    // ---- stored power (mW) against detuning: stable branches and the unstable middle one
+    var Pc = B * P, du = BD.setup(q('[data-c="u"]')), gu = du.g;
+    var yt = ticks(0, Pc * 1.08, 3, Pc * 1.08 >= 1000 ? 'W' : 'mW', Pc * 1.08 >= 1000 ? 1000 : 1);
+    var fu = BD.frame(du, { x: xr, y: [0, Pc * 1.12], pad: { l: 40, r: 10, b: 24 }, xt: xt, yt: yt });
+    BD.line(fu, cold.x, cold.y.map(function (v) { return v * Pc; }), BD.C.dim, 1, [3, 3]);
+    BD.line(fu, col(upB, 0), col(upB, 1).map(function (v) { return v * Pc; }), BD.C.white, 1.8);
+    if (bi) {
+      BD.line(fu, col(lowB, 0), col(lowB, 1).map(function (v) { return v * Pc; }), BD.C.white, 1.8);
+      BD.line(fu, col(mid, 0), col(mid, 1).map(function (v) { return v * Pc; }), BD.C.red, 1.3, [2, 3]);
+      BD.vline(fu, dup * w, BD.C.gold, [4, 3], 'up'); BD.vline(fu, ddn * w, BD.C.blue, [4, 3], 'down', 12);
+      BD.label(gu, 'unstable', fu.X(ddn * w) + 4, Math.min(fu.Y(Pc * 0.5), du.h - fu.p.b - 6), BD.C.red);
+    }
+    BD.label(gu, 'cold', fu.X(0) + 5, fu.Y(Pc) + 10, BD.C.dim);
+    // ---- through port (dB): sweep up (solid) and down (dashed)
+    var dt = BD.setup(q('[data-c="t"]')), gt = dt.g, tmd = 10 * Math.log10(TMIN), T = function (u) { return 10 * Math.log10(1 - (1 - TMIN) * u); };
+    var ft = BD.frame(dt, { x: xr, y: [tmd - 1.2, 0.8], pad: { l: 40, r: 10, b: 24 }, xt: xt, yt: [[0, '0'], [-5, '−5'], [-10, '−10 dB']] });
+    BD.line(ft, cold.x, cold.y.map(T), BD.C.dim, 1, [3, 3]);
+    BD.line(ft, col(dn, 0), col(dn, 1).map(T), BD.C.blue, 1.5, [5, 3]);
+    BD.line(ft, col(up, 0), col(up, 1).map(T), BD.C.gold, 1.8);
+    BD.label(gt, 'up →', dt.w - ft.p.r - 6, dt.h - ft.p.b - 22, BD.C.gold, 'right');
+    BD.label(gt, '← down', dt.w - ft.p.r - 6, dt.h - ft.p.b - 9, BD.C.blue, 'right');
+    // ---- readouts
+    var pb = SC * w / ((S.th + SK) * B);
+    q('[data-o="w"]').textContent = (w < 1 ? w.toFixed(2) : w < 100 ? w.toFixed(1) : w.toFixed(0)) + ' pm';
+    q('[data-o="pc"]').textContent = Pc >= 1000 ? (Pc / 1000).toFixed(2) + ' W' : Pc.toFixed(Pc < 10 ? 2 : 1) + ' mW';
+    q('[data-o="s"]').textContent = (Spm < 100 ? Spm.toFixed(1) : Spm.toFixed(0)) + ' pm = ' + (s < 10 ? s.toFixed(2) : s.toFixed(0)) + ' FWHM';
+    q('[data-o="pb"]').textContent = pb >= 1 ? pb.toFixed(2) + ' mW' : pb >= 0.01 ? (1000 * pb).toFixed(0) + ' µW' : (1000 * pb).toFixed(1) + ' µW';
+    var hy = bi ? (dup - ddn) * w : 0;
+    q('[data-o="hy"]').textContent = bi ? (hy < 100 ? hy.toFixed(1) : hy.toFixed(0)) + ' pm' : 'none';
+    BD.pill(q('[data-o="pill"]'), bi ? 'bistable' : 'single-valued', bi ? 'warn' : 'ok');
+    var c;
+    if (!bi) c = '<b>Single-valued.</b> The shift at full build-up, ' + s.toFixed(2) + ' linewidths, is below 0.770, so each detuning has one steady state: the dip only leans to the red, and the two sweeps trace the same curve.';
+    else c = '<b>Bistable.</b> Swept up, the resonance runs ahead of the laser and the dip is dragged into a ramp until the ring empties at ' + (dup * w).toFixed(dup * w < 100 ? 1 : 0) + ' pm. Swept down, the ring stays nearly empty until ' + (ddn * w).toFixed(ddn * w < 100 ? 1 : 0) + ' pm, close to the cold resonance, then jumps onto the upper branch. Between the two, the middle (dotted) state is unstable.';
+    q('[data-o="cap"]').innerHTML = c;
+  }
+  BD.observe(root, draw);
+})();
+</script>

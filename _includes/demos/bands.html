@@ -1,0 +1,120 @@
+{% include demos/assets.html %}
+<div class="bd" id="bdBands" role="group" aria-label="Interactive demo: Bloch band diagram of a periodic waveguide and its regime">
+  <div class="bd-head"><span>// try it · Bloch bands of a periodic guide (n<sub>c</sub> = 1.444)</span>
+    <span class="bd-seg" role="group" aria-label="Preset"><button type="button" data-pre="bragg" aria-pressed="true">Bragg</button><button type="button" data-pre="gc" aria-pressed="false">coupler</button><button type="button" data-pre="swg" aria-pressed="false">SWG</button></span></div>
+  <div class="bd-head" style="margin-top:-4px"><span>view</span>
+    <span class="bd-seg" role="group" aria-label="View"><button type="button" data-view="full" aria-pressed="true">bands 1–3</button><button type="button" data-view="zoom" aria-pressed="false">zoom on λ</button></span></div>
+  <div class="bd-sliders">
+    <label class="bd-sl"><span>section index n<sub>a</sub> <b data-v="na"></b></span><input type="range" data-k="na" min="1.444" max="3.476" step="0.001" value="2.5" aria-label="index of section a"></label>
+    <label class="bd-sl"><span>section index n<sub>b</sub> <b data-v="nb"></b></span><input type="range" data-k="nb" min="1.444" max="3.476" step="0.001" value="2.392" aria-label="index of section b"></label>
+    <label class="bd-sl"><span>period Λ <b data-v="per"></b></span><input type="range" data-k="per" min="50" max="800" step="0.01" value="316.84" aria-label="period"></label>
+    <label class="bd-sl"><span>duty cycle f (share of n<sub>a</sub>) <b data-v="f"></b></span><input type="range" data-k="f" min="0.05" max="0.95" step="0.01" value="0.5" aria-label="duty cycle"></label>
+    <label class="bd-sl"><span>wavelength λ <b data-v="lam"></b></span><input type="range" data-k="lam" min="1200" max="1700" step="0.5" value="1550" aria-label="wavelength"></label>
+  </div>
+  <div class="bd-scope tall"><canvas data-c="b" aria-hidden="true"></canvas><span class="bd-tag">Λ/λ against KΛ/2π · light cone shaded</span></div>
+  <div class="bd-read" aria-live="polite"><span>regime at λ <b data-o="reg">–</b></span><span>Bragg wavelength λ<sub>B</sub> <b data-o="lb">–</b></span><span>first stop band <b data-o="sb">–</b></span><span>Bloch index K/k<sub>0</sub> <b data-o="nB">–</b></span><span>Rytov n<sub>∥</sub> <b data-o="ry">–</b></span></div>
+  <p class="bd-caption" data-o="cap"></p>
+  <div class="bd-try"><p class="bd-try-h">Three things to try</p><ol>
+    <li><b>Find the stop band.</b> The Bragg preset is the grating of Section 13.1, sections of 2.500 and 2.392 at Λ = 316.8 nm: the first stop band runs from 1528.5 to 1572.1 nm, and 1550 nm sits in it. Switch to the zoom view and slide λ out of the band.</li>
+    <li><b>Enter the light cone.</b> Lower λ towards 1200 nm: the marker climbs into band 2, which leaks into the cladding once it crosses the light line (below about 1233 nm), and the regime turns to diffraction.</li>
+    <li><b>Go subwavelength.</b> Choose SWG (Λ = 200 nm): λ sits low on band 1, the band is almost a straight line and the Bloch index is within 0.1 % of Rytov's n<sub>∥</sub>. Lengthen Λ and watch the two part as the band bends towards the gap.</li>
+  </ol></div>
+  <div class="bd-check"><p class="bd-check-q"><span class="bd-check-h">Check yourself</span>Why does a first-order Bragg grating reflect without radiating?</p>
+    <div class="bd-check-opts" role="group" aria-label="Answers">
+      <button type="button" data-correct data-why="The first gap sits at KΛ/2π = 1/2 and Λ/λ ≈ 1/(2n̄); the light line there is at Λ/λ = 1/(2n_c), higher because n̄ &gt; n_c. The gap lies below the light cone.">Because n<sub>eff</sub> &gt; n<sub>c</sub>, the first gap lies below the light line</button>
+      <button type="button" data-why="Index contrast sets the width of the stop band, not whether the band edge sits inside the light cone.">Because the index contrast is small</button>
+      <button type="button" data-why="Radiation is allowed whenever the band lies inside the light cone, whatever the duty cycle; the second gap at KΛ = 0 always radiates.">Because the duty cycle is 50 %</button>
+    </div>
+    <p class="bd-check-fb" aria-live="polite"></p>
+  </div>
+</div>
+<script>
+(function () {
+  var root = document.getElementById('bdBands'); if (!root || !window.BD) return;
+  var q = function (s) { return root.querySelector(s); }, NC = 1.444, zoom = false;
+  // port of figsrc/ch13_regimes.py: (A + D)/2 of one period at u = Lambda/lambda, the first stop band, and the classifier
+  function ht(u, na, nb, f) {
+    var pa = 2 * Math.PI * na * f * u, pb = 2 * Math.PI * nb * (1 - f) * u;
+    return Math.cos(pa) * Math.cos(pb) - 0.5 * (na / nb + nb / na) * Math.sin(pa) * Math.sin(pb);
+  }
+  function gap1(na, nb, f) {   // edges in u of the first stop band, where (A + D)/2 < -1: coarse scan, then bisection
+    var nbar = f * na + (1 - f) * nb, N = 3001, u0 = 1e-5, du = (0.75 / nbar - u0) / (N - 1), i0 = -1, i1 = -1, im = 0, hm = Infinity;
+    var H = function (u) { return ht(u, na, nb, f) + 1; };
+    for (var i = 0; i < N; i++) { var hv = H(u0 + i * du); if (hv < 0) { if (i0 < 0) i0 = i; i1 = i; } if (hv < hm) { hm = hv; im = i; } }
+    var bis = function (a, b) { var ga = H(a); for (var k = 0; k < 60; k++) { var m = (a + b) / 2, gm = H(m); if ((gm > 0) === (ga > 0)) { a = m; ga = gm; } else b = m; } return (a + b) / 2; };
+    if (i0 < 0) {   // a gap narrower than the scan step: find the minimum between the neighbours of the lowest sample
+      if (im < 1 || im > N - 2) return null;
+      var a = u0 + (im - 1) * du, b = u0 + (im + 1) * du, r = (Math.sqrt(5) - 1) / 2;
+      for (var k = 0; k < 50; k++) { var c = b - r * (b - a), d = a + r * (b - a); if (H(c) < H(d)) b = d; else a = c; }
+      var um = (a + b) / 2; if (!(H(um) < 0)) return null;
+      return [bis(u0 + (im - 1) * du, um), bis(um, u0 + (im + 1) * du)];
+    }
+    if (i0 < 1) return null;
+    return [bis(u0 + (i0 - 1) * du, u0 + i0 * du), i1 < N - 1 ? bis(u0 + i1 * du, u0 + (i1 + 1) * du) : u0 + i1 * du];
+  }
+  function classify(na, nb, per, f, lam, nc) {
+    var u = per / lam, h = ht(u, na, nb, f), g = gap1(na, nb, f), nbar = f * na + (1 - f) * nb;
+    var ga = g ? g[0] : 0.5 / nbar, gb = g ? g[1] : 0.5 / nbar, r = { u: u, h: h, g: g, lb: (per / gb + per / ga) / 2, bw: per / ga - per / gb, nB: null, ang: null };
+    if (Math.abs(h) > 1) { var mo = Math.max(1, Math.round(2 * nbar * u)); r.reg = mo === 1 ? 'Bragg reflection' : 'order-' + mo + ' Bragg + radiation'; return r; }
+    var kr = Math.acos(h) / (2 * Math.PI), kext;
+    if (u < ga) kext = kr;
+    else { var best = Infinity; for (var p = 0; p < 6; p++) [1, -1].forEach(function (s) { var c = p + s * kr; if (c >= 0.5 && Math.abs(c - nbar * u) < Math.abs(best - nbar * u)) best = c; }); kext = best; }
+    r.kr = kr; r.nB = kext / u;
+    if (kr < nc * u) { var sn = (kext - Math.round(kext)) / (nc * u); r.reg = u < ga ? 'not guided' : 'diffraction'; r.ang = Math.asin(Math.max(-1, Math.min(1, sn))) * 180 / Math.PI; return r; }
+    r.reg = u < ga ? 'subwavelength' : 'guided, band 2+'; return r;
+  }
+  var PRE = { bragg: [2.5, 2.392, 316.84, 0.5, 1550], gc: [2.848, 2.539, 607, 0.5, 1550], swg: [2.5, 2.392, 200, 0.5, 1550] };
+  var S = BD.bind(root, {
+    na: { fmt: function (x) { return x.toFixed(3); } }, nb: { fmt: function (x) { return x.toFixed(3); } },
+    per: { fmt: function (x) { return x.toFixed(1) + ' nm'; } }, f: { fmt: function (x) { return x.toFixed(2); } },
+    lam: { fmt: function (x) { return x.toFixed(1) + ' nm'; } }
+  }, function () { if (!mute) draw(); });
+  var mute = false;   // a preset sets five sliders and draws once
+  BD.seg(root, 'pre', function (v) { mute = true; ['na', 'nb', 'per', 'f', 'lam'].forEach(function (k, i) { var el = q('[data-k="' + k + '"]'); el.value = PRE[v][i]; el.dispatchEvent(new Event('input')); }); mute = false; draw(); });
+  BD.seg(root, 'view', function (v) { zoom = v === 'zoom'; draw(); });
+  function fmtU(v, st) { var dg = Math.max(0, Math.min(4, -Math.floor(Math.log10(st) + 1e-9))); return v.toFixed(dg); }
+  var NBS = 900, KS = new Float64Array(NBS), US = new Float64Array(NBS), YG = new Float64Array(NBS), YL = new Float64Array(NBS);
+  function draw() {
+    var na = S.na, nb = S.nb, per = S.per, f = S.f, lam = S.lam, r = classify(na, nb, per, f, lam, NC), nbar = f * na + (1 - f) * nb, u = r.u;
+    var u0, u1;
+    if (zoom) { var hs = Math.max(0.012, r.g ? 2.5 * (r.g[1] - r.g[0]) : 0); u0 = Math.max(0, u - hs); u1 = u0 + 2 * hs; }
+    else { u0 = 0; u1 = Math.max(1.6 / nbar, 1.25 * u); }
+    var d = BD.setup(q('[data-c="b"]')), g = d.g, st = BD.nice((u1 - u0) / 4), yt = [];
+    for (var v = Math.ceil(u0 / st - 1e-9) * st; v <= u1 + 1e-9; v += st) yt.push([v, fmtU(v, st)]);
+    var fr = BD.frame(d, { x: [0, 0.5], y: [u0, u1], pad: { l: 44, r: 12, b: 24 }, xt: [[0, '0'], [0.25, '0.25'], [0.5, '0.5 = KΛ/2π']], yt: yt });
+    // stop bands: |(A + D)/2| > 1
+    var i, inG = false, gs = 0;
+    for (i = 0; i < NBS; i++) {
+      var uu = u0 + (u1 - u0) * i / (NBS - 1), h = ht(uu, na, nb, f); US[i] = uu;
+      var ok = Math.abs(h) <= 1, k = ok ? Math.acos(h) / (2 * Math.PI) : NaN; KS[i] = ok ? k : 0;
+      YG[i] = ok && k >= NC * uu ? uu : NaN; YL[i] = ok && k < NC * uu ? uu : NaN;
+      if (!ok && !inG) { inG = true; gs = uu; } if ((ok || i === NBS - 1) && inG) { inG = false; g.fillStyle = 'rgba(224,184,90,.2)'; g.fillRect(fr.p.l, fr.Y(uu), d.w - fr.p.l - fr.p.r, Math.max(1, fr.Y(gs) - fr.Y(uu))); }
+    }
+    // light cone of the cladding: Lambda/lambda > (K Lambda / 2 pi) / n_c
+    fr.clipIn(); g.fillStyle = 'rgba(127,184,240,.13)'; g.beginPath(); g.moveTo(fr.X(0), fr.Y(0)); g.lineTo(fr.X(0.5), fr.Y(0.5 / NC)); g.lineTo(fr.X(0.5), fr.Y(Math.max(u1, 0.5 / NC))); g.lineTo(fr.X(0), fr.Y(Math.max(u1, 0.5 / NC))); g.closePath(); g.fill(); fr.clipOut();
+    BD.line(fr, [0, 0.5], [0, 0.5 / NC], BD.C.blue, 1, [4, 3]);
+    // bands: guided (below the light line) and leaky (inside the cone)
+    BD.line(fr, KS, YG, BD.C.white, 1.8); BD.line(fr, KS, YL, BD.C.red, 1.8);
+    if (r.g && r.g[0] >= u0 && r.g[1] <= u1 && fr.Y(r.g[0]) - fr.Y(r.g[1]) > 9 && !zoom) BD.label(g, 'stop band', fr.X(0.5) - 4, fr.Y(r.g[1]) - 3, BD.C.gold, 'right');
+    if (zoom && r.g) { BD.hline(fr, r.g[0], BD.C.gold, [2, 3], (per / r.g[0]).toFixed(1) + ' nm'); BD.hline(fr, r.g[1], BD.C.gold, [2, 3], (per / r.g[1]).toFixed(1) + ' nm'); }
+    BD.label(g, 'light cone', fr.p.l + 6, fr.p.t + 12, BD.C.blue);
+    BD.hline(fr, u, BD.C.gold, [5, 3]); BD.label(g, 'λ = ' + lam.toFixed(0) + ' nm', fr.X(0.5) - 4, Math.max(fr.Y(u) - 4, fr.p.t + 9), BD.C.gold, 'right');
+    if (r.kr !== undefined) BD.dot(fr, r.kr, u, r.reg === 'diffraction' || r.reg === 'not guided' ? BD.C.red : BD.C.gold, 4);
+    // readouts
+    q('[data-o="reg"]').textContent = r.reg;
+    q('[data-o="lb"]').textContent = r.lb.toFixed(1) + ' nm';
+    q('[data-o="sb"]').textContent = r.g ? (per / r.g[1]).toFixed(1) + '–' + (per / r.g[0]).toFixed(1) + ' nm' : 'none';
+    q('[data-o="nB"]').textContent = r.nB === null ? 'complex' : r.nB.toFixed(4);
+    q('[data-o="ry"]').textContent = Math.sqrt(f * na * na + (1 - f) * nb * nb).toFixed(4);
+    var c;
+    if (r.reg === 'Bragg reflection') c = '<b>Bragg reflection.</b> λ falls in the first stop band, ' + (per / r.g[1]).toFixed(1) + '–' + (per / r.g[0]).toFixed(1) + ' nm (' + r.bw.toFixed(1) + ' nm wide): K is complex, the wave decays into the grating and is reflected. The gap sits at KΛ/2π = 1/2, below the light line, so nothing radiates.';
+    else if (r.reg.indexOf('order') === 0) c = '<b>A higher-order gap.</b> λ falls in a stop band at KΛ/2π = 0, which lies inside the light cone: the grating reflects and radiates at the same time, as a second-order grating does.';
+    else if (r.reg === 'diffraction') c = '<b>Diffraction.</b> The Bloch wave lies inside the light cone of the cladding, so one of its space harmonics is a plane wave there: the grating radiates at ' + r.ang.toFixed(1) + '° from the normal in the cladding, as a grating coupler does.';
+    else if (r.reg === 'not guided') c = '<b>Not guided.</b> The average index is so low that even band 1 lies inside the light cone: the light leaks into the cladding.';
+    else if (r.reg === 'subwavelength') c = '<b>Subwavelength.</b> λ lies on band 1 below the stop band and outside the light cone: nothing reflects or radiates. The Bloch index ' + r.nB.toFixed(4) + ' differs from Rytov\'s n<sub>∥</sub> by ' + (100 * (r.nB / Math.sqrt(f * na * na + (1 - f) * nb * nb) - 1)).toFixed(1) + ' %, a share that grows as λ nears the band edge.';
+    else c = '<b>Guided in band 2.</b> Above the first gap but still outside the light cone: the Bloch wave is guided but strongly dispersive, not an effective medium.';
+    q('[data-o="cap"]').innerHTML = c;
+  }
+  BD.observe(root, draw);
+})();
+</script>

@@ -1,0 +1,125 @@
+{% include demos/assets.html %}
+<div class="bd" id="bdNoise" role="group" aria-label="Interactive demo: which noise limits the receiver at each received power">
+  <div class="bd-head"><span>// try it · which noise limits the receiver (50 Gb/s NRZ)</span></div>
+  <div class="bd-sliders">
+    <label class="bd-sl"><span>received power (average) <b data-v="P"></b></span><input type="range" data-k="P" min="-35" max="5" step="0.1" value="-11.3" aria-label="received power"></label>
+    <label class="bd-sl"><span>responsivity <b data-v="R"></b></span><input type="range" data-k="R" min="0.5" max="1.2" step="0.01" value="0.9" aria-label="responsivity"></label>
+    <label class="bd-sl"><span>TIA input noise <b data-v="tia"></b></span><input type="range" data-k="tia" min="5" max="40" step="0.5" value="20" aria-label="TIA noise density"></label>
+    <label class="bd-sl"><span>laser RIN <b data-v="rin"></b></span><input type="range" data-k="rin" min="-165" max="-120" step="1" value="-140" aria-label="laser RIN"></label>
+    <label class="bd-sl"><span>amplifier gain <b data-v="G"></b></span><input type="range" data-k="G" min="5" max="30" step="0.5" value="13" aria-label="amplifier gain"></label>
+    <label class="bd-sl"><span>amplifier noise figure <b data-v="nf"></b></span><input type="range" data-k="nf" min="3" max="9" step="0.1" value="6.5" aria-label="amplifier noise figure"></label>
+    <label class="bd-sl"><span>noise bandwidth <b data-v="B"></b></span><input type="range" data-k="B" min="5" max="60" step="1" value="35" aria-label="noise bandwidth"></label>
+  </div>
+  <div class="bd-controls"><button type="button" class="bd-toggle" data-act="amp" aria-pressed="false">optical pre-amplifier</button><button type="button" class="bd-btn" data-pre="soa">SOA: 13 dB, NF 6.5 dB</button><button type="button" class="bd-btn" data-pre="edfa">EDFA: 20 dB, NF 4.5 dB</button></div>
+  <div class="bd-row">
+    <div class="bd-scope tall"><canvas data-c="n" aria-hidden="true"></canvas><span class="bd-tag">noise densities (A²/Hz) against received power</span></div>
+    <div class="bd-scope tall"><canvas data-c="q" aria-hidden="true"></canvas><span class="bd-tag">Q against received power</span></div>
+  </div>
+  <div class="bd-read" aria-live="polite"><span>dominant noise <b data-o="dom">–</b></span><span>SNR <b data-o="snr">–</b></span><span>Q <b data-o="Q">–</b></span><span>BER <b data-o="ber">–</b></span><span>sensitivity <b data-o="sen">–</b></span><span class="bd-pill" data-o="pill" hidden></span></div>
+  <p class="bd-caption" data-o="cap"></p>
+  <div class="bd-try"><p class="bd-try-h">Three things to try</p><ol>
+    <li><b>Leave the thermal regime.</b> Raise the received power from the −11.3 dBm sensitivity. Past −6.5 dBm the laser's RIN takes over, and at the link's −2.7 dBm Q is about 20, where a quiet laser would give 47.</li>
+    <li><b>Make the laser noisier.</b> Set the RIN to −130 dB/Hz: the ceiling on Q falls to 7.28, the sensitivity to −5.0 dBm, and no amount of light takes the BER below 1.7 × 10⁻¹³.</li>
+    <li><b>Add an amplifier.</b> Press SOA: the sensitivity moves to −19.1 dBm and signal–ASE noise leads. Raise the gain to 25 dB: 0.4 dB more. Lower the noise figure to 3 dB instead: about 2.5 dB more.</li>
+  </ol></div>
+  <div class="bd-check"><p class="bd-check-q"><span class="bd-check-h">Check yourself</span>A receiver is limited by the laser's RIN. The received power doubles. What happens to Q?</p>
+    <div class="bd-check-opts" role="group" aria-label="Answers">
+      <button type="button" data-correct data-why="RIN noise grows in proportion to the signal, so their ratio stays put: Q creeps towards its ceiling, (r − 1)/((r + 1)√(RIN B)), and barely moves.">It hardly changes</button>
+      <button type="button" data-why="That is the thermal-limited case, where the noise stays fixed while the signal doubles.">It doubles</button>
+      <button type="button" data-why="That is the shot-limited case, where the noise grows as the square root of the signal.">It grows by √2</button>
+    </div>
+    <p class="bd-check-fb" aria-live="polite"></p>
+  </div>
+</div>
+<script>
+(function () {
+  var root = document.getElementById('bdNoise'); if (!root || !window.BD) return;
+  var q = function (s) { return root.querySelector(s); };
+  var QE = 1.602176634e-19, HNU = 6.62607015e-34 * 2.99792458e8 / 1550e-9, ID = 1e-7, ERDB = 4, QT = 7.034;
+  var DNU = Math.PI / 2 * 2.99792458e8 * 0.64e-9 / Math.pow(1550e-9, 2);   // noise bandwidth of the 0.64 nm drop ring (Lorentzian)
+  var KEYS = [['th', 'thermal', BD.C.blue], ['shot', 'shot', BD.C.green], ['rin', 'RIN', BD.C.red], ['sase', 'sig–ASE', BD.C.gold], ['aa', 'ASE–ASE', BD.C.teal]];
+  var NAMES = { th: 'TIA thermal', shot: 'shot', rin: 'laser RIN', sase: 'signal–ASE', aa: 'ASE–ASE' };
+  var amp = false, ampBtn = q('[data-act="amp"]');
+  var dbm = function (x) { return x.toFixed(1).replace('-', '−') + ' dB'; };
+  var S = BD.bind(root, { P: { fmt: function (x) { return dbm(x) + 'm'; } }, R: { fmt: function (x) { return x.toFixed(2) + ' A/W'; } },
+    tia: { fmt: function (x) { return x.toFixed(1) + ' pA/√Hz'; } }, rin: { fmt: function (x) { return x.toFixed(0).replace('-', '−') + ' dB/Hz'; } },
+    G: { fmt: function (x) { return x.toFixed(1) + ' dB'; } }, nf: { fmt: function (x) { return x.toFixed(1) + ' dB'; } }, B: { fmt: function (x) { return x.toFixed(0) + ' GHz'; } } },
+    function (k) { if ((k === 'G' || k === 'nf') && !amp) setAmp(true); draw(); });
+  function setAmp(on) { amp = on; ampBtn.setAttribute('aria-pressed', on ? 'true' : 'false'); }
+  BD.toggle(ampBtn, function (on) { amp = on; draw(); });
+  root.querySelectorAll('[data-pre]').forEach(function (b) {
+    b.addEventListener('click', function () {
+      var p = b.getAttribute('data-pre') === 'soa' ? [13, 6.5] : [20, 4.5];
+      [['G', p[0]], ['nf', p[1]]].forEach(function (s) { var el = q('[data-k="' + s[0] + '"]'); el.value = s[1]; el.dispatchEvent(new Event('input')); });
+      setAmp(true); draw();
+    });
+  });
+  function parts(p, withAmp) {   // noise densities (A²/Hz) at the photodiode for an optical input power p (W)
+    var G = withAmp ? Math.pow(10, S.G / 10) : 1, Sa = withAmp ? Math.max(0, HNU * (Math.pow(10, S.nf / 10) * G - 1) / 2) : 0;
+    var R = S.R, I = R * G * p, n = S.tia * 1e-12;
+    return { th: n * n, shot: 2 * QE * (I + ID + R * 2 * Sa * DNU), rin: Math.pow(10, S.rin / 10) * I * I, sase: 4 * R * R * G * p * Sa,
+             aa: 4 * R * R * Sa * Sa * Math.max(0, DNU - S.B * 1e9 / 2), I: I };
+  }
+  function tot(d) { return d.th + d.shot + d.rin + d.sase + d.aa; }
+  function qOf(pdbm, withAmp) {   // NRZ: each level with its own noise
+    var P = 1e-3 * Math.pow(10, pdbm / 10), r = Math.pow(10, ERDB / 10), B = S.B * 1e9;
+    var d1 = parts(2 * P * r / (r + 1), withAmp), d0 = parts(2 * P / (r + 1), withAmp);
+    return (d1.I - d0.I) / (Math.sqrt(tot(d1) * B) + Math.sqrt(tot(d0) * B));
+  }
+  function sens(withAmp) {
+    var lo = -60, hi = 20; if (qOf(hi, withAmp) < QT) return NaN;
+    for (var i = 0; i < 60; i++) { var m = (lo + hi) / 2; if (qOf(m, withAmp) < QT) lo = m; else hi = m; }
+    return (lo + hi) / 2;
+  }
+  function erfc(x) { var t = 1 / (1 + 0.5 * Math.abs(x)), y = t * Math.exp(-x * x - 1.26551223 + t * (1.00002368 + t * (0.37409196 + t * (0.09678418 + t * (-0.18628806 + t * (0.27886807 + t * (-1.13520398 + t * (1.48851587 + t * (-0.82215223 + t * 0.17087277))))))))); return x >= 0 ? y : 2 - y; }
+  function dominant(d) { var best = 'th'; KEYS.forEach(function (k) { if (d[k[0]] > d[best]) best = k[0]; }); return best; }
+  function draw() {
+    var i, k, ps = [], N = 200, B = S.B * 1e9, r = Math.pow(10, ERDB / 10);
+    for (i = 0; i <= N; i++) ps.push(-35 + 40 * i / N);
+    var keys = amp ? KEYS : KEYS.slice(0, 3), sen = sens(amp), sen0 = amp ? sens(false) : sen;
+    var qmax = (r - 1) / (r + 1) / Math.sqrt(Math.pow(10, S.rin / 10) * B);
+    // ---- noise densities against received power, with a strip coloured by the largest
+    var d1 = BD.setup(q('[data-c="n"]')), g = d1.g, f1 = BD.frame(d1, { x: [-35, 5], y: [1e-25, 1e-17], ylog: true, pad: { l: 44, b: 22, t: 42 },
+      xt: [[-30, '−30'], [-20, '−20'], [-10, '−10'], [0, '0 dBm']], yt: [[1e-25, '10⁻²⁵'], [1e-23, '10⁻²³'], [1e-21, '10⁻²¹'], [1e-19, '10⁻¹⁹'], [1e-17, '10⁻¹⁷']] });
+    var ds = ps.map(function (p) { return parts(1e-3 * Math.pow(10, p / 10), amp); });
+    for (i = 0; i < N; i++) { var col = KEYS.filter(function (kk) { return kk[0] === dominant(ds[i]); })[0][2];
+      g.fillStyle = col; g.globalAlpha = 0.75; g.fillRect(f1.X(ps[i]), f1.p.t - 7, f1.X(ps[i + 1]) - f1.X(ps[i]) + 0.6, 5); }
+    g.globalAlpha = 1;
+    keys.forEach(function (kk) { BD.line(f1, ps, ds.map(function (d) { return d[kk[0]]; }), kk[2], 1.8); });
+    BD.line(f1, ps, ds.map(tot), BD.C.white, 1.1, [4, 3]);
+    if (isFinite(sen)) BD.vline(f1, sen, BD.C.gold, [2, 3]);
+    BD.vline(f1, S.P, BD.C.white, [5, 3]);
+    var x = 6; keys.concat([['tot', 'total', BD.C.white]]).forEach(function (kk) { g.fillStyle = kk[2]; g.fillText(kk[1], x, 27); x += g.measureText(kk[1]).width + 8; });
+    // ---- Q against received power
+    var d2 = BD.setup(q('[data-c="q"]')), f2 = BD.frame(d2, { x: [-35, 5], y: [0.5, 100], ylog: true, pad: { l: 34, b: 22, t: 30 },
+      xt: [[-30, '−30'], [-20, '−20'], [-10, '−10'], [0, '0 dBm']], yt: [[1, '1'], [2, '2'], [5, '5'], [10, '10'], [20, '20'], [50, '50'], [100, '100']] });
+    BD.hline(f2, QT, BD.C.gold, [3, 3], 'Q = 7.03 (10⁻¹²)');
+    if (qmax < 100) { BD.hline(f2, qmax, BD.C.red, [5, 4]); if (qmax > 0.5) { d2.g.fillStyle = BD.C.red; d2.g.fillText('RIN ceiling ' + qmax.toFixed(1), f2.p.l + 4, f2.Y(qmax) + (qmax > QT * 1.25 || qmax < QT ? -4 : 12)); } }
+    if (amp) BD.line(f2, ps, ps.map(function (p) { return qOf(p, false); }), BD.C.dim, 1.4, [4, 3]);
+    BD.line(f2, ps, ps.map(function (p) { return qOf(p, amp); }), BD.C.blue, 2.2);
+    var qn = qOf(S.P, amp);
+    if (isFinite(sen) && sen > -35 && sen < 5) BD.dot(f2, sen, QT, BD.C.gold, 4);
+    BD.dot(f2, S.P, Math.min(100, Math.max(0.5, qn)), BD.C.white, 4.5);
+    var g2 = d2.g; g2.textAlign = 'right';
+    if (amp) { g2.fillStyle = BD.C.dim; g2.fillText('without amplifier', d2.w - 12, 25); var wd = g2.measureText('without amplifier').width; g2.fillStyle = BD.C.blue; g2.fillText('with', d2.w - 12 - wd - 10, 25); }
+    g2.textAlign = 'left';
+    // ---- readouts and caption
+    var dn = parts(1e-3 * Math.pow(10, S.P / 10), amp), dom = dominant(dn), snr = 10 * Math.log10(dn.I * dn.I / (tot(dn) * B)), b = 0.5 * erfc(qn / Math.SQRT2);
+    q('[data-o="dom"]').textContent = NAMES[dom];
+    q('[data-o="snr"]').textContent = dbm(snr);
+    q('[data-o="Q"]').textContent = qn >= 100 ? qn.toFixed(0) : qn.toFixed(2);
+    q('[data-o="ber"]').textContent = b < 1e-15 ? '< 10⁻¹⁵' : b.toExponential(1);
+    q('[data-o="sen"]').textContent = isFinite(sen) ? dbm(sen) + 'm' : 'none (floor)';
+    BD.pill(q('[data-o="pill"]'), b <= 1e-12 ? 'error-free at 10⁻¹²' : 'too many errors', b <= 1e-12 ? 'ok' : 'bad');
+    var c = { th: 'The TIA\'s thermal noise is the largest here. It does not grow with the signal, so Q rises in proportion to the power; a quieter TIA, an APD or an optical amplifier helps. ',
+      shot: 'Shot noise leads: the quantum limit, set by the photocurrent itself. Its density grows with the power, so the SNR rises only in proportion to the power, not as its square. ',
+      rin: 'The laser\'s RIN leads. It grows with the signal, so more light no longer helps: Q cannot pass ' + qmax.toFixed(1) + '. A quieter laser or a larger extinction ratio raises the ceiling. ',
+      sase: 'The signal beating with the amplifier\'s ASE leads. With enough gain the SNR tends to P/(2hνFB), set by the noise figure F: a quieter amplifier helps, more gain hardly does. ',
+      aa: 'The ASE beating with itself leads: a narrower optical filter in front of the photodiode would help, and so would less gain. ' }[dom];
+    if (amp && isFinite(sen) && isFinite(sen0)) c += 'The amplifier moves the sensitivity by ' + (sen0 - sen).toFixed(1).replace('-', '−') + ' dB. ';
+    c += ' <i>NRZ at 4 dB extinction, 100 nA dark current, 1550 nm, Gaussian noise; optical filter: the 0.64 nm drop ring of Worked Example 14.1 (noise bandwidth 125 GHz); amplifier coupling losses left out.</i>';
+    q('[data-o="cap"]').innerHTML = c;
+  }
+  BD.observe(root, draw);
+})();
+</script>

@@ -19,7 +19,8 @@ Much of a photonic chip's cost is in getting light in and out reliably; this cha
 - derive alignment tolerances from Gaussian overlap, and compare search algorithms;
 - describe fibre attach, photonic wire bonds and 3D-printed micro-optics;
 - design facet-attached microlenses for an edge coupler and a fibre array, and explain how they are printed;
-- outline laser attach, co-packaged optics and design-for-packaging rules.
+- outline laser attach, co-packaged optics and design-for-packaging rules;
+- size wire bonds, ribbons and flip-chip bumps for a fast electrical lane, and route its RF and DC lines.
 
 </div>
 
@@ -226,6 +227,51 @@ Packaging houses publish similar templates ([Figure 17.9](#fig-17-9)b): edge cou
   <figcaption><span class="capnum">Figure 17.9.</span> <strong>Layout for test and packaging.</strong> (a) Eight focusing grating couplers on the 127 µm pitch of a fibre array, to scale, all facing the same way: a loopback joins the outermost pair, a ring and an MZI use the couplers between, and a text label at each circuit's input coupler, in the SiEPIC style, tells the automated station what to measure. (b) A packaging template (illustrative): edge couplers at fixed positions along the polished edge behind a keep-out zone, and bond pads on a standard pitch along the other edges. Drawn by <code>figsrc/ch17_figs.py</code>.</figcaption>
 </figure>
 
+## <span class="secnum">17.9</span>Electrical packaging
+
+Light is only part of what a photonic chip exchanges with its package. Modulators need drive signals, photodiodes send their currents to amplifiers, and heaters, lasers and monitors need bias. At DC any wire will do. At tens of gigahertz every connection is a circuit element, and its inductance, with the capacitance of the pads it joins, decides how much of the signal arrives {% include cite.html keys="carroll2016" %}.
+
+**Wire bonds.** A gold wire, usually 25 µm thick, is welded by heat and ultrasound to a pad on each chip and arched between them. Its inductance is about **1 nH per millimetre**, a rule of thumb that includes the loop and its return path; a straight 1 mm wire on its own has 0.82 nH. Each end lands on a bond pad, and a 75 µm square pad over 4 µm of oxide is a capacitor of 49 fF. A bond is therefore a small low-pass filter: a capacitance $$C$$ to ground at each end, and the bond's inductance $$L$$ between them. The two resonate at
+
+$$f_{LC} = \frac{1}{2\pi\sqrt{LC}},$$
+
+22.5 GHz for a 1 mm bond on 50 fF pads, and 31.8 GHz for 0.5 mm. Towards that frequency the bond reflects the signal instead of passing it. Its S-parameters ([Chapter 45]({% link chapters/45_sparams.md %})) follow from multiplying the ABCD matrices of the three elements {% include cite.html keys="pozar2012" %}. Between a 50 Ω source and a 50 Ω load, the transmission $$\lvert S_{21}\rvert$$ of the 1 mm bond is 3 dB down at 18.9 GHz ([Figure 17.10](#fig-17-10)a), and the bandwidth falls roughly in inverse proportion to the length ([Figure 17.10](#fig-17-10)b). Pads of a few tens of femtofarads help a little, because with them the bond becomes a three-element filter whose response stays flat for longer: without pads, the 1 mm bond reaches only 15.9 GHz. Larger pads hurt: with 200 fF at each end it is back to 15.9 GHz.
+
+**Ribbons.** A **ribbon bond**, a flat gold strip such as 250 × 25 µm, has less inductance than a round wire of the same length: 0.51 nH against 0.82 nH for a straight millimetre, or 62 %. Scaled by that ratio, a ribbon may be 1.23 mm long where a wire may be 0.77 mm. Several wires bonded side by side also lower the inductance, though by less than their number, because their magnetic fields link.
+
+**Flip-chip bumps.** Flip-chip bonding removes the wire. One chip is turned face down and joined to the other by solder bumps or copper pillars tens of micrometres high, which can sit anywhere over its area, not only along its edges (the laser of [Figure 17.7](#fig-17-7) is mounted this way). A bump with its return path has an inductance of **tens of picohenries**. With 20 pH between the same 50 fF pads the 3 dB bandwidth is 80 GHz, and the pads, not the bump, set it: with 25 fF at each end it rises to 349 GHz. The price is that the two chips must be designed together, with matching pad maps, and that a joint hidden under a chip is harder to inspect or rework than a wire bond.
+
+<figure id="fig-17-10">
+  <img src="{{ '/assets/figs/ch17_bonds.svg' | relative_url }}" style="width:600px" alt="Left: transmission and reflection in decibels against frequency from 0 to 100 GHz for wire bonds 0.25, 0.5, 1 and 2 millimetres long and a flip-chip bump, each between 50 femtofarad pads in 50 ohms; longer bonds roll off sooner, the 1 millimetre bond is 3 dB down near 19 GHz, and the bump stays flat past 75 GHz. Right: 3 dB bandwidth on a log scale against bond length from 0 to 3 millimetres for no pads and for 25, 50, 100 and 200 femtofarads at each end, with dots where the 50 femtofarad curve crosses 25 GHz at 0.77 millimetres and 50 GHz at 0.35 millimetres">
+  <figcaption><span class="capnum">Figure 17.10.</span> <strong>Wire bonds and flip-chip bumps at high frequency.</strong> (a) Transmission \(\lvert S_{21}\rvert\) (solid) and reflection \(\lvert S_{11}\rvert\) (dashed) of wire bonds 0.25, 0.5, 1 and 2 mm long at 1 nH/mm, and \(\lvert S_{21}\rvert\) of a 20 pH flip-chip bump, each between 50 fF pads with a 50 Ω source and load. The dotted lines mark −3 dB and 25 GHz. (b) The 3 dB bandwidth against bond length, without pads and with 25 to 200 fF at each end; the dots mark the longest bonds on 50 fF pads for 25 GHz (0.77 mm) and for 50 GHz (0.35 mm). The model is lossless, so real bonds resonate less sharply. Drawn by <code>figsrc/ch17_package.py</code>.</figcaption>
+</figure>
+
+**RF launches.** A fast signal needs its return current close beside it. RF pads are laid out **ground–signal–ground** (GSG): a signal pad between two grounds, at a pitch of 100–150 µm, so that a coplanar probe can land on them for wafer test ([Chapter 39]({% link chapters/39_testing.md %})) and the coplanar line on the chip continues the same geometry. A differential pair uses GSSG. When the pads are wire-bonded, each signal bond needs ground bonds beside it, as short as itself; a signal bond whose return current must find a distant ground encloses a larger loop, and has more inductance than the 1 nH/mm rule.
+
+**Interposers and co-packaged optics.** When many fast lanes leave a chip, the photonic chip and the electronic chip (drivers, TIAs, serialisers) are built into one module. Side by side, they sit on an **interposer**, a silicon, glass or organic substrate with fine wiring and vias down to the package, and are joined by millimetres of controlled-impedance line. Stacked, the electronic chip is flip-chipped onto the photonic one with micro-bumps, so that each modulator and photodiode is one bump from its driver or TIA; the receiver front end of Worked Example 21.3 ([Chapter 21]({% link chapters/21_pd.md %})) is built this way. Co-packaged optics (Section 17.7) puts such engines on the switch package itself. The cost of stacking is heat: the electronics dissipate right above rings that drift with temperature.
+
+**DC and RF routing.** The two kinds of line want different things. DC lines, for heaters, bias, monitor photodiodes and thermistors, are slow but many: a chip with dozens of rings needs a heater line for each, so pads and routing space run out long before bandwidth does. Heater currents add up, so their lines need width and ground returns of their own, so that a shared ground does not drop voltage or couple one heater to the next. RF lines are few but fast: 50 Ω lines (100 Ω differential), short and without stubs, terminated at the far end of a travelling-wave modulator ([Chapter 20]({% link chapters/20_modulators.md %})) and kept away from the DC and digital wiring, with decoupling capacitors close to the driver so that its supply holds steady at high frequency. Where all this power turns into heat, and how the package carries it away, is the subject of [Chapter 29]({% link chapters/29_thermal.md %}).
+
+<div class="tbox tbox-example" markdown="1">
+<div class="tbox-title">Worked Example 17.3 · The bond a 25 GHz lane allows</div>
+
+A 50 Gb/s NRZ lane needs a channel that is flat to about its Nyquist frequency, 25 GHz. How long may the wire bond be between a 50 Ω driver and a 50 Ω modulator, with 50 fF pads at each end?
+
+- **The inductance alone.** A series inductance between two 50 Ω resistances passes half the power when $$2\pi fL = 2R_0$$. For 25 GHz, $$L \le 2 \times 50/(2\pi \times 25\times10^9) = 0.64$$ nH, or 0.64 mm of bond.
+- **With the pads.** The pads turn the bond into a three-element low-pass filter, which holds its response for longer: the 3 dB bandwidth stays above 25 GHz up to 0.77 mm. A 1 mm bond reaches only 18.9 GHz; at 25 GHz, beyond its 22.5 GHz resonance, it passes −4.8 dB and reflects −1.7 dB.
+- **The reflections.** At 0.77 mm the bond reflects as much as it passes at 25 GHz: $$\lvert S_{11}\rvert = -3.0$$ dB. The reflected wave returns to the driver, part of it is reflected again, and it arrives late as intersymbol interference. Keeping $$\lvert S_{11}\rvert \le -10$$ dB up to 25 GHz needs a bond no longer than 0.40 mm, whose 3 dB bandwidth is then 45 GHz. A 50 GHz bandwidth, for 100 Gb/s NRZ, needs 0.35 mm.
+- **A flip-chip bump.** 20 pH between the same pads gives 80 GHz.
+
+The 3 dB figure also overstates what the lane keeps, because bandwidths in a chain combine. In front of the receiver of Worked Example 21.3, whose photodiode and amplifiers together reach 32.1 GHz, a 25 GHz bond would pull the whole chain down to $$1/\sqrt{1/25^2 + 1/32.1^2} = 19.7$$ GHz, and even a 50 GHz bond to 27.0 GHz.
+
+So a 25 GHz lane allows 0.77 mm of bond by the 3 dB rule, but only about 0.4 mm once its reflections count. That means placing the two chips edge to edge with their pads facing, or flip-chip bonding them.
+
+</div>
+
+**Try it.** Lengthen the bond and watch its resonance pull the bandwidth down; change the pads and the source and load impedances, then switch to a flip-chip bump.
+
+{% include demos/wirebond.html %}
+
 <div class="tbox tbox-insight" markdown="1">
 <div class="tbox-title">Answer to the design question</div>
 
@@ -258,7 +304,7 @@ Facet-attached microlenses of Section 17.5: one printed on the chip's facet, one
 
 ## Reading
 
-{% include reflist.html keys="carroll2016,marchetti2019,lindenmann2012,dietrich2018,xu2023faml,maier2022faml,gissibl2016,trappen2020,kawata2001,kogelnik1966,chrostowski2015,openebl" %}
+{% include reflist.html keys="carroll2016,marchetti2019,lindenmann2012,dietrich2018,xu2023faml,maier2022faml,gissibl2016,trappen2020,kawata2001,kogelnik1966,chrostowski2015,openebl,pozar2012" %}
 
 <div class="tbox tbox-takeaways" markdown="1">
 <div class="tbox-title">Key takeaways</div>
@@ -270,6 +316,7 @@ Facet-attached microlenses of Section 17.5: one printed on the chip's facet, one
 - Epoxy shrinkage, reliability and the cost of active alignment drive packaging; photonic wire bonds and printed micro-optics relax it.
 - Facet-attached microlenses expand a 2.5 µm edge-coupler mode to a ~25 µm collimated beam: ±6 µm and hundreds of µm of gap for 1 dB, but only about ±1° of tilt. They are printed by two-photon lithography, aligned to the waveguide by camera, and used in air.
 - Co-packaged optics moves the photonics next to the switch chip; design-for-test and packaging templates should be followed from the first layout.
+- A wire bond is about 1 nH/mm and resonates with its pads. With 50 fF pads in 50 Ω, a 25 GHz lane allows 0.77 mm by the 3 dB rule but 0.40 mm for reflections below −10 dB; a flip-chip bump of tens of pH reaches 80 GHz.
 
 </div>
 

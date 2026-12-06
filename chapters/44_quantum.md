@@ -102,6 +102,8 @@ The model of Figure 44.2c peaks at a CAR of 1.7 million with SNSPDs, at 0.8 µW 
 
 </div>
 
+{% include demos/sfwm.html %}
+
 **Spectral purity.** Energy conservation correlates the photons' frequencies. With a CW pump, $$\omega_s + \omega_i$$ is fixed, so detecting the idler's frequency tells the signal's: the two are entangled in frequency, and the heralded signal alone is in a mixture of frequencies. Two such photons from different sources are partly distinguishable and interfere poorly (Section 44.3). The **purity**, 1 for a photon in a single spectral mode, is computed from the **joint spectral amplitude**, the probability amplitude of each frequency pair ([Figure 44.3](#fig-44-3)). A pulsed pump spreads $$\omega_s + \omega_i$$ over its bandwidth and makes the joint spectrum rounder. In a ring whose three resonances share one linewidth $$\Gamma$$, the purity rises with the pump bandwidth: 0.43 at 0.3 $$\Gamma$$, 0.89 at 3 $$\Gamma$$, and at most 0.92 for very short pulses, which waste most of their energy outside the resonance (63 % already at 3 $$\Gamma$$). Narrow filters on the photons raise the purity at the cost of heralding efficiency; rings that couple the pump more strongly than the photons avoid that cost {% include cite.html keys="vernon2017" %}.
 
 <figure id="fig-44-3">
@@ -132,6 +134,8 @@ The visibility is forgiving of the splitting ratio. For $$\kappa^2 = 1/2 - \vare
   <img src="{{ '/assets/figs/ch44_hom.svg' | relative_url }}" style="width:640px" alt="(a) Schematic of two photons entering a directional coupler, one delayed, the outputs going to detectors D1 and D2 joined by a coincidence gate. (b) Bar chart of output probabilities for a 50 to 50 coupler: distinguishable photons give 0.5 for one in each detector and 0.25 for each bunched outcome; identical photons give 0 and 0.5. (c) Coincidence probability against delay in coherence times: dips to 0 for identical photons on a 50 to 50 coupler with a Gaussian shape, a cusped dip for ring photons, a dip from 0.52 to 0.04 for a 60 to 40 coupler and from 0.5 to 0.053 for purity 0.89. (d) Visibility against power cross-coupling: a dome peaking at 1 at 0.5 for identical photons, at 0.89 for purity 0.89, with points at 48 to 52 and 43 to 57.">
   <figcaption><span class="capnum">Figure 44.4.</span> <strong>Hong–Ou–Mandel interference on a coupler.</strong> (a) One photon in each input; a coincidence counts one photon at each detector (schematic). (b) On a 50:50 coupler identical photons never leave by different outputs. (c) The dip against delay, in units of the coherence time: Gaussian wavepackets, ring photons (exponential, with a cusp), a 60:40 coupler (visibility 92.3 %) and photons of purity 0.89 (89 %). (d) Visibility against the power cross-coupling \(\kappa^2\): flat near 50:50, so the photons' purity matters far more than the splitting ratio. Drawn by <code>figsrc/ch44_figs.py</code>.</figcaption>
 </figure>
+
+{% include demos/hom.html %}
 
 <div class="tbox tbox-example" markdown="1">
 <div class="tbox-title">Worked Example 44.2 · Interfering photons from two rings</div>

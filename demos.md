@@ -6,7 +6,7 @@ permalink: /demos/
 
 # Interactive Demos
 
-All 59 demos of the tutorial on one page. Each runs in your browser with no installation, computes its pictures and numbers from a small model of the device, and reproduces the chapter's own numbers at its default settings. The link takes you to the demo inside its chapter, where the text explains what it shows.
+All 66 demos of the tutorial on one page. Each runs in your browser with no installation, computes its pictures and numbers from a small model of the device, and reproduces the chapter's own numbers at its default settings. The link takes you to the demo inside its chapter, where the text explains what it shows.
 {: .chapterlead }
 
 To go beyond a demo, open the [Photonics Playground]({{ '/playground/' | relative_url }}): a full-screen 2D FDTD solver on your graphics card, with bends, couplers, rings, MMIs, crossings, Bragg gratings, tapers and scenes of your own, spectra from one pulse, and a link that shares the set-up.
@@ -38,6 +38,7 @@ To go beyond a demo, open the [Photonics Playground]({{ '/playground/' | relativ
 ### [5. The Slab Waveguide]({{ '/part-2/ch05/' | relative_url }})
 
 - [Slab-waveguide mode solver]({{ '/part-2/ch05/' | relative_url }}#bdSlab): Solve the TE and TM modes of an asymmetric slab and watch new modes appear as the film thickens.
+- [Launching light into a multimode guide]({{ '/part-2/ch05/' | relative_url }}#bdModeDecomp): Send a Gaussian beam of any width, offset and tilt into a 2 µm silicon film and see how its power divides among the guided modes and how they beat along the guide.
 
 ### [6. Channel Waveguides on SOI and Beyond]({{ '/part-2/ch06/' | relative_url }})
 
@@ -76,6 +77,7 @@ To go beyond a demo, open the [Photonics Playground]({{ '/playground/' | relativ
 
 - [Bragg grating]({{ '/part-3/ch13/' | relative_url }}#bdBragg): The reflection spectrum of a waveguide grating by transfer matrices, with apodisation and phase shifts.
 - [Fabry–Pérot cavity]({{ '/part-3/ch13/' | relative_url }}#bdFp): Two mirrors and many round trips: the Airy spectrum, finesse, Q, peak transmission and the approach to threshold, with the transmitted fields added up pass by pass.
+- [Bands of a periodic waveguide]({{ '/part-3/ch13/' | relative_url }}#bdBands): Change the period and duty cycle of a grating waveguide and watch its Bloch bands move through the subwavelength, Bragg and radiating regimes.
 
 ### [14. WDM Filters and Polarisation Management]({{ '/part-3/ch14/' | relative_url }})
 
@@ -97,6 +99,7 @@ To go beyond a demo, open the [Photonics Playground]({{ '/playground/' | relativ
 - [Alignment tolerance]({{ '/part-4/ch17/' | relative_url }}#bdCouple): Coupling between two Gaussian modes against lateral offset, tilt and gap.
 - [Fibre-array alignment]({{ '/part-4/ch17/' | relative_url }}#bdAlign): Align a fibre array to two grating couplers by hand, as on a probe station.
 - [Facet-attached microlenses]({{ '/part-4/ch17/' | relative_url }}#bdFaml): Expand an edge coupler's mode with printed lenses and compare the alignment tolerances with a lensed fibre.
+- [Wire bonds and flip-chip bumps]({{ '/part-4/ch17/' | relative_url }}#bdWb): Lengthen a bond wire or switch to a flip-chip bump and see what its inductance does to the transmission, the reflection and the bandwidth of the link it carries.
 
 ## Part V · Active Devices
 
@@ -119,6 +122,7 @@ To go beyond a demo, open the [Photonics Playground]({{ '/playground/' | relativ
 
 - [Photodiode bandwidth]({{ '/part-5/ch21/' | relative_url }}#bdPdBw): Transit time, capacitance and responsivity of a germanium photodiode.
 - [Receiver sensitivity]({{ '/part-5/ch21/' | relative_url }}#bdRx): Noise, Q factor and bit-error ratio of an optical receiver.
+- [Which noise limits a receiver]({{ '/part-5/ch21/' | relative_url }}#bdNoise): Move the received power and the receiver, laser and amplifier settings, and see shot, thermal, RIN and ASE noise trade places, with the SNR, Q and bit-error ratio they give.
 
 ## Part VI · Lasers and Amplifiers
 
@@ -202,6 +206,15 @@ To go beyond a demo, open the [Photonics Playground]({{ '/playground/' | relativ
 - [Ring biosensor]({{ '/part-10/ch42/' | relative_url }}#bdBio): The shift of a ring resonance with the analyte's refractive index, and the limit of detection.
 - [Optical phased array]({{ '/part-10/ch42/' | relative_url }}#bdOpa): Steer a beam by setting the phases of an array of emitters.
 - [Programmable MZI mesh]({{ '/part-10/ch42/' | relative_url }}#bdMesh): Set a 4 × 4 to 8 × 8 mesh for a target matrix, add phase and splitter errors, and watch the fidelity fall.
+
+### [43. Nonlinear Integrated Photonics]({{ '/part-10/ch43/' | relative_url }})
+
+- [A bistable ring]({{ '/part-10/ch43/' | relative_url }}#bdBistable): Sweep a laser up and down across a ring that heats itself, and watch the resonance drag into a triangle and jump back, with hysteresis above a threshold power.
+
+### [44. Quantum Photonics on a Chip]({{ '/part-10/ch44/' | relative_url }})
+
+- [A photon-pair source]({{ '/part-10/ch44/' | relative_url }}#bdSfwm): Pump a silicon ring and see the pair rate, the heralded rate and the coincidence-to-accidental ratio, and how many photons survive a circuit.
+- [Two photons on a beam splitter]({{ '/part-10/ch44/' | relative_url }}#bdHom): Change a coupler’s split, the photons’ delay and how alike they are, and watch the Hong–Ou–Mandel dip open and close.
 
 ### [45. S-Parameters and Network Analysis]({{ '/part-10/ch45/' | relative_url }})
 

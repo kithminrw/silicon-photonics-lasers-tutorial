@@ -214,6 +214,10 @@ $$\cos K\Lambda = \cos k_aa\,\cos k_bb - \frac{1}{2}\left(\frac{n_a}{n_b} + \fra
 
 Where the right-hand side exceeds 1 in magnitude, $$K$$ is complex: a stop band. Model the grating of Section 13.1 as sections of 2.500 and 2.392 ($$n_\mathrm{eff} \pm \Delta n/2$$ for κ = 140 mm⁻¹) with $$f = 0.5$$ and Λ = 316.8 nm, and the first stop band runs from 1528.5 to 1572.1 nm, 43.6 nm wide, as coupled-mode theory with constant indices gives (43.8 nm); the strip's dispersion ($$n_g = 4.18$$) narrows it to the 25.6 nm of [Figure 13.3](#fig-13-3). Plotted as $$\Lambda/\lambda$$ against $$K\Lambda/2\pi$$, any part of a band above the line $$\Lambda/\lambda = (K\Lambda/2\pi)/n_c$$ lies in the cladding's light cone and leaks. That is the diffraction regime, which for this grating starts below 1233 nm.
 
+**Try it.** Set the two section indices, the period and the duty cycle: the band diagram comes from $$\cos K\Lambda = (A + D)/2$$, and the readouts name the regime at the chosen wavelength.
+
+{% include demos/bands.html %}
+
 **Effective-medium theory.** When the period is much shorter than the Bragg period, $$\Lambda \ll \lambda/(2n_\mathrm{eff})$$, nothing is reflected at all: the segmented waveguide behaves as a homogeneous **subwavelength-grating (SWG) metamaterial** whose index is set by the fill factor ([Chapter 6]({% link chapters/06_soi.md %})).
 
 In that limit the field averages over a period. A field along the layers is continuous across them, so the layers add like capacitors side by side; a field across them has a continuous displacement, so they add in series. That gives Rytov's zeroth-order indices {% include cite.html keys="rytov1956" %}:

@@ -164,6 +164,10 @@ For the 10 µm ring, assume that a quarter of its 2 dB/cm loss is absorption (sc
   <figcaption><span class="capnum">Figure 43.2.</span> <strong>Power in a ring.</strong> (a) Thermal bistability of the 10 µm silicon ring of Table 12.1 (250 nm gap, \(Q_L\) = 132 000, FWHM 11.7 pm), quasi-static model: a quarter of the 2 dB/cm loss absorbed, an estimated 5.8 K/mW, 74 pm/K, and the Kerr shift. Swept upwards (solid) the dip becomes a triangle dragged to the red; swept downwards (dashed) it stays narrow. TPA and free-carrier heating, which add to the effect at 0.3 mW, are left out. (b) Parametric threshold of nitride rings at critical coupling, \(P_\mathrm{th} = (\pi/2)\,n_g^2V/(n_2\lambda Q_L^2)\), for the 1600 × 800 nm guide: 6.7 mW for the 400 GHz ring at \(Q_L = 10^6\) (dot). Drawn by <code>figsrc/ch43_figs.py</code>.</figcaption>
 </figure>
 
+**Try it.** Sweep the laser across the 10 µm ring of Figure 43.2 in both directions: change the power, the loaded Q and the thermal shift, and watch the triangle and the hysteresis appear above 0.770 linewidths.
+
+{% include demos/bistable.html %}
+
 <div class="tbox tbox-pitfall" markdown="1">
 <div class="tbox-title">A triangle is not a resonance</div>
 

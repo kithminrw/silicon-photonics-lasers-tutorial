@@ -213,7 +213,7 @@ For a 3 µm spot, a TE tip of about 180 nm: femwell gives a 2.9 × 2.8 µm mode 
 <div class="tbox tbox-specnote" markdown="1">
 <div class="tbox-title">Reference-link choice</div>
 
-Edge couplers for the transceiver of the reference link: a two-stage Si-to-SiN converter matched to a UHNA fibre array, with angled waveguides at the facet, so that the four channels and both directions see low, flat loss. Grating couplers stay on the chip for wafer-scale test.
+The reference link as budgeted in [Chapter 41]({% link chapters/41_links.md %}) uses a grating coupler at each end, at 3 dB each ([Table 41.1]({% link chapters/41_links.md %}#tab-41-1)): simple to place, testable on the wafer, and enough for its margin. Edge couplers are the upgrade path: a two-stage Si-to-SiN converter matched to a UHNA fibre array, with angled waveguides at the facet, gives lower and flatter loss over all four channels and both polarisations, at the price of a diced, polished facet and harder alignment. Grating couplers stay on the chip for wafer-scale test either way.
 
 </div>
 
