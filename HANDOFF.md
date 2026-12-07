@@ -404,6 +404,7 @@
 > ring 10 (queue `q1_log`), then `tmref` 3, 5, 7 (`q2_log`), expected done about Monday midday. Copies of the finished
 > files sit uncommitted in `figsrc/bench/playground/`; `results.json`, Figure 34.9 and the text of 34.7 (the table,
 > caption, costs and findings, and its "40 million") are redone once the queue ends.
+> *Done, 6 Dec:* all runs finished on 6 Dec (ring k = 10 at 20:14, 100.9 M cells, 12.8 h; `tmref` k = 7 last, 20:22); final playground points: coupler, MMI and crossing k = 3, 5, 7, 10, 12; mode converter and ring 3, 5, 7, 10; splitter-rotator 3, 5, 7 (divided by `tmref` 0.936, 0.928, 0.924); `results.json`, Figure 35.9 and Section 35.7 redone from them.
 > **3D tab: runs headless (5 Dec).** The *Run it headless* section under the grid estimate folds like the side cards
 > (starts folded, remembers being opened in localStorage `oph-hl`) and holds a one-line terminal command (Windows Edge or
 > Chrome in PowerShell, macOS Chrome or Edge, Linux Chrome with `--enable-unsafe-webgpu --enable-features=Vulkan`):
