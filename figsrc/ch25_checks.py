@@ -1,7 +1,7 @@
-"""Check of the small-signal derivation added to Chapter 25 (Section 25.1), for the Chapter 24 laser at 50 mA.
+"""Check of the small-signal derivation added to Chapter 26 (Section 26.1), for the Chapter 25 laser at 50 mA.
 
 Run from the repository root:  python -I -X utf8 figsrc/ch25_checks.py   (NumPy only)
-Linearises the rate equations of Section 24.3 (spontaneous emission into the mode left out), solves the 2 x 2 system
+Linearises the rate equations of Section 25.3 (spontaneous emission into the mode left out), solves the 2 x 2 system
 numerically at each frequency, and compares it with the closed form H = w_r^2/(w_r^2 - w^2 + j w gamma).
 Also prints the linewidth numbers of the pitfall box.
 """
@@ -48,7 +48,7 @@ print(f"max |H_numerical - H_closed| = {np.max(abs(Hn - Hc)):.2e}")
 f3 = f[np.argmax(20 * np.log10(abs(Hc)) < -3)]
 print(f"3 dB bandwidth {f3/1e9:.2f} GHz; cap 2 pi sqrt2 / K = {2*np.pi*np.sqrt(2)/K/1e9:.1f} GHz")
 
-# pitfall: linewidth numbers (Section 25.4: 2.1 MHz with alpha = 4 at 6.5 mW per facet)
+# pitfall: linewidth numbers (Section 26.4: 2.1 MHz with alpha = 4 at 6.5 mW per facet)
 dnu_h, alpha = 2.1e6, 4.0
 print(f"1 + alpha^2 = {1+alpha**2:.0f}: Schawlow-Townes {dnu_h/(1+alpha**2)/1e6:.3f} MHz; self-heterodyne beat 2 x {dnu_h/1e6:.1f} = {2*dnu_h/1e6:.1f} MHz;"
       f" total power used for P0: {dnu_h/2/1e6:.2f} MHz; coherence time 1/(pi dnu) {1/(np.pi*dnu_h)*1e9:.0f} ns = {1/(np.pi*dnu_h)*2e8:.0f} m of fibre")

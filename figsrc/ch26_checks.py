@@ -1,4 +1,4 @@
-"""Numbers for the pitfall and the design-question answer added to Chapter 26.
+"""Numbers for the pitfall and the design-question answer added to Chapter 27.
 
 Run from the repository root:  python -I -X utf8 figsrc/ch26_checks.py   (NumPy only)
 """

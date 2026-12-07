@@ -1,4 +1,4 @@
-"""A full-vectorial finite-difference eigenmode (FDE) solver on a Yee grid, for Chapter 33 (Figure 33.2 and Section 33.2).
+"""A full-vectorial finite-difference eigenmode (FDE) solver on a Yee grid, for Chapter 34 (Figure 34.2 and Section 34.2).
 
 The same formulation as the in-browser solver of Chapter 6 (demos/modesolver.html), here on uniform grids: E_x and E_y
 are the unknowns, the other four components are eliminated, and with fields ~ exp(-j beta z)
@@ -124,7 +124,7 @@ def solve(h, mode, n_guess=2.5, want_fields=False, rects=None):
 
 def sweep(kinds):
     """TE0 against width for the strip, a rib with a 90 nm slab and a shallow rib with a 150 nm slab (220 nm film), on a
-    10 nm grid, for the comparison with the effective-index method (2D / 2.5D) in Figure 33.11. Kinds already in the
+    10 nm grid, for the comparison with the effective-index method (2D / 2.5D) in Figure 34.11. Kinds already in the
     JSON file are kept."""
     path = os.path.join(HERE, "ch33_fde_sweep.json")
     out = json.load(open(path)) if os.path.exists(path) else {"h": 0.010}

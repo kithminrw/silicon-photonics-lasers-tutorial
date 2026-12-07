@@ -1,4 +1,4 @@
-"""Figures of Chapter 40 (data analysis). All data are synthetic: generated here from the chapter's models and numbers,
+"""Figures of Chapter 41 (data analysis). All data are synthetic: generated here from the chapter's models and numbers,
 with illustrative noise and fabrication offsets, never measured data.
 
     python -I -X utf8 figsrc/ch40_figs.py
@@ -6,7 +6,7 @@ with illustrative noise and fabrication offsets, never measured data.
 ch40_calib     a raw MZI spectrum, the loopback, the polynomial envelope and the calibrated response
 ch40_ng        troughs found automatically and the group index from their spacing, against femwell
 ch40_cutback   cutback spectra of four spirals and the loss spectrum from per-wavelength fits (two length sets)
-ch40_ringgap   Worked Example 40.1: three ring gaps, their two mirror solutions for loss and coupling
+ch40_ringgap   Worked Example 41.1: three ring gaps, their two mirror solutions for loss and coupling
 ch40_bragg     a Bragg grating's reflection spectrum, kappa and n_eff from it, and when the simple formula fails
 ch40_wafer     wafer statistics: wafer-scale bowl and die-to-die scatter of ring resonances
 """
@@ -17,8 +17,8 @@ from geomstyle import *
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 LAM0 = 1550.0
-GC_IL, GC_BW1 = 4.1, 30.6          # SiEPIC EBeam PDK TE grating coupler (Chapter 15): peak loss dB, 1 dB bandwidth nm
-DL = 100.0                          # MZI arm-length difference (um), as in Chapter 32
+GC_IL, GC_BW1 = 4.1, 30.6          # SiEPIC EBeam PDK TE grating coupler (Chapter 16): peak loss dB, 1 dB bandwidth nm
+DL = 100.0                          # MZI arm-length difference (um), as in Chapter 33
 
 
 def disp():
@@ -39,7 +39,7 @@ def to_dbm(p_mw):
     return 10 * np.log10(p_mw)
 
 
-# ------------------------------------------------------------------ Figure 40.1 and 40.2 data
+# ------------------------------------------------------------------ Figure 41.1 and 41.2 data
 def mzi_measurement(rng):
     neff, ng, _ = disp()
     lam = np.arange(1500.0, 1600.0001, 0.01)
@@ -95,7 +95,7 @@ def fig_calib():
     return lam, cal, win, m
 
 
-# ------------------------------------------------------------------ Figure 40.3
+# ------------------------------------------------------------------ Figure 41.3
 def fig_ng():
     rng = np.random.default_rng(321)
     lam, dev, lb, m = mzi_measurement(rng)
@@ -140,7 +140,7 @@ def fig_ng():
     save(fig, "ch40_ng")
 
 
-# ------------------------------------------------------------------ Figure 40.2
+# ------------------------------------------------------------------ Figure 41.2
 def fig_cutback():
     rng = np.random.default_rng(7)
     lam = np.arange(1520.0, 1580.0001, 0.05)
@@ -193,13 +193,13 @@ def fig_cutback():
     save(fig, "ch40_cutback")
 
 
-# ------------------------------------------------------------------ Figure 40.4
+# ------------------------------------------------------------------ Figure 41.4
 def fig_ringgap():
     R, NG = 10.0, 4.18
     Lcm = 2 * np.pi * R * 1e-4
     FSR = LAM0 ** 2 / (NG * 2 * np.pi * R * 1000)
     gaps = np.array([200, 250, 300])
-    loss_phys = np.array([2.1, 1.9, 2.0])          # Worked Example 40.1 (illustrative)
+    loss_phys = np.array([2.1, 1.9, 2.0])          # Worked Example 41.1 (illustrative)
     loss_mirr = np.array([8.6, 3.6, 1.5])
     a_of = lambda dbcm: 10 ** (-dbcm * Lcm / 20)    # round-trip field transmission
     a = a_of(loss_phys); t = a_of(loss_mirr)       # the mirror solution's "a" is the physical t
@@ -241,7 +241,7 @@ def fig_ringgap():
     save(fig, "ch40_ringgap")
 
 
-# ------------------------------------------------------------------ Figure 40.5
+# ------------------------------------------------------------------ Figure 41.5
 def bragg_r(lam_nm, kappa_um, L_um, Lam_um, neff, alpha_um=0.0):
     """Coupled-mode reflection of a uniform grating; neff is a callable in nm."""
     beta = 2 * np.pi * neff(lam_nm) / (lam_nm / 1000)
@@ -294,7 +294,7 @@ def fig_bragg():
     kl = np.logspace(-0.3, 1.5, 200)
     b.semilogx(kl, np.sqrt(1 + (np.pi / kl) ** 2), color=C1)
     ex13 = 12.6e-3 * 95.0
-    for x, txt, dx in ((ex13, "Example 13.2", 1.25), (KAP * L, "panel a", 1.0)):
+    for x, txt, dx in ((ex13, "Example 14.2", 1.25), (KAP * L, "panel a", 1.0)):
         yv = np.sqrt(1 + (np.pi / x) ** 2)
         b.plot([x], [yv], "o", ms=4, mfc="white", mec=INK)
         b.text(x * dx, yv + (0.15 if dx > 1 else 0.22), f"{txt}: ×{yv:.2f}", fontsize=6.3, color=INK, ha="left" if dx > 1 else "center")
@@ -305,12 +305,12 @@ def fig_bragg():
     save(fig, "ch40_bragg")
 
 
-# ------------------------------------------------------------------ Figure 40.6
+# ------------------------------------------------------------------ Figure 41.6
 def fig_wafer():
-    """Synthetic wafer: the thickness and width variations of Worked Example 38.1 (6 nm each, centre to edge) and a
+    """Synthetic wafer: the thickness and width variations of Worked Example 39.1 (6 nm each, centre to edge) and a
     random die-to-die width of sigma 1.5 nm, turned into ring-resonance shifts with 0.6 and 1.4 nm per nm. The analysis
     fits a radial bowl (wafer-scale part) and looks at what is left (die-to-die part)."""
-    DWS, DTS = 0.6, 1.4                                  # nm per nm (Chapters 6 and 37)
+    DWS, DTS = 0.6, 1.4                                  # nm per nm (Chapters 6 and 38)
     rng = np.random.default_rng(29)
     R, P = 100.0, 15.0                                   # wafer radius and die pitch, mm
     g = np.arange(-R, R + 0.1, P) + P / 2

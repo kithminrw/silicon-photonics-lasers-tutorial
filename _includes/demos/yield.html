@@ -17,10 +17,10 @@
   <div class="bd-read" aria-live="polite"><span>Monte Carlo yield <b data-o="y">–</b></span><span>corners passing <b data-o="c">–</b></span><span>coupling spread (σ) <b data-o="s">–</b></span><span>coupling length <b data-o="L">–</b></span><span class="bd-pill" data-o="pill" hidden></span></div>
   <p class="bd-caption" data-o="cap"></p>
   <div class="bd-try"><p class="bd-try-h">Four things to try</p><ol>
-    <li><b>Design off centre.</b> Move the design coupling to 14.5 %, as Chapter 14's Lorentzian estimate suggested: every die fails the crosstalk limit, and so do all eight corners. The yield curve shows the window of designs that work.</li>
+    <li><b>Design off centre.</b> Move the design coupling to 14.5 %, as Chapter 15's Lorentzian estimate suggested: every die fails the crosstalk limit, and so do all eight corners. The yield curve shows the window of designs that work.</li>
     <li><b>Watch the corners turn pessimistic.</b> Back at 11.15 %, raise the independent gap error to 3 nm: four of the eight corners fail, yet with 10 000 dies about 99.7 % pass the Monte Carlo. The corners stack all three errors at three sigma at once, which almost never happens.</li>
     <li><b>Count the error bar.</b> Still with the 3 nm gap error, set 100 dies: the estimate is uncertain by about a per cent and cannot tell 99 % from 100 %. With 10 000 dies it is good to about 0.06 %. Press new dies at 100 to watch the estimate jump.</li>
-    <li><b>Find the tolerant direction.</b> Set the thickness and gap errors to 0 and raise the width bias to 10 nm: the spread hardly grows. Wider waveguides couple less, a narrower gap couples more, and in this design the two nearly cancel (Section 31.4).</li>
+    <li><b>Find the tolerant direction.</b> Set the thickness and gap errors to 0 and raise the width bias to 10 nm: the spread hardly grows. Wider waveguides couple less, a narrower gap couples more, and in this design the two nearly cancel (Section 32.4).</li>
   </ol></div>
   <div class="bd-check"><p class="bd-check-q"><span class="bd-check-h">Check yourself</span>Half of the corners at ±3σ fail, but a Monte Carlo of 10 000 dies passes 99.7 %. Which do you believe, and why?</p>
     <div class="bd-check-opts" role="group" aria-label="Answers">
@@ -35,9 +35,9 @@
 (function () {
   var root = document.getElementById('bdYield'); if (!root || !window.BD) return;
   var q = function (s) { return root.querySelector(s); };
-  // femwell sensitivities of the coupler's cross-over length L_x (Section 31.4; 500 nm wide, 200 nm gap, 220 nm thick, 1550 nm)
+  // femwell sensitivities of the coupler's cross-over length L_x (Section 32.4; 500 nm wide, 200 nm gap, 220 nm thick, 1550 nm)
   var LX0 = 37.85, SB = -0.00065, ST = 0.00696, SG = 0.00894;   // um; d ln L_x per nm of width bias, thickness, gap
-  var LO = 9.3, HI = 13.1, seed = 5, Z = null;                  // window in %: passband at least 0.4 nm, crosstalk at most -20 dB (Section 31.5)
+  var LO = 9.3, HI = 13.1, seed = 5, Z = null;                  // window in %: passband at least 0.4 nm, crosstalk at most -20 dB (Section 32.5)
   var S = BD.bind(root, { k: { fmt: function (x) { return x.toFixed(2) + ' %'; } }, sb: { fmt: function (x) { return x.toFixed(1) + ' nm'; } },
                           st: { fmt: function (x) { return x.toFixed(1) + ' nm'; } }, sg: { fmt: function (x) { return x.toFixed(1) + ' nm'; } },
                           n: { map: function (v) { return Math.round(Math.pow(10, v)); }, fmt: function (x) { return String(x); } } }, function (k) { if (k === 'n') dies(); draw(); });
@@ -115,10 +115,10 @@
     if (Y >= 0.99 && cp < 8) BD.pill(pill, 'corners fail, Monte Carlo passes', 'warn');
     else if (Y >= 0.99) BD.pill(pill, 'yield above 99 %', 'ok');
     else if (Y >= 0.9) BD.pill(pill, 'marginal', 'warn'); else BD.pill(pill, 'low yield', 'bad');
-    var c = 'Each die gets its own width bias, thickness and gap error, drawn from the σ above; the coupler\'s cross-over length moves by the femwell sensitivities of Section 31.4 (−0.07, +0.70 and +0.89 % per nm), and its power coupling with it. ';
+    var c = 'Each die gets its own width bias, thickness and gap error, drawn from the σ above; the coupler\'s cross-over length moves by the femwell sensitivities of Section 32.4 (−0.07, +0.70 and +0.89 % per nm), and its power coupling with it. ';
     c += 'Of ' + n + ' dies, ' + (100 * Y).toFixed(1) + ' % land inside the 9.3–13.1 % window, with a standard error of ' + (100 * se).toFixed(2) + ' %. ';
     c += 'The 2³ = 8 corners put all three variables at ±3σ together: ' + cp + ' of them pass. ';
-    c += '<i>Independent Gaussian variables, one coupler per die; the wafer-scale patterns, the four channels and the resonance shift of Figure 31.6 are left out.</i>';
+    c += '<i>Independent Gaussian variables, one coupler per die; the wafer-scale patterns, the four channels and the resonance shift of Figure 32.6 are left out.</i>';
     q('[data-o="cap"]').innerHTML = c;
   }
   dies(); BD.observe(root, draw);

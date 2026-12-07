@@ -1,4 +1,4 @@
-"""Figures of Chapter 37 (fabrication).
+"""Figures of Chapter 38 (fabrication).
 
     python -I -X utf8 figsrc/ch37_figs.py
 
@@ -31,7 +31,7 @@ def oxbox(ax, x, y, w, h, z=1, mat="ox"):
     return box(ax, x, y, w, h, mat, ec=OXE, lw=0.5, z=z)
 
 
-# ------------------------------------------------------------------ Figure 37.1
+# ------------------------------------------------------------------ Figure 38.1
 def fig_soi():
     T_SI, T_BOX, T_HANDLE = 0.22, 2.0, 725.0
     print(f"SOI: film {T_SI*1000:.0f} nm, BOX {T_BOX:.1f} um, handle {T_HANDLE:.0f} um; film/wafer = 1/{(T_HANDLE + T_BOX + T_SI)/T_SI:.0f}")
@@ -122,7 +122,7 @@ def fig_soi():
     save(fig, "ch37_soi")
 
 
-# ------------------------------------------------------------------ Figure 37.2
+# ------------------------------------------------------------------ Figure 38.2
 def fig_litho():
     fig = plt.figure(figsize=(6.3, 2.75))
     W = 2.6; TSI, TBOX, TRES = 0.22, 0.45, 0.42; XW, WW = 1.3, 0.5   # schematic proportions
@@ -170,7 +170,7 @@ def fig_litho():
     save(fig, "ch37_litho")
 
 
-# ------------------------------------------------------------------ Figure 37.3 (OPC)
+# ------------------------------------------------------------------ Figure 38.3 (OPC)
 def fig_opc():
     """Blur-and-threshold model of projection lithography: the mask is convolved with a Gaussian and printed where the
     image exceeds half its open-field value. The blur is set so that the narrowest isolated line that still prints is
@@ -257,7 +257,7 @@ def sigma_nm(s):
     return f"{s*1000:.0f}"
 
 
-# ------------------------------------------------------------------ Figure 37.4 (etch depths)
+# ------------------------------------------------------------------ Figure 38.4 (etch depths)
 def fig_etch():
     T, W, ANG = 0.22, 0.50, 4.0                   # film, ridge width, sidewall angle off vertical (degrees, drawn)
     cases = [("full etch", 0.22, "strip: routing, bends,\nrings, couplers"),
@@ -281,7 +281,7 @@ def fig_etch():
             tick_dim(a, (-0.55, 0), (-0.55, T), "", lw=0.6)
             label(a, -0.62, T / 2, "220 nm", fs=FS_SMALL, ha="right")
         else:
-            LAMG, FF = 0.607, 0.5                  # grating period (Worked Example 15.1, Lab 6) and fill factor
+            LAMG, FF = 0.607, 0.5                  # grating period (Worked Example 16.1, Lab 6) and fill factor
             box(a, -1.3, 0, 2.6, slab, "si", z=2)
             x = -1.3 + 0.09
             while x + LAMG * FF < 1.3:
@@ -302,13 +302,13 @@ def fig_etch():
     save(fig, "ch37_etch")
 
 
-# ------------------------------------------------------------------ Figure 37.4
+# ------------------------------------------------------------------ Figure 38.4
 def fig_stack():
     """Cross-section of an active SOI process, true scale in both directions. Front end from the earlier chapters
     (220 nm film, 90 nm slab, 2 um BOX, contacts 1.2 um from the rib, Ge 4 um wide and 0.5 um thick, TiN heater
     2 um wide and 0.12 um thick at 1.9 um); back-end metal thicknesses illustrative."""
     T, SLAB, BOX = 0.22, 0.09, 2.0
-    Y_CL = 2.3                        # top of the first cladding (heater level, Chapter 18 model)
+    Y_CL = 2.3                        # top of the first cladding (heater level, Chapter 19 model)
     M1 = (2.6, 3.2); M2 = (4.0, 5.2); PAS = 5.9
     fig, ax = geom_axes(figsize=(6.3, 3.05), xlim=(-0.6, 24.6), ylim=(-3.0, 7.0))
     XL, XR = -0.4, 23.6
@@ -331,7 +331,7 @@ def fig_stack():
     box(ax, xh - 0.25, 0, 0.5, T, "si", z=3)
     box(ax, xh - 1.0, 1.9, 2.0, 0.12, "tin", z=4)
     # --- grating coupler with an oxide window above it, x = 19.6 ... 23.4
-    for x in np.arange(19.7, 23.3, 0.607):     # the 607 nm period of Chapter 15, fill 50 %
+    for x in np.arange(19.7, 23.3, 0.607):     # the 607 nm period of Chapter 16, fill 50 %
         box(ax, x, 0.15, 0.3035, 0.07, "si", z=3)
     box(ax, 19.4, 0, 4.0, 0.15, "si", z=3)
     # --- contacts (W plugs) from Si/Ge to metal 1

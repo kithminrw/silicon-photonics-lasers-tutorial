@@ -1,4 +1,4 @@
-"""Figures and numbers for the VCSEL (Section 24.8) and laser-driving (Sections 25.7-25.9) additions.
+"""Figures and numbers for the VCSEL (Section 25.8) and laser-driving (Sections 26.7-25.9) additions.
 
 Run from the repository root:  python -I -X utf8 figsrc/ch2x_lasers.py
 NumPy and matplotlib only; about a minute (the eye diagrams integrate the rate equations).
@@ -6,7 +6,7 @@ Prints every number the chapters quote, then writes assets/figs/ch24_vcsel.svg, 
 ch25_bw.svg, ch25_zerolevel.svg and ch25_eyes.svg.
 
 Two lasers:
-  * the 400 um InGaAsP Fabry-Perot laser of Chapter 24 (the parameters of _includes/demos/laser.html and dyn.html);
+  * the 400 um InGaAsP Fabry-Perot laser of Chapter 25 (the parameters of _includes/demos/laser.html and dyn.html);
   * an illustrative 850 nm oxide-aperture VCSEL: GaAs/AlGaAs mirrors computed with transfer matrices, three
     8 nm quantum wells, a 6 um aperture. Its temperature behaviour is a deliberately simple model: transparency
     density proportional to absolute temperature, gain peak moving 0.30 nm/K against a cavity resonance moving
@@ -26,13 +26,13 @@ from matplotlib.patches import Rectangle, FancyArrowPatch
 q, c, kB = 1.602e-19, 3e10, 8.617e-5          # C, cm/s, eV/K
 TWO_PI = 2 * np.pi
 
-# ============================================================== the Chapter 24 Fabry-Perot laser (cm, s)
+# ============================================================== the Chapter 25 Fabry-Perot laser (cm, s)
 FP = dict(L=400e-4, w=2e-4, d=0.05e-4, Gam=0.06, eta=0.8, ai=15.0, g0=1500.0, Ntr=2e18, eps=2e-17, R=0.32,
           A=1e8, B=1e-10, C=3e-29, ng=3.6, lam=1.55, T0=60.0)
 
 
 def fp_op(I):
-    """Operating point of the Chapter 24 laser at current I (A), as in the dyn.html demo."""
+    """Operating point of the Chapter 25 laser at current I (A), as in the dyn.html demo."""
     p = FP; vg = c / p["ng"]; V = p["L"] * p["w"] * p["d"]
     am = np.log(1 / p["R"] ** 2) / (2 * p["L"]); tp = 1 / (vg * (p["ai"] + am))
     Nth = p["Ntr"] * np.exp((p["ai"] + am) / p["Gam"] / p["g0"])
@@ -288,7 +288,7 @@ def numbers():
     print(f"  85 C with APC only: P0 {p0*1e3:.2f} P1 {p1*1e3:.2f} mW, ER {10*np.log10(p1/p0):.2f} dB (target 6.02 dB)")
 
 
-# ============================================================== Figure 24.7: VCSEL cross-section and standing wave
+# ============================================================== Figure 25.7: VCSEL cross-section and standing wave
 def field_profile(lam):
     """|E|^2 along the axis for light from the top (air), via characteristic matrices from the substrate up."""
     stack = list(reversed(TOP)) + [(NC, LCAV)] + BOT        # top (air side) to bottom
@@ -377,7 +377,7 @@ def fig_vcsel():
           f" ~{LPEN_T:.2f} um (phase penetration depth)")
 
 
-# ============================================================== Figure 24.9: VCSEL L-I and threshold vs temperature
+# ============================================================== Figure 25.9: VCSEL L-I and threshold vs temperature
 def fig_vcsel_li():
     fig, (a, b) = plt.subplots(1, 2, figsize=FULL, gridspec_kw=dict(width_ratios=[1.25, 1]))
     Is = np.linspace(0, 18e-3, 721)
@@ -391,7 +391,7 @@ def fig_vcsel_li():
     tag(a, "a")
     Ts = np.linspace(0, 100, 201)
     b.plot(Ts, [ith(T) / ith(25) for T in Ts], color=C1, label="VCSEL (gain–cavity detuning)")
-    b.plot(Ts, np.exp((Ts - 25) / FP["T0"]), color=C2, label="Ch 24 FP laser, T$_0$ = 60 K")
+    b.plot(Ts, np.exp((Ts - 25) / FP["T0"]), color=C2, label="Ch 25 FP laser, T$_0$ = 60 K")
     b.axvline(25 + (850 - LP25) / (DLP - DLC), ymax=0.78, color=MUTED, lw=0.6, ls=":")      # stops below the legend
     b.text(25 + (850 - LP25) / (DLP - DLC) + 1.5, 0.3, "gain peak on\ncavity mode", fontsize=6.5, color=MUTED, ha="left")
     b.set_xlim(0, 100); b.set_ylim(0, 3.5)
@@ -401,7 +401,7 @@ def fig_vcsel_li():
     savefig(fig, "ch24_vcsel_li")
 
 
-# ============================================================== Figure 25.1: bias-dependent bandwidth
+# ============================================================== Figure 26.1: bias-dependent bandwidth
 def fig_bw():
     fig, (a, b, cax) = plt.subplots(1, 3, figsize=(6.6, 2.6))
     f = np.linspace(0.05e9, 40e9, 800)
@@ -422,7 +422,7 @@ def fig_bw():
     b.plot(xv, yv, color=C1, label="VCSEL (with self-heating)")
     j = int(np.argmax(yv)); print(f"VCSEL fr peaks at {yv[j]:.1f} GHz, sqrt(I-Ith) = {xv[j]:.2f}, I = {Iv[[k for k in range(len(Iv)) if vcsel_ss(Iv[k])['P'] > 0][j]]*1e3:.1f} mA")
     Ith_fp = fp_op(0)["Ith"]; If = np.linspace(Ith_fp * 1.001, 120e-3, 300)
-    b.plot(np.sqrt((If - Ith_fp) * 1e3), [fp_op(i)["fr"] / 1e9 for i in If], color=C2, label="Ch 24 FP laser")
+    b.plot(np.sqrt((If - Ith_fp) * 1e3), [fp_op(i)["fr"] / 1e9 for i in If], color=C2, label="Ch 25 FP laser")
     b.set_xlim(0, 10); b.set_ylim(0, 25)
     finish(b, r"√(I − I$_\mathrm{th}$)  (√mA)", "Relaxation frequency $f_r$ (GHz)", legend=True, loc="upper right")
     tag(b, "b")
@@ -442,7 +442,7 @@ def fig_bw():
     savefig(fig, "ch25_bw")
 
 
-# ============================================================== Figure 25.6: choosing the zero level
+# ============================================================== Figure 26.6: choosing the zero level
 def fig_zerolevel():
     I1 = 8e-3; I0s = np.arange(0, 5.01e-3, 0.25e-3)
     W = np.array([drive(i0, I1, SPB) for i0 in I0s]); Tj = np.array([tj_for(i0, I1) for i0 in I0s])
@@ -475,7 +475,7 @@ def fig_zerolevel():
     savefig(fig, "ch25_zerolevel")
 
 
-# ============================================================== Figure 25.7: eyes with and without equalisation
+# ============================================================== Figure 26.7: eyes with and without equalisation
 TAPS = (-0.1, 0.9, 0.1, 0.1)       # pre-cursor, main, two post-cursors: best of a grid search (step 0.05) on this model
 
 
@@ -557,7 +557,7 @@ def more_numbers():
     oma = slope(Tj) * 6e-3
     for lab, p in zip(("no EQ", "taps (-0.1, 1.1, -0.1, 0.1)"), Pf):
         h = eye_height(p, spb40)[0]; print(f"40 Gb/s 2/8 mA, {lab}: eye {h*1e3:.2f} mW ({100*h/oma:.0f} % of OMA)")
-    print("== microring laser (Ch 27)")
+    print("== microring laser (Ch 28)")
     for D in (40.0,):
         ng, lam = 3.7, 1.31
         print(f"ring {D:.0f} um, ng {ng}: FSR {lam**2/(ng*np.pi*D)*1e3:.2f} nm; a 0.1 % larger ring moves a mode by"

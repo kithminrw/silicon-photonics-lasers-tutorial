@@ -15,13 +15,13 @@
   <div class="bd-read" aria-live="polite"><span>depletion width <b data-o="W">–</b></span><span>V<sub>π</sub>L <b data-o="vpl">–</b></span><span>loss <b data-o="a">–</b></span><span>capacitance <b data-o="C">–</b></span><span class="bd-pill" data-o="pill" hidden></span></div>
   <p class="bd-caption" data-o="cap"></p>
   <div class="bd-try"><p class="bd-try-h">Three things to try</p><ol>
-    <li><b>Change the doping.</b> At 1.0 × 10¹⁸ cm⁻³ V<sub>π</sub>L improves to 1.09 V·cm, but the loss at 2 V more than doubles, to 24.7 dB/cm. At 2.0 × 10¹⁷ it is 2.04 V·cm, as in Table 19.1, for only 3.4 dB/cm at 2 V (the table lists 4.7 dB/cm at 0 V).</li>
+    <li><b>Change the doping.</b> At 1.0 × 10¹⁸ cm⁻³ V<sub>π</sub>L improves to 1.09 V·cm, but the loss at 2 V more than doubles, to 24.7 dB/cm. At 2.0 × 10¹⁷ it is 2.04 V·cm, as in Table 20.1, for only 3.4 dB/cm at 2 V (the table lists 4.7 dB/cm at 0 V).</li>
     <li><b>Turn up the bias.</b> At the default doping, 1 V gives 1.23 V·cm, 2 V 1.41 and 4 V 1.71: the depletion region widens only as √(V<sub>bi</sub> + V). The capacitance falls as it widens, from 0.23 to 0.14 fF/µm.</li>
     <li><b>Reach a π shift.</b> Lengthen the phase shifter to 6 mm and raise the bias to about 2.5 V: the phase passes π, for 6.4 dB of loss.</li>
   </ol></div>
   <div class="bd-check"><p class="bd-check-q"><span class="bd-check-h">Check yourself</span>Why do modulator junctions put more of the mode in the p-type side?</p>
     <div class="bd-check-opts" role="group" aria-label="Answers">
-      <button type="button" data-correct data-why="At 10¹⁸ cm⁻³ holes lower the index by 2.1 × 10⁻³ against 0.9 × 10⁻³ for electrons, and absorb less: about three times the index change for the same loss (Section 19.1).">Holes change the index about three times more for the same loss</button>
+      <button type="button" data-correct data-why="At 10¹⁸ cm⁻³ holes lower the index by 2.1 × 10⁻³ against 0.9 × 10⁻³ for electrons, and absorb less: about three times the index change for the same loss (Section 20.1).">Holes change the index about three times more for the same loss</button>
       <button type="button" data-why="A depletion modulator's speed is set by its RC time, not by the carriers; and holes are in fact the slower carriers.">Holes move faster, so the junction switches sooner</button>
       <button type="button" data-why="Silicon is centrosymmetric and has no Pockels effect at all; its modulators work only by moving free carriers.">Holes give silicon a Pockels effect</button>
     </div>
@@ -96,7 +96,7 @@
     var c = 'Reverse bias widens the depletion region, sweeping out holes and electrons where the mode is strongest; fewer carriers means a higher index (Soref–Bennett). ';
     c += 'Holes change the index about three times more than electrons for the same loss, ';
     c += S.xj > 0.02 ? 'and moving the junction towards the N side, as here, puts more of the mode on the P side. ' : 'which is why junctions are often offset towards the N side. ';
-    c += 'Higher doping gives a better V<sub>π</sub>L but more loss and capacitance: the product of V<sub>π</sub>L and the loss at 0 V, here ' + (isFinite(vpl) ? (loss0 * vpl).toFixed(0) : '–') + ' dB·V, is the figure of merit (Table 19.1). ';
+    c += 'Higher doping gives a better V<sub>π</sub>L but more loss and capacitance: the product of V<sub>π</sub>L and the loss at 0 V, here ' + (isFinite(vpl) ? (loss0 * vpl).toFixed(0) : '–') + ' dB·V, is the figure of merit (Table 20.1). ';
     if (isFinite(vpl) && S.V > 0) c += 'For a π shift over ' + S.L.toFixed(1) + ' mm you would need about ' + (vpl / (S.L / 10)).toFixed(1) + ' V' + (vpl / (S.L / 10) > S.V * 1.05 ? ' with this curve (it bends over, so more in practice)' : '') + '. ';
     c += ' <i>Abrupt lateral junction with uniform doping, P++/N++ contacts from 1.2 µm; mode weight from femwell perturbation theory.</i>';
     q('[data-o="cap"]').innerHTML = c;

@@ -171,6 +171,6 @@ The simple estimate gets the slope within 3 % for TE and 5 % for TM. The leakage
 - Add a radius: `compute_modes(..., radius=5.0)` solves a bent waveguide by a conformal transformation. With an absorbing region beyond the outer edge, as for the substrate here, its imaginary part is the bend loss of [Chapter 8]({% link chapters/08_bends.md %}).
 - Solve two strips side by side: the even and odd supermodes give the coupling length of [Chapter 9]({% link chapters/09_couplers.md %}) directly, without Lab 3's effective-index reduction (the repository's `figsrc/ch09_supermodes.py` does exactly that).
 - [Lab 4]({% link labs/lab04_sax.md %}) turns this lab's $$n_\mathrm{eff} = 2.446$$ and $$n_g = 4.18$$ into a compact model of the waveguide and builds MZIs and rings from it.
-- The femwell documentation has worked examples beyond mode solving: heaters, PN junctions and electro-optic overlaps, the subjects of [Chapters 18 to 20]({% link chapters/18_thermal.md %}).
+- The femwell documentation has worked examples beyond mode solving: heaters, PN junctions and electro-optic overlaps, the subjects of [Chapters 19 to 21]({% link chapters/19_thermal.md %}).
 
 

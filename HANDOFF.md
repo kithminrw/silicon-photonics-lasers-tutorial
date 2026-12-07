@@ -8,6 +8,14 @@
 > passes the link check (anchors included) and `tools/a11y_audit.py`. The notes below record how it was built; their
 > chapter numbers are those of the day each note was written. Further work, if any, is corrections.
 
+> **Renumbering of 6 Dec 2026 (version 1.2).** At the user's request S-Parameters and Network Analysis moved from
+> Chapter 45 (Part X) to Chapter 12 (Part III, after the MZI), and the old Chapters 12–44 became 13–45: every chapter,
+> section, figure, table and worked-example number, heading anchor, file name, page address and quiz key from 12 on moved
+> up by one (old 45 became 12). Parts now: III 9–15, IV 16–18, V 19–22, VI 23–29, VII 30–31, VIII 32–37, IX 38–41,
+> X 42–45. Redirect pages keep the old addresses that are now free (part-4/ch15, part-5/ch18, part-6/ch22, part-7/ch29,
+> part-8/ch31, part-9/ch37, part-10/ch41); the others now hold the next chapter. The benchmark section is now 35.7
+> (/part-8/ch35/#benchmarks). Notes below this one use the numbering of their own day, including the 1.1 note.
+
 > **Revision of 6 Dec 2026 (version 1.1).** 45 chapters (new: 43 Nonlinear Integrated Photonics, 44 Quantum Photonics on
 > a Chip, 45 S-Parameters and Network Analysis, all in Part X), 66 demos (new: `lpmodes` Ch 3, `modedecomp` Ch 5,
 > `bands` Ch 13, `wirebond` Ch 17, `noise` Ch 21, `bistable` Ch 43, `hom` and `sfwm` Ch 44, `sparams` Ch 45; `phasor` in Appendix G), 132 quiz questions,

@@ -135,10 +135,10 @@ export const PRESETS = [
     }
   },
   {
-    // Chapter 15 and Lab 6: a shallow-etched grating seen from the side, E_z (TE) normal to the picture. The slab's mode
+    // Chapter 16 and Lab 6: a shallow-etched grating seen from the side, E_z (TE) normal to the picture. The slab's mode
     // is launched from the waveguide; the light the grating sends up is overlapped with the fibre's mode (pg-gc.js).
     id: 'gc', name: 'Grating coupler (side view)', side: true,
-    blurb: 'A grating coupler seen from the side: the chip’s silicon (220 nm, 70 nm grooves) on 2 µm of buried oxide over the substrate, with the cladding above. The waveguide’s TE mode runs into the grating, which sends most of it up and some down into the substrate; the light going up, overlapped with a fibre’s mode at the fibre’s angle, is what a fibre would collect (by reciprocity, the same as fibre to chip). Thicken the buried oxide to watch the light reflected from the substrate add up or cancel; change the period to move the peak. Apodise it by ramping the fill factor over the first periods: 16 periods from 0.9 keep the peak at 1550 nm and lift the coupling from −2.70 to −2.33 dB, the overlap with the fibre from 84 to 91 %, while the share going up stays at 64 % (Chapter 15: apodising fixes the overlap, not the directionality). Silicon 3.476 and oxide 1.444, as in Lab 6, or each following its n(λ) (the Materials card); the cladding menu sets what is above the chip.',
+    blurb: 'A grating coupler seen from the side: the chip’s silicon (220 nm, 70 nm grooves) on 2 µm of buried oxide over the substrate, with the cladding above. The waveguide’s TE mode runs into the grating, which sends most of it up and some down into the substrate; the light going up, overlapped with a fibre’s mode at the fibre’s angle, is what a fibre would collect (by reciprocity, the same as fibre to chip). Thicken the buried oxide to watch the light reflected from the substrate add up or cancel; change the period to move the peak. Apodise it by ramping the fill factor over the first periods: 16 periods from 0.9 keep the peak at 1550 nm and lift the coupling from −2.70 to −2.33 dB, the overlap with the fibre from 84 to 91 %, while the share going up stays at 64 % (Chapter 16: apodising fixes the overlap, not the directionality). Silicon 3.476 and oxide 1.444, as in Lab 6, or each following its n(λ) (the Materials card); the cladding menu sets what is above the chip.',
     sim: { lmin: 1.45, lmax: 1.65, points: 101, maxPs: 4, N: 24 },
     params: [{ k: 'per', label: 'period Λ', min: 0.45, max: 0.8, step: 0.001, value: 0.607, unit: 'µm' }, { k: 'ff', label: 'fill factor', min: 0.2, max: 0.8, step: 0.01, value: 0.5, unit: '' },
       { k: 'etch', label: 'etch depth', min: 0.02, max: 0.22, step: 0.005, value: 0.07, unit: 'µm' }, { k: 'Np', label: 'periods', min: 5, max: 60, step: 1, value: 30, unit: '' },
@@ -146,7 +146,7 @@ export const PRESETS = [
       { k: 'Na', label: 'apodised periods', min: 0, max: 30, step: 1, value: 0, unit: '' }, { k: 'ff0', label: 'first fill factor (apodised)', min: 0.5, max: 0.9, step: 0.01, value: 0.9, unit: '' }],
     // disp: silicon and oxide from the library, following n(λ) (an oxide cladding too); else Lab 6's constant indices
     build(p, nc, nb, disp) {
-      // apodisation (Chapter 15, Section 15.3): the first Na teeth ramp the fill factor linearly from ff0 down to ff,
+      // apodisation (Chapter 16, Section 16.3): the first Na teeth ramp the fill factor linearly from ff0 down to ff,
       // narrow grooves first, a weak start that shapes the emitted beam towards the fibre's Gaussian. The period stays
       // the same: chirping it by Lab 6's slab model (n = ff n_220 + (1 − ff) n_150) moved the peak 24 nm to the blue in
       // these runs, while at a constant period 16 teeth from 0.9 keep it at 1550 nm (3 Dec 2026, 24 cells per λ)
@@ -203,10 +203,10 @@ export const PRESETS = [
     }
   },
   {
-    // Sections 6.1 and 13.7's subwavelength grating: silicon segments much shorter than the light's period inside them act as one
+    // Sections 6.1 and 14.7's subwavelength grating: silicon segments much shorter than the light's period inside them act as one
     // uniform medium of intermediate index; a strip reaches it through a bridge that narrows to a point.
     id: 'swg', name: 'Subwavelength-grating waveguide',
-    blurb: 'A guide cut into short silicon segments. With a period well below the Bragg period λ / (2 n_eff), the light cannot resolve the segments and sees one uniform material of intermediate index: it passes without reflection, with a weaker, wider mode than a strip (Chapter 13, Section 13.7). A bridge that narrows to a point takes the strip’s mode in and out. At the default 0.2 µm period 99.9 % of the light passes. Lengthen the period and the Bragg stop band arrives: at 0.37 µm its red edge reaches 1550 nm, at 0.4 µm the grating reflects the whole band (over 92 %), and at 0.45 µm, past the Bragg regime, the light leaves the guide instead, as in a grating coupler. The duty cycle tunes the index.',
+    blurb: 'A guide cut into short silicon segments. With a period well below the Bragg period λ / (2 n_eff), the light cannot resolve the segments and sees one uniform material of intermediate index: it passes without reflection, with a weaker, wider mode than a strip (Chapter 14, Section 14.7). A bridge that narrows to a point takes the strip’s mode in and out. At the default 0.2 µm period 99.9 % of the light passes. Lengthen the period and the Bragg stop band arrives: at 0.37 µm its red edge reaches 1550 nm, at 0.4 µm the grating reflects the whole band (over 92 %), and at 0.45 µm, past the Bragg regime, the light leaves the guide instead, as in a grating coupler. The duty cycle tunes the index.',
     sim: { N: 24, points: 201 },
     params: [{ k: 'per', label: 'period Λ', min: 0.12, max: 0.5, step: 0.005, value: 0.2, unit: 'µm' }, { k: 'dc', label: 'duty cycle', min: 0.3, max: 0.8, step: 0.01, value: 0.5, unit: '' },
       { k: 'L', label: 'SWG length', min: 1, max: 30, step: 0.5, value: 6, unit: 'µm' }, { k: 'Lt', label: 'bridge taper length', min: 0.5, max: 10, step: 0.1, value: 4, unit: 'µm' }, { k: 'w', label: 'width', min: 0.35, max: 1, step: 0.01, value: 0.5, unit: 'µm' }],
@@ -218,10 +218,10 @@ export const PRESETS = [
     }
   },
   {
-    // Section 13.8's photonic-crystal cavity in its 1D form, a nanobeam: a row of holes in a strip is a Bragg mirror, and
+    // Section 14.8's photonic-crystal cavity in its 1D form, a nanobeam: a row of holes in a strip is a Bragg mirror, and
     // squeezing the spacing of the middle holes pulls one mode from the band edge into the gap, held between two mirrors
     id: 'phc', name: 'Photonic-crystal cavity (nanobeam)',
-    blurb: 'A row of holes in a strip makes a Bragg mirror with a stop band; squeezing the spacing of the middle holes, gently from the mirrors inwards, pulls one mode into the stop band and traps it between the two mirrors. The spectrum shows the stop band as a deep trough, some 300 nm wide, and the cavity as a narrow peak inside it: with these settings 96 % of the light passes at 1550.7 nm, with a width of 2.3 nm, a Q of about 670; more mirror holes on each side make the peak narrower (a higher Q) and take the run longer to ring down (Chapter 13, Section 13.8). Show “|E| at λ₀” after a run to see the trapped mode when the peak sits at the centre wavelength.',
+    blurb: 'A row of holes in a strip makes a Bragg mirror with a stop band; squeezing the spacing of the middle holes, gently from the mirrors inwards, pulls one mode into the stop band and traps it between the two mirrors. The spectrum shows the stop band as a deep trough, some 300 nm wide, and the cavity as a narrow peak inside it: with these settings 96 % of the light passes at 1550.7 nm, with a width of 2.3 nm, a Q of about 670; more mirror holes on each side make the peak narrower (a higher Q) and take the run longer to ring down (Chapter 14, Section 14.8). Show “|E| at λ₀” after a run to see the trapped mode when the peak sits at the centre wavelength.',
     sim: { maxPs: 10, points: 401, N: 20 },
     params: [{ k: 'a', label: 'hole spacing a', min: 0.25, max: 0.45, step: 0.001, value: 0.34, unit: 'µm' }, { k: 'r', label: 'hole radius', min: 0.05, max: 0.16, step: 0.005, value: 0.1, unit: 'µm' },
       { k: 'Nm', label: 'mirror holes per side', min: 1, max: 20, step: 1, value: 6, unit: '' }, { k: 'Nt', label: 'taper holes per side', min: 0, max: 10, step: 1, value: 5, unit: '' },

@@ -1,14 +1,14 @@
 # SPDX-License-Identifier: MIT
 # Copyright (c) 2026 the Open-Photonics authors
-"""Lab 15: self-heating and thermal roll-over of a laser on silicon (Open-Photonics, Chapters 24 and 27).
+"""Lab 15: self-heating and thermal roll-over of a laser on silicon (Open-Photonics, Chapters 25 and 28).
 
 Run it from a terminal:
     python lab15_heating.py              # prints every checkpoint and saves lab15_heating.png
     python lab15_heating.py --no-plot    # numbers only
 
-NumPy only (Matplotlib for the figure). The laser is the model of Figure 27.6: threshold 20 mA without heating,
+NumPy only (Matplotlib for the figure). The laser is the model of Figure 28.6: threshold 20 mA without heating,
 V = 0.9 V + 6 ohm x I, T0 = 60 K, and a slope efficiency chosen so that at 100 mA and 80 K/W it emits the 20 mW of
-Worked Example 27.1.
+Worked Example 28.1.
 The lab page explains each part: https://www.kithminrw.com/silicon-photonics-lasers-tutorial/labs/lab-15/
 """
 import math
@@ -17,8 +17,8 @@ import sys
 import numpy as np
 
 ITH0, V0, RS, T0 = 20e-3, 0.9, 6.0, 60.0          # A, V, ohm, K
-I_REF, P_REF, Z_REF = 100e-3, 20e-3, 80.0          # the operating point of Worked Example 27.1
-DGAIN, DMODE = 0.48, 0.1                           # gain-peak and single-mode drift (nm/K), Worked Example 27.1
+I_REF, P_REF, Z_REF = 100e-3, 20e-3, 80.0          # the operating point of Worked Example 28.1
+DGAIN, DMODE = 0.48, 0.1                           # gain-peak and single-mode drift (nm/K), Worked Example 28.1
 
 
 def calibrate():
@@ -32,7 +32,7 @@ ETA = calibrate()
 
 
 # ---------------------------------------------------------------------------------------------------------
-# Part A. One operating point, solved self-consistently (Section 27.6)
+# Part A. One operating point, solved self-consistently (Section 28.6)
 # ---------------------------------------------------------------------------------------------------------
 def operate(I, Z, T_extra=0.0, iters=200):
     """Output power (W) and temperature rise (K) at current I (A) with thermal impedance Z (K/W).
@@ -52,17 +52,17 @@ def operate(I, Z, T_extra=0.0, iters=200):
 
 def part_a():
     print("Part A. One operating point")
-    print(f"  slope efficiency calibrated to Worked Example 27.1: {ETA:.4f} W/A")
+    print(f"  slope efficiency calibrated to Worked Example 28.1: {ETA:.4f} W/A")
     P, dT = operate(I_REF, Z_REF)
     Ith = ITH0 * math.exp(dT / T0)
     print(f"  100 mA, 80 K/W: {1e3 * P:.2f} mW, dissipating {1e3 * (I_REF * (V0 + RS * I_REF) - P):.0f} mW, {dT:.2f} K hot;"
           f" threshold {1e3 * Ith:.2f} mA, {100 * (Ith / ITH0 - 1):.0f} % above its cold value;"
           f" gain peak +{DGAIN * dT:.1f} nm, single mode +{DMODE * dT:.1f} nm")
-    print("  Worked Example 27.1: 20 mW, 130 mW, 10.4 K, 19 %, about 5 nm and 1 nm")
+    print("  Worked Example 28.1: 20 mW, 130 mW, 10.4 K, 19 %, about 5 nm and 1 nm")
 
 
 # ---------------------------------------------------------------------------------------------------------
-# Part B. L-I curves and roll-over (Figure 27.6b)
+# Part B. L-I curves and roll-over (Figure 28.6b)
 # ---------------------------------------------------------------------------------------------------------
 def li_curve(Z, T_extra=0.0, Imax=0.7, n=701):
     I = np.linspace(0, Imax, n)
@@ -80,7 +80,7 @@ def part_b():
         out[Z] = (I, P)
         print(f"  Z_th {Z:5.0f} K/W: " + (f"peak {1e3 * P[k]:5.1f} mW at {1e3 * I[k]:4.0f} mA, {operate(I[k], Z)[1]:5.1f} K hot there"
                                          if roll else f"still rising at {1e3 * I[-1]:.0f} mA ({1e3 * P[-1]:.0f} mW)"))
-    print("  Figure 27.6b: at 80 K/W the output rolls over at 78 mW near 420 mA; at 40 K/W it keeps rising")
+    print("  Figure 28.6b: at 80 K/W the output rolls over at 78 mW near 420 mA; at 40 K/W it keeps rising")
     return out
 
 

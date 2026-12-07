@@ -1,7 +1,7 @@
-"""Checks for the numbers added to Chapter 21 in Dec 2026 (pitfall box: thinning an RC-limited photodiode).
+"""Checks for the numbers added to Chapter 22 in Dec 2026 (pitfall box: thinning an RC-limited photodiode).
 
 Run from the repository root:   python -I -X utf8 figsrc/ch21_checks.py
-The photodiode model of Worked Example 21.1, Figure 21.2 and the pdbw demo (pd_model in figsrc/ch21_figs.py):
+The photodiode model of Worked Example 22.1, Figure 22.2 and the pdbw demo (pd_model in figsrc/ch21_figs.py):
 v_sat 6e4 m/s, eps_r 16.2, 5 fF of parasitics, 70 ohm, f_t = 0.45 v_sat/d, f_RC = 1/(2 pi R C),
 1/f^2 = 1/f_t^2 + 1/f_RC^2, waveguide detectors 4 um wide, 3000 /cm with half the mode in the germanium (assumed).
 """

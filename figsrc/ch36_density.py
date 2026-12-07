@@ -1,4 +1,4 @@
-"""ch36_density.py -- density, fill and layer derivation for Chapter 36 (KLayout's Python module, e.g. in the
+"""ch36_density.py -- density, fill and layer derivation for Chapter 37 (KLayout's Python module, e.g. in the
 photonics-labs container):
 
   python ch36_density.py        -> figsrc/ch36_density.json, figsrc/ch36_derive.json,

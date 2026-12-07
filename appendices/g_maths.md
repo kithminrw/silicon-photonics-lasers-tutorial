@@ -32,7 +32,7 @@ The 500 × 220 nm strip has $$n_\mathrm{eff} = 2.4459$$ at 1550 nm, so $$\beta =
 
 </div>
 
-Used in: every field formula from [Chapter 2]({% link chapters/02_em.md %}) on; phases and interference in [Chapter 11]({% link chapters/11_mzi.md %}) and [Chapter 12]({% link chapters/12_rings.md %}); the time-domain view in [Chapter 33]({% link chapters/33_simulators.md %}).
+Used in: every field formula from [Chapter 2]({% link chapters/02_em.md %}) on; phases and interference in [Chapter 11]({% link chapters/11_mzi.md %}) and [Chapter 13]({% link chapters/13_rings.md %}); the time-domain view in [Chapter 34]({% link chapters/34_simulators.md %}).
 
 ## G.2 Complex amplitudes, and why intensity is the field squared
 
@@ -53,7 +53,7 @@ With an effective area of 0.1 µm² ([Chapter 7]({% link chapters/07_loss.md %})
 
 {% include demos/phasor.html %}
 
-Used in: power and polarisation in [Chapter 2]({% link chapters/02_em.md %}); overlap integrals in [Chapter 3]({% link chapters/03_gaussian.md %}); couplers and interferometers in [Chapter 9]({% link chapters/09_couplers.md %}) and [Chapter 11]({% link chapters/11_mzi.md %}); coherent detection in [Chapter 41]({% link chapters/41_links.md %}).
+Used in: power and polarisation in [Chapter 2]({% link chapters/02_em.md %}); overlap integrals in [Chapter 3]({% link chapters/03_gaussian.md %}); couplers and interferometers in [Chapter 9]({% link chapters/09_couplers.md %}) and [Chapter 11]({% link chapters/11_mzi.md %}); coherent detection in [Chapter 42]({% link chapters/42_links.md %}).
 
 ## G.3 Decibels
 
@@ -64,11 +64,11 @@ Because ratios multiply, their decibels add: a budget is a subtraction. A few va
 <div class="tbox tbox-example" markdown="1">
 <div class="tbox-title">Worked Example G.3 · A small power budget</div>
 
-A 10 dBm laser enters a chip through a grating coupler (2.7 dB), runs 1 cm at 2 dB/cm, is split eight ways by three stages of 1 × 2 splitters (3.01 dB plus 0.2 dB excess each), and leaves one output through another grating coupler (2.7 dB). In decibels: $$10 - 2.7 - 2.0 - 3 \times 3.21 - 2.7 = -7.03$$ dBm, or 0.198 mW. The same in milliwatts, $$10 \times 10^{-0.27} \times 10^{-0.2} \times (10^{-0.321})^3 \times 10^{-0.27}$$, gives the same 0.198 mW: the chip has lost a factor of 50.5 (17.03 dB). Against the −11.6 dBm sensitivity of [Chapter 21]({% link chapters/21_pd.md %})'s receiver the margin is 4.57 dB.
+A 10 dBm laser enters a chip through a grating coupler (2.7 dB), runs 1 cm at 2 dB/cm, is split eight ways by three stages of 1 × 2 splitters (3.01 dB plus 0.2 dB excess each), and leaves one output through another grating coupler (2.7 dB). In decibels: $$10 - 2.7 - 2.0 - 3 \times 3.21 - 2.7 = -7.03$$ dBm, or 0.198 mW. The same in milliwatts, $$10 \times 10^{-0.27} \times 10^{-0.2} \times (10^{-0.321})^3 \times 10^{-0.27}$$, gives the same 0.198 mW: the chip has lost a factor of 50.5 (17.03 dB). Against the −11.6 dBm sensitivity of [Chapter 22]({% link chapters/22_pd.md %})'s receiver the margin is 4.57 dB.
 
 </div>
 
-Used in: [Chapter 1]({% link chapters/01_why.md %}) (dBm and budgets), [Chapter 7]({% link chapters/07_loss.md %}) (loss per length), [Chapter 15]({% link chapters/15_gc.md %}) (coupling efficiency), [Chapter 41]({% link chapters/41_links.md %}) (link budgets), and [Appendix A]({% link appendices/a_formulas.md %}).
+Used in: [Chapter 1]({% link chapters/01_why.md %}) (dBm and budgets), [Chapter 7]({% link chapters/07_loss.md %}) (loss per length), [Chapter 16]({% link chapters/16_gc.md %}) (coupling efficiency), [Chapter 42]({% link chapters/42_links.md %}) (link budgets), and [Appendix A]({% link appendices/a_formulas.md %}).
 
 ## G.4 Small angles and Taylor approximations
 
@@ -76,16 +76,16 @@ Most formulas in the tutorial are first-order expansions: a smooth function is r
 
 $$f(x_0 + \Delta x) \approx f(x_0) + f'(x_0)\,\Delta x, \qquad \text{error} \approx \tfrac{1}{2}f''(x_0)\,\Delta x^2 .$$
 
-The ones used most are, for small $$x$$ and angles $$\theta$$ in radians: $$\sin\theta \approx \tan\theta \approx \theta$$, $$\cos\theta \approx 1 - \theta^2/2$$, $$(1 + x)^m \approx 1 + mx$$ (so $$\sqrt{1 + x} \approx 1 + x/2$$), $$e^x \approx 1 + x$$ and $$\ln(1 + x) \approx x$$. The paraxial wave equation of [Chapter 3]({% link chapters/03_gaussian.md %}) and the beam propagation method of [Chapter 33]({% link chapters/33_simulators.md %}) rest on the small-angle forms; every sensitivity, tolerance and tuning coefficient (a resonance shift per nanometre of width, per kelvin, per volt) is a first derivative.
+The ones used most are, for small $$x$$ and angles $$\theta$$ in radians: $$\sin\theta \approx \tan\theta \approx \theta$$, $$\cos\theta \approx 1 - \theta^2/2$$, $$(1 + x)^m \approx 1 + mx$$ (so $$\sqrt{1 + x} \approx 1 + x/2$$), $$e^x \approx 1 + x$$ and $$\ln(1 + x) \approx x$$. The paraxial wave equation of [Chapter 3]({% link chapters/03_gaussian.md %}) and the beam propagation method of [Chapter 34]({% link chapters/34_simulators.md %}) rest on the small-angle forms; every sensitivity, tolerance and tuning coefficient (a resonance shift per nanometre of width, per kelvin, per volt) is a first derivative.
 
 <div class="tbox tbox-example" markdown="1">
 <div class="tbox-title">Worked Example G.4 · How small is small, and why <span class="nc">n<sub>g</sub></span> appears</div>
 
-A grating coupler's fibre tilt of 8° is 0.1396 rad, and $$\sin 8° = 0.1392$$: $$\sin\theta \approx \theta$$ is off by 0.33 %. At 20° the error is 2.1 %, and $$1 - \theta^2/2$$ still gives cos 20° to within 0.0006. Now expand a ring's resonance condition $$m\lambda = n_\mathrm{eff}(\lambda)L$$ to first order: a change $$\Delta n_\mathrm{eff}$$ moves the resonance by $$\Delta\lambda$$ such that $$m\Delta\lambda = (\Delta n_\mathrm{eff} + n_\mathrm{eff}'\Delta\lambda)L$$, so $$\Delta\lambda = \lambda\Delta n_\mathrm{eff}/n_g$$ with $$n_g = n_\mathrm{eff} - \lambda\,\mathrm{d}n_\mathrm{eff}/\mathrm{d}\lambda$$. One nanometre more width gives the 500 × 220 nm strip $$\Delta n_\mathrm{eff} = 1.58\times10^{-3}$$ ([Chapter 38]({% link chapters/38_variation.md %})), and the resonance moves by $$1550 \times 1.58\times10^{-3}/4.18 = 0.586$$ nm; dividing by $$n_\mathrm{eff}$$ instead would give 1.001 nm, 71 % too much. The derivative of the dispersion is part of the first-order term.
+A grating coupler's fibre tilt of 8° is 0.1396 rad, and $$\sin 8° = 0.1392$$: $$\sin\theta \approx \theta$$ is off by 0.33 %. At 20° the error is 2.1 %, and $$1 - \theta^2/2$$ still gives cos 20° to within 0.0006. Now expand a ring's resonance condition $$m\lambda = n_\mathrm{eff}(\lambda)L$$ to first order: a change $$\Delta n_\mathrm{eff}$$ moves the resonance by $$\Delta\lambda$$ such that $$m\Delta\lambda = (\Delta n_\mathrm{eff} + n_\mathrm{eff}'\Delta\lambda)L$$, so $$\Delta\lambda = \lambda\Delta n_\mathrm{eff}/n_g$$ with $$n_g = n_\mathrm{eff} - \lambda\,\mathrm{d}n_\mathrm{eff}/\mathrm{d}\lambda$$. One nanometre more width gives the 500 × 220 nm strip $$\Delta n_\mathrm{eff} = 1.58\times10^{-3}$$ ([Chapter 39]({% link chapters/39_variation.md %})), and the resonance moves by $$1550 \times 1.58\times10^{-3}/4.18 = 0.586$$ nm; dividing by $$n_\mathrm{eff}$$ instead would give 1.001 nm, 71 % too much. The derivative of the dispersion is part of the first-order term.
 
 </div>
 
-Used in: [Chapter 3]({% link chapters/03_gaussian.md %}) (paraxial beams), [Chapter 6]({% link chapters/06_soi.md %}) and [Chapter 38]({% link chapters/38_variation.md %}) (sensitivities), [Chapter 12]({% link chapters/12_rings.md %}) and [Chapter 18]({% link chapters/18_thermal.md %}) (resonance shifts), [Chapter 15]({% link chapters/15_gc.md %}) (grating angles).
+Used in: [Chapter 3]({% link chapters/03_gaussian.md %}) (paraxial beams), [Chapter 6]({% link chapters/06_soi.md %}) and [Chapter 39]({% link chapters/39_variation.md %}) (sensitivities), [Chapter 13]({% link chapters/13_rings.md %}) and [Chapter 19]({% link chapters/19_thermal.md %}) (resonance shifts), [Chapter 16]({% link chapters/16_gc.md %}) (grating angles).
 
 ## G.5 Fourier transforms
 
@@ -93,7 +93,7 @@ Any signal is a sum of pure oscillations, and the Fourier transform finds how mu
 
 $$\tilde{x}(\omega) = \int x(t)\,e^{-j\omega t}\,\mathrm{d}t, \qquad x(t) = \frac{1}{2\pi}\int\tilde{x}(\omega)\,e^{j\omega t}\,\mathrm{d}\omega .$$
 
-The same mathematics links a field's profile across a beam, $$E(x)$$, to its **angular spectrum**, the plane waves it contains, with transverse wavenumbers $$k_x = k\sin\theta$$. One rule follows for both pairs: the narrower a function, the wider its transform. A pulse of duration $$\Delta t$$ contains a band $$\Delta\nu \gtrsim 1/\Delta t$$ (for a Gaussian, with both widths measured at half maximum of the intensity, $$\Delta t\,\Delta\nu = 2\ln 2/\pi = 0.441$$). A beam of waist $$w_0$$ contains angles up to about $$\theta_0 = \lambda/(\pi nw_0)$$, so **a narrow beam diverges**: diffraction is the angular spectrum of a small spot spreading out. The discrete version (the FFT) adds one more rule: a record of length $$T$$ resolves frequencies $$1/T$$ apart, which is why an FDTD run must last until its fields have died away ([Chapter 33]({% link chapters/33_simulators.md %})).
+The same mathematics links a field's profile across a beam, $$E(x)$$, to its **angular spectrum**, the plane waves it contains, with transverse wavenumbers $$k_x = k\sin\theta$$. One rule follows for both pairs: the narrower a function, the wider its transform. A pulse of duration $$\Delta t$$ contains a band $$\Delta\nu \gtrsim 1/\Delta t$$ (for a Gaussian, with both widths measured at half maximum of the intensity, $$\Delta t\,\Delta\nu = 2\ln 2/\pi = 0.441$$). A beam of waist $$w_0$$ contains angles up to about $$\theta_0 = \lambda/(\pi nw_0)$$, so **a narrow beam diverges**: diffraction is the angular spectrum of a small spot spreading out. The discrete version (the FFT) adds one more rule: a record of length $$T$$ resolves frequencies $$1/T$$ apart, which is why an FDTD run must last until its fields have died away ([Chapter 34]({% link chapters/34_simulators.md %})).
 
 <figure id="fig-g-1">
   <img src="{{ '/assets/figs/appg_fourier.svg' | relative_url }}" style="width:640px" alt="Four panels. (a) Intensity against time from minus 400 to 400 femtoseconds for Gaussian pulses 50 and 200 femtoseconds long. (b) Their spectra against wavelength from 1450 to 1650 nanometres: the short pulse's spectrum is 71 nanometres wide at half maximum, the long pulse's 18 nanometres. (c) Beam intensity against position for Gaussian beams with waists of 1.5 and 5.2 micrometres. (d) Their angular spectra against angle from minus 30 to 30 degrees: the narrow beam spreads over plus or minus 18.8 degrees, the wide one over plus or minus 5.4 degrees.">
@@ -103,11 +103,11 @@ The same mathematics links a field's profile across a beam, $$E(x)$$, to its **a
 <div class="tbox tbox-example" markdown="1">
 <div class="tbox-title">Worked Example G.5 · A pulse's bandwidth and a beam's divergence</div>
 
-The pulse of Figure 33.7 in [Chapter 33]({% link chapters/33_simulators.md %}) lasts 95 fs at half maximum. Its band is $$\Delta\nu = 0.441/95\ \mathrm{fs} = 4.65$$ THz, or $$\Delta\lambda = \lambda^2\Delta\nu/c = 37.2$$ nm at 1550 nm, the 37 nm the chapter quotes. The same chapter's grating run lasted 550 µm/c, or 1.83 ps, so its Fourier transform resolves 0.545 THz (4.4 nm) without the help of the long ring-down. In space: the 5.2 µm mode of a single-mode fibre spreads at $$\theta_0 = 1.55/(\pi \times 5.2) = 0.095$$ rad (5.4°) in air, a 1.5 µm spot from an edge coupler at 0.33 rad (18.8°), and the small spot's Rayleigh range is only 4.6 µm against the fibre's 55 µm ([Chapter 3]({% link chapters/03_gaussian.md %})).
+The pulse of Figure 34.7 in [Chapter 34]({% link chapters/34_simulators.md %}) lasts 95 fs at half maximum. Its band is $$\Delta\nu = 0.441/95\ \mathrm{fs} = 4.65$$ THz, or $$\Delta\lambda = \lambda^2\Delta\nu/c = 37.2$$ nm at 1550 nm, the 37 nm the chapter quotes. The same chapter's grating run lasted 550 µm/c, or 1.83 ps, so its Fourier transform resolves 0.545 THz (4.4 nm) without the help of the long ring-down. In space: the 5.2 µm mode of a single-mode fibre spreads at $$\theta_0 = 1.55/(\pi \times 5.2) = 0.095$$ rad (5.4°) in air, a 1.5 µm spot from an edge coupler at 0.33 rad (18.8°), and the small spot's Rayleigh range is only 4.6 µm against the fibre's 55 µm ([Chapter 3]({% link chapters/03_gaussian.md %})).
 
 </div>
 
-Used in: [Chapter 3]({% link chapters/03_gaussian.md %}) (beams and divergence), [Chapter 15]({% link chapters/15_gc.md %}) (a grating's far field), [Chapter 26]({% link chapters/26_tunable.md %}) (pulse trains), [Chapter 33]({% link chapters/33_simulators.md %}) (pulsed FDTD and monitors), [Chapter 42]({% link chapters/42_apps.md %}) (Fourier-transform spectrometers and phased arrays).
+Used in: [Chapter 3]({% link chapters/03_gaussian.md %}) (beams and divergence), [Chapter 16]({% link chapters/16_gc.md %}) (a grating's far field), [Chapter 27]({% link chapters/27_tunable.md %}) (pulse trains), [Chapter 34]({% link chapters/34_simulators.md %}) (pulsed FDTD and monitors), [Chapter 43]({% link chapters/43_apps.md %}) (Fourier-transform spectrometers and phased arrays).
 
 ## G.6 Matrices for optics
 
@@ -115,9 +115,9 @@ A linear optical element with two ports on each side is a 2 × 2 matrix acting o
 
 $$\mathbf{C} = \begin{pmatrix} t & -j\kappa \\ -j\kappa & t \end{pmatrix}, \qquad t^2 + \kappa^2 = 1 .$$
 
-A **transfer matrix** relates the amplitudes on one side to those on the other (forward and backward waves in a grating, or ray height and angle in the ABCD matrices of [Chapter 3]({% link chapters/03_gaussian.md %})). Elements in series multiply, the last element on the left: an interferometer is $$\mathbf{C}_2\mathbf{P}\mathbf{C}_1$$, with $$\mathbf{P}$$ the diagonal matrix of the arms' phases. Order matters, since matrices do not commute. [Chapter 11]({% link chapters/11_mzi.md %}) builds the Mach–Zehnder this way, and [Chapter 45]({% link chapters/45_sparams.md %}) introduces the S-parameters used by circuit simulators.
+A **transfer matrix** relates the amplitudes on one side to those on the other (forward and backward waves in a grating, or ray height and angle in the ABCD matrices of [Chapter 3]({% link chapters/03_gaussian.md %})). Elements in series multiply, the last element on the left: an interferometer is $$\mathbf{C}_2\mathbf{P}\mathbf{C}_1$$, with $$\mathbf{P}$$ the diagonal matrix of the arms' phases. Order matters, since matrices do not commute. [Chapter 11]({% link chapters/11_mzi.md %}) builds the Mach–Zehnder this way, and [Chapter 12]({% link chapters/12_sparams.md %}) introduces the S-parameters used by circuit simulators.
 
-**Eigenvalues as modes.** An eigenvector of a matrix is an input that comes out as itself times a number, its eigenvalue: $$\mathbf{M}\mathbf{v} = \lambda\mathbf{v}$$. In optics the eigenvectors are the **modes**: the field patterns that keep their shape. A waveguide's modes are the eigenvectors of its discretised cross-section ([Chapter 33]({% link chapters/33_simulators.md %})), two coupled guides have two supermodes, and a periodic structure has Bloch modes, the eigenvectors of one period's transfer matrix.
+**Eigenvalues as modes.** An eigenvector of a matrix is an input that comes out as itself times a number, its eigenvalue: $$\mathbf{M}\mathbf{v} = \lambda\mathbf{v}$$. In optics the eigenvectors are the **modes**: the field patterns that keep their shape. A waveguide's modes are the eigenvectors of its discretised cross-section ([Chapter 34]({% link chapters/34_simulators.md %})), two coupled guides have two supermodes, and a periodic structure has Bloch modes, the eigenvectors of one period's transfer matrix.
 
 <div class="tbox tbox-example" markdown="1">
 <div class="tbox-title">Worked Example G.6 · Two 50/50 couplers, and the coupler's own modes</div>
@@ -126,7 +126,7 @@ For a 50/50 coupler $$t = \kappa = 1/\sqrt{2}$$, and two in a row (a Mach–Zehn
 
 </div>
 
-Used in: [Chapter 3]({% link chapters/03_gaussian.md %}) (ABCD matrices), [Chapter 9]({% link chapters/09_couplers.md %}) (coupler matrix, supermodes), [Chapter 11]({% link chapters/11_mzi.md %}) (interferometers), [Chapter 13]({% link chapters/13_bragg.md %}) (transfer matrices), [Chapter 33]({% link chapters/33_simulators.md %}) (mode solvers, EME), [Chapter 42]({% link chapters/42_apps.md %}) (MZI meshes), [Chapter 45]({% link chapters/45_sparams.md %}) (S-parameters).
+Used in: [Chapter 3]({% link chapters/03_gaussian.md %}) (ABCD matrices), [Chapter 9]({% link chapters/09_couplers.md %}) (coupler matrix, supermodes), [Chapter 11]({% link chapters/11_mzi.md %}) (interferometers), [Chapter 14]({% link chapters/14_bragg.md %}) (transfer matrices), [Chapter 34]({% link chapters/34_simulators.md %}) (mode solvers, EME), [Chapter 43]({% link chapters/43_apps.md %}) (MZI meshes), [Chapter 12]({% link chapters/12_sparams.md %}) (S-parameters).
 
 ## G.7 Overlap integrals and orthogonality
 
@@ -134,16 +134,16 @@ How much of one field pattern is contained in another is measured by their **ove
 
 $$\eta = \frac{\left\lvert\int E_1^*E_2\,\mathrm{d}A\right\rvert^2}{\int\lvert E_1\rvert^2\mathrm{d}A\,\int\lvert E_2\rvert^2\mathrm{d}A} \le 1,$$
 
-equal to 1 only when the two patterns are identical in shape. (For vector modes of high-contrast guides the exact form uses $$\mathbf{E}\times\mathbf{H}^*$$, [Chapter 33]({% link chapters/33_simulators.md %}).) The modes of one waveguide are **orthogonal**: the overlap of two different modes is zero. So any field can be written as a sum of modes, each coefficient found by one overlap, and the powers in the modes add up to the total. Orthogonality is also a symmetry rule: an even field puts no power into an odd mode, however strong it is.
+equal to 1 only when the two patterns are identical in shape. (For vector modes of high-contrast guides the exact form uses $$\mathbf{E}\times\mathbf{H}^*$$, [Chapter 34]({% link chapters/34_simulators.md %}).) The modes of one waveguide are **orthogonal**: the overlap of two different modes is zero. So any field can be written as a sum of modes, each coefficient found by one overlap, and the powers in the modes add up to the total. Orthogonality is also a symmetry rule: an even field puts no power into an odd mode, however strong it is.
 
 <div class="tbox tbox-example" markdown="1">
 <div class="tbox-title">Worked Example G.7 · A fibre over a grating, and where offset light goes</div>
 
-A fibre mode of radius 5.2 µm over a grating coupler's 4.6 µm beam overlaps by $$\eta = [2w_1w_2/(w_1^2 + w_2^2)]^2 = 0.985$$ (−0.065 dB). Moving the fibre 2.35 µm sideways multiplies this by $$e^{-2d^2/(w_1^2 + w_2^2)} = 0.795$$, a loss of 0.995 dB: the 1 dB tolerance of [Chapter 17]({% link chapters/17_fiberarrays.md %}). Where does the lost light go? For two equal 5.2 µm Gaussians offset by 1 µm, the offset field puts 0.9637 of its power into the fundamental mode ($$e^{-d^2/w^2}$$) and 0.0356 into the first odd mode ($$(d^2/w^2)e^{-d^2/w^2}$$), computed by numerical integration; the overlap of the two modes themselves is $$6\times10^{-17}$$, zero to rounding. Centred, it would put nothing into the odd mode.
+A fibre mode of radius 5.2 µm over a grating coupler's 4.6 µm beam overlaps by $$\eta = [2w_1w_2/(w_1^2 + w_2^2)]^2 = 0.985$$ (−0.065 dB). Moving the fibre 2.35 µm sideways multiplies this by $$e^{-2d^2/(w_1^2 + w_2^2)} = 0.795$$, a loss of 0.995 dB: the 1 dB tolerance of [Chapter 18]({% link chapters/18_fiberarrays.md %}). Where does the lost light go? For two equal 5.2 µm Gaussians offset by 1 µm, the offset field puts 0.9637 of its power into the fundamental mode ($$e^{-d^2/w^2}$$) and 0.0356 into the first odd mode ($$(d^2/w^2)e^{-d^2/w^2}$$), computed by numerical integration; the overlap of the two modes themselves is $$6\times10^{-17}$$, zero to rounding. Centred, it would put nothing into the odd mode.
 
 </div>
 
-Used in: [Chapter 3]({% link chapters/03_gaussian.md %}) (mode overlap and coupling), [Chapter 8]({% link chapters/08_bends.md %}) (bend–straight junctions), [Chapter 15]({% link chapters/15_gc.md %})–[17]({% link chapters/17_fiberarrays.md %}) (fibre coupling), [Chapter 33]({% link chapters/33_simulators.md %}) (mode monitors and EME).
+Used in: [Chapter 3]({% link chapters/03_gaussian.md %}) (mode overlap and coupling), [Chapter 8]({% link chapters/08_bends.md %}) (bend–straight junctions), [Chapter 16]({% link chapters/16_gc.md %})–[18]({% link chapters/18_fiberarrays.md %}) (fibre coupling), [Chapter 34]({% link chapters/34_simulators.md %}) (mode monitors and EME).
 
 ## G.8 Basic statistics
 
@@ -154,11 +154,11 @@ Fabricated devices scatter, and statistics describes by how much. For $$N$$ meas
 <div class="tbox tbox-example" markdown="1">
 <div class="tbox-title">Worked Example G.8 · How many rings land on their channel?</div>
 
-A ring's resonance moves by 0.586 nm per nm of width and 1.376 nm per nm of thickness ([Chapter 38]({% link chapters/38_variation.md %})). Suppose the width varies at random with σ = 1.5 nm and the thickness with σ = 1.0 nm, independently. Then $$\sigma_\lambda = \sqrt{(0.586 \times 1.5)^2 + (1.376 \times 1.0)^2} = 1.63$$ nm, and the fraction within ±1.6 nm (half a 3.2 nm channel spacing) is $$2\Phi(1.6/1.63) - 1 = 67.3$$ %. A Monte Carlo of 1000 dies drawn from the same distributions gives a mean shift of −0.014 nm, a standard deviation of 1.69 nm and 65.9 ± 1.5 % inside: consistent, within its own noise. Narrowing the error to ±0.5 % would take about 8800 dies.
+A ring's resonance moves by 0.586 nm per nm of width and 1.376 nm per nm of thickness ([Chapter 39]({% link chapters/39_variation.md %})). Suppose the width varies at random with σ = 1.5 nm and the thickness with σ = 1.0 nm, independently. Then $$\sigma_\lambda = \sqrt{(0.586 \times 1.5)^2 + (1.376 \times 1.0)^2} = 1.63$$ nm, and the fraction within ±1.6 nm (half a 3.2 nm channel spacing) is $$2\Phi(1.6/1.63) - 1 = 67.3$$ %. A Monte Carlo of 1000 dies drawn from the same distributions gives a mean shift of −0.014 nm, a standard deviation of 1.69 nm and 65.9 ± 1.5 % inside: consistent, within its own noise. Narrowing the error to ±0.5 % would take about 8800 dies.
 
 </div>
 
-Used in: [Chapter 30]({% link chapters/30_reliability.md %}) (lifetime distributions), [Chapter 31]({% link chapters/31_design.md %}) (corners, Monte Carlo and yield), [Chapter 38]({% link chapters/38_variation.md %}) (process variation), [Chapter 40]({% link chapters/40_analysis.md %}) (fitting and wafer statistics), [Chapter 21]({% link chapters/21_pd.md %}) and [Chapter 41]({% link chapters/41_links.md %}) (noise and bit-error ratio).
+Used in: [Chapter 31]({% link chapters/31_reliability.md %}) (lifetime distributions), [Chapter 32]({% link chapters/32_design.md %}) (corners, Monte Carlo and yield), [Chapter 39]({% link chapters/39_variation.md %}) (process variation), [Chapter 41]({% link chapters/41_analysis.md %}) (fitting and wafer statistics), [Chapter 22]({% link chapters/22_pd.md %}) and [Chapter 42]({% link chapters/42_links.md %}) (noise and bit-error ratio).
 
 ## G.9 Units and constants
 
@@ -179,8 +179,8 @@ The tutorial uses SI units with the prefixes of the scale at hand: lengths in na
 <div class="tbox tbox-example" markdown="1">
 <div class="tbox-title">Worked Example G.9 · Photons in a milliwatt</div>
 
-A 1550 nm photon carries $$h\nu = 0.7999$$ eV $$= 1.28\times10^{-19}$$ J, so 1 mW is $$7.80\times10^{15}$$ photons per second. A photodiode that turns every photon into one electron gives $$q/(h\nu) = 1.250$$ A/W, the upper limit on its responsivity ([Chapter 21]({% link chapters/21_pd.md %})). Channels 100 GHz apart are 0.801 nm apart at 1550 nm; a 3.2 nm spacing is 400 GHz.
+A 1550 nm photon carries $$h\nu = 0.7999$$ eV $$= 1.28\times10^{-19}$$ J, so 1 mW is $$7.80\times10^{15}$$ photons per second. A photodiode that turns every photon into one electron gives $$q/(h\nu) = 1.250$$ A/W, the upper limit on its responsivity ([Chapter 22]({% link chapters/22_pd.md %})). Channels 100 GHz apart are 0.801 nm apart at 1550 nm; a 3.2 nm spacing is 400 GHz.
 
 </div>
 
-Used in: every chapter; especially [Chapter 1]({% link chapters/01_why.md %}), [Chapter 14]({% link chapters/14_wdm.md %}) (channel grids), [Chapter 21]({% link chapters/21_pd.md %}) (responsivity), [Chapter 22]({% link chapters/22_emission.md %}) (photon energies) and [Chapter 33]({% link chapters/33_simulators.md %}) (simulation units).
+Used in: every chapter; especially [Chapter 1]({% link chapters/01_why.md %}), [Chapter 15]({% link chapters/15_wdm.md %}) (channel grids), [Chapter 22]({% link chapters/22_pd.md %}) (responsivity), [Chapter 23]({% link chapters/23_emission.md %}) (photon energies) and [Chapter 34]({% link chapters/34_simulators.md %}) (simulation units).

@@ -1,9 +1,9 @@
-"""Checks for the numbers added to Chapter 18 in Dec 2026 (derivation of P_pi, answer box, pitfall box).
+"""Checks for the numbers added to Chapter 19 in Dec 2026 (derivation of P_pi, answer box, pitfall box).
 
 Run from the repository root:   python -I -X utf8 figsrc/ch18_checks.py
-Needs numpy and scipy only; reads figsrc/ch18_heater.json (the scikit-fem solutions behind Table 18.1).
+Needs numpy and scipy only; reads figsrc/ch18_heater.json (the scikit-fem solutions behind Table 19.1).
 
-1. The derivation of Section 18.3: P_pi = lambda G' / (2 dn_eff/dT) for every case of Table 18.1, the fixed product
+1. The derivation of Section 19.3: P_pi = lambda G' / (2 dn_eff/dT) for every case of Table 19.1, the fixed product
    dT * L = lambda / (2 dn_eff/dT), and a check that the length cancels exactly, even for a short heater whose heat
    spreads past its ends. A toy model in the (y, z) plane (y up, z along the waveguide) has the layers of the rib's
    stack (2 um BOX, 90 nm silicon slab, oxide to 2.3 um, a TiN layer 1.68 um above the silicon over |z| < L/2), the
@@ -13,7 +13,7 @@ Needs numpy and scipy only; reads figsrc/ch18_heater.json (the scikit-fem soluti
 2. The answer box: single-pole corners 1/(2 pi t63), and the reference link's heater budget with trenches or an
    undercut instead of plain TiN.
 3. The pitfall box: a Mach-Zehnder whose second arm sits d um from the heated one warms by the crosstalk x(d) of
-   Figure 18.4, so the differential phase needs P_pi / (1 - x).
+   Figure 19.4, so the differential phase needs P_pi / (1 - x).
 """
 import json
 import math
@@ -101,12 +101,12 @@ for c in (plain, under):
     fc = 1 / (2 * math.pi * c["t63"])
     print(f"2. {c['config']:8s}: single-pole corner 1/(2 pi t63) = {fc / 1e3:.2f} kHz; "
           f"a 20 kHz dither passes {1 / math.sqrt(1 + (20e3 / fc) ** 2):.2f} of its amplitude")
-P_RING, N_RING, RATE = 20e-3, 8, 200e9                  # Worked Example 18.2
+P_RING, N_RING, RATE = 20e-3, 8, 200e9                  # Worked Example 19.2
 for c in (plain, trench, under):
     s = c["P_pi_mW"] / plain["P_pi_mW"]
     print(f"   heater budget, {c['config']:8s}: {N_RING * P_RING * s * 1e3:.0f} mW, {N_RING * P_RING * s / RATE * 1e12:.2f} pJ/bit")
 prod = [c["P_pi_mW"] * (c["t90"] - c["t10"]) * 1e6 for c in H["cases"]]
-print(f"   P_pi x rise over Table 18.1: {min(prod):.0f} to {max(prod):.0f} mW us")
+print(f"   P_pi x rise over Table 19.1: {min(prod):.0f} to {max(prod):.0f} mW us")
 
 # ------------------------------------------------------------------ 3. pitfall: the other arm of an MZI
 for c in (plain, under, case("doped", "plain")):

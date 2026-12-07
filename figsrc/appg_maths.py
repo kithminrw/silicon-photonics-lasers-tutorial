@@ -4,9 +4,9 @@
     python -I -X utf8 figsrc/appg_maths.py fig       # also draws assets/figs/appg_fourier.svg
 
 Each block below is one worked example of the appendix, in its order. Inputs are the tutorial's own values: the
-500 x 220 nm strip (n_eff 2.4459 from femwell, n_g 4.18, Chapters 6 and 33), its width and thickness sensitivities
-(Chapter 38), the 0.1 um^2 effective area of Chapter 7, the grating-coupler and fibre beams of Chapters 15 and 17, the
-95 fs pulse of Figure 33.7 and the 200 nm-gap coupler of Chapter 9 (supermodes 2.4573 and 2.4368).
+500 x 220 nm strip (n_eff 2.4459 from femwell, n_g 4.18, Chapters 6 and 34), its width and thickness sensitivities
+(Chapter 39), the 0.1 um^2 effective area of Chapter 7, the grating-coupler and fibre beams of Chapters 16 and 18, the
+95 fs pulse of Figure 34.7 and the 200 nm-gap coupler of Chapter 9 (supermodes 2.4573 and 2.4368).
 """
 import os, sys
 import numpy as np

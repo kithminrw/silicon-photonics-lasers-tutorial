@@ -2,7 +2,7 @@
 title: "5. The Slab Waveguide"
 parent: "Part II · Waveguides"
 nav_order: 5
-permalink: /part-2/ch05/
+permalink: /part-2/ch5/
 chapter: 5
 ---
 
@@ -36,7 +36,7 @@ Put a film of index $$n_1$$ and thickness $$d$$ between a substrate $$n_2$$ and 
 
 $$\beta = n_1k_0\sin\theta = n_\mathrm{eff}\,k_0,$$
 
-which defines the **effective index** $$n_\mathrm{eff}$$, and a transverse component $$\kappa = n_1k_0\cos\theta$$ across it. In this chapter κ is this transverse wavenumber in the film, not the extinction coefficient of Chapter 2 or the coupling coefficient of Chapters 9, 11 and 13.
+which defines the **effective index** $$n_\mathrm{eff}$$, and a transverse component $$\kappa = n_1k_0\cos\theta$$ across it. In this chapter κ is this transverse wavenumber in the film, not the extinction coefficient of Chapter 2 or the coupling coefficient of Chapters 9, 11 and 14.
 
 Not every angle survives. After one round trip across the film (down, reflect, up, reflect) the wave must add up in phase with itself, or successive reflections cancel. The round trip accumulates $$2\kappa d$$ of phase from the path and loses $$2\phi_2 + 2\phi_3$$ to the two reflections, whose phases come from the Fresnel coefficients beyond the critical angle. The **transverse-resonance condition** is therefore
 
@@ -168,7 +168,7 @@ Two numbers describe how much of a mode lives outside the film. The **evanescent
 
 $$\Gamma = \frac{\int_\mathrm{film}\lvert E\rvert^2\,\mathrm{d}x}{\int_{-\infty}^{\infty}\lvert E\rvert^2\,\mathrm{d}x} \quad (\text{TE}).$$
 
-For the 220 nm silicon film at 1550 nm, $$1/\gamma = 101$$ nm and $$\Gamma = 0.81$$: one fifth of the power travels in the oxide ([Figure 5.6](#fig-5-6)). Both numbers set how a waveguide interacts with its surroundings. The evanescent tail is what a neighbouring waveguide couples to ([Chapter 9]({% link chapters/09_couplers.md %})), what a biosensor's molecules perturb ([Chapter 42]({% link chapters/42_apps.md %})), and what reaches through a too-thin buried oxide to leak into the silicon substrate ([Chapter 7]({% link chapters/07_loss.md %})). The confinement factor reappears in lasers as the overlap of the mode with the gain ([Chapter 24]({% link chapters/24_fp.md %})).
+For the 220 nm silicon film at 1550 nm, $$1/\gamma = 101$$ nm and $$\Gamma = 0.81$$: one fifth of the power travels in the oxide ([Figure 5.6](#fig-5-6)). Both numbers set how a waveguide interacts with its surroundings. The evanescent tail is what a neighbouring waveguide couples to ([Chapter 9]({% link chapters/09_couplers.md %})), what a biosensor's molecules perturb ([Chapter 43]({% link chapters/43_apps.md %})), and what reaches through a too-thin buried oxide to leak into the silicon substrate ([Chapter 7]({% link chapters/07_loss.md %})). The confinement factor reappears in lasers as the overlap of the mode with the gain ([Chapter 25]({% link chapters/25_fp.md %})).
 
 <figure id="fig-5-6">
   <img src="{{ '/assets/figs/ch05_confinement.svg' | relative_url }}" style="width:600px" alt="Confinement factor and evanescent decay length of TE0 and TM0 against silicon thickness from 0 to 1000 nm, with the 220 nm values 0.81 and 101 nm for TE0, 0.58 and 169 nm for TM0">

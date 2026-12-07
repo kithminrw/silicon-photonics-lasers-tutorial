@@ -1,4 +1,4 @@
-"""Figures for Chapter 23 (semiconductor gain media).
+"""Figures for Chapter 24 (semiconductor gain media).
 
 Run from the repository root:  python -I -X utf8 figsrc/ch23_figs.py      (about a minute)
 Writes assets/figs/ch23_recipe.svg, ch23_spectra.svg, ch23_hetero.svg, ch23_dos.svg, ch23_alloys.svg and
@@ -132,7 +132,7 @@ def slab_te(layers, ncl, lam=1.55, ncl_top=None):
 
 # illustrative indices at 1550 nm: InP 3.17 (Appendix B), InGaAsP with a 1.25 um gap 3.36, well material 3.55
 N_INP, N_Q125, N_WELL = 3.17, 3.36, 3.55
-TS = 0.04                 # SCH thickness on each side of the wells (um): with the Chapter 24 ridge this gives Gamma ~ 0.06
+TS = 0.04                 # SCH thickness on each side of the wells (um): with the Chapter 25 ridge this gives Gamma ~ 0.06
 
 
 def stack_dh(d=0.15):
@@ -157,8 +157,8 @@ def confinement(layers, act, ncl=N_INP, ncl_top=None, span=4.0):
     return neff, f, I[inside].sum() / I.sum(), tot
 
 
-# ================================================================== Figure 23.1: building the gain spectrum
-NOP = 2.7e18          # the Chapter 24 laser's threshold density in this model
+# ================================================================== Figure 24.1: building the gain spectrum
+NOP = 2.7e18          # the Chapter 25 laser's threshold density in this model
 
 
 def fig_recipe():
@@ -229,7 +229,7 @@ def fig_recipe():
     return dF, Eg
 
 
-# ================================================================== Figure 23.2: spectra and peak gain against density
+# ================================================================== Figure 24.2: spectra and peak gain against density
 def fig_spectra():
     E_ = np.linspace(0.74, 1.00, 521)
     fig, (a, b) = plt.subplots(1, 2, figsize=FULL, gridspec_kw=dict(width_ratios=[1.25, 1]))
@@ -263,7 +263,7 @@ def fig_spectra():
     s, c0 = np.polyfit(np.log(Ng[sel]), gp[sel], 1)
     Ntr_fit = np.exp(-c0 / s)
     print(f"log fit of the model, 2-4e18: g0 = {s:.0f} /cm, Ntr = {Ntr_fit:.2e}; at 2.7e18 slope g0/N = {s/2.7e18:.2e} cm^2")
-    b.plot(Ng / 1e18, gp, "o", color=C1, ms=3, label="bulk model (Fig. 23.1)", zorder=4)
+    b.plot(Ng / 1e18, gp, "o", color=C1, ms=3, label="bulk model (Fig. 24.1)", zorder=4)
     xx = np.geomspace(1.0e18, 6.0e18, 100)
     b.plot(xx / 1e18, s * np.log(xx / Ntr_fit), color=C1, lw=0.9, ls="--", label=f"fit {s:.0f} ln(N/{Ntr_fit/1e18:.2f})")
     b.plot(xx / 1e18, 1500 * np.log(xx / 2e18), color=C2, lw=1.4, label="laser demo: 1500 ln(N/2.0)")
@@ -271,7 +271,7 @@ def fig_spectra():
     print(f"725 /cm: model {Nth_model:.3e}, demo fit {Nth_demo:.3e}; differential gain there: model"
           f" {(peak(Nth_model * 1.03)[0] - peak(Nth_model * 0.97)[0]) / (0.06 * Nth_model):.2e}, demo fit {1500 / Nth_demo:.2e} cm^2")
     b.axhline(725, color=MUTED, lw=0.6, ls=":")
-    b.text(1.03, 790, "725 cm$^{-1}$ (Ch. 24 laser)", fontsize=6.4, color=MUTED)
+    b.text(1.03, 790, "725 cm$^{-1}$ (Ch. 25 laser)", fontsize=6.4, color=MUTED)
     b.plot([Nth_model / 1e18, Nth_demo / 1e18], [725, 725], "s", color=INK, ms=3.2, zorder=5)
     b.annotate(f"{Nth_model/1e18:.1f}", xy=(Nth_model / 1e18, 725), xytext=(Nth_model / 1e18 - 0.25, 300), fontsize=6.6, ha="center",
                arrowprops=dict(arrowstyle="-", color=MUTED, lw=0.6))
@@ -287,7 +287,7 @@ def fig_spectra():
     save(fig, "ch23_spectra")
 
 
-# ================================================================== Figure 23.3: heterostructures
+# ================================================================== Figure 24.3: heterostructures
 def _step(xs, y):
     """A piecewise-constant profile as its corner points only (keeps the SVG small)."""
     k = np.nonzero(np.diff(y))[0]
@@ -358,7 +358,7 @@ def fig_hetero():
     return res
 
 
-# ================================================================== Figure 23.4: density of states
+# ================================================================== Figure 24.4: density of states
 def fig_dos():
     Lz = 10e-9
     E = np.linspace(0, 0.40, 2001)
@@ -415,7 +415,7 @@ def fig_dos():
     save(fig, "ch23_dos")
 
 
-# ================================================================== Figure 23.5: band gap against lattice constant
+# ================================================================== Figure 24.5: band gap against lattice constant
 # Vurgaftman, Meyer and Ram-Mohan (2001): lattice constant at 300 K (A); (E0, alpha meV/K, beta K) for Gamma, X, L
 BIN = {
     "GaAs": (5.65325, (1.519, 0.5405, 204), (1.981, 0.460, 204), (1.815, 0.605, 204)),
@@ -510,15 +510,15 @@ def fig_alloys():
     save(fig, "ch23_alloys")
 
 
-# ================================================================== Figure 23.6: recombination
+# ================================================================== Figure 24.6: recombination
 A_, B_, C_ = 1e8, 1e-10, 3e-29
-NTH = 2e18 * np.exp(725 / 1500)          # the Chapter 24 laser's threshold density (laser demo's log fit)
+NTH = 2e18 * np.exp(725 / 1500)          # the Chapter 25 laser's threshold density (laser demo's log fit)
 
 
 def fig_abc():
     N = np.geomspace(1e17, 1e19, 400)
     RA, RB, RC = A_ * N, B_ * N ** 2, C_ * N ** 3; R = RA + RB + RC
-    d, eta = 50e-7, 0.8                           # active thickness (cm) and injection efficiency of the Chapter 24 laser
+    d, eta = 50e-7, 0.8                           # active thickness (cm) and injection efficiency of the Chapter 25 laser
     Rth = A_ * NTH + B_ * NTH ** 2 + C_ * NTH ** 3
     print(f"N_th = {NTH:.3e}: AN {A_*NTH:.2e}, BN^2 {B_*NTH**2:.2e}, CN^3 {C_*NTH**3:.2e} (ratio "
           f"{A_*NTH/1e27:.2f} : {B_*NTH**2/1e27:.2f} : {C_*NTH**3/1e27:.2f} x 1e27); R {Rth:.2e} cm^-3 s^-1;"

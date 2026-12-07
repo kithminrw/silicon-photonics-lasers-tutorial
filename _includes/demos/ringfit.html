@@ -21,7 +21,7 @@
   </ol></div>
   <div class="bd-check"><p class="bd-check-q"><span class="bd-check-h">Check yourself</span>One through-port spectrum fits 3.50 dB/cm with κ² = 0.29 % as well as 1.94 dB/cm with 0.52 %. Which measurement tells them apart?</p>
     <div class="bd-check-opts" role="group" aria-label="Answers">
-      <button type="button" data-correct data-why="The coupling changes with the gap and the loss does not, so only one of the two solutions stays consistent across the series (Section 12.5).">Rings with different gaps on the same chip</button>
+      <button type="button" data-correct data-why="The coupling changes with the gap and the loss does not, so only one of the two solutions stays consistent across the series (Section 13.5).">Rings with different gaps on the same chip</button>
       <button type="button" data-why="The ambiguity is exact: the all-pass formula is symmetric in a and t, so even a perfect spectrum fits both solutions equally well.">The same ring measured with less noise</button>
       <button type="button" data-why="The symmetry holds at every wavelength, so more of the same spectrum adds no information about which solution is right.">A wider wavelength span around the resonance</button>
     </div>
@@ -87,9 +87,9 @@
     var lr = 1 - a0 * a0, kind = Math.abs(k2 - lr) < 0.1 * lr ? 'critical' : k2 > lr ? 'over-coupled' : 'under-coupled';   // the truth: coupling against round-trip loss
     BD.pill(q('[data-o="pill"]'), kind, kind === 'critical' ? 'ok' : '');
     var c = 'The all-pass response is symmetric in a and t: swap the round-trip loss and the coupling and the spectrum is the same. The misfit map therefore has two valleys mirrored about the critical-coupling line, and one spectrum cannot tell an under-coupled ring (A) from an over-coupled one (B). ';
-    c += 'Fitting gives both; deciding which is right needs more information: rings with different gaps (the coupling changes, the loss does not), an add-drop ring, or the phase response (Chapter 12). ';
+    c += 'Fitting gives both; deciding which is right needs more information: rings with different gaps (the coupling changes, the loss does not), an add-drop ring, or the phase response (Chapter 13). ';
     if (S.n > 2.5) c += 'With this much noise the valleys broaden, and the extracted loss carries a wide error bar. ';
-    c += ' <i>Grid fit with the resonance centre and baseline known; real data also need the coupler envelope removed first (Section 40.2).</i>';
+    c += ' <i>Grid fit with the resonance centre and baseline known; real data also need the coupler envelope removed first (Section 41.2).</i>';
     q('[data-o="cap"]').innerHTML = c;
   }
   BD.observe(root, draw);

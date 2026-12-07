@@ -1,9 +1,9 @@
-"""Figures for Chapter 28 (semiconductor optical amplifiers).
+"""Figures for Chapter 29 (semiconductor optical amplifiers).
 
 Run from the repository root:  python -I -X utf8 figsrc/ch28_figs.py
 NumPy and Matplotlib only. Prints every number the captions quote, then writes assets/figs/ch28_*.svg.
 
-The amplifier is the one of Worked Example 28.1 and the soa demo: small-signal modal gain 35 /cm, internal loss
+The amplifier is the one of Worked Example 29.1 and the soa demo: small-signal modal gain 35 /cm, internal loss
 5 /cm, P_sat = 12 mW, n_sp = 2, homogeneous saturation dP/dz = (G0/(1 + P/Psat) - alpha_i) P along the length.
 
   ch28_geometry    top view of an angled-waveguide SOA chip (to scale) and the facet geometry (why the angle helps)
@@ -181,7 +181,7 @@ def fig_noise():
 
 
 # ====================================================================== Figure: patterning
-TAU = 200e-12                                    # s, gain recovery time (Section 28.4: 100 ps to 1 ns)
+TAU = 200e-12                                    # s, gain recovery time (Section 29.4: 100 ps to 1 ns)
 
 
 def reservoir(Pin_mW, dt, h0):

@@ -1,10 +1,10 @@
-"""Figures and numbers for Chapter 13 (Bragg gratings).
+"""Figures and numbers for Chapter 14 (Bragg gratings).
 
 Run from the repository root:   python -I -X utf8 figsrc/ch13_figs.py [name ...]
 Writes assets/figs/ch13_*.svg (and PNG previews if $FIGPREVIEW is set) and prints every number the figures and
 captions use.
 
-The grating is the one of Worked Examples 13.1-13.2, the bragg demo (_includes/demos/bragg.html) and Lab 5: a
+The grating is the one of Worked Examples 14.1-13.2, the bragg demo (_includes/demos/bragg.html) and Lab 5: a
 500 x 220 nm silicon strip, n_eff = 2.446 and n_g = 4.18 at 1550 nm (n_eff falls with wavelength at the rate n_g
 sets), period 316.8 nm, kappa = 12.6 /mm, 300 periods. Spectra come from coupled-mode theory: the closed form for a
 uniform grating and, for apodised or phase-shifted ones, a product of uniform-section matrices (as in the demo).
@@ -16,7 +16,7 @@ from geomstyle import *
 HERE = os.path.dirname(os.path.abspath(__file__))
 NEFF, NG, LAM = 2.446, 4.18, 1.55e-6
 PER = LAM / (2 * NEFF)                     # 316.8 nm
-K0 = 12.6e3                                # 1/m (Worked Example 13.2)
+K0 = 12.6e3                                # 1/m (Worked Example 14.2)
 KPDK = 1.4e5                               # 1/m, PDK upper value
 
 
@@ -87,7 +87,7 @@ def numbers():
         print(f"stop band (long grating) for kappa {k/1e3:.1f}/mm: {LAM**2*k/(np.pi*NG)*1e9:.2f} nm")
 
 
-# ------------------------------------------------------------------ Figure 13.1: the grating to scale
+# ------------------------------------------------------------------ Figure 14.1: the grating to scale
 def fig_geometry():
     P = PER * 1e6; w = 0.5; c = 0.05; nP = 6
     xs = nP * P + 0.84; ys = 0.88                          # drawing span (um); the figure height keeps 1:1 scale
@@ -133,7 +133,7 @@ def fig_geometry():
     save(fig, "ch13_geometry")
 
 
-# ------------------------------------------------------------------ Figure 13.2: band diagram near the stop band
+# ------------------------------------------------------------------ Figure 14.2: band diagram near the stop band
 def fig_band():
     l = np.linspace(1520e-9, 1580e-9, 6001)
     d = delta(l)
@@ -166,7 +166,7 @@ def fig_band():
     save(fig, "ch13_band")
 
 
-# ------------------------------------------------------------------ Figure 13.3: reflection against kappa L
+# ------------------------------------------------------------------ Figure 14.3: reflection against kappa L
 def fig_kappaL():
     fig, (a1, a2) = plt.subplots(1, 2, figsize=FULL)
     l = LAM + np.linspace(-6e-9, 6e-9, 6001)
@@ -197,7 +197,7 @@ def fig_kappaL():
     save(fig, "ch13_kappaL")
 
 
-# ------------------------------------------------------------------ Figure 13.4: apodisation
+# ------------------------------------------------------------------ Figure 14.4: apodisation
 def fig_apod():
     N = 300; L = N * PER
     z = (np.arange(N) + 0.5) / N - 0.5
@@ -223,7 +223,7 @@ def fig_apod():
     save(fig, "ch13_apod")
 
 
-# ------------------------------------------------------------------ Figure 13.5: the Fabry-Perot cavity (Section 13.5)
+# ------------------------------------------------------------------ Figure 14.5: the Fabry-Perot cavity (Section 14.5)
 def airy_T(phi, R1, R2, A=1.0):
     """Power transmission of a Fabry-Perot cavity: mirror reflectances R1, R2, single-pass power transmission A,
     round-trip phase phi (radians)."""
@@ -238,7 +238,7 @@ def finesse_exact(rho):
 
 
 def dbr_cavity(l, N=300, Ns=316, nsec=60):
-    """Two N-period gratings of Worked Example 13.2 around a spacer of Ns + 1/2 periods (a quarter-wave spacer plus
+    """Two N-period gratings of Worked Example 14.2 around a spacer of Ns + 1/2 periods (a quarter-wave spacer plus
     Ns whole periods), so that one resonance sits at the Bragg wavelength."""
     Lg = N * PER
     P = np.array([[np.full_like(l, -1j, complex), 0 * l], [0 * l, np.full_like(l, 1j, complex)]])
@@ -263,7 +263,7 @@ def fig_fp():
     a1.set_xticks([-1, -0.5, 0, 0.5, 1])
     finish(a1, "Round-trip phase / 2π (cycles from resonance)", "Transmission")
     a1.legend(loc="upper left", fontsize=6.2, borderaxespad=0.1, ncol=1)
-    # (b) the Bragg-mirror cavity of Worked Example 13.3: transfer matrices against the Airy formula with L_eff
+    # (b) the Bragg-mirror cavity of Worked Example 14.3: transfer matrices against the Airy formula with L_eff
     N, Ns = 300, 316
     Lg = N * PER; Ls = (Ns + 0.5) * PER; R = np.tanh(K0 * Lg) ** 2; Lp = np.tanh(K0 * Lg) / (2 * K0); Leff = Ls + 2 * Lp
     l = LAM + np.linspace(-4e-9, 4e-9, 16001)
@@ -297,7 +297,7 @@ def fig_fp():
           f" photon lifetime (lossless) {LAM / (FSR / Fe) * LAM / (2 * np.pi * 3e8) * 1e12:.2f} ps")
 
 
-# ------------------------------------------------------------------ Figure 13.6: quarter-wave-shifted cavity
+# ------------------------------------------------------------------ Figure 14.6: quarter-wave-shifted cavity
 def fig_cavity():
     N = 750; L = N * PER; ns = 750
     kz = np.full(ns, K0)
@@ -344,7 +344,7 @@ def fig_cavity():
     save(fig, "ch13_cavity")
 
 
-# ------------------------------------------------------------------ Figure 13.7: contra-directional coupler
+# ------------------------------------------------------------------ Figure 14.7: contra-directional coupler
 def fig_contradc():
     S = json.load(open(os.path.join(HERE, "ch06_sweep.json")))
     W = S["widths"]
@@ -416,7 +416,7 @@ def fig_contradc():
     return l11, l12, l22
 
 
-# ------------------------------------------------------------------ Figure 13.10: photonic-crystal waveguide and cavity
+# ------------------------------------------------------------------ Figure 14.10: photonic-crystal waveguide and cavity
 def fig_phc():
     a = 0.40; r = 0.30 * a                       # illustrative lattice constant and hole radius (um)
     h = a * np.sqrt(3) / 2

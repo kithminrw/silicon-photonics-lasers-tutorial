@@ -1,4 +1,4 @@
-"""Numbers for the design-question answer and the pitfall added to Chapter 23.
+"""Numbers for the design-question answer and the pitfall added to Chapter 24.
 
 Run from the repository root:  python -I -X utf8 figsrc/ch23_checks.py   (NumPy and SciPy; uses ch23_gain.py)
 """
@@ -8,11 +8,11 @@ import numpy as np
 from ch23_gain import gain
 
 QE = 1.602e-19
-A, B, C = 1e8, 1e-10, 3e-29          # Section 23.6
-g0, Ntr, Gam, eta, Vact = 1500.0, 2e18, 0.06, 0.8, 400e-4 * 2e-4 * 0.05e-4   # the laser demo's fit and the Chapter 24 laser
+A, B, C = 1e8, 1e-10, 3e-29          # Section 24.6
+g0, Ntr, Gam, eta, Vact = 1500.0, 2e18, 0.06, 0.8, 400e-4 * 2e-4 * 0.05e-4   # the laser demo's fit and the Chapter 25 laser
 R = lambda N: A * N + B * N ** 2 + C * N ** 3
 
-# --- answer: where is the peak at the density the Chapter 24 laser needs?
+# --- answer: where is the peak at the density the Chapter 25 laser needs?
 for N in (1.3e18, 2.0e18, 2.7e18, 5.0e18):
     E, g, dF, Eg = gain(N)
     sel = E >= Eg; j = np.where(sel)[0][np.argmax(g[sel])]

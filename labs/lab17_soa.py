@@ -1,14 +1,14 @@
 # SPDX-License-Identifier: MIT
 # Copyright (c) 2026 the Open-Photonics authors
-"""Lab 17: gain, saturation, noise and patterning of a semiconductor optical amplifier (Open-Photonics, Chapter 28).
+"""Lab 17: gain, saturation, noise and patterning of a semiconductor optical amplifier (Open-Photonics, Chapter 29).
 
 Run it from a terminal:
     python lab17_soa.py              # prints every checkpoint and saves lab17_soa.png
     python lab17_soa.py --no-plot    # numbers only
 
-NumPy only (Matplotlib for the figure). The amplifier is the one of Worked Example 28.1: small-signal modal gain
+NumPy only (Matplotlib for the figure). The amplifier is the one of Worked Example 29.1: small-signal modal gain
 35 /cm, internal loss 5 /cm, saturation power 12 mW, n_sp = 2, gain recovery 200 ps; Part D adds the slab-coupled,
-large-mode amplifier of Figure 28.3.
+large-mode amplifier of Figure 29.3.
 The lab page explains each part: https://www.kithminrw.com/silicon-photonics-lasers-tutorial/labs/lab-17/
 """
 import math
@@ -21,7 +21,7 @@ H, C, LAM = 6.626e-34, 2.998e8, 1550e-9
 
 
 # ---------------------------------------------------------------------------------------------------------
-# Part A. Gain and saturation (Section 28.2)
+# Part A. Gain and saturation (Section 29.2)
 # ---------------------------------------------------------------------------------------------------------
 def amp(pin_mw, L_mm, g0=G0, ai=AI, psat=PSAT, n=400):
     """Output power (mW) for input powers pin_mw (mW): dP/dz = (g0/(1 + P/psat) - ai) P, RK4 along the length."""
@@ -46,7 +46,7 @@ def p3db(L_mm, **kw):
 
 
 # ---------------------------------------------------------------------------------------------------------
-# Part B. Noise figure and ASE (Section 28.3)
+# Part B. Noise figure and ASE (Section 29.3)
 # ---------------------------------------------------------------------------------------------------------
 def noise_figure(G, g0=G0, ai=AI, nsp=NSP):
     """F = 2 n_sp (G - 1)/G x g/(g - alpha_i), small-signal, as a linear ratio."""
@@ -60,7 +60,7 @@ def ase_dbm_per_01nm(G, g0=G0, ai=AI, nsp=NSP):
 
 
 # ---------------------------------------------------------------------------------------------------------
-# Part C. Patterning (Section 28.4): the carrier-reservoir model of the integrated gain h = ln G
+# Part C. Patterning (Section 29.4): the carrier-reservoir model of the integrated gain h = ln G
 # ---------------------------------------------------------------------------------------------------------
 BITS = np.array([0, 1, 0, 1, 1, 1, 1, 1, 1, 1, 1, 1, 0, 0, 0, 0, 0, 0, 0, 1, 0, 1, 1, 0, 1, 0, 0, 1, 1, 1, 0, 0, 0, 1, 0, 0])
 
@@ -112,7 +112,7 @@ def main(plot=True):
         _, _, g2, _, _ = pattern(tau=tau)
         print(f"  gain recovery {tau*1e12:.0f} ps: gain {g2.min():.1f} to {g2.max():.1f} dB")
 
-    print("Part D. A large-mode amplifier (Figure 28.3)")
+    print("Part D. A large-mode amplifier (Figure 29.3)")
     gam_ratio, psat_ratio, ai2 = 0.69 / 7.32, 10.3, 0.5
     g02, psat2 = G0 * gam_ratio, PSAT * psat_ratio
     L2 = math.log(20) / (g02 - ai2) * 10                      # mm for the same 13 dB

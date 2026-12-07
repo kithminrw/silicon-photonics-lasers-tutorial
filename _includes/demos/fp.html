@@ -19,7 +19,7 @@
   <div class="bd-try"><p class="bd-try-h">Three things to try</p><ol>
     <li><b>Raise the mirrors.</b> On Bragg mirrors, take both reflectances from 0.30 to 0.95: the finesse climbs from 2.2 to 53 and the resonance narrows to 32 pm. The 2 dB/cm of loss, harmless at 0.69, now costs a quarter of the peak (76 %), because the light makes many more passes before it leaves.</li>
     <li><b>Unbalance them.</b> Set the loss to 0 and R₂ to 0.60 with R₁ at 0.95: the peak transmission falls to 33 % and the reflection no longer vanishes on resonance. Lower R₁ until R₁ = R₂ and the peak returns to 100 %, at any reflectance. Now raise the loss to 20 dB/cm: the reflection vanishes only when R₁ = R₂e<sup>−2αL</sup>, and even then part of the light is absorbed.</li>
-    <li><b>Pump the laser chip.</b> On cleaved InP, drag the loss below zero into gain. At 110 dB/cm of gain the peaks rise to 90 times the input and narrow to 34 pm; near 124 dB/cm (28.5 cm⁻¹) the round trip gives ρ = 1 and the chip lases: the threshold of Chapter 24.</li>
+    <li><b>Pump the laser chip.</b> On cleaved InP, drag the loss below zero into gain. At 110 dB/cm of gain the peaks rise to 90 times the input and narrow to 34 pm; near 124 dB/cm (28.5 cm⁻¹) the round trip gives ρ = 1 and the chip lases: the threshold of Chapter 25.</li>
   </ol></div>
   <div class="bd-check"><p class="bd-check-q"><span class="bd-check-h">Check yourself</span>A lossless cavity has two identical mirrors, each reflecting 99 % and transmitting 1 %. On resonance, how much of the light gets through?</p>
     <div class="bd-check-opts" role="group" aria-label="Answers">
@@ -146,7 +146,7 @@
     var matched = !lasing && M.A <= 1 && M.R(0) < 0.005;   // no reflection on resonance: R1 = R2 A^2
     BD.pill(q('[data-o="pill"]'), lasing ? 'lasing' : rho > 1e-9 && M.A > 1 ? 'amplifying' : matched ? 'matched' : '', lasing ? 'bad' : M.A > 1 ? 'warn' : 'ok');
     var c = 'Each round trip returns ρ = √(R₁R₂)·e<sup>−αL</sup> = ' + rho.toFixed(3) + ' of the field, so the transmitted fields form a geometric series: on resonance they add in a straight line, off resonance they curl into a spiral and the sum shrinks. That sum is the Airy function. ';
-    if (lasing) c += '<b>With ρ ≥ 1 the round trip gains more than it loses: the series no longer converges, and the cavity lases (Chapter 24).</b> ';
+    if (lasing) c += '<b>With ρ ≥ 1 the round trip gains more than it loses: the series no longer converges, and the cavity lases (Chapter 25).</b> ';
     else if (M.A > 1) c += 'With gain inside, the peaks grow and narrow as ρ approaches 1: below threshold, the spectrum of a laser chip looks like this, and the depth of its fringes measures the gain (Hakki–Paoli). ';
     else if (!F) c += 'With ρ below 0.17 the fringes never dip to half the peak: a weak, parasitic cavity whose ripple reveals the reflections. ';
     else if (matched) c += 'The front mirror leaks exactly as fast as the light is lost behind it (R₁ = R₂e<sup>−2αL</sup>), so nothing is reflected on resonance' + (S.a > 0.05 ? '; the loss still absorbs ' + (100 * (1 - tpk)).toFixed(1) + ' % of the light. ' : ' and everything is transmitted. ');

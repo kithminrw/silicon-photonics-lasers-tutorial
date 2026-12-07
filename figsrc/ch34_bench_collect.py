@@ -1,4 +1,4 @@
-"""Chapter 34, Section 34.7: gather the benchmark's numbers from every solver into figsrc/bench/results.json.
+"""Chapter 35, Section 35.7: gather the benchmark's numbers from every solver into figsrc/bench/results.json.
 
     python -I -X utf8 figsrc/ch34_bench_collect.py [--from <path to the fdtd-benchmark checkout>]
 

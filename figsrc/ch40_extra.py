@@ -1,15 +1,15 @@
-"""Numbers and Figures 40.7-40.9 for the new sections of Chapter 40: fitting a ring step by step (weighting, intrinsic Q,
+"""Numbers and Figures 41.7-40.9 for the new sections of Chapter 41: fitting a ring step by step (weighting, intrinsic Q,
 doublets), error bars for the group index, the couplers and the splitters, width and thickness from n_eff and n_g, a
 compact model of the coupler, and laser and photodiode data. All data are synthetic, generated here from the book's
 models and numbers. Every value printed is quoted in the chapter.
 
     python -I -X utf8 figsrc/ch40_extra.py     (prints; draws assets/figs/ch40_ringfit.svg, ch40_geom.svg, ch40_active.svg)
 
-Book values used: the rings of Table 12.1 (Lab 9's true values), Lab 9's noise model (1 % of the power, 0.1 pm of
+Book values used: the rings of Table 13.1 (Lab 9's true values), Lab 9's noise model (1 % of the power, 0.1 pm of
 wavelength jitter) and couplings (1.250, 0.520, 0.214 %, loss 2.01 +- 0.01 dB/cm), the synthetic MZI and loopback of
-Figures 40.1 and 40.3 (figsrc/ch40_figs.py), the finite-difference sensitivities of figsrc/ch40_fde.py (n_eff and n_g of
-the 500 x 220 nm strip against W and t), the laser of Figure 39.4 (19 mA, 0.21 W/A per facet, 0.85 V, 5 ohm) and the
-photodiode of Worked Example 21.1 (f_RC 102 GHz, transit 54 GHz, 0.9 A/W, 100 nA dark current).
+Figures 41.1 and 41.3 (figsrc/ch40_figs.py), the finite-difference sensitivities of figsrc/ch40_fde.py (n_eff and n_g of
+the 500 x 220 nm strip against W and t), the laser of Figure 40.4 (19 mA, 0.21 W/A per facet, 0.85 V, 5 ohm) and the
+photodiode of Worked Example 22.1 (f_RC 102 GHz, transit 54 GHz, 0.9 A/W, 100 nA dark current).
 """
 import os, sys, json
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
@@ -155,7 +155,7 @@ def line_fit(x, y):
 
 
 def group_index():
-    hdr("D1. group index with an error bar (the MZI of Figures 40.1 and 40.3, Delta L = 100 um)")
+    hdr("D1. group index with an error bar (the MZI of Figures 41.1 and 41.3, Delta L = 100 um)")
     tr, lam, cal, lb, win = troughs()
     fsr = np.diff(tr); lc = (tr[1:] + tr[:-1]) / 2
     ng = lc ** 2 / (fsr * F.DL * 1000)
@@ -177,7 +177,7 @@ def group_index():
 
 
 def coupler_eff():
-    hdr("D2. grating-coupler efficiency from the loopback (Figure 40.1's loopback: 4.1 dB per coupler, 30.6 nm 1 dB width)")
+    hdr("D2. grating-coupler efficiency from the loopback (Figure 41.1's loopback: 4.1 dB per coupler, 30.6 nm 1 dB width)")
     tr, lam, cal, lb, win = troughs()
     top = lb > lb.max() - 6
     x = lam[top] - 1550
@@ -200,7 +200,7 @@ def coupler_eff():
 
 
 def splitter():
-    hdr("D3. splitter ratio from the MZI's extinction (Figure 40.1's MZI: Y-branches 0.48/0.52)")
+    hdr("D3. splitter ratio from the MZI's extinction (Figure 41.1's MZI: Y-branches 0.48/0.52)")
     tr, lam, cal, lb, win = troughs()
     lin = 10 ** (cal / 10)
     F_ = 5.74
@@ -239,7 +239,7 @@ def geometry():
     print(f"  dn_eff/dW {S[0,0]:.3e}, dn_eff/dt {S[0,1]:.3e}, dn_g/dW {S[1,0]:.3e}, dn_g/dt {S[1,1]:.3e} per nm "
           f"(femwell: {s['femwell_table38_2']['dneff_dW']:.2e}, {s['femwell_table38_2']['dneff_dt']:.2e}; Chapter 6 sweep dn_g/dW {s['femwell_dng_dW_ch06']:.3e})")
     print(f"  model at 500 x 220 nm: n_eff {d['runs']['nominal']['n_eff']:.4f}, n_g {d['runs']['nominal']['n_g']:.4f} (femwell 2.4458, 4.184)")
-    dW, dt = -4.0, 3.0                                          # the chip of Figure 31.8
+    dW, dt = -4.0, 3.0                                          # the chip of Figure 32.8
     dn = S @ np.array([dW, dt])
     print(f"  a chip {dW:+.0f} nm in width and {dt:+.0f} nm in thickness: Delta n_eff {dn[0]:+.5f}, Delta n_g {dn[1]:+.5f}")
     print(f"  resonance shift lambda Delta n_eff / n_g = {LAM*dn[0]/4.184:+.2f} nm")
@@ -282,7 +282,7 @@ def coupler_model():
     for gg in (225.0, 275.0):
         v = np.array([1, gg]); pr = np.exp(v @ c); sp_ = pr * np.sqrt(v @ cov @ v)
         print(f"  predicted kappa^2 at {gg:.0f} nm: {100*pr:.3f} +- {100*sp_:.3f} %")
-    # what a die-to-die thickness of 1.4 nm does to it (Chapter 31: d ln L_x / dt = 0.70 % per nm -> kappa^2 2 x)
+    # what a die-to-die thickness of 1.4 nm does to it (Chapter 32: d ln L_x / dt = 0.70 % per nm -> kappa^2 2 x)
     print(f"  thickness sigma 1.4 nm: kappa^2 x exp(-+2 x 0.00696 x 1.4) = {np.exp(2*0.00696*1.4):.3f}; width bias 5 nm per edge "
           f"(gap -10, width +10): kappa^2 x {np.exp(2*0.00065*10):.3f}")
     print(f"  equivalent gap error of the thickness term: {2*0.00696*1.4/(-c[1]):.1f} nm")
@@ -291,7 +291,7 @@ def coupler_model():
 
 # ------------------------------------------------------------------ G. laser L-I and photodiode
 def laser(rng):
-    hdr("G. laser L-I fits (Figure 39.4's model; measured through a fibre with -3 dB coupling known to +-0.5 dB)")
+    hdr("G. laser L-I fits (Figure 40.4's model; measured through a fibre with -3 dB coupling known to +-0.5 dB)")
     ITH, ETA, V0, RS = 19.0, 0.21, 0.85, 5.0
     I = np.arange(0, 80.01, 0.25)
     s = 0.35
@@ -332,7 +332,7 @@ def laser(rng):
 
 
 def photodiode(rng):
-    hdr("H. photodiode: responsivity through a coupler, and the bandwidth fit (Worked Example 21.1)")
+    hdr("H. photodiode: responsivity through a coupler, and the bandwidth fit (Worked Example 22.1)")
     R, Id, gc, sgc = 0.9, 100e-9, 4.1, 0.125
     Pf = 10 ** (np.arange(-20, 1, 4) / 10) * 1e-3              # W in the fibre
     Pd = Pf * 10 ** (-gc / 10)
@@ -352,7 +352,7 @@ def photodiode(rng):
     r = least_squares(lambda p: H(f, *p) - meas, [60, 60], bounds=([5, 5], [500, 500]))
     J = r.jac; s2 = np.sum(r.fun ** 2) / (f.size - 2); cov = s2 * np.linalg.inv(J.T @ J)
     rho = cov[0, 1] / np.sqrt(cov[0, 0] * cov[1, 1])
-    print(f"  model 3 dB bandwidth {f3:.1f} GHz (Chapter 21's root-sum-square estimate 48)")
+    print(f"  model 3 dB bandwidth {f3:.1f} GHz (Chapter 22's root-sum-square estimate 48)")
     print(f"  fit to 0.1 dB noise, 0.5-80 GHz: f_RC {r.x[0]:.0f} +- {np.sqrt(cov[0,0]):.0f} GHz, f_t {r.x[1]:.1f} +- {np.sqrt(cov[1,1]):.1f} GHz, correlation {rho:+.2f}")
     f2 = np.linspace(0.5, 40, 80)
     meas2 = H(f2, 102, 54) + rng.normal(0, 0.1, f2.size)

@@ -1,4 +1,4 @@
-"""Chapter 34, Section 34.7 benchmark: Liu & Poon's GDSFactory devices in 3D MEEP.
+"""Chapter 35, Section 35.7 benchmark: Liu & Poon's GDSFactory devices in 3D MEEP.
 
 The layouts are GDSFactory's generic-PDK cells with 10 um extensions at every port, as Liu & Poon's pipeline writes
 them (figsrc/bench/gds/*_extended.gds); the region reaches 1 um past the device's ports in x and y, as theirs does,

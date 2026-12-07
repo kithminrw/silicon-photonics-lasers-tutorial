@@ -1,12 +1,12 @@
 # SPDX-License-Identifier: MIT
 # Copyright (c) 2026 the Open-Photonics authors
-"""Lab 16: driving a ring modulator: operating point, bandwidth, NRZ eyes and PAM4 (Open-Photonics, Chapter 20).
+"""Lab 16: driving a ring modulator: operating point, bandwidth, NRZ eyes and PAM4 (Open-Photonics, Chapter 21).
 
 Run it from a terminal:
     python lab16_ringmod.py              # prints every checkpoint and saves lab16_ringmod.png
     python lab16_ringmod.py --no-plot    # numbers only
 
-NumPy only (Matplotlib for the figure). The ring is the reference-link ring of Worked Example 20.2 and Section 20.8:
+NumPy only (Matplotlib for the figure). The ring is the reference-link ring of Worked Example 21.2 and Section 21.8:
 7.2 um radius, n_g = 3.89, Q_i = 15 000, Q_L = 8000, a junction that moves the resonance by 50 pm/V, 2 Vpp drive.
 Static: a Lorentzian dip. Dynamic: coupled-mode theory for the energy amplitude a of the ring mode,
     da/dt = (j(w_r - w_L) - 1/tau) a - j mu s_in,   s_out = s_in - j mu a,   1/tau = w/(2 Q_L),  mu^2 = w/Q_c.
@@ -28,7 +28,7 @@ GAM, MU = W0 / (2 * QL), math.sqrt(W0 / QC)
 
 
 # ---------------------------------------------------------------------------------------------------------
-# Part A. The static operating point (Worked Example 20.2)
+# Part A. The static operating point (Worked Example 21.2)
 # ---------------------------------------------------------------------------------------------------------
 def tmin():
     return ((1 / QI - 1 / QC) / (1 / QI + 1 / QC)) ** 2
@@ -59,7 +59,7 @@ def detuning_for_il(il_db=3.0):
 
 
 # ---------------------------------------------------------------------------------------------------------
-# Part B. Small-signal bandwidth against detuning (Section 20.8)
+# Part B. Small-signal bandwidth against detuning (Section 21.8)
 # ---------------------------------------------------------------------------------------------------------
 def dlam_to_dw(dl):
     return -2 * math.pi * C0 * dl / LAM ** 2
@@ -121,7 +121,7 @@ def eye_opening(bits, p, spb, det_mid):
 
 
 # ---------------------------------------------------------------------------------------------------------
-# Part D. PAM4 on the Lorentzian, and pre-distortion (Section 20.9)
+# Part D. PAM4 on the Lorentzian, and pre-distortion (Section 21.9)
 # ---------------------------------------------------------------------------------------------------------
 def pam4_eyes(volts, det_mid):
     t = [T_of_V(v, det_mid) for v in volts]

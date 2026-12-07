@@ -1,20 +1,20 @@
-"""Numbers and figures for Chapter 45's S-parameter sections (11.7-11.11). Pure NumPy/Matplotlib.
+"""Numbers and figures for Chapter 12's S-parameter sections (11.7-11.11). Pure NumPy/Matplotlib.
 Run from the worktree root: python -I -X utf8 figsrc/ch11_sparams.py   (set FIGPREVIEW=<folder> for PNG previews)
 
-Writes assets/figs/ch11_sdefs.svg (Figure 45.1), ch11_txrx.svg (Figure 45.2) and ch11_rf.svg (Figure 45.3), and prints
+Writes assets/figs/ch11_sdefs.svg (Figure 12.1), ch11_txrx.svg (Figure 12.2) and ch11_rf.svg (Figure 12.3), and prints
 every number the text quotes. Conventions: a guided wave goes as e^{-j beta z}; waves a (incident) and b (outgoing)
 are normalised so that |a|^2 and |b|^2 are powers; S is referred to stated reference planes.
 
 Book numbers used (not changed here):
-  - Table 41.1, one lane: laser +10 dBm in the waveguide; ring modulator -3.0 dB; other rings and routing -0.8 dB;
+  - Table 42.1, one lane: laser +10 dBm in the waveguide; ring modulator -3.0 dB; other rings and routing -0.8 dB;
     grating couplers -3.0 dB each; 2 km fibre -0.4 dB; two connectors -1.0 dB; demux ring and routing -1.5 dB.
-  - Chapter 15: grating-coupler back-reflection -15 to -20 dB; strip n_g 4.18; 2 dB/cm strip loss (Chapters 11, 14).
-  - Chapter 25 / Figure 25.5: coherence collapse from about -40 to -30 dB of feedback (DFB); 2.1 MHz example linewidth.
-  - Chapter 20, Worked Example 20.1: 3 mm Si TW MZM, n_RF 3.6, n_g 3.9, RF-loss-limited to about 30 GHz, 50 ohm.
-  - Chapter 21, Worked Example 21.1: Ge PD 22 fF, 70 ohm (50 ohm load + 20 ohm series), f_RC 102 GHz, f_t 54 GHz,
+  - Chapter 16: grating-coupler back-reflection -15 to -20 dB; strip n_g 4.18; 2 dB/cm strip loss (Chapters 11, 15).
+  - Chapter 26 / Figure 26.5: coherence collapse from about -40 to -30 dB of feedback (DFB); 2.1 MHz example linewidth.
+  - Chapter 21, Worked Example 21.1: 3 mm Si TW MZM, n_RF 3.6, n_g 3.9, RF-loss-limited to about 30 GHz, 50 ohm.
+  - Chapter 22, Worked Example 22.1: Ge PD 22 fF, 70 ohm (50 ohm load + 20 ohm series), f_RC 102 GHz, f_t 54 GHz,
     about 48 GHz together, 0.93 A/W.
 Assumptions made here (stated in the text): SMF n_g 1.468; connectors reflect -50 dB (UPC); loaded electrode Z0 = 40 ohm;
-electrode loss alpha0 * sqrt(f) chosen to give Chapter 20's 30 GHz; driver return loss 10 dB; bond wire 0.2 nH.
+electrode loss alpha0 * sqrt(f) chosen to give Chapter 21's 30 GHz; driver return loss 10 dB; bond wire 0.2 nH.
 """
 import os, sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
@@ -227,7 +227,7 @@ def numbers():
     return out
 
 
-# ------------------------------------------------------------------------------------------------ Figure 45.1
+# ------------------------------------------------------------------------------------------------ Figure 12.1
 def fig_defs():
     fig = plt.figure(figsize=(6.3, 2.75))
     # (a) a two-port with waves and reference planes
@@ -279,7 +279,7 @@ def fig_defs():
     save(fig, "ch11_sdefs")
 
 
-# ------------------------------------------------------------------------------------------------ Figure 45.2
+# ------------------------------------------------------------------------------------------------ Figure 12.2
 def fig_txrx(nb):
     fig = plt.figure(figsize=(6.3, 4.5))
     # (a) block diagram
@@ -305,7 +305,7 @@ def fig_txrx(nb):
         x = xs[name]
         wire(ax, [(x, yb - 3.4), (x, yy), (6.0, yy), (6.0, yb - 3.4)], col=BLUE, lw=0.8, ms=5)
         label(ax, x - 1.0, yy + 1.15, f"{lev:.1f} dB at the laser".replace("-", "−"), fs=5.9, col=BLUE, ha="right")
-    label(ax, 100, 0.6, f"one lane of Table 41.1: $S_{{21}}$ = −12.7 dB, +10 → −2.7 dBm", fs=FS_SMALL, ha="right", col=MUTED)
+    label(ax, 100, 0.6, f"one lane of Table 42.1: $S_{{21}}$ = −12.7 dB, +10 → −2.7 dBm", fs=FS_SMALL, ha="right", col=MUTED)
     panel(ax, "a", 0.0, 1.0)
     # (b) ripple: 5 mm on chip and 2 m of fibre, two couplers at -15 dB with 2 dB of round-trip loss between them
     def ripple(L, ng, rt_db, nu):
@@ -343,7 +343,7 @@ def fig_txrx(nb):
     save(fig, "ch11_txrx")
 
 
-# ------------------------------------------------------------------------------------------------ Figure 45.3
+# ------------------------------------------------------------------------------------------------ Figure 12.3
 def fig_rf(nb):
     a0, L, nrf = nb["a0"], nb["L"], nb["nrf"]
     fr = np.linspace(0.05e9, 67e9, 2000)

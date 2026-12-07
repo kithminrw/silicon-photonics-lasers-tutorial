@@ -1,8 +1,8 @@
-"""Figures for Chapter 27 (lasers on silicon).
+"""Figures for Chapter 28 (lasers on silicon).
 
 Run from the repository root:  python -I -X utf8 figsrc/ch27_figs.py
 NumPy and Matplotlib only (the femwell supermodes come from figsrc/ch27_hybrid.json, made by figsrc/ch27_hybrid.py,
-the data of Table 27.1 and the hybrid demo). Figure 27.2, the cross-section of the III-V-on-silicon laser, is
+the data of Table 28.1 and the hybrid demo). Figure 28.2, the cross-section of the III-V-on-silicon laser, is
 drawn by figsrc/xsec_figs.py (ch24_xsec_hetero.svg). Prints every number the captions quote, then writes assets/figs/ch27_*.svg.
 
   ch27_options     six ways to bring the laser to the silicon (schematic side views)
@@ -11,7 +11,7 @@ drawn by figsrc/xsec_figs.py (ch24_xsec_hetero.svg). Prints every number the cap
   ch27_printing    micro-transfer printing in four steps (schematic)
   ch27_monolithic  quantum-dot laser grown on silicon: blanket stack with dislocation filters, and growth in a pocket
   ch27_thermal     heat path of a bonded laser on SOI (BOX, thermal shunt) and L-I curves with self-heating
-                   (Worked Example 27.1: Z_th = 80 K/W, 100 mA, 1.5 V, 20 mW -> 10.4 K, +19 % threshold)
+                   (Worked Example 28.1: Z_th = 80 K/W, 100 mA, 1.5 V, 20 mW -> 10.4 K, +19 % threshold)
   ch27_microring   row of directly modulated microring lasers on one bus, and the 0.1 % size sensitivity of their modes
 """
 import os, sys, json
@@ -177,7 +177,7 @@ def fig_options():
     save(fig, "ch27_options")
 
 
-# ====================================================================== Figure 27.3: heterogeneous laser and taper (femwell)
+# ====================================================================== Figure 28.3: heterogeneous laser and taper (femwell)
 def fig_hetero():
     D = json.load(open(os.path.join(HERE, "ch27_hybrid.json")))
     nx, ny = D["map"]["nx"], D["map"]["ny"]
@@ -385,8 +385,8 @@ def fig_monolithic():
     save(fig, "ch27_monolithic")
 
 
-# ====================================================================== Figure 27.6: thermal path and self-heating
-ZTH, I0, V0, RS, POUT0, T0 = 80.0, 0.100, 0.9, 6.0, 0.020, 60.0     # Worked Example 27.1 (V = 0.9 V + 6 ohm x I = 1.5 V)
+# ====================================================================== Figure 28.6: thermal path and self-heating
+ZTH, I0, V0, RS, POUT0, T0 = 80.0, 0.100, 0.9, 6.0, 0.020, 60.0     # Worked Example 28.1 (V = 0.9 V + 6 ohm x I = 1.5 V)
 ITH0 = 0.020                                                          # threshold without self-heating (illustrative)
 
 
@@ -403,7 +403,7 @@ def fig_thermal():
     # calibrate the slope efficiency so the worked example's point holds: 20 mW at 100 mA with Z = 80 K/W
     dT0 = ZTH * (I0 * (V0 + RS * I0) - POUT0)
     eta = POUT0 / (I0 - ITH0 * np.exp(dT0 / T0))
-    print(f"Worked Example 27.1: P_diss {1e3*(I0*(V0+RS*I0)-POUT0):.0f} mW, dT {dT0:.1f} K, threshold x{np.exp(dT0/T0):.3f}; "
+    print(f"Worked Example 28.1: P_diss {1e3*(I0*(V0+RS*I0)-POUT0):.0f} mW, dT {dT0:.1f} K, threshold x{np.exp(dT0/T0):.3f}; "
           f"model I_th0 {ITH0*1e3:.0f} mA, V = {V0} V + {RS} ohm I, slope efficiency {eta:.3f} W/A")
     fig = plt.figure(figsize=(6.3, 2.9))
     a = fig.add_axes([0.0, 0.02, 0.52, 0.96]); frameless(a, (-7.6, 7.6), (-3.6, 4.6))
@@ -495,7 +495,7 @@ def fig_microring():
     save(fig, "ch27_microring")
 
 
-# ================================================================== Figure 27.8: a magneto-optic MZI isolator (Section 27.10)
+# ================================================================== Figure 28.8: a magneto-optic MZI isolator (Section 28.10)
 def fig_isolator():
     """(a) Schematic of an MZI isolator: magneto-optic garnet on both arms, magnetised in opposite directions, gives
     non-reciprocal phases +-pi/4 (pi/2 between the arms), and a reciprocal delay gives -pi/2: forward the arms meet in

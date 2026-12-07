@@ -1,6 +1,6 @@
 # SPDX-License-Identifier: MIT
 # Copyright (c) 2026 the Open-Photonics authors
-"""Lab 7: lay out your first chip (Open-Photonics, Chapter 32).
+"""Lab 7: lay out your first chip (Open-Photonics, Chapter 33).
 
 Run it from a terminal:
     python lab07_layout.py              # prints every checkpoint, writes the GDS and lab07_layout.png
@@ -38,10 +38,10 @@ GC = "ebeam_gc_te1550"      # the PDK's TE grating coupler, a black-box cell: ne
 GC_PITCH = 127.0            # fibre-array pitch (DFT.xml: gc-pitch 127)
 XS = "strip"                # 500 x 220 nm strip, 10 um bend radius (Euler bends)
 
-# The circuit (Chapters 6, 11, 12 and 7)
+# The circuit (Chapters 6, 11, 13 and 7)
 LAM, NG = 1.55, 4.18        # um; TE0 group index of the 500 x 220 nm strip (Chapter 6, femwell)
 MZI_DL = 100.0              # MZI arm-length difference: FSR = lam^2 / (n_g dL) = 5.75 nm (Chapter 11)
-RING_R = 10.0               # ring radius (Table 12.1)
+RING_R = 10.0               # ring radius (Table 13.1)
 RING_GAPS = (0.20, 0.25, 0.30)
 SPIRALS = {"spiral1": (6, 20.0), "spiral2": (10, 50.0), "spiral3": (14, 60.0)}   # name: (loops, straight um)
 SPIRAL_PITCH = 2.0          # centre-to-centre spacing of neighbouring spiral turns
@@ -104,7 +104,7 @@ def bend_pins(**kw):
 
 
 # ---------------------------------------------------------------------------------------------------------
-# Part B. Two couplers on the fibre-array pitch, and the loopback (Chapters 15 and 17)
+# Part B. Two couplers on the fibre-array pitch, and the loopback (Chapters 16 and 18)
 # ---------------------------------------------------------------------------------------------------------
 def coupler_pair(name):
     """A device cell with two couplers 127 um apart, facing east: input (upper) at (0, 127), output at (0, 0)."""
@@ -158,7 +158,7 @@ def mzi(name="mzi", dl=MZI_DL, arm=50.0):
 
 
 # ---------------------------------------------------------------------------------------------------------
-# Part D. All-pass rings with three gaps (Chapter 12)
+# Part D. All-pass rings with three gaps (Chapter 13)
 # ---------------------------------------------------------------------------------------------------------
 @gf.cell
 def ring_cell(gap=0.2, radius=RING_R):
@@ -293,7 +293,7 @@ def main(plot=True, show=False):
     for k in ("ring200", "ring250", "ring300"):
         d = placed[k]["cell"]
         print(f"   {k}: gap {1e3 * d.info['gap']:.0f} nm, circumference {d.info['ring_length']:.2f} um,"
-              f" FSR {1e3 * LAM ** 2 / (NG * d.info['ring_length']):.2f} nm   (Table 12.1; Chapter 12: 9.1 nm)")
+              f" FSR {1e3 * LAM ** 2 / (NG * d.info['ring_length']):.2f} nm   (Table 13.1; Chapter 13: 9.1 nm)")
     print()
 
     # ---- Part E

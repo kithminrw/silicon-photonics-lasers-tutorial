@@ -1,11 +1,11 @@
-"""KLayout experiments for Chapter 35 (run in Docker: klayout 0.30.13; writes figsrc/ch35_klayout.json).
+"""KLayout experiments for Chapter 36 (run in Docker: klayout 0.30.13; writes figsrc/ch35_klayout.json).
 
     MSYS_NO_PATHCONV=1 docker exec -w /repo photonics-labs /opt/conda/envs/labs/bin/python figsrc/ch35_klayout.py
 
 A. reads the tiny GDS written by ch35_gdsii.py back with KLayout, as an independent check of that writer;
 B. runs the chapter's KLayout example (ring filters: a bus waveguide and a ring, instanced three times) and
    measures what it drew;
-C. draws the multi-layer heater-ring cell of Figure 35.1 on SiEPIC EBeam PDK layer numbers;
+C. draws the multi-layer heater-ring cell of Figure 36.1 on SiEPIC EBeam PDK layer numbers;
 D. writes 10 000 rings with and without hierarchy, as GDS and OASIS, and measures the file sizes;
 E. checks three behaviours the chapter describes: holes in GDSII, the vertex limit, time stamps,
    and what happens when two files with the same cell name are read into one layout.
@@ -80,7 +80,7 @@ def part_a():
 
 
 # ---------------------------------------------------------------- B. the chapter's KLayout example
-# ---- listing starts (shown in Section 35.3; keep in step with the chapter)
+# ---- listing starts (shown in Section 36.3; keep in step with the chapter)
 def example(path):
     ly = kdb.Layout()
     ly.dbu = 0.001  # database unit: 1 nm

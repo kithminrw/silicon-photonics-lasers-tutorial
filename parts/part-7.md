@@ -17,5 +17,5 @@ What keeps a laser on a chip working: how to model its heat and the stresses it 
 
 ## Chapters in this part
 
-- [29. Self-Heating, Stress and STOP Analysis]({% link chapters/29_thermal.md %})
-- [30. Laser Reliability]({% link chapters/30_reliability.md %})
+- [30. Self-Heating, Stress and STOP Analysis]({% link chapters/30_thermal.md %})
+- [31. Laser Reliability]({% link chapters/31_reliability.md %})

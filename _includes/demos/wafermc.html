@@ -32,7 +32,7 @@
 (function () {
   var root = document.getElementById('bdWafer'); if (!root || !window.BD) return;
   var q = function (s) { return root.querySelector(s); };
-  var DW = 0.6, DT = 1.4, ETA = 0.18;   // nm of resonance shift per nm of width and of thickness (Chapter 6, femwell); heater nm/mW (Chapter 18)
+  var DW = 0.6, DT = 1.4, ETA = 0.18;   // nm of resonance shift per nm of width and of thickness (Chapter 6, femwell); heater nm/mW (Chapter 19)
   var seed = 11, dies = [];
   var S = BD.bind(root, { t: { fmt: function (x) { return x.toFixed(1) + ' nm'; } }, w: { fmt: function (x) { return x.toFixed(1) + ' nm'; } }, r: { fmt: function (x) { return x.toFixed(1) + ' nm'; } } }, function () { draw(); });
   function layout() {

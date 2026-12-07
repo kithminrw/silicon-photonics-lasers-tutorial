@@ -1,8 +1,8 @@
-"""Checks for the numbers added to Chapter 29 in Dec 2026 (pitfall box: T0 measured with continuous current).
+"""Checks for the numbers added to Chapter 30 in Dec 2026 (pitfall box: T0 measured with continuous current).
 
 Run from the repository root:   python -I -X utf8 figsrc/ch29_checks.py
-The self-heating model of Figures 27.6 and 29.6 (lasing() in figsrc/ch29_figs.py): threshold 20 mA without heating,
-T0 = 60 K for the gain medium, V = 0.9 V + 6 ohm x I, slope efficiency 0.262 W/A, the thermal impedances of Table 29.1
+The self-heating model of Figures 28.6 and 30.6 (lasing() in figsrc/ch29_figs.py): threshold 20 mA without heating,
+T0 = 60 K for the gain medium, V = 0.9 V + 6 ohm x I, slope efficiency 0.262 W/A, the thermal impedances of Table 30.1
 (figsrc/ch29_thermal.json).
 
 A CW threshold measurement at heat-sink temperature T_s finds the current I that solves

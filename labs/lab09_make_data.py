@@ -1,11 +1,11 @@
 # SPDX-License-Identifier: MIT
 # Copyright (c) 2026 the Open-Photonics authors
-"""Lab 9: make the simulated openEBL-style measurement files (Open-Photonics, Chapters 39 and 40).
+"""Lab 9: make the simulated openEBL-style measurement files (Open-Photonics, Chapters 40 and 41).
 
-The files imitate the sweep files an openEBL chip returns (Chapter 40, Section 40.1), with the imperfections
-of Chapter 39: the grating couplers' envelope, Fabry-Perot fringes between the couplers, 1 % power noise, a
+The files imitate the sweep files an openEBL chip returns (Chapter 41, Section 41.1), with the imperfections
+of Chapter 40: the grating couplers' envelope, Fabry-Perot fringes between the couplers, 1 % power noise, a
 detector floor and a little wavelength jitter. The devices are those of "your first chip": a loopback, an
-unbalanced MZI, three all-pass rings with the gaps of Table 12.1, and a cutback set.
+unbalanced MZI, three all-pass rings with the gaps of Table 13.1, and a cutback set.
 
 Run it from a terminal:
     python lab09_make_data.py         # writes data/lab09_*.csv next to this script (about 200 kB)
@@ -21,12 +21,12 @@ import numpy as np
 SEED = 9
 OUT = pathlib.Path(__file__).resolve().parent / "data"
 
-# ---- the "true" chip (Chapters 6, 7, 11, 12 and 15) -------------------------------------------------------
+# ---- the "true" chip (Chapters 6, 7, 11, 13 and 16) -------------------------------------------------------
 LAM0 = 1550.0                    # nm, reference wavelength
 NEFF0 = 2.4459                   # 500 x 220 nm strip at 1550 nm (femwell, Chapter 6)
 NG0 = 4.1836                     # its group index at 1550 nm (femwell; "4.18" in the chapters)
 DNG = 1.12e-4                    # dn_g/dlambda per nm: the straight line through femwell's 4.157 (1310) and 4.184
-LOSS = 2.0                       # propagation loss, dB/cm (Table 12.1)
+LOSS = 2.0                       # propagation loss, dB/cm (Table 13.1)
 P_LASER = 0.0                    # laser power, dBm
 
 GC_IL, GC_CENTRE, GC_BW1 = 6.0, 1548.0, 32.0    # one grating coupler: peak loss (dB), centre (nm), 1 dB bandwidth (nm)
@@ -40,7 +40,7 @@ BROAD = (1480.0, 1600.0, 0.1)    # broadband sweeps: start, stop, step (nm)
 FINE_HALF, FINE_STEP = 0.5, 0.001  # ring sweeps: +-0.5 nm around a resonance in 1 pm steps
 
 RING_R = 10.0                    # ring radius, um
-GAPS = (0.20, 0.25, 0.30)        # coupling gaps, um (Table 12.1)
+GAPS = (0.20, 0.25, 0.30)        # coupling gaps, um (Table 13.1)
 MZI_DL = 100.0                   # MZI arm-length difference, um (Chapter 11's example)
 MZI_SPLIT = 0.53                 # power fraction of each Y-branch into the short arm
 Y_LOSS = 0.3                     # excess loss of each Y-branch, dB
@@ -63,7 +63,7 @@ def n_group(lam, dn=0.0):
 
 
 def kappa2(radius, gap, lam=1.55):
-    """Power coupling of a ring's point coupler: the Chapter 9 coupler model used by the ring demo (Chapter 12)."""
+    """Power coupling of a ring's point coupler: the Chapter 9 coupler model used by the ring demo (Chapter 13)."""
     dn = 0.0205 * np.exp(-8.75 * (gap - 0.2))
     lx = lam / (2 * dn)
     leff = np.sqrt(2 * np.pi * radius / 8.75)

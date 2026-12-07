@@ -5,9 +5,9 @@ Needs NumPy and SciPy only. Every number quoted in the new text is printed here,
 and every derivation is checked numerically against a brute-force calculation (no sympy on this machine).
 Book values reused: Chapter 9 supermodes (n_even 2.4573, n_odd 2.4368 at a 200 nm gap; L_b = 2.5 um;
 dn = 0.0205 exp(-8.75 (g - 0.2 um))), Chapter 10 MMI (n_r 2.85, n_c 1.444, W 6 um, sigma = 1), Chapter 11/12 strip
-(n_eff 2.446, n_g 4.18), Table 12.1 ring (R 10 um, 2 dB/cm), Chapter 13 grating (kappa 12.6 /mm, 300 periods of
-316.8 nm, WE 13.3 cavity), Chapter 15 coupler (n_eff 2.694, Lambda 607 nm, n_g 3.5, w0 5.2 um), Chapter 16 angled facet,
-Chapter 17 tolerances, Chapter 18 heater (2 P_pi = 51.2 mW per FSR), Chapter 38 phase errors (0.09 / 0.29 rad).
+(n_eff 2.446, n_g 4.18), Table 13.1 ring (R 10 um, 2 dB/cm), Chapter 14 grating (kappa 12.6 /mm, 300 periods of
+316.8 nm, WE 13.3 cavity), Chapter 16 coupler (n_eff 2.694, Lambda 607 nm, n_g 3.5, w0 5.2 um), Chapter 17 angled facet,
+Chapter 18 tolerances, Chapter 19 heater (2 P_pi = 51.2 mW per FSR), Chapter 39 phase errors (0.09 / 0.29 rad).
 """
 import numpy as np
 from scipy.integrate import solve_ivp
@@ -169,15 +169,15 @@ print(f"  slope exponent of 1 - P near the pass centre: {np.log((1-lattice(e1, t
 f = np.linspace(0, 2 * np.pi, 9)
 Py = np.abs((np.exp(-1j * 0) + np.exp(-1j * f)) / 2) ** 2
 print(f"Y-branch MZI: |(e^-j phi1 + e^-j phi2)/2|^2 = cos^2(dphi/2): {np.allclose(Py, np.cos(f/2)**2)}")
-# phase error between balanced arms (Chapter 38 numbers) and the heater
+# phase error between balanced arms (Chapter 39 numbers) and the heater
 for L, s in (("100 um", 0.09), ("1 mm", 0.29)):
     leak = np.sin(s / 2) ** 2; leak3 = np.sin(3 * s / 2) ** 2
     lim = 2 * np.arcsin(np.sqrt(1e-3)); frac = erf(lim / (s * np.sqrt(2)))
     print(f"balanced MZI, arms {L}, sigma {s} rad: leak at 1 sigma {db(leak):.1f} dB, at 3 sigma {db(leak3):.1f} dB; "
           f"30 dB needs |dphi| < {lim:.4f} rad: {100*frac:.0f} % of dies; heater for 3 sigma {3*s/np.pi*25.6:.1f} mW (P_pi 25.6)")
 
-# ================================================================================================ Chapter 12
-head("Chapter 12: rings")
+# ================================================================================================ Chapter 13
+head("Chapter 13: rings")
 worst = 0
 for _ in range(500):
     a, t, ph = rng.uniform(0.5, 1), rng.uniform(0.0, 1), rng.uniform(-4, 4); k = np.sqrt(1 - t ** 2)
@@ -228,8 +228,8 @@ Tmin2 = (t - a0) ** 2 / (1 - a0 * t) ** 2; print(f"  check symmetric: {-db(Tmin2
 # FWHM for both readings identical (at product)
 print(f"  Q_i read from the swapped pair: {2*np.pi*NG/(LAM*1e-6*alpha_swap*100):.3g} (true {2*np.pi*NG/(LAM*1e-6*2.0*100/4.343):.3g})")
 
-# ================================================================================================ Chapter 13
-head("Chapter 13: Bragg gratings and the Fabry-Perot cavity")
+# ================================================================================================ Chapter 14
+head("Chapter 14: Bragg gratings and the Fabry-Perot cavity")
 worst = 0
 for _ in range(300):
     R1, R2, A, ph = rng.uniform(0, .99), rng.uniform(0, .99), rng.uniform(.3, 1), rng.uniform(-4, 4)
@@ -256,8 +256,8 @@ for kp in (12.6e-3, 140e-3):
     print(f"kappa {kp*1e3:.1f} /mm: stop band lambda^2 kappa/(pi n_g) = {1e3*LAM**2*kp/(np.pi*NG):.1f} nm; "
           f"kappa L = 3 needs {3/kp:.1f} um = {3/kp/0.3168:.0f} periods; kappa L = 1.2 needs {1.2/kp:.1f} um")
 
-# ================================================================================================ Chapter 14
-head("Chapter 14: ring demultiplexer heaters")
+# ================================================================================================ Chapter 15
+head("Chapter 15: ring demultiplexer heaters")
 FSR, P2PI = 12.8, 51.2
 tun = FSR / P2PI
 for off in (-0.5, 0.5):                     # landing position relative to the channel (negative = blue)
@@ -265,8 +265,8 @@ for off in (-0.5, 0.5):                     # landing position relative to the c
     print(f"ring lands {abs(off)} nm {'blue' if off < 0 else 'red'} of its channel: heater {need:.1f} mW to reach it ({tun:.3f} nm/mW)")
 print(f"design offset 2.0 nm blue (demux demo): {2.0/tun:.1f} mW at nominal; 74 pm/K drift: 10 K = {0.74:.2f} nm = {0.74/tun:.1f} mW")
 
-# ================================================================================================ Chapter 15
-head("Chapter 15: grating coupler")
+# ================================================================================================ Chapter 16
+head("Chapter 16: grating coupler")
 ng, neff0, Lam = 3.5, 2.694, 0.607
 nl = lambda l: neff0 - (ng - neff0) * (l - LAM) / LAM
 th = lambda l: np.degrees(np.arcsin(nl(l) - l / Lam))
@@ -282,16 +282,16 @@ acc = lambda dth: np.exp(-(np.pi * 5.2 * np.radians(dth) / LAM) ** 2)
 print(f"  acceptance at 1550 nm with a 16 deg error: {db(acc(16)):.1f} dB (2.6 deg -> {db(acc(2.6)):.2f} dB)")
 print(f"  period for a backward-leaning 8 deg fibre: {1e3*LAM/(neff0 + np.sin(np.radians(8))):.0f} nm")
 
-# ================================================================================================ Chapter 16
-head("Chapter 16: angled facet with a straight fibre")
+# ================================================================================================ Chapter 17
+head("Chapter 17: angled facet with a straight fibre")
 tair = np.arcsin(1.444 * np.sin(np.radians(8)))
 for wspot in (3.0, 4.8):
     w = wspot / 2
     eta = np.exp(-(np.pi * w * tair / LAM) ** 2)
     print(f"spot {wspot} um, beam at {np.degrees(tair):.1f} deg in air, fibre on the axis: {db(eta):.2f} dB")
 
-# ================================================================================================ Chapter 17
-head("Chapter 17: Gaussian overlap and tolerances")
+# ================================================================================================ Chapter 18
+head("Chapter 18: Gaussian overlap and tolerances")
 x = np.linspace(-40, 40, 8001)
 for w1, w2, d, tdeg, n in ((5.2, 4.6, 2.0, 0.0, 1.0), (5.2, 4.6, 0.0, 1.5, 1.0), (1.25, 1.25, 0.3, 4.0, 1.0), (3.0, 2.0, 1.0, 2.0, 1.444)):
     tt = np.radians(tdeg); kk = 2 * np.pi * n / LAM

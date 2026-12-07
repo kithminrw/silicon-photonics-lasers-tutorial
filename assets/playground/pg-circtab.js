@@ -483,7 +483,7 @@ function props() {
   const note = t => { const p = document.createElement('span'); p.className = 'pg-ed-note'; p.textContent = t; box.appendChild(p); }, Pc = paramsOf(c);
   if (c.type === 'ring' || c.type === 'ring2') note('Free spectral range λ²/(n_g 2πR) = ' + (1e3 * Pc.lam0 * Pc.lam0 / (Pc.ng * 2 * Math.PI * Pc.R)).toFixed(3) + ' nm at λ0; the phase moves the resonances by that FSR per 2π.');
   if (c.type === 'awg') note('Channels at ' + [0, 1, 2, 3].map(k => (1000 * Pc.lamc + (k - 1.5) * Pc.sp).toFixed(2)).join(', ') + ' nm, repeating every ' + Pc.fsr + ' nm.');
-  if (c.type === 'soa') { const G = Math.pow(10, soaDb(Pc.lamp, Pc) / 10); note('Small-signal gain ' + (10 * Math.log10(G)).toFixed(2) + ' dB at its peak, noise figure ' + soaNF(Pc, G).toFixed(2) + ' dB (Chapter 28). In time its gain saturates with the light and recovers with τ; its ASE counts in a photodiode’s noise.'); }
+  if (c.type === 'soa') { const G = Math.pow(10, soaDb(Pc.lamp, Pc) / 10); note('Small-signal gain ' + (10 * Math.log10(G)).toFixed(2) + ' dB at its peak, noise figure ' + soaNF(Pc, G).toFixed(2) + ' dB (Chapter 29). In time its gain saturates with the light and recovers with τ; its ASE counts in a photodiode’s noise.'); }
   if (c.type === 'mzi22') note('θ = 0 sends the light across, θ = 1 (π) straight through, ½ splits it evenly; φ sets the phase between the inputs.');
   if (c.type === 'iso') note('Forwards (a to b) its loss, backwards its isolation: the one part that is not reciprocal.');
   if (c.type === 'psr') note('Every port carries one mode, so the input guide’s two polarisations are two ports: TE passes to out1, TM turns into TE and leaves through out2.');
@@ -599,7 +599,7 @@ function setLaserLam(nm) {
   const lp = net.comps.find(c => c.type === 'pin' && c.laser && c.name === $('pg-ci-from').value); if (!lp) return;
   lp.laser.lam = +nm; drawSpec(); if (sel && sel.comp === lp.id) props(); commit();
 }
-// the laser a set distance blue of the output's deepest notch (where Chapter 20 puts a ring modulator's laser)
+// the laser a set distance blue of the output's deepest notch (where Chapter 21 puts a ring modulator's laser)
 function detune(pm) {
   if (!res) return;
   const k = res.pins.indexOf($('pg-ci-from').value), m = res.pins.indexOf($('pg-ey-to').value); if (k < 0 || m < 0) return;
@@ -734,7 +734,7 @@ function fillEyeTable() {
   row('Sampled at', (eye.phase * eye.dt).toFixed(1) + ' ps into the symbol, ' + eye.delaySym + ' symbol' + (eye.delaySym === 1 ? '' : 's') + ' after the drive');
   drawWave();
 }
-// the output, and a laser's chirp, against time over the first symbols (Figure 25.2's view)
+// the output, and a laser's chirp, against time over the first symbols (Figure 26.2's view)
 function drawWave() {
   if (!eye || $('pg-p-circ').hidden || $('pg-ey-wave').hidden) return;
   if (eye.coherent) {   // I and Q in time
@@ -1021,7 +1021,7 @@ function drawModes() {
   }
 }
 
-// the small-signal dynamics at this current (Chapter 25): the modulation response or the RIN, and their numbers
+// the small-signal dynamics at this current (Chapter 26): the modulation response or the RIN, and their numbers
 let laDyn = 'H';
 const fHz = v => v >= 1e6 ? (v / 1e6).toFixed(2) + ' MHz' : v >= 1e3 ? (v / 1e3).toFixed(1) + ' kHz' : v.toFixed(0) + ' Hz';
 function drawDyn() {
@@ -1147,7 +1147,7 @@ function fillMcTable() {
   if (mc.S.sens) {
     const [a, b] = mc.S.sens, lin = Math.sqrt(a * a * sW * sW + b * b * sT * sT + 2 * rho * a * b * sW * sT);
     row('Notch moves, per nm of width, of thickness', a.toFixed(3).replace('-', '−') + ', ' + b.toFixed(3).replace('-', '−') + ' nm');
-    if (mc.met === 'shift') row('σ from those, die to die', lin.toFixed(3) + ' nm (Chapter 31 adds the two in quadrature with ρ)');
+    if (mc.met === 'shift') row('σ from those, die to die', lin.toFixed(3) + ' nm (Chapter 32 adds the two in quadrature with ρ)');
   }
   if (mc.S.eta) row('Heater tuning', (mc.S.eta * 1e6).toFixed(1) + ' pm/mW' + (mc.S.fsr ? '; a free spectral range (' + (1000 * mc.S.fsr).toFixed(2) + ' nm) takes ' + (mc.S.fsr / mc.S.eta).toFixed(1) + ' mW' : ''));
   const sg = x => (x >= 0 ? '+' : '−') + Math.abs(x).toFixed(1);

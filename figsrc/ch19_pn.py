@@ -1,4 +1,4 @@
-"""Lateral PN phase shifter in a 500 x 220 nm rib (90 nm slab) at 1550 nm (Chapter 19).
+"""Lateral PN phase shifter in a 500 x 220 nm rib (90 nm slab) at 1550 nm (Chapter 20).
 1. femwell TE0 mode of the rib; 2. its sensitivity to the silicon index, element by element:
    w_e = d n_eff / d n_Si(e), the first-order perturbation integrand (as in Mode.calculate_pertubated_neff)
    integrated over each silicon triangle;

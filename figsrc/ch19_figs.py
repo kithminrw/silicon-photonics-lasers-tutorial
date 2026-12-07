@@ -1,4 +1,4 @@
-"""Figures and numbers for Chapter 19 (electro-optic effects across platforms).
+"""Figures and numbers for Chapter 20 (electro-optic effects across platforms).
 
 Run from the worktree root:   python -I -X utf8 figsrc/ch19_figs.py
 Writes assets/figs/ch19_*.svg (and PNG previews if $FIGPREVIEW is set) and prints every number the figures and
@@ -25,7 +25,7 @@ def soref(N, P):
     return -(8.8e-22 * N + 8.5e-18 * P ** 0.8), 8.5e-18 * N + 6.0e-18 * P
 
 
-# ------------------------------------------------------------------ Figure 19.1: Soref-Bennett
+# ------------------------------------------------------------------ Figure 20.1: Soref-Bennett
 def fig_soref():
     Nn = np.logspace(16, 19, 301)
     dn_e, da_e = -soref(Nn, 0)[0], soref(Nn, 0)[1]
@@ -93,7 +93,7 @@ def loss0(N):
     return 4 * np.pi * dneff(N, N, 0).imag / (LAM * 1e-6) / 100 * DB          # dB/cm
 
 
-# ------------------------------------------------------------------ Figure 19.2: PN, PIN and MOS structures
+# ------------------------------------------------------------------ Figure 20.2: PN, PIN and MOS structures
 def _doped(ax, xa, xb, mat, rib=True, z=2):
     """A doped region [xa, xb] of the 220 nm rib / 90 nm slab."""
     box(ax, xa, 0, xb - xa, 0.09, mat, z=z)
@@ -170,7 +170,7 @@ def fig_structures():
     print(f"[19.2] 5e17: Vbi {vbi:.3f} V, W {1e3*(xp0+xn0):.1f} nm at 0 V, {1e3*(xp2+xn2):.1f} nm at 2 V")
 
 
-# ------------------------------------------------------------------ Figure 19.3: three dopings
+# ------------------------------------------------------------------ Figure 20.3: three dopings
 def fig_dopings():
     Ns = (2e17, 5e17, 1e18); cols = (C3, C1, C4); labs = ("2 × 10$^{17}$", "5 × 10$^{17}$", "1 × 10$^{18}$")
     Vs = np.linspace(0.25, 4, 31)
@@ -200,7 +200,7 @@ def fig_dopings():
     save(fig, "ch19_dopings")
 
 
-# ------------------------------------------------------------------ Figure 19.4: TFLN push-pull electrodes
+# ------------------------------------------------------------------ Figure 20.4: TFLN push-pull electrodes
 def laplace_tfln():
     h = 0.05
     x = np.arange(-20, 20 + h / 2, h); y = np.arange(-3.0, 6.0 + h / 2, h)
@@ -278,7 +278,7 @@ def fig_tfln():
     save(fig, "ch19_tfln")
 
 
-# ------------------------------------------------------------------ Figure 19.5: Franz-Keldysh
+# ------------------------------------------------------------------ Figure 20.5: Franz-Keldysh
 AI0, AIP0 = 0.355028053887817, 0.258819403792807
 
 

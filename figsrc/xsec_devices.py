@@ -1,9 +1,9 @@
-"""xsec_devices.py -- the layer stacks of the dimensioned cross-sections of Section 24.9
-(Figures 24.8, 24.11, 24.12), Figure 27.2 and Figure 28.3, as lists of shapes.
+"""xsec_devices.py -- the layer stacks of the dimensioned cross-sections of Section 25.9
+(Figures 25.8, 25.11, 25.12), Figure 28.2 and Figure 29.3, as lists of shapes.
 
 Each shape is a dict: key (its layer), poly (outline, um), n (refractive index at the device's wavelength, or None
 for shapes drawn only), col (fill colour) and optional drawing hints. Later shapes are painted over earlier ones.
-The stacks are those of Table 24.1, Table 27.1, Worked Example 24.3 and tools/export_stacks.py: generic and
+The stacks are those of Table 25.1, Table 28.1, Worked Example 25.3 and tools/export_stacks.py: generic and
 illustrative, not any company's process. Pure Python, so the mode solver (xsec_modes.py, run where SciPy works)
 and the drawing (xsec_figs.py) share them.
 """
@@ -32,7 +32,7 @@ def poly(key, pts, n, col=None, **kw):
     return dict(key=key, poly=[tuple(p) for p in pts], n=n, col=col or COL.get(key, "#DDDDDD"), **kw)
 
 
-# ---------------------------------------------------------------- ridge laser (Table 24.1; y = 0 at the epi top)
+# ---------------------------------------------------------------- ridge laser (Table 25.1; y = 0 at the epi top)
 def ridge(RW=2.0, half=8.0, metal=(-3.0, 7.0)):
     s = [rect("ninp", -half, half, -60, -2.12, N_INP),
          rect("sch", -half, half, -2.12, -2.08, N_Q),
@@ -105,7 +105,7 @@ def scow(RW=5.0, half=12.0, etch=1.0):
     return s
 
 
-# ---------------------------------------------------------------- III-V on silicon (Table 27.1; y = 0 at the silicon's bottom)
+# ---------------------------------------------------------------- III-V on silicon (Table 28.1; y = 0 at the silicon's bottom)
 def hetero(wsi=0.5, half=7.0, gain=True):
     TSI, TB = 0.5, 0.03; y0 = TSI + TB
     s = [rect("sisub", -half, half, -40, -2.0, N_SI), rect("ox", -half, half, -2.0, TSI, N_OX),

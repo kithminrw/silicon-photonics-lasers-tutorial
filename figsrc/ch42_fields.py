@@ -1,7 +1,7 @@
-"""Mode fields of the Chapter 42 biosensor waveguide (500 x 220 nm Si strip, oxide below, water above), with femwell.
+"""Mode fields of the Chapter 43 biosensor waveguide (500 x 220 nm Si strip, oxide below, water above), with femwell.
 Same structure as figsrc/ch42_sensor.py (which gives the sensitivities), on a smaller domain and a coarser mesh: one
 solve at 1550 nm for TE0 and TM0, giving n_eff, the confinement in the core and in the water, and the power density
-(Poynting z) on a grid for Figure 42.1.
+(Poynting z) on a grid for Figure 43.1.
 Runs in the photonics-labs container (femwell), with few threads:
     OMP_NUM_THREADS=2 OPENBLAS_NUM_THREADS=2 MKL_NUM_THREADS=2 python ch42_fields.py   ->  ch42_fields.json
 """

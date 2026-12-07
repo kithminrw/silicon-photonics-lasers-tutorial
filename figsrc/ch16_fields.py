@@ -1,5 +1,5 @@
-"""Intensity maps of the fundamental mode of a 220 nm silicon inverse-taper tip in oxide at 1550 nm (Chapter 16,
-Figure 16.3), with femwell. Same model as ch16_taper.py (full-vectorial, infinite oxide, no substrate): a 24 um window
+"""Intensity maps of the fundamental mode of a 220 nm silicon inverse-taper tip in oxide at 1550 nm (Chapter 17,
+Figure 17.3), with femwell. Same model as ch16_taper.py (full-vectorial, infinite oxide, no substrate): a 24 um window
 for the large modes of the narrow TE tips, 14 um for the others, as in that sweep. The maps are sampled on a common
 grid (zero outside the computed window) so that they can be drawn side by side to the same scale.
 Run (Docker container with femwell): python -u figsrc/ch16_fields.py  ->  figsrc/ch16_fields.json
@@ -63,7 +63,7 @@ if __name__ == "__main__":
         log(f"{pol} {1000 * w:.0f} nm, window {2 * half:.0f} um")
         m = solve(w, pol, half)
         ib, I = m.calculate_intensity()
-        # moments on the quadrature points, as in ch16_taper.py (a check against Table 16.1)
+        # moments on the quadrature points, as in ch16_taper.py (a check against Table 17.1)
         P = np.clip(ib.interpolate(I).value, 0, None) * ib.dx
         X, Y = ib.global_coordinates().value
         P /= P.sum()

@@ -44,7 +44,7 @@ The SiEPIC EBeam PDK {% include cite.html keys="ebeampdk" %} is the open kit beh
 {% elsif gname == "CORNERSTONE PDK" %}
 CORNERSTONE is a UK rapid-prototyping service with several platforms. Its gdsfactory implementation, cspdk {% include cite.html keys="cspdk" %}, covers 220 nm and 340 nm SOI, silicon nitride and others; here are a rib-waveguide 220 nm SOI pair and a 300 nm SiN pair, to compare the same building blocks across platforms.
 {% elsif gname == "Luxtelligence LNOI400 PDK" %}
-Luxtelligence's LNOI400 PDK {% include cite.html keys="lxtpdk" %} is for thin-film lithium niobate: a 400 nm LN film etched halfway, so every ridge sits on a 200 nm slab. Lithium niobate's Pockels effect makes it the platform for fast, low-voltage modulators (Chapters 19–20).
+Luxtelligence's LNOI400 PDK {% include cite.html keys="lxtpdk" %} is for thin-film lithium niobate: a 400 nm LN film etched halfway, so every ridge sits on a 200 nm slab. Lithium niobate's Pockels effect makes it the platform for fast, low-voltage modulators (Chapters 20–21).
 {% endif %}
 
 <div class="d3-grid">
@@ -75,7 +75,7 @@ Luxtelligence's LNOI400 PDK {% include cite.html keys="lxtpdk" %} is for thin-fi
 
 - **VTT 3 µm SOI.** VTT's public gdsfactory PDK {% include cite.html keys="vttpdk" %} draws its rib and strip waveguides with add and subtract mask layers but still publishes no layer stack (checked November 2026), so its devices will be added once the etch depths can be taken from the PDK or another public source.
 - **More SiEPIC devices:** active devices with doping layers.
-- **InP and BTO.** There is no open InP or BTO PDK with published layouts yet; this page will add one when there is. Generic laser, SOA and VCSEL layer stacks, drawn for this tutorial rather than taken from a PDK, are in [Section 24.9]({% link chapters/24_fp.md %}#249inside-the-chip-layer-stacks-in-3d). Commercial PDKs, including those of heterogeneous InP-on-silicon platforms, are under licence and are not shown.
+- **InP and BTO.** There is no open InP or BTO PDK with published layouts yet; this page will add one when there is. Generic laser, SOA and VCSEL layer stacks, drawn for this tutorial rather than taken from a PDK, are in [Section 25.9]({% link chapters/25_fp.md %}#259inside-the-chip-layer-stacks-in-3d). Commercial PDKs, including those of heterogeneous InP-on-silicon platforms, are under licence and are not shown.
 
 ## Licences
 

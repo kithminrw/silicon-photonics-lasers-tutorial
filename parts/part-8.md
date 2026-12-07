@@ -17,9 +17,9 @@ From a specification to a verified layout: the principles that make a design rob
 
 ## Chapters in this part
 
-- [31. Design Principles and Simulation Workflows]({% link chapters/31_design.md %})
-- [32. Design Flow and Open PDKs]({% link chapters/32_flow.md %})
-- [33. How Photonic Simulators Work]({% link chapters/33_simulators.md %})
-- [34. Simulation Tools in Practice]({% link chapters/34_simtools.md %})
-- [35. Layout with KLayout and GDSII]({% link chapters/35_layout.md %})
-- [36. Verification and Tape-Out]({% link chapters/36_verification.md %})
+- [32. Design Principles and Simulation Workflows]({% link chapters/32_design.md %})
+- [33. Design Flow and Open PDKs]({% link chapters/33_flow.md %})
+- [34. How Photonic Simulators Work]({% link chapters/34_simulators.md %})
+- [35. Simulation Tools in Practice]({% link chapters/35_simtools.md %})
+- [36. Layout with KLayout and GDSII]({% link chapters/36_layout.md %})
+- [37. Verification and Tape-Out]({% link chapters/37_verification.md %})

@@ -1,6 +1,6 @@
 {% include demos/assets.html %}
 <div class="bd" id="bdDyn" role="group" aria-label="Interactive demo: modulation response, intensity noise and linewidth of a laser">
-  <div class="bd-head"><span>// try it · laser dynamics: modulation response, RIN and linewidth (same laser as Chapter 24)</span></div>
+  <div class="bd-head"><span>// try it · laser dynamics: modulation response, RIN and linewidth (same laser as Chapter 25)</span></div>
   <div class="bd-sliders">
     <label class="bd-sl"><span>bias current <b data-v="I"></b></span><input type="range" data-k="I" min="22" max="120" step="0.5" value="50" aria-label="bias current"></label>
     <label class="bd-sl"><span>cavity length <b data-v="L"></b></span><input type="range" data-k="L" min="150" max="1000" step="10" value="400" aria-label="cavity length"></label>
@@ -32,7 +32,7 @@
 (function () {
   var root = document.getElementById('bdDyn'); if (!root || !window.BD) return;
   var q = function (s) { return root.querySelector(s); };
-  var c = 3e10, ng = 3.6, vg = c / ng, hv = 1.2398 / 1.55 * 1.602e-19, qe = 1.602e-19;       // the parameters of the Chapter 24 demo (cm, s)
+  var c = 3e10, ng = 3.6, vg = c / ng, hv = 1.2398 / 1.55 * 1.602e-19, qe = 1.602e-19;       // the parameters of the Chapter 25 demo (cm, s)
   var w = 2e-4, dAct = 0.05e-4, Gam = 0.06, eta = 0.8, ai = 15, g0 = 1500, Ntr = 2e18, eps = 2e-17, R = 0.32, nsp = 1.8;
   var A = 1e8, B = 1e-10, Cc = 3e-29;
   var S = BD.bind(root, { I: { fmt: function (x) { return x.toFixed(1) + ' mA'; } }, L: { fmt: function (x) { return x.toFixed(0) + ' µm'; } }, a: { fmt: function (x) { return x.toFixed(1); } } }, function () { draw(); });

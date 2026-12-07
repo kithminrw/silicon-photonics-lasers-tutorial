@@ -13,7 +13,7 @@
   <div class="bd-read" aria-live="polite"><span>capabilities native to A or B <b data-o="nat">–</b></span><span class="bd-pill" data-o="pill" hidden></span></div>
   <p class="bd-caption" data-o="cap"></p>
   <div class="bd-try"><p class="bd-try-h">Three things to try</p><ol>
-    <li><b>Silicon against InP.</b> Set B to InP. Its ridge dwarfs the silicon strip, because its index contrast is 0.19 against silicon's 2.04, but together the two have all five capabilities: the case for III–V lasers on silicon (Chapter 27).</li>
+    <li><b>Silicon against InP.</b> Set B to InP. Its ridge dwarfs the silicon strip, because its index contrast is 0.19 against silicon's 2.04, but together the two have all five capabilities: the case for III–V lasers on silicon (Chapter 28).</li>
     <li><b>Lowest loss.</b> Back to Si against SiN: the SiN loss bar starts three decades lower, at 0.001 dB/cm, but its bends need 20 µm to a millimetre, against silicon's few micrometres.</li>
     <li><b>Pockels without silicon.</b> Set A to TFLN and B to BTO-on-Si: both modulate natively, but the pair covers only two of the five capabilities, with no native gain, detectors or CMOS foundry.</li>
   </ol></div>
@@ -102,7 +102,7 @@
     var ra = pa.core / pa.clad, rb = pb.core / pb.clad;
     c += (ra > rb ? pa.name : pb.name) + ' has the higher index contrast, so tighter bends and smaller devices; ';
     c += (pa.loss[0] < pb.loss[0] ? pa.name : pb.name) + ' can reach the lower propagation loss. ';
-    c += 'No platform does everything: silicon lacks gain, SiN and TFLN lack detectors, and InP pays for its gain with higher loss and smaller wafers. Real systems increasingly combine two or more, which is the subject of Section 4.8 and Chapter 27. <i>Values are typical ranges for orientation, not limits.</i>';
+    c += 'No platform does everything: silicon lacks gain, SiN and TFLN lack detectors, and InP pays for its gain with higher loss and smaller wafers. Real systems increasingly combine two or more, which is the subject of Section 4.8 and Chapter 28. <i>Values are typical ranges for orientation, not limits.</i>';
     q('[data-o="cap"]').innerHTML = c;
   }
   BD.observe(root, draw);

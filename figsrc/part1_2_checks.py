@@ -251,7 +251,7 @@ def ch04():
         print(f"  {name}: n^3 {n**3:.2f}, Delta n at 1 V over 5 um (full overlap) {dn1V:.2e}, "
               f"V_pi L (Gamma 0.5) {VpL*100:.2f} V cm -> L_pi at 2 V {VpL/2*1e3:.1f} mm")
     VpL_si, a_si = 1.41, 13.0
-    print(f"  Si depletion (Table 19.1, 5e17): L_pi at 2 V {VpL_si/2*10:.1f} mm, loss {a_si*VpL_si/2:.1f} dB")
+    print(f"  Si depletion (Table 20.1, 5e17): L_pi at 2 V {VpL_si/2*10:.1f} mm, loss {a_si*VpL_si/2:.1f} dB")
     Ppi = 25.6
     print(f"  heaters: 100 shifters, phases uniform in [0, 2 pi): mean power P_pi each -> {100*Ppi/1000:.1f} W")
     head("Ch 4: pitfall (two-photon absorption below the gap)")

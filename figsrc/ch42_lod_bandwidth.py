@@ -1,15 +1,15 @@
-"""Numbers of the pitfall box of Section 42.1 (a limit of detection quoted without its averaging time).
+"""Numbers of the pitfall box of Section 43.1 (a limit of detection quoted without its averaging time).
 
     python -I -X utf8 figsrc/ch42_lod_bandwidth.py
 
 Sensitivities from figsrc/ch42_sensor.py (femwell, 500 x 220 nm strip in water): 54 nm/RIU (TE), 206 nm/RIU (TM);
-Worked Example 42.1's tracking noise sigma = 1 pm; thermal drift 75 pm/K as used in Section 42.1 (Chapter 18).
+Worked Example 43.1's tracking noise sigma = 1 pm; thermal drift 75 pm/K as used in Section 43.1 (Chapter 19).
 White tracking noise falls as 1/sqrt(averaging time).
 """
 import numpy as np
 
 S_TE, S_TM = 54.0, 206.0      # nm/RIU
-SIG = 1e-3                    # nm, Worked Example 42.1
+SIG = 1e-3                    # nm, Worked Example 43.1
 DRIFT = 75e-3                 # nm/K
 
 

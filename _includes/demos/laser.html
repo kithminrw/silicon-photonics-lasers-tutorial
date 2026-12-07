@@ -19,9 +19,9 @@
   <div class="bd-read" aria-live="polite"><span>I<sub>th</sub> <b data-o="ith">–</b></span><span>slope <b data-o="se">–</b></span><span>η<sub>d</sub> <b data-o="ed">–</b></span><span>α<sub>m</sub> <b data-o="am">–</b></span><span>τ<sub>p</sub> <b data-o="tp">–</b></span><span>mode spacing <b data-o="dl">–</b></span><span>P at I <b data-o="p">–</b></span><span>f<sub>r</sub> <b data-o="fr">–</b></span><span data-h hidden>junction ΔT <b data-o="dt">–</b></span><span data-h hidden>heat IV − P<sub>out</sub> <b data-o="pd">–</b></span><span data-h hidden>I<sub>th</sub> when hot <b data-o="ithj">–</b></span><span data-h hidden>roll-over <b data-o="ro">–</b></span><span class="bd-pill" data-o="pill" hidden></span></div>
   <p class="bd-caption" data-o="cap"></p>
   <div class="bd-try"><p class="bd-try-h">Three things to try</p><ol>
-    <li><b>Cross threshold.</b> Lower the current below 19.2 mA: the pill reads BELOW THRESHOLD and the cavity goes dark. At 50 mA the front facet gives 6.45 mW, the 6.5 mW of Worked Example 24.1.</li>
+    <li><b>Cross threshold.</b> Lower the current below 19.2 mA: the pill reads BELOW THRESHOLD and the cavity goes dark. At 50 mA the front facet gives 6.45 mW, the 6.5 mW of Worked Example 25.1.</li>
     <li><b>Coat the rear facet.</b> Switch to the HR-coated rear: the mirror loss falls, the threshold drops to 13.9 mA and the front facet now gets 92 % of the light. The standing wave is almost complete near the rear mirror.</li>
-    <li><b>Heat it, or let it heat itself.</b> At 85 °C the threshold climbs to 52.3 mA (T<sub>0</sub> = 60 K). Back at 25 °C, set Z<sub>th</sub> = 80 K/W, a laser on the buried oxide: the current scale grows to 600 mA and the output peaks at 63.8 mW per facet at 420 mA, then rolls over. A 600 µm cavity on a 55 °C heat sink at 100 mA is Worked Example 27.1: 20.2 mW out at 1.50 V, 130 mW of heat, 10.4 K hotter, threshold +19 %.</li>
+    <li><b>Heat it, or let it heat itself.</b> At 85 °C the threshold climbs to 52.3 mA (T<sub>0</sub> = 60 K). Back at 25 °C, set Z<sub>th</sub> = 80 K/W, a laser on the buried oxide: the current scale grows to 600 mA and the output peaks at 63.8 mW per facet at 420 mA, then rolls over. A 600 µm cavity on a 55 °C heat sink at 100 mA is Worked Example 28.1: 20.2 mW out at 1.50 V, 130 mW of heat, 10.4 K hotter, threshold +19 %.</li>
   </ol></div>
   <div class="bd-check"><p class="bd-check-q"><span class="bd-check-h">Check yourself</span>You raise the drive from 40 to 80 mA. What happens to the carrier density and the gain inside the cavity?</p>
     <div class="bd-check-opts" role="group" aria-label="Answers">
@@ -40,7 +40,7 @@
   var c = 3e10, ng = 3.6, vg = c / ng, hv = 1.2398 / 1.55 * 1.602e-19, qe = 1.602e-19;
   var w = 2e-4, dAct = 0.05e-4, Gam = 0.06, eta_i = 0.8, alpha_i = 15, g0 = 1500, Ntr0 = 2e18, T0 = 60, T0N = 143, eps = 2e-17, beta = 1e-4;
   var A = 1e8, B = 1e-10, Cc = 3e-29;
-  var V0 = 0.9, RS = 6, IMX = 600;   // self-heating: diode V = V0 + RS I (Figure 27.6: 1.5 V at 100 mA); current range (mA) when Z_th > 0
+  var V0 = 0.9, RS = 6, IMX = 600;   // self-heating: diode V = V0 + RS I (Figure 28.6: 1.5 V at 100 mA); current range (mA) when Z_th > 0
   var S = BD.bind(root, {
     I: { fmt: function (x) { return x.toFixed(1) + ' mA'; } }, L: { fmt: function (x) { return x.toFixed(0) + ' µm'; } },
     R: { fmt: function (x) { return (100 * x).toFixed(0) + ' %'; } }, T: { fmt: function (x) { return x.toFixed(0) + ' °C'; } },
@@ -235,8 +235,8 @@
       cap += isFinite(Ir) ? 'The front-facet output peaks at ' + Pr.toFixed(1) + ' mW at ' + Ir.toFixed(0) + ' mA and then rolls over. ' : isFinite(Ion) ? 'Up to ' + IMX + ' mA the output still rises. ' : '';
       cap += 'The dashed L–I is the same laser on an ideal heat sink. ';
     }
-    if (isFinite(smsr)) cap += 'A Fabry–Pérot laser keeps several modes alive (side-mode suppression ≈ ' + smsr.toFixed(0) + ' dB here); Chapter 26 shows how gratings and rings pick one.';
-    if (Z) cap += ' <i>Self-heating model: steady state through one thermal impedance, with V = ' + V0 + ' V + ' + RS + ' Ω × I (the diode of Figure 27.6); the switch-on and the spectrum are drawn at the settled junction temperature, which a real chip reaches only after microseconds.</i>';
+    if (isFinite(smsr)) cap += 'A Fabry–Pérot laser keeps several modes alive (side-mode suppression ≈ ' + smsr.toFixed(0) + ' dB here); Chapter 27 shows how gratings and rings pick one.';
+    if (Z) cap += ' <i>Self-heating model: steady state through one thermal impedance, with V = ' + V0 + ' V + ' + RS + ' Ω × I (the diode of Figure 28.6); the switch-on and the spectrum are drawn at the settled junction temperature, which a real chip reaches only after microseconds.</i>';
     q('[data-o="cap"]').innerHTML = cap;
   }
   BD.observe(root, draw);

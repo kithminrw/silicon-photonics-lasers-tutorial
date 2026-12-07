@@ -1,6 +1,6 @@
 // Photonics Playground: the Layout tab. The Circuits tab's netlist drawn as a chip (pg-layout.js): cells on the SiEPIC
 // EBeam layers, rings of the circuit's length, routes with Euler bends and meanders, then the design-rule check and the
-// layout-versus-schematic comparison of Chapter 36. Drag a cell to move it (the routes follow), R turns it, the arrow keys
+// layout-versus-schematic comparison of Chapter 37. Drag a cell to move it (the routes follow), R turns it, the arrow keys
 // nudge it; GDS writes the file a foundry would take. A layout editor on top: boxes, polygons, paths (waveguides, with
 // Euler bends if asked), labels and a ruler, on any layer, with selection, corners to drag, copy and paste, arrays and
 // undo (pg-layedit.js). Shapes drawn on the circuit's layout are kept in its netlist; a GDS file opened here, or the
@@ -290,8 +290,8 @@ function draw() {
 }
 
 // ---------------------------------------------------------------- the cross-section along X–X′
-// The stack it draws: the book's 220 nm silicon on 2 µm of buried oxide (Chapter 37) with oxide over it, the heater
-// metal 1.68 µm above the silicon as in Chapter 18's heaters, the routing metal on the oxide (over the heater where they
+// The stack it draws: the book's 220 nm silicon on 2 µm of buried oxide (Chapter 38) with oxide over it, the heater
+// metal 1.68 µm above the silicon as in Chapter 19's heaters, the routing metal on the oxide (over the heater where they
 // overlap), implants in the silicon, germanium on it and bonded III–V above it at typical heights. Illustrative only:
 // a foundry's stack has its own numbers.
 const STACK = { box: 2, si: 0.22, clad: 1.9, heater: 0.2, metal: 0.5, ge: [0.22, 0.72], iii: [0.32, 1.82] };
@@ -372,7 +372,7 @@ function drawXs() {
   solveButton();
   XS = { S, si, Lc, X, m, w };
   const f = v => v.toFixed(2);
-  note.textContent = 'From (' + f(cut.a[0]) + ', ' + f(cut.a[1]) + ') to (' + f(cut.b[0]) + ', ' + f(cut.b[1]) + ') µm, ' + Lc.toFixed(2) + ' µm long, across ' + si.length + ' silicon feature' + (si.length === 1 ? '' : 's') + '. The stack is illustrative: 220 nm silicon on 2 µm of buried oxide (Chapter 37), the heater 1.68 µm above it (Chapter 18), the routing metal on the oxide; heights are stretched against lengths.';
+  note.textContent = 'From (' + f(cut.a[0]) + ', ' + f(cut.a[1]) + ') to (' + f(cut.b[0]) + ', ' + f(cut.b[1]) + ') µm, ' + Lc.toFixed(2) + ' µm long, across ' + si.length + ' silicon feature' + (si.length === 1 ? '' : 's') + '. The stack is illustrative: 220 nm silicon on 2 µm of buried oxide (Chapter 38), the heater 1.68 µm above it (Chapter 19), the routing metal on the oxide; heights are stretched against lengths.';
   cv.setAttribute('aria-label', 'Cross-section along X–X′, ' + Lc.toFixed(1) + ' µm: ' + si.length + ' silicon feature' + (si.length === 1 ? '' : 's') + (S.heater.length ? ', heater metal' : '') + (S.metal.length ? ', routing metal' : '') + '.');
 }
 function xsPointer(ev) {
@@ -427,7 +427,7 @@ function report() {
   if (!L.drc.length) row(dt, ['All clear', 'Si width ≥ ' + (R.width * 1000).toFixed(0) + ' nm, space ≥ ' + (R.space * 1000).toFixed(0) + ' nm, bend radius ≥ ' + R.bend + ' µm'], null, 12);
   L.drc.forEach(d => row(dt, [d.rule, d.msg], d, 12));
   const eu = eulerUnit(L.o.p);
-  $('pg-ly-drcnote').textContent = 'Chapter 36’s example deck (SI.W.1, SI.S.1) and a bend rule (WG.R.1). Routes bend with ' + L.o.R + ' µm Euler bends (p = ' + L.o.p + '): ' + (eu.length * L.o.R).toFixed(3) + ' µm long, tightest radius ' + (eu.rmin * L.o.R).toFixed(3) + ' µm. Shapes drawn by hand are checked with the rest. Choose a row to see the place.';
+  $('pg-ly-drcnote').textContent = 'Chapter 37’s example deck (SI.W.1, SI.S.1) and a bend rule (WG.R.1). Routes bend with ' + L.o.R + ' µm Euler bends (p = ' + L.o.p + '): ' + (eu.length * L.o.R).toFixed(3) + ' µm long, tightest radius ' + (eu.rmin * L.o.R).toFixed(3) + ' µm. Shapes drawn by hand are checked with the rest. Choose a row to see the place.';
   // LVS
   const lt = $('pg-ly-lvs').tBodies[0]; lt.textContent = ''; const V = L.lvs, ok = b => b ? 'matches' : 'differs';
   row(lt, ['Connections', (V.wanted - V.missing.length) + ' of ' + V.wanted + ' joins of the circuit found in the drawing; ' + V.nets + ' nets, ' + V.comps + ' components' + (nf ? '; the ' + nf + ' shape' + (nf > 1 ? 's' : '') + ' drawn by hand ' + (nf > 1 ? 'are' : 'is') + ' not part of the circuit' : '')]);
@@ -448,7 +448,7 @@ function row(tb, cells, m, r) {
   if (m) { tr.tabIndex = 0; tr.className = 'pg-ly-go'; tr.title = 'Show it'; const go = () => { mark = m; fitView([m.x - r, m.y - r, m.x + r, m.y + r]); draw(); }; tr.addEventListener('click', go); tr.addEventListener('keydown', ev => { if (ev.key === 'Enter') go(); }); }
   tb.appendChild(tr);
 }
-// Chapter 38 on the drawn arms: the phase error each pair of arms gets from the width errors along its paths
+// Chapter 39 on the drawn arms: the phase error each pair of arms gets from the width errors along its paths
 function variation() {
   const tb = $('pg-ly-var').tBodies[0]; tb.textContent = '';
   const add = (h, t) => { const tr = document.createElement('tr'), a = document.createElement('th'), b = document.createElement('td'); a.scope = 'row'; a.textContent = h; b.textContent = t; tr.append(a, b); tb.appendChild(tr); };

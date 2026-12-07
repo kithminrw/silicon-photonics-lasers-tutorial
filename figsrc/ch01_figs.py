@@ -14,10 +14,10 @@ C0 = 299792.458             # speed of light, nm·THz
 # ------------------------------------------------------------------ an SOI chip in cross-section
 def fig_soi_stack():
     """Representative 220 nm SOI stack with the devices of a transceiver, all to one scale (µm)."""
-    T_SI, T_SLAB, T_BOX, T_GE = 0.22, 0.09, 2.0, 0.5     # Ch 1, 4, 6, 21
-    H_HEAT, T_HEAT, W_HEAT = 1.90, 0.12, 2.0               # TiN heater of Ch 18: bottom 1.9 µm above the BOX, 2 µm wide
+    T_SI, T_SLAB, T_BOX, T_GE = 0.22, 0.09, 2.0, 0.5     # Ch 1, 4, 6, 22
+    H_HEAT, T_HEAT, W_HEAT = 1.90, 0.12, 2.0               # TiN heater of Ch 19: bottom 1.9 µm above the BOX, 2 µm wide
     M1, T_M1, M2, T_M2, TOP = 2.6, 0.5, 3.6, 0.7, 4.7      # interconnect (representative)
-    GC_P, GC_E = 0.63, 0.07                                # grating period and etch depth (Ch 15, 37)
+    GC_P, GC_E = 0.63, 0.07                                # grating period and etch depth (Ch 16, 38)
     print("SOI stack: Si %.0f nm, slab %.0f nm, BOX %.1f µm, Ge %.1f µm, heater %.2f µm above the Si top" %
           (1e3 * T_SI, 1e3 * T_SLAB, T_BOX, T_GE, H_HEAT - T_SI))
 

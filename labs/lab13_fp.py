@@ -1,6 +1,6 @@
 # SPDX-License-Identifier: MIT
 # Copyright (c) 2026 the Open-Photonics authors
-"""Lab 13: Fabry-Perot cavities (Open-Photonics, Chapter 13 Section 13.5, with Chapters 24 and 28).
+"""Lab 13: Fabry-Perot cavities (Open-Photonics, Chapter 14 Section 14.5, with Chapters 25 and 29).
 
 Run it from a terminal:
     python lab13_fp.py              # prints every checkpoint and saves lab13_fp.png
@@ -30,7 +30,7 @@ def per_um(db_cm):
 
 
 # ---------------------------------------------------------------------------------------------------------
-# Part A. The Airy function (Section 13.5)
+# Part A. The Airy function (Section 14.5)
 # ---------------------------------------------------------------------------------------------------------
 def airy(phi, R1, R2, A=1.0):
     """Power transmission and reflection of a Fabry-Perot cavity.
@@ -82,15 +82,15 @@ def part_a():
     print(f"  R1 = 0.95, R2 = 0.60, lossless: peak transmission {100 * T:.1f} %;", end="")
     T, _ = airy(0.0, 0.60, 0.60)
     print(f" R1 = R2 = 0.60: {100 * T:.1f} %")
-    print("  Chapter 13 (Figure 13.5a and the fp demo): finesse 2.3, 8.7 and 61.2; 33 % and 100 %")
+    print("  Chapter 14 (Figure 14.5a and the fp demo): finesse 2.3, 8.7 and 61.2; 33 % and 100 %")
 
 
 # ---------------------------------------------------------------------------------------------------------
-# Part B. A cavity between two Bragg mirrors (Worked Example 13.3)
+# Part B. A cavity between two Bragg mirrors (Worked Example 14.3)
 # ---------------------------------------------------------------------------------------------------------
 NEFF, NG = 2.446, 4.18               # 500 x 220 nm silicon strip at 1550 nm (Chapter 6)
 PER = LAM0 / (2 * NEFF)              # Bragg period (um): 316.8 nm
-KAP = 12.6e-3                        # grating coupling coefficient (1/um), Worked Example 13.2
+KAP = 12.6e-3                        # grating coupling coefficient (1/um), Worked Example 14.2
 
 
 def delta(lam, alpha=0.0):
@@ -154,7 +154,7 @@ def part_b():
     Tl = dbr_cavity(lf, N, Ns, alpha=a)
     print(f"  with 2 dB/cm: Airy over L_eff: A {A:.4f}, rho {R * A:.4f}, T_max {Ta:.3f}, finesse {finesse(R * A):.2f};"
           f" transfer matrices with the loss in every section: T_max {Tl.max():.3f}, FWHM {1e6 * fwhm(lf, Tl):.0f} pm")
-    print("  Worked Example 13.3: 33.1 um, 166.4 um, 1.73 nm, F 8.50, 203 pm, Q 7600, 6.3 ps; 204 pm; +-1.66 nm, 0.44 nm wide;"
+    print("  Worked Example 14.3: 33.1 um, 166.4 um, 1.73 nm, F 8.50, 203 pm, Q 7600, 6.3 ps; 204 pm; +-1.66 nm, 0.44 nm wide;"
           " 96 % and F 8.3")
     return dict(lam=lam, T=T, R=R, Leff=Leff, fsr=fsr)
 
@@ -162,7 +162,7 @@ def part_b():
 # ---------------------------------------------------------------------------------------------------------
 # Part C. Measuring loss from the fringes (the Fabry-Perot method)
 # ---------------------------------------------------------------------------------------------------------
-NG_INP, R_FACET = 3.6, 0.30          # a cleaved III-V waveguide (Chapter 24)
+NG_INP, R_FACET = 3.6, 0.30          # a cleaved III-V waveguide (Chapter 25)
 
 
 def measure_cleaved(L, alpha_db, R=R_FACET, rng=None, noise=0.005, drift=0.1, step=0.5e-6, span=2e-3):
@@ -232,7 +232,7 @@ def part_c():
 # ---------------------------------------------------------------------------------------------------------
 # Part D. Gain from the fringes below threshold (Hakki-Paoli)
 # ---------------------------------------------------------------------------------------------------------
-L_LAS, R_LAS, ALPHA_I = 400.0, 0.32, 15e-4      # the laser of Worked Example 24.1 (um, -, 1/um)
+L_LAS, R_LAS, ALPHA_I = 400.0, 0.32, 15e-4      # the laser of Worked Example 25.1 (um, -, 1/um)
 LAMP, ZERO = 1.550, 30e-3                        # gain peak and the distance to zero modal gain (um), as in the laser demo
 
 
@@ -281,7 +281,7 @@ def part_d():
     fsr = LAM0 ** 2 / (2 * NG_INP * L_LAS)
     am = math.log(1 / R_LAS ** 2) / (2 * L_LAS)
     lam = LAMP + np.arange(-0.012, 0.012, 0.2e-6)
-    print(f"  laser of Worked Example 24.1: FSR {1e6 * fsr:.0f} pm; threshold when the net modal gain reaches alpha_m = {1e4 * am:.1f} /cm")
+    print(f"  laser of Worked Example 25.1: FSR {1e6 * fsr:.0f} pm; threshold when the net modal gain reaches alpha_m = {1e4 * am:.1f} /cm")
     res_all = {}
     for npk in (10e-4, 20e-4, 26e-4):
         P = emission(lam, npk)

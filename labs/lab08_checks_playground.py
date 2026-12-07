@@ -1,6 +1,6 @@
 # SPDX-License-Identifier: MIT
 # Copyright (c) 2026 the Open-Photonics authors
-"""Lab 8 in the Photonics Playground: check your first chip before you submit it, in your browser (Chapter 32).
+"""Lab 8 in the Photonics Playground: check your first chip before you submit it, in your browser (Chapter 33).
 
 This is lab08_checks.py without KLayout, which has no browser build. It reads the GDS file with the reader of
 lab07_layout_playground.py (beside it) and does KLayout's region work with shapely: merging shapes, the extent, what

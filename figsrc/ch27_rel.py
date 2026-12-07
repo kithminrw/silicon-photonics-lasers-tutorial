@@ -1,4 +1,4 @@
-"""Figures and worked-example numbers for Section 27.9 (reliability: how lasers age and fail).
+"""Figures and worked-example numbers for Section 28.9 (reliability: how lasers age and fail).
 
 Run from the repository root:  python -I -X utf8 figsrc/ch27_rel.py
 NumPy and Matplotlib only. Prints every number the section and its captions quote, then writes
@@ -14,7 +14,7 @@ assets/figs/ch27_rel_*.svg.
                       fit of the median lives of ch27_rel_ageing, extrapolated to 40 degC
 
 Worked examples: 27.2 (acceleration factors 85 -> 40 degC), 27.3 (zero-failure FIT bound, chi-square),
-27.4 (drift -> end of life -> lognormal -> FIT), 27.5 (self-heating on SOI and life, the laser of Section 27.6).
+27.4 (drift -> end of life -> lognormal -> FIT), 27.5 (self-heating on SOI and life, the laser of Section 28.6).
 """
 import os, sys, math
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
@@ -67,15 +67,15 @@ def ln_cdf(t, t50, s):
     return Phi(np.log(np.asarray(t, float) / t50) / s)
 
 
-# ====================================================================== Worked Examples 27.2 and 27.3
+# ====================================================================== Worked Examples 28.2 and 28.3
 def worked_examples_23():
-    print("== Worked Example 27.2: acceleration from 85 degC stress to 40 degC use")
+    print("== Worked Example 28.2: acceleration from 85 degC stress to 40 degC use")
     for Ea in (0.4, 0.5, 0.7):
         a = float(af_T(Ea, 40, 85))
         print(f"  Ea {Ea} eV: AF = {a:.2f}; 5000 h at 85 degC = {5000*a:,.0f} h = {5000*a/H_YR:.1f} years at 40 degC")
     a = float(af_T(0.7, 40, 85))
     print(f"  with 1.5 x current and n = 2 as well: x{1.5**2:.2f} -> AF {a*2.25:.1f} (Ea 0.7)")
-    print("== Worked Example 27.3: zero failures, chi-square upper bound (2 degrees of freedom)")
+    print("== Worked Example 28.3: zero failures, chi-square upper bound (2 degrees of freedom)")
     for CL in (0.6, 0.9):
         print(f"  chi2({CL:.0%}; 2) = -2 ln(1 - CL) = {-2*math.log(1-CL):.3f}")
     N, t = 25, 2000
@@ -125,7 +125,7 @@ def life_test():
 
 
 def worked_example_4(out, Ea_fit, t50_use, sig):
-    print("== Worked Example 27.4: from drift to FIT")
+    print("== Worked Example 28.4: from drift to FIT")
     d85 = float(np.median(out[85.0]["drift"][:, -1]))
     t85 = T_TEST * (EOL / d85) ** 2
     print(f"  hand calculation: median drift {d85:.1f} % in {T_TEST:.0f} h at 85 degC -> +{EOL:.0f} % at {T_TEST:.0f} x ({EOL:.0f}/{d85:.1f})^2 = {t85:,.0f} h")
@@ -146,8 +146,8 @@ def worked_example_4(out, Ea_fit, t50_use, sig):
 
 
 def side_numbers():
-    """Numbers quoted in the text of Section 27.9 outside the worked examples."""
-    print("== Other numbers in Section 27.9")
+    """Numbers quoted in the text of Section 28.9 outside the worked examples."""
+    print("== Other numbers in Section 28.9")
     for V in (200.0, -50.0, 1000.0):     # human-body model: 100 pF through 1.5 kOhm (JS-001)
         print(f"  HBM {V:+.0f} V: peak {abs(V)/1500*1e3:.0f} mA, energy {0.5*100e-12*V*V*1e6:.3f} uJ, time constant {1500*100e-12*1e9:.0f} ns")
     for d_um in (6.0, 4.0):
@@ -165,8 +165,8 @@ def side_numbers():
     print(f"  QD density {qd:.0e} cm-2: spacing {1/math.sqrt(qd)*1e7:.0f} nm; dots per dislocation at 7.3e6: {qd/7.3e6:,.0f}")
 
 
-# ====================================================================== Worked Example 27.5 (self-heating and life)
-V0, RS, T0, ITH0, P_OUT = 0.9, 6.0, 60.0, 0.020, 0.020    # the laser of Figure 27.6 / Worked Example 27.1
+# ====================================================================== Worked Example 28.5 (self-heating and life)
+V0, RS, T0, ITH0, P_OUT = 0.9, 6.0, 60.0, 0.020, 0.020    # the laser of Figure 28.6 / Worked Example 28.1
 ETA = P_OUT / (0.1 - ITH0 * math.exp(80.0 * (0.1 * (V0 + RS * 0.1) - P_OUT) / T0))
 
 
@@ -180,7 +180,7 @@ def i_for_power(Z, delta=0.0):
 
 
 def worked_example_5():
-    print("== Worked Example 27.5: self-heating on SOI and life (heat sink 70 degC, 20 mW under APC)")
+    print("== Worked Example 28.5: self-heating on SOI and life (heat sink 70 degC, 20 mW under APC)")
     Ths, res = 70.0, {}
     for Z in (20.0, 40.0, 80.0):
         I, dT = i_for_power(Z)

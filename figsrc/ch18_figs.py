@@ -1,4 +1,4 @@
-"""Figures and numbers for Chapter 18 (thermo-optic phase shifters).
+"""Figures and numbers for Chapter 19 (thermo-optic phase shifters).
 
 Run from the worktree root:   python -I -X utf8 figsrc/ch18_figs.py
 Writes assets/figs/ch18_*.svg (and PNG previews if $FIGPREVIEW is set) and prints every number the figures and
@@ -47,7 +47,7 @@ def heatmap():
     return dict(x=x, y=y, px=px, cases=cases)
 
 
-# ------------------------------------------------------------------ Figure 18.1: heater types
+# ------------------------------------------------------------------ Figure 19.1: heater types
 def _section(ax, label_layers=False):
     box(ax, -3.2, -2.7, 6.4, 0.7, "sub", z=0)
     box(ax, -3.2, -2.0, 6.4, 2.0, "ox", z=0)
@@ -109,7 +109,7 @@ def fig_types():
     print(f"[18.1] TiN base {1.90:.2f} um, rib top 0.22 um: {1.90-0.22:.2f} um above the silicon")
 
 
-# ------------------------------------------------------------------ Figure 18.2: thermal circuit and step response
+# ------------------------------------------------------------------ Figure 19.2: thermal circuit and step response
 def fig_circuit():
     c = case("metal", "plain")
     t, s = np.array(c["t"]), np.array(c["step"])
@@ -163,7 +163,7 @@ def fig_circuit():
           f"stored step samples {len(t)}")
 
 
-# ------------------------------------------------------------------ Figure 18.3: temperature maps
+# ------------------------------------------------------------------ Figure 19.3: temperature maps
 def fig_maps():
     hm = heatmap()
     x, y = np.array(hm["x"]), np.array(hm["y"])
@@ -238,7 +238,7 @@ def ax_max(m, air):
     return float(np.ma.masked_where(air, m).max())
 
 
-# ------------------------------------------------------------------ Figure 18.4: crosstalk against distance
+# ------------------------------------------------------------------ Figure 19.4: crosstalk against distance
 def fig_crosstalk():
     hm = heatmap()
     px = np.array(hm["px"])
@@ -259,7 +259,7 @@ def fig_crosstalk():
     save(fig, "ch18_crosstalk")
 
 
-# ------------------------------------------------------------------ Figure 18.5: dither lock-in loop
+# ------------------------------------------------------------------ Figure 19.5: dither lock-in loop
 FW, PK = 0.64, 0.9                                  # nm FWHM, peak drop transmission (lock demo)
 
 

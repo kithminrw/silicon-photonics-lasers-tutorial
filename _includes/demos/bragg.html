@@ -19,7 +19,7 @@
   <p class="bd-caption" data-o="cap"></p>
   <div class="bd-try"><p class="bd-try-h">Three things to try</p><ol>
     <li><b>Probe the stop band.</b> At λ<sub>B</sub> the forward wave fades along the grating and the backward wave grows towards the input, where the two beat into a standing wave. Slide the probe past the first null: the envelopes stop decaying and most of the light gets through.</li>
-    <li><b>Reach 99 %.</b> Keep κ = 12.6 /mm and raise N to 750 periods: κL = 3.0 and the peak reflectivity reaches 99 %, as in Worked Example 13.2. Almost nothing reaches the far end.</li>
+    <li><b>Reach 99 %.</b> Keep κ = 12.6 /mm and raise N to 750 periods: κL = 3.0 and the peak reflectivity reaches 99 %, as in Worked Example 14.2. Almost nothing reaches the far end.</li>
     <li><b>Open a cavity.</b> Press λ/4 shift with the probe at λ<sub>B</sub>: the light gets through again, and the field piles up in the middle of the grating, between its two mirrors.</li>
   </ol></div>
   <div class="bd-check"><p class="bd-check-q"><span class="bd-check-h">Check yourself</span>You double the length of a strong grating (κL ≈ 10). What happens to its stop-band?</p>
@@ -190,7 +190,7 @@
     q('[data-o="bw"]').textContent = (1000 * bwEst).toFixed(2) + ' nm';
     q('[data-o="len"]').textContent = (L * 1e6).toFixed(0) + ' µm';
     var c = 'Each period reflects a little; at the Bragg wavelength λ<sub>B</sub> = 2n<sub>eff</sub>Λ the reflections add in phase. ';
-    if (ps) c += '<b>A quarter-wave shift in the middle turns the grating into a cavity</b>: a narrow transmission peak opens at the centre of the stop-band. The same idea makes a DFB laser single-mode (Chapter 26).';
+    if (ps) c += '<b>A quarter-wave shift in the middle turns the grating into a cavity</b>: a narrow transmission peak opens at the centre of the stop-band. The same idea makes a DFB laser single-mode (Chapter 27).';
     else if (kl < 1) c += 'With κL below 1 the grating is weak: the peak reflectivity is low and the bandwidth is set by the length, not by κ.';
     else c += 'With κL = ' + kl.toFixed(1) + ' the peak reflectivity is tanh²(κL); a stronger corrugation widens the stop-band, a longer grating sharpens its edges.';
     if (apo && !ps) c += ' Apodising the coupling along the grating suppresses the side lobes; for a weak grating like this one the peak also drops and broadens, for a strong one it is only slightly lower.';

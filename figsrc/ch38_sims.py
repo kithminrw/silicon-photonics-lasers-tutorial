@@ -1,4 +1,4 @@
-"""Sensitivities of waveguides to fabrication errors, with femwell; writes figsrc/ch38_sims.json for Chapter 38.
+"""Sensitivities of waveguides to fabrication errors, with femwell; writes figsrc/ch38_sims.json for Chapter 39.
 
     python -I -X utf8 figsrc/ch38_sims.py          (a few minutes)
 
@@ -16,7 +16,7 @@ from femwell.maxwell.waveguide import compute_modes
 from femwell.mesh import mesh_from_OrderedDict
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-RES = 0.012          # element size in and near the core (µm); Chapter 31 found sensitivities settle below ~0.045
+RES = 0.012          # element size in and near the core (µm); Chapter 32 found sensitivities settle below ~0.045
 
 
 def n_si(l):

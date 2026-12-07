@@ -1,4 +1,4 @@
-"""Figures of Chapter 33 (How Photonic Simulators Work).
+"""Figures of Chapter 34 (How Photonic Simulators Work).
 
     python -I -X utf8 figsrc/ch33_figs.py [names...]
 
@@ -91,7 +91,7 @@ def slab_stack_te(lam, layers, n_lo, n_hi):
     return m
 
 
-# ------------------------------------------------------------------ Figure 33.1
+# ------------------------------------------------------------------ Figure 34.1
 def fig_landscape():
     fig, ax = geom_axes(figsize=(6.3, 3.2), xlim=(0, 13.3), ylim=(-0.35, 6.3), equal=False)
     cols = [("a cross-section", 3.3), ("2D: top view or side view", 6.95), ("the full 3D device", 10.95)]
@@ -132,7 +132,7 @@ def fig_landscape():
     save(fig, "ch33_landscape")
 
 
-# ------------------------------------------------------------------ Figure 33.2
+# ------------------------------------------------------------------ Figure 34.2
 def fig_fde():
     d = load("ch33_fde.json")
     fig = plt.figure(figsize=(6.3, 2.75))
@@ -208,7 +208,7 @@ def fig_fde():
     save(fig, "ch33_fde")
 
 
-# ------------------------------------------------------------------ Figure 33.3
+# ------------------------------------------------------------------ Figure 34.3
 def fig_eme():
     d = load("ch33_eme.json")
     fig = plt.figure(figsize=(6.3, 3.4))
@@ -266,7 +266,7 @@ def fig_eme():
     save(fig, "ch33_eme")
 
 
-# ------------------------------------------------------------------ Figure 33.4
+# ------------------------------------------------------------------ Figure 34.4
 def iso(p, a=0.42, th=np.deg2rad(32)):
     x, y, z = p
     return np.array([x + a * y * np.cos(th), z + a * y * np.sin(th)])
@@ -345,7 +345,7 @@ def fig_yee():
     save(fig, "ch33_yee")
 
 
-# ------------------------------------------------------------------ Figure 33.5
+# ------------------------------------------------------------------ Figure 34.5
 def fdtd3d_maxfield(S, n=16, steps=160, seed=1):
     """Vacuum 3D Yee FDTD on a periodic n^3 grid (c = dx = 1), random initial E: the largest |E| at each step."""
     rng = np.random.default_rng(seed)
@@ -421,7 +421,7 @@ def fig_numerics():
     save(fig, "ch33_numerics")
 
 
-# ------------------------------------------------------------------ Figure 33.6
+# ------------------------------------------------------------------ Figure 34.6
 def fig_pml():
     d = load("ch33_meep_pml.json")
     fig = plt.figure(figsize=(6.3, 2.55))
@@ -451,7 +451,7 @@ def fig_pml():
     save(fig, "ch33_pml")
 
 
-# ------------------------------------------------------------------ Figure 33.7
+# ------------------------------------------------------------------ Figure 34.7
 def gauss_pulse(fc, df, t):
     """MEEP's GaussianSource: exp(-i 2 pi fc t) exp(-(t - t0)^2 / (2 w^2)), w = 1/df, t0 = 5 w."""
     w = 1 / df; t0 = 5 * w
@@ -516,7 +516,7 @@ def fig_pulse():
     save(fig, "ch33_pulse")
 
 
-# ------------------------------------------------------------------ Figure 33.8
+# ------------------------------------------------------------------ Figure 34.8
 def fig_subpixel():
     d = load("ch33_meep_conv.json")
     fig = plt.figure(figsize=(6.3, 2.5))
@@ -554,7 +554,7 @@ def fig_subpixel():
     save(fig, "ch33_subpixel")
 
 
-# ------------------------------------------------------------------ Figure 33.9
+# ------------------------------------------------------------------ Figure 34.9
 def fig_bend():
     d = load("ch33_meep_bend.json")
     fig = plt.figure(figsize=(6.3, 2.6))
@@ -582,7 +582,7 @@ def fig_bend():
     save(fig, "ch33_bend")
 
 
-# ------------------------------------------------------------------ Figure 33.10 and Worked Example 33.3
+# ------------------------------------------------------------------ Figure 34.10 and Worked Example 34.3
 GC_BOX = (20.0, 16.0, 6.0)        # 3D grating coupler: x (along), y (across), z (substrate to fibre plane), um, inside PML
 GC_PML = 1.0
 GC_T = 300.0                       # simulated time, in units of 1 um / c (3.34 fs): about 1 ps
@@ -632,7 +632,7 @@ def fig_cost():
     save(fig, "ch33_cost")
 
 
-# ------------------------------------------------------------------ Figure 33.11
+# ------------------------------------------------------------------ Figure 34.11
 def fig_varfdtd():
     sw = load("ch33_fde_sweep.json")
     t, s = 0.22, sw["slabs"]["rib"]

@@ -1,4 +1,4 @@
-"""Chapter 34, Section 34.5 step 9: the adjoint-optimisation listing, as printed in the chapter, with a local check.
+"""Chapter 35, Section 35.5 step 9: the adjoint-optimisation listing, as printed in the chapter, with a local check.
 
     MSYS_NO_PATHCONV=1 docker exec -w /repo/figsrc photonics-labs /opt/t3d/bin/python ch34_tidy3d_adjoint.py
 

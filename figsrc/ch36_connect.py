@@ -1,4 +1,4 @@
-"""ch36_connect.py -- connectivity checking with SiEPIC-Tools, for Chapter 36.
+"""ch36_connect.py -- connectivity checking with SiEPIC-Tools, for Chapter 37.
 
 Builds a small MZI test circuit (two grating couplers 127 um apart, two Y-branches, two arms) with the SiEPIC EBeam
 PDK, then makes three copies, each with one mistake, and runs SiEPIC-Tools' layout_check on all four:

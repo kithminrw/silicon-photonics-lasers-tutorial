@@ -1,12 +1,12 @@
-"""Figures for Chapter 15 (grating couplers).
+"""Figures for Chapter 16 (grating couplers).
 
 Run from the repository root:   python -I -X utf8 figsrc/ch15_figs.py [name ...]
 Writes assets/figs/ch15_*.svg and prints every number the figures and captions use.
 
-Models are the chapter's own: averaged-index phase matching (Worked Example 15.1: slab indices 2.848 / 2.539 for
-220 / 150 nm, fill 50 %), the thin-sheet directionality model of Section 15.2 and the gceff demo, the exponential
-emission of a uniform grating against the SMF-28 Gaussian (w0 = 5.2 um) of Section 15.3, the angular-acceptance
-bandwidth of Section 15.4 (n_g = 3.5) and the two-mirror Fabry-Perot of Section 15.5 (strip n_g = 4.18, Chapter 6).
+Models are the chapter's own: averaged-index phase matching (Worked Example 16.1: slab indices 2.848 / 2.539 for
+220 / 150 nm, fill 50 %), the thin-sheet directionality model of Section 16.2 and the gceff demo, the exponential
+emission of a uniform grating against the SMF-28 Gaussian (w0 = 5.2 um) of Section 16.3, the angular-acceptance
+bandwidth of Section 16.4 (n_g = 3.5) and the two-mirror Fabry-Perot of Section 16.5 (strip n_g = 4.18, Chapter 6).
 """
 import math
 import os
@@ -23,8 +23,8 @@ N_OX, N_SI = 1.444, 3.476
 TH_AIR = 8.0                                 # fibre angle in air, degrees
 S_AIR = math.sin(math.radians(TH_AIR))
 TH_OX = math.degrees(math.asin(S_AIR / N_OX))
-PERIOD_EST = LAM / (N_EFF - S_AIR)           # 0.607 um (Worked Example 15.1)
-PERIOD_SIM = 0.607                           # drawn: Worked Example 15.1 (Lab 6's 2D FDTD puts its peak within 1 nm of 1550 nm)
+PERIOD_EST = LAM / (N_EFF - S_AIR)           # 0.607 um (Worked Example 16.1)
+PERIOD_SIM = 0.607                           # drawn: Worked Example 16.1 (Lab 6's 2D FDTD puts its peak within 1 nm of 1550 nm)
 W0 = 5.2                                     # SMF-28 mode radius at 1550 nm
 T_SI, ETCH, BOX = 0.22, 0.07, 2.0
 R_SUB = (N_SI - N_OX) / (N_SI + N_OX)         # 0.413
@@ -37,7 +37,7 @@ def numbers():
 
 
 # =====================================================================================================
-# Figure 15.1: the grating coupler to scale (side view of the whole stack, and a zoom of the teeth)
+# Figure 16.1: the grating coupler to scale (side view of the whole stack, and a zoom of the teeth)
 # =====================================================================================================
 def fig_xsection():
     z0, z1, y0, y1 = -6.0, 26.0, -3.0, 13.5
@@ -45,7 +45,7 @@ def fig_xsection():
     H = W * (y1 - y0) / (z1 - z0)
     fig = plt.figure(figsize=(W, H))
     ax = fig.add_axes([0, 0, 1, 1]); frameless(ax, (z0, z1), (y0, y1))
-    LG, TOP = 20.0, T_SI + 2.0                       # grating length (Table 15.1), top of the oxide cladding (drawn 2 um)
+    LG, TOP = 20.0, T_SI + 2.0                       # grating length (Table 16.1), top of the oxide cladding (drawn 2 um)
     box(ax, z0, y0, z1 - z0, -BOX - y0, "sub")
     box(ax, z0, -BOX, z1 - z0, BOX, "ox")
     box(ax, z0, 0, z1 - z0, TOP, "oxtop")
@@ -58,7 +58,7 @@ def fig_xsection():
         box(ax, za + FF * PERIOD_SIM, 0, (1 - FF) * PERIOD_SIM, T_SI - ETCH, "si", z=3)
     zend = n * PERIOD_SIM
     # beam: up through the oxide at TH_OX, refracted to 8 deg in air, into the fibre core
-    zb, h_air = 3.8, 10.0                             # beam centre on the grating (Section 15.3), fibre face height above the oxide
+    zb, h_air = 3.8, 10.0                             # beam centre on the grating (Section 16.3), fibre face height above the oxide
     t_ox, t_air = math.tan(math.radians(TH_OX)), math.tan(math.radians(TH_AIR))
     zt = zb + (TOP - T_SI) * t_ox                     # where the beam axis leaves the oxide
     zf, yf = zt + h_air * t_air, TOP + h_air          # fibre face centre
@@ -139,7 +139,7 @@ def fig_xsection():
 
 
 # =====================================================================================================
-# Figure 15.2: wavevector diagrams, 8 degree coupler and vertical coupling
+# Figure 16.2: wavevector diagrams, 8 degree coupler and vertical coupling
 # =====================================================================================================
 def _kpanel(ax, K, title_lab, vertical=False):
     xl, yl = (-3.15, 3.15), (-1.75, 1.95)
@@ -203,7 +203,7 @@ def fig_kdiagram():
 
 
 # =====================================================================================================
-# Figure 15.3: directionality, thin-sheet model (as in the gceff demo)
+# Figure 16.3: directionality, thin-sheet model (as in the gceff demo)
 # =====================================================================================================
 def directionality(t, r, lam=LAM):
     ph = 2 * (2 * np.pi / lam) * N_OX * t * np.cos(np.radians(TH_OX)) + np.pi
@@ -274,7 +274,7 @@ def fig_directionality():
 
 
 # =====================================================================================================
-# Figure 15.4: overlap of the exponential emission of a uniform grating with the fibre Gaussian
+# Figure 16.4: overlap of the exponential emission of a uniform grating with the fibre Gaussian
 # =====================================================================================================
 def overlap(inv_a, zf, w=W0):
     """|integral sqrt(2a) e^{-az} g(z) dz|^2 over z > 0 (grating long enough to emit everything), closed form."""
@@ -337,7 +337,7 @@ def fig_overlap():
 
 
 # =====================================================================================================
-# Figure 15.5: bandwidth from the fibre's angular acceptance
+# Figure 16.5: bandwidth from the fibre's angular acceptance
 # =====================================================================================================
 def theta_air(lam, ng, period=PERIOD_EST):
     ne = N_EFF - (ng - N_EFF) * (lam - LAM) / LAM          # first-order dispersion of the grating index
@@ -401,11 +401,11 @@ def fig_bandwidth():
 
 
 # =====================================================================================================
-# Figure 15.6: a loopback spectrum (model) and the Fabry-Perot fringes of back-reflection
+# Figure 16.6: a loopback spectrum (model) and the Fabry-Perot fringes of back-reflection
 # =====================================================================================================
 def fig_fringes():
     NG_C, NG_WG, LGAP = 3.5, 4.18, 1000.0           # grating group index; strip group index (Chapter 6); couplers 1 mm apart
-    PEAK = 10 * math.log10(0.50)                     # one coupler: uniform grating, 2 um BOX (Table 15.1), -3.0 dB
+    PEAK = 10 * math.log10(0.50)                     # one coupler: uniform grating, 2 um BOX (Table 16.1), -3.0 dB
     fsr = LAM ** 2 / (2 * NG_WG * LGAP)             # um
     fig = plt.figure(figsize=(6.3, 2.5))
     a1 = fig.add_axes([0.075, 0.17, 0.40, 0.72]); a2 = fig.add_axes([0.585, 0.17, 0.40, 0.72])
@@ -454,7 +454,7 @@ def fig_fringes():
 
 
 # =====================================================================================================
-# Figure 15.7: top views: straight vs focusing footprint, focusing grating lines, 2D grating
+# Figure 16.7: top views: straight vs focusing footprint, focusing grating lines, 2D grating
 # =====================================================================================================
 ETCHED = "#7C93B0"          # shallow-etched silicon in a top view (a darker shade of MAT["si"])
 

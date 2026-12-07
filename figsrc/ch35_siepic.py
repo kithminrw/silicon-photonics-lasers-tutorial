@@ -1,4 +1,4 @@
-"""SiEPIC-Tools example for Chapter 35 (run in Docker: SiEPIC 0.5.31, siepic_ebeam_pdk 0.4.53, klayout 0.30.13).
+"""SiEPIC-Tools example for Chapter 36 (run in Docker: SiEPIC 0.5.31, siepic_ebeam_pdk 0.4.53, klayout 0.30.13).
 
     MSYS_NO_PATHCONV=1 docker exec -w /repo photonics-labs /opt/conda/envs/labs/bin/python figsrc/ch35_siepic.py
 
@@ -12,7 +12,7 @@ import re
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 
-# ---- listing starts (Section 35.3; keep in step with the chapter)
+# ---- listing starts (Section 36.3; keep in step with the chapter)
 import pya  # KLayout's Python module, as SiEPIC-Tools uses it
 import siepic_ebeam_pdk  # noqa: F401  registers the EBeam technology and libraries
 from SiEPIC.utils.layout import new_layout

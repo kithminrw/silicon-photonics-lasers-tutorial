@@ -17,6 +17,6 @@ Getting light on and off the chip: grating couplers, edge couplers, fibre arrays
 
 ## Chapters in this part
 
-- [15. Grating Couplers]({% link chapters/15_gc.md %})
-- [16. Edge Couplers and Spot-Size Converters]({% link chapters/16_edge.md %})
-- [17. Fibre Arrays, Photonic Wire Bonds and Packaging]({% link chapters/17_fiberarrays.md %})
+- [16. Grating Couplers]({% link chapters/16_gc.md %})
+- [17. Edge Couplers and Spot-Size Converters]({% link chapters/17_edge.md %})
+- [18. Fibre Arrays, Photonic Wire Bonds and Packaging]({% link chapters/18_fiberarrays.md %})

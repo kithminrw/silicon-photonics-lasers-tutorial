@@ -1,10 +1,10 @@
-"""Figures and numbers for Chapter 12 (ring resonators).
+"""Figures and numbers for Chapter 13 (ring resonators).
 
 Run from the worktree root:   python -I -X utf8 figsrc/ch12_figs.py
 Writes assets/figs/ch12_*.svg (and PNG previews if $FIGPREVIEW is set) and prints every number the figures and
 captions use.
 
-The ring is the one of Table 12.1 and the ring demo (_includes/demos/ring.html): a 500 x 220 nm silicon strip,
+The ring is the one of Table 13.1 and the ring demo (_includes/demos/ring.html): a 500 x 220 nm silicon strip,
 n_eff = 2.446, n_g = 4.18 at 1550 nm, R = 10 um, 2 dB/cm. The bus-ring coupling is the femwell-fitted supermode
 model of Chapter 9 (figsrc/ch09_supermodes.py): dn = 0.0205 exp(-8.75 (g - 0.2 um)), L_x = lambda / (2 dn),
 integrated along the curved gap: L_eff = sqrt(2 pi R / 8.75), kappa^2 = sin^2(pi L_eff / (2 L_x)).
@@ -89,7 +89,7 @@ def numbers():
     print(f"critical gap at 2 dB/cm: {1000*critical_gap(2.0):.0f} nm; at 3.6 dB/cm: {1000*critical_gap(3.6):.0f} nm; at 1 dB/cm: {1000*critical_gap(1.0):.0f} nm")
 
 
-# ------------------------------------------------------------------ Figure 12.1: geometry and definitions
+# ------------------------------------------------------------------ Figure 13.1: geometry and definitions
 def fig_geometry():
     g = 0.2
     fig = plt.figure(figsize=(6.3, 2.6))
@@ -139,7 +139,7 @@ def fig_geometry():
     save(fig, "ch12_geometry")
 
 
-# ------------------------------------------------------------------ Figure 12.2: coupling regimes, intensity and phase
+# ------------------------------------------------------------------ Figure 13.2: coupling regimes, intensity and phase
 def fig_regimes():
     gc = critical_gap(LOSS_DB)
     cases = [(0.2, "200 nm, over", C1), (0.25, "250 nm, over", C3),
@@ -167,7 +167,7 @@ def fig_regimes():
     save(fig, "ch12_regimes")
 
 
-# ------------------------------------------------------------------ Figure 12.3: add-drop ring
+# ------------------------------------------------------------------ Figure 13.3: add-drop ring
 def fig_adddrop():
     g = 0.2; t = np.sqrt(1 - kappa2(R0, g))
     dl = np.linspace(-80, 80, 4001); ph = detune_phi(dl)
@@ -190,7 +190,7 @@ def fig_adddrop():
     save(fig, "ch12_adddrop")
 
 
-# ------------------------------------------------------------------ Figure 12.4: anatomy of the resonances
+# ------------------------------------------------------------------ Figure 13.4: anatomy of the resonances
 def fig_anatomy():
     g = 0.25; t = np.sqrt(1 - kappa2(R0, g))
     ms = [98, 99, 100, 101, 102]
@@ -241,7 +241,7 @@ def fig_anatomy():
     save(fig, "ch12_anatomy")
 
 
-# ------------------------------------------------------------------ Figure 12.5: design curves against the gap
+# ------------------------------------------------------------------ Figure 13.5: design curves against the gap
 def fig_gapdesign():
     gs = np.linspace(0.15, 0.40, 2001)
     k2 = kappa2(R0, gs); t = np.sqrt(1 - k2)
@@ -279,7 +279,7 @@ def fig_gapdesign():
     save(fig, "ch12_gapdesign")
 
 
-# ------------------------------------------------------------------ Figure 12.6: split resonance (coupled-mode theory)
+# ------------------------------------------------------------------ Figure 13.6: split resonance (coupled-mode theory)
 def fig_split():
     g = 0.3; k2 = kappa2(R0, g); t = np.sqrt(1 - k2)
     L = 2 * np.pi * R0

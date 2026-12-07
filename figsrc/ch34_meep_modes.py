@@ -1,4 +1,4 @@
-"""Chapter 34: the 500 x 220 nm strip's TE0 and TM0 effective indices from MEEP's eigenmode solver (MPB, called by
+"""Chapter 35: the 500 x 220 nm strip's TE0 and TM0 effective indices from MEEP's eigenmode solver (MPB, called by
 MEEP, with MEEP's default sub-pixel averaging) against resolution. The same solver launches and analyses the modes of
 the bend in figsrc/ch34_meep_bend.py, so its convergence bounds that of the bend.
 

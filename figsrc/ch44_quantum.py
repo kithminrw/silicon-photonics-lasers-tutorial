@@ -1,10 +1,10 @@
-"""Models and numbers for Chapter 44 (quantum photonics on a chip).
+"""Models and numbers for Chapter 45 (quantum photonics on a chip).
 
 Run from the repository root:   python -I -X utf8 figsrc/ch44_quantum.py
-Prints every number the chapter quotes (Sections 44.1-44.7, Worked Examples 44.1-44.4); ch44_figs.py imports the
+Prints every number the chapter quotes (Sections 45.1-44.7, Worked Examples 45.1-44.4); ch44_figs.py imports the
 models from here. NumPy only. The demos _includes/demos/sfwm.html and hom.html use the same formulas.
 
-Silicon ring defaults (as in Chapters 6, 7 and 12): 500 x 220 nm strip, n_g 4.18, A_eff 0.1 um^2, n_2 6e-18 m^2/W,
+Silicon ring defaults (as in Chapters 6, 7 and 13): 500 x 220 nm strip, n_g 4.18, A_eff 0.1 um^2, n_2 6e-18 m^2/W,
 ring radius 10 um, 1550 nm.
 """
 import numpy as np
@@ -18,7 +18,7 @@ GAMMA = 2 * np.pi * N2 / (LAM * AEFF)     # nonlinear parameter, 1/(W m)
 RRING = 10e-6
 LRING = 2 * np.pi * RRING
 
-# detectors (illustrative, typical of the classes in Table 44.1): efficiency, dark counts /s, shortest useful window s
+# detectors (illustrative, typical of the classes in Table 45.1): efficiency, dark counts /s, shortest useful window s
 DET = {"snspd": dict(eta=0.90, dark=100.0, win=0.1e-9), "spad": dict(eta=0.20, dark=2000.0, win=1.0e-9)}
 ETA_CH = 10 ** (-4.0 / 10)      # each arm: output coupler 3 dB + pump-rejection filter 1 dB
 
@@ -62,7 +62,7 @@ def ring(P, QL, Qi=None, eta=None, L=LRING, ng=NG, lam=LAM, gamma=GAMMA):
 
 
 def ring_airy_check(P, QL, Qi, L=LRING, ng=NG, lam=LAM, gamma=GAMMA, n=200001):
-    """The same rate from the ring's exact transfer function (Chapter 12): (gamma P_circ L)^2 times the overlap of
+    """The same rate from the ring's exact transfer function (Chapter 13): (gamma P_circ L)^2 times the overlap of
     the signal and idler build-ups, integrated over one FSR. Checks the prefactor of ring()."""
     alpha = 2 * np.pi * ng / (lam * Qi)
     a = np.exp(-alpha * L / 2)
@@ -256,7 +256,7 @@ if __name__ == "__main__":
     f = (1 - x) ** 4 * x ** 3
     print(f"   brightest at Q_L/Q_i = {x[np.argmax(f)]:.4f} (3/7 = {3 / 7:.4f}), eta {1 - x[np.argmax(f)]:.4f}; gain over critical "
           f"{f.max() / (0.5 ** 4 * 0.5 ** 3):.3f}")
-    # same ring, Q_i of the 2 dB/cm ring of Chapter 12
+    # same ring, Q_i of the 2 dB/cm ring of Chapter 13
     Qi2 = qi_from_loss(2.0)
     r2 = ring(1e-3, 1e5, Qi=Qi2)
     print(f"   Q_i at 2 dB/cm {Qi2:.3e}; Q_L 1e5 there: eta {r2['eta']:.3f}, R_bus {r2['Rbus']:.3e}")

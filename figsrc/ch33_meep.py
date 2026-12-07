@@ -1,18 +1,18 @@
-"""Small MEEP (2D FDTD) runs for Chapter 33 (How Photonic Simulators Work). Each part writes figsrc/ch33_meep_<part>.json.
+"""Small MEEP (2D FDTD) runs for Chapter 34 (How Photonic Simulators Work). Each part writes figsrc/ch33_meep_<part>.json.
 
 Run one part at a time in the Docker container, single-threaded:
     MSYS_NO_PATHCONV=1 docker exec -e OMP_NUM_THREADS=1 -w /repo photonics-labs /opt/conda/envs/labs/bin/python -u figsrc/ch33_meep.py conv
 
 parts
   conv   effective index of the 220 nm silicon slab (TE0 and TM0, 1550 nm) on grids of 10-120 pixels per um, with and
-         without subpixel smoothing, against the exact slab solution (Figure 33.8)
+         without subpixel smoothing, against the exact slab solution (Figure 34.8)
   pml    reflection of the slab's TE0 mode from the end of the cell: PML, a graded scalar absorber, and an abrupt lossy
-         block, against their thickness (Figure 33.6)
+         block, against their thickness (Figure 34.6)
   bragg  a sidewall Bragg grating (2D, effective-index top view): one pulsed run against continuous-wave runs at single
-         wavelengths (Figure 33.7)
+         wavelengths (Figure 34.7)
   bend   90-degree bends (2D, effective-index top view): the field at 1550 nm from a pulsed run, and the loss of a
-         1 um bend against resolution, with and without subpixel smoothing (Figure 33.9)
-  cost   cell updates per second and bytes per cell of a small 3D run (Worked Example 33.3)
+         1 um bend against resolution, with and without subpixel smoothing (Figure 34.9)
+  cost   cell updates per second and bytes per cell of a small 3D run (Worked Example 34.3)
 
 Units: lengths in um, frequencies in 1/um (MEEP units with a = 1 um, so f = 1/lambda). Constant indices at 1550 nm:
 silicon 3.4764, silica 1.4440 (the Sellmeier values of Labs 1-3); the 220 nm film's TE0 index 2.8482 is the core index

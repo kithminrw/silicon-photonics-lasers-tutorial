@@ -1,4 +1,4 @@
-"""Figure 34.9 (Section 34.7): six benchmark devices in six tools, against grid resolution.
+"""Figure 35.9 (Section 35.7): six benchmark devices in six tools, against grid resolution.
 
     python -I -X utf8 figsrc/ch34_bench_figs.py
 

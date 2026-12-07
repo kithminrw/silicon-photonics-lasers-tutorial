@@ -1,4 +1,4 @@
-"""Thermal cross-sections of a silicon phase shifter (Chapter 18), solved with scikit-fem.
+"""Thermal cross-sections of a silicon phase shifter (Chapter 19), solved with scikit-fem.
 Rib waveguide 500 x 220 nm with a 90 nm slab on a 2 um BOX, 2.3 um oxide cladding, air above (insulating).
 Heaters: a TiN strip 2 um wide, 120 nm thick, 1.68 um above the silicon ("metal"), or Joule heating in the
 doped rib and slab within 1.5 um of the waveguide ("doped"). Configurations: plain, deep trenches 3 um from
@@ -122,7 +122,7 @@ def solve_case(heater, config, lam=1.55, dndT=None, hcore=HCORE, hmax=HMAX, stea
 
 
 if __name__ == "__main__":
-    # effective-index thermo-optic coefficient of the rib, 1/K (femwell, Si 1.86e-4 and SiO2 1.0e-5 /K; Chapter 18.1)
+    # effective-index thermo-optic coefficient of the rib, 1/K (femwell, Si 1.86e-4 and SiO2 1.0e-5 /K; Chapter 19.1)
     dndT = float(sys.argv[1]) if len(sys.argv) > 1 else 1.889e-4
     res = []
     for h in ("metal", "doped"):

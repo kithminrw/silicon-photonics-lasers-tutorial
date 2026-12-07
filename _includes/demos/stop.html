@@ -1,6 +1,6 @@
 {% include demos/assets.html %}
 <div class="bd" id="bdStop" role="group" aria-label="Interactive demo: STOP analysis of a laser and a lensed fibre on a common base">
-  <div class="bd-head"><span>// try it · STOP analysis: the laser's self-heating, the package's expansion and the coupling into a lensed fibre (Worked Example 29.3)</span>
+  <div class="bd-head"><span>// try it · STOP analysis: the laser's self-heating, the package's expansion and the coupling into a lensed fibre (Worked Example 30.3)</span>
     <span class="bd-seg" role="group" aria-label="Stack under the laser"><button type="button" data-st="box" aria-pressed="false">Si strip</button><button type="button" data-st="slab" aria-pressed="false">Si slab</button><button type="button" data-st="shunt" aria-pressed="true">slab + shunts</button><button type="button" data-st="native" aria-pressed="false">on InP</button></span>
     <span class="bd-seg" role="group" aria-label="Fibre attachment"><button type="button" data-at="col" aria-pressed="true">epoxy column</button><button type="button" data-at="fill" aria-pressed="false">filled epoxy</button><button type="button" data-at="ped" aria-pressed="false">Si pedestal</button></span></div>
   <div class="bd-sliders">
@@ -38,7 +38,7 @@
 (function () {
   var root = document.getElementById('bdStop'); if (!root || !window.BD) return;
   var q = function (s) { return root.querySelector(s); };
-  // Chapter 29's 2D heat model (figsrc/ch29_thermal.json): thermal impedance of a 500 um laser and its Foster terms (tau in s, R in K/W)
+  // Chapter 30's 2D heat model (figsrc/ch29_thermal.json): thermal impedance of a 500 um laser and its Foster terms (tau in s, R in K/W)
   var STK = {
     box: { name: 'Si strip, 2 µm BOX', Z: 390.4, tau: [1e-8, 3.16e-7, 1e-6, 3.16e-6, 1e-5, 3.16e-4], R: [4.05, 16.03, 10.99, 201.23, 156.61, 1.27] },
     slab: { name: 'Si slab, 2 µm BOX', Z: 169.9, tau: [1e-8, 3.16e-8, 3.16e-7, 1e-6, 3.16e-6, 1e-5, 3.16e-5, 1e-4], R: [3.69, 1.38, 13.77, 34.72, 86.6, 24.03, 2.98, 2.76] },
@@ -49,7 +49,7 @@
   var ATT = { col: { name: 'epoxy column', L: [['epoxy', 292.5, 55]] },
               fill: { name: 'filled epoxy, 100 µm', L: [['silicon', 192.5, 2.6], ['filled epoxy', 100, 30]] },
               ped: { name: 'thin epoxy on a Si pedestal', L: [['silicon', 272.5, 2.6], ['epoxy', 20, 55]] } };
-  var ETA = 0.262, ITH0 = 0.020, T0 = 60, V0 = 0.9, RS = 6, DLDT = 0.10, EX = 120;   // the diode of Figure 27.6; line moves 0.10 nm/K
+  var ETA = 0.262, ITH0 = 0.020, T0 = 60, V0 = 0.9, RS = 6, DLDT = 0.10, EX = 120;   // the diode of Figure 28.6; line moves 0.10 nm/K
   var st = 'shunt', at = 'col';
   function rise(L) { var s = 0; L.forEach(function (l) { s += l[1] * l[2]; }); return s * 1e-6; }   // um per K
   var RL = rise(LAS);
@@ -146,11 +146,11 @@
     else if (loss > 1) BD.pill(pill, 'coupling loss above 1 dB', 'warn');
     else if (op.Tj > 95) BD.pill(pill, 'junction above 95 °C', 'warn');
     else BD.pill(pill, 'within a 1 dB budget', 'ok');
-    var cap = 'The laser of Figure 27.6 (threshold 20 mA at 25 °C, T₀ = 60 K, V = 0.9 V + 6 Ω × I, 0.26 W/A) on the ' + K.name + ' stack of Table 29.1 (' + K.Z.toFixed(0) + ' K/W) dissipates ' +
+    var cap = 'The laser of Figure 28.6 (threshold 20 mA at 25 °C, T₀ = 60 K, V = 0.9 V + 6 Ω × I, 0.26 W/A) on the ' + K.name + ' stack of Table 30.1 (' + K.Z.toFixed(0) + ' K/W) dissipates ' +
       (1000 * (S.I * (V0 + RS * S.I) - op.P)).toFixed(0) + ' mW and runs ' + (op.Tj - S.Tc).toFixed(1) + ' K above the case. ';
     cap += 'Its stack rises ' + (1000 * RL).toFixed(2) + ' nm/K and the fibre\'s core, on the ' + ATT[at].name + ', ' + (1000 * (rise(ATT[at].L) + FR * FCTE * 1e-6)).toFixed(2) + ' nm/K; ' +
       'from the ' + S.Ta.toFixed(1) + ' °C alignment to ' + S.Tc.toFixed(1) + ' °C the core moves ' + (1000 * d).toFixed(0) + ' nm relative to the beam, and two Gaussian modes of radius ' + S.w.toFixed(2) + ' µm then couple exp(−d²/w²) = ' + (100 * eta).toFixed(1) + ' %. ';
-    cap += '<i>Uniform case temperature; the laser\'s self-heating moves only its top few micrometres and is left out of the alignment; no cure shrinkage or creep (Worked Example 29.3 budgets them).</i>';
+    cap += '<i>Uniform case temperature; the laser\'s self-heating moves only its top few micrometres and is left out of the alignment; no cure shrinkage or creep (Worked Example 30.3 budgets them).</i>';
     q('[data-o="cap"]').innerHTML = cap;
   }
   BD.observe(root, draw);

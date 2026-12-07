@@ -163,7 +163,7 @@ Q = {
    ("From the extinction ratio", F, "Extinction tells about coupler balance, not n_g."),
    ("From the insertion loss", F, "Loss does not reveal the group index.")]),
 ],
-12: [
+13: [
  ("What is the FSR of a 10 µm-radius silicon ring at 1550 nm?", [
    ("About 9.15 nm", T, "FSR = λ²/(n_g L) with L = 2π × 10 µm gives about 9.15 nm."),
    ("About 0.9 nm", F, "Ten times too small."),
@@ -177,7 +177,7 @@ Q = {
    ("The spectrum has noise", F, "Even noiseless data has the ambiguity."),
    ("Rings have no resonances", F, "They do; the ambiguity is in the fit.")]),
 ],
-13: [
+14: [
  ("What period gives a first-order Bragg grating at 1550 nm in a 500 × 220 nm silicon strip?", [
    ("316.8 nm", T, "Λ = λ/(2 n_eff) with n_eff = 2.446."),
    ("633.6 nm", F, "That would be second order."),
@@ -191,7 +191,7 @@ Q = {
    ("No reflection on resonance", T, "The front mirror leaks as fast as everything behind it loses; the rest is transmitted or absorbed."),
    ("A wider FSR", F, "The FSR depends on length and group index.")]),
 ],
-14: [
+15: [
  ("What sets the DWDM channel grid?", [
    ("The ITU frequency grid (for example 100 or 400 GHz spacing)", T, "DWDM channels sit on the ITU grid; CWDM uses 20 nm spacing."),
    ("The laser's linewidth", F, "Linewidth must be far below the spacing, but it does not set it."),
@@ -205,7 +205,7 @@ Q = {
    ("TE to TM", F, "That is a polarisation rotator."),
    ("Two different wavelengths", F, "Mode multiplexing works at the same wavelength.")]),
 ],
-15: [
+16: [
  ("Why are fibres tilted by 8–12° over grating couplers?", [
    ("To avoid the strong second-order Bragg reflection of vertical coupling", T, "At normal incidence the grating also reflects back into the waveguide."),
    ("To fit the fibre array", F, "Arrays can be made at any angle; the reason is optical."),
@@ -219,7 +219,7 @@ Q = {
    ("Silicon absorption", F, "Silicon is transparent across the band."),
    ("The laser", F, "Bandwidth is a property of the coupler.")]),
 ],
-16: [
+17: [
  ("Butt-coupling a 500 × 220 nm strip straight to SMF-28 loses about:", [
    ("1 dB", F, "Far too optimistic: the modes differ greatly in size."),
    ("20 dB", T, "The mode must be expanded first, by an inverse taper or a spot-size converter."),
@@ -233,7 +233,7 @@ Q = {
    ("Wafer-scale testing before dicing", F, "That is the grating coupler's advantage."),
    ("Larger alignment tolerance", F, "Small edge spots need tighter alignment.")]),
 ],
-17: [
+18: [
  ("What is the 1 dB lateral tolerance of a lensed fibre on an inverse taper (2.5 µm spots)?", [
    ("±0.6 µm", T, "d = √(0.115 (w₁² + w₂²)): about ±0.6 µm, four times tighter than a grating coupler."),
    ("±6 µm", F, "That is a pair of printed lenses with a 25 µm beam."),
@@ -247,7 +247,7 @@ Q = {
    ("Align each fibre separately", F, "The fibres are fixed in the array; aligning one pair aligns all."),
    ("Use the largest fibre", F, "All fibres are the same.")]),
 ],
-18: [
+19: [
  ("How fast does a silicon ring drift with temperature?", [
    ("About 75 pm/K", T, "dn_eff/dT ≈ 2.0 × 10⁻⁴ /K for a 500 × 220 nm strip gives about 75 pm/K."),
    ("About 7.5 nm/K", F, "A hundred times too much."),
@@ -261,7 +261,7 @@ Q = {
    ("Lower loss for higher power", F, "They concern thermal isolation, not optical loss."),
    ("Nothing: they only help", F, "Speed is the price.")]),
 ],
-19: [
+20: [
  ("In silicon, which carriers change the index more per unit of loss?", [
    ("Holes", T, "At 10¹⁸ cm⁻³, holes change the index three times more per unit loss than electrons."),
    ("Electrons", F, "It is the other way round."),
@@ -275,7 +275,7 @@ Q = {
    ("Two-photon absorption", F, "That is a loss mechanism."),
    ("It lases", F, "LN does not provide gain here.")]),
 ],
-20: [
+21: [
  ("What is OMA in terms of average power and extinction ratio?", [
    ("2P_avg(ER − 1)/(ER + 1)", T, "The optical modulation amplitude is the difference between the one and zero levels."),
    ("P_avg × ER", F, "That overstates it."),
@@ -289,7 +289,7 @@ Q = {
    ("Doubles the symbol rate", F, "It halves it."),
    ("Has no penalty", F, "Smaller eyes cost decibels.")]),
 ],
-21: [
+22: [
  ("What is the maximum responsivity at 1550 nm?", [
    ("About 1.25 A/W", T, "R = η λ[µm]/1.24 with η = 1."),
    ("1 W/A", F, "Wrong units and value."),
@@ -303,7 +303,7 @@ Q = {
    ("Laser phase noise", F, "Intensity detection ignores phase."),
    ("Fibre loss", F, "Loss lowers signal; it is not a noise source.")]),
 ],
-22: [
+23: [
  ("Why can a two-level system never invert?", [
    ("Absorption and stimulated emission have equal coefficients, so pumping at most equalises the populations", T, "B₁₂ = B₂₁; three- and four-level systems are needed."),
    ("Spontaneous emission is too slow", F, "The problem is the symmetry of B coefficients."),
@@ -317,7 +317,7 @@ Q = {
    ("Gain grows without limit with intensity", F, "It must saturate."),
    ("Gain is constant", F, "Only for small signals.")]),
 ],
-23: [
+24: [
  ("What is the condition for gain in a semiconductor?", [
    ("E_g < hν < E_Fc − E_Fv", T, "The quasi-Fermi-level separation must exceed the photon energy (Bernard–Duraffourg)."),
    ("hν < E_g", F, "Below the gap there is no interband transition."),
@@ -331,7 +331,7 @@ Q = {
    ("A direct gap in silicon", F, "Dots are III–V."),
    ("Higher loss", F, "Not their advantage.")]),
 ],
-24: [
+25: [
  ("What is the threshold condition of a Fabry–Pérot laser?", [
    ("Γg_th = α_i + ln(1/R₁R₂)/(2L)", T, "Gain equals internal plus mirror loss; above threshold gain and carriers clamp."),
    ("Γg_th = 0", F, "That is transparency, not threshold."),
@@ -345,7 +345,7 @@ Q = {
    ("It has no quantum wells", F, "It has wells, buried in InP."),
    ("Its ridge stops above the wells", F, "That describes the ridge laser.")]),
 ],
-25: [
+26: [
  ("How does a laser's relaxation frequency grow with current?", [
    ("As √(I − I_th)", T, "So bandwidth rises with bias until damping caps it."),
    ("Linearly with I", F, "It grows as a square root."),
@@ -359,7 +359,7 @@ Q = {
    ("About −100 dB", F, "Far below the danger zone."),
    ("Only above 0 dB", F, "Much weaker feedback is enough.")]),
 ],
-26: [
+27: [
  ("What side-mode suppression do single-frequency lasers typically need?", [
    ("35 dB or more", T, "Enough that the other modes do not matter over fibre."),
    ("3 dB", F, "Far too little."),
@@ -373,7 +373,7 @@ Q = {
    ("About 9 nm", F, "That is one ring's FSR."),
    ("About 1 nm", F, "Far too small.")]),
 ],
-27: [
+28: [
  ("Why is self-heating worse for lasers on SOI?", [
    ("The buried oxide insulates them thermally", T, "Higher thermal impedance raises the temperature; thermal shunts help."),
    ("Silicon absorbs the light", F, "The issue is heat flow, not absorption."),
@@ -387,7 +387,7 @@ Q = {
    ("Silicon has too much loss", F, "Loss does not break reciprocity."),
    ("Rings are too large", F, "Size is irrelevant.")]),
 ],
-28: [
+29: [
  ("What turns a laser chip into an SOA?", [
    ("AR coatings and an angled waveguide that remove the feedback", T, "Light passes once and is amplified, below the lasing threshold."),
    ("A higher current", F, "Current alone would make it lase."),
@@ -401,7 +401,7 @@ Q = {
    ("Below about 10 %", F, "Far too reflective."),
    ("Reflections do not matter", F, "They turn the SOA into a weak laser cavity.")]),
 ],
-31: [
+32: [
  ("How should independent variations be combined in a design margin?", [
    ("Not as stacked worst cases: use the spread", T, "Stacking worst cases of independent variables is pessimistic; centre the design and use statistics."),
    ("Always add all worst cases", F, "That over-designs."),
@@ -415,7 +415,7 @@ Q = {
    ("Always full 3D FDTD", F, "Too slow for design sweeps."),
    ("No model", F, "Design needs models.")]),
 ],
-32: [
+33: [
  ("What does a PDK contain?", [
    ("Layers, validated cells, compact models, rules and the layer stack", T, "Open PDKs make public designs possible."),
    ("Only a GDS template", F, "Much more than that."),
@@ -429,7 +429,7 @@ Q = {
    ("Always with 3D FDTD of the whole chip", F, "Far too expensive."),
    ("They cannot be simulated", F, "Circuit simulation is routine.")]),
 ],
-33: [
+34: [
  ("When is 3D FDTD stable?", [
    ("For a Courant number S ≤ 1/√3", T, "The time step must be short enough for the grid."),
    ("Always", F, "Too large a time step diverges."),
@@ -443,8 +443,8 @@ Q = {
    ("Broadband transients", F, "That is FDTD's strength."),
    ("Nothing", F, "It is very useful for tapers and MMIs.")]),
 ],
-34: [
- ("In Section 34.7's benchmark, which settled sooner as the grid was refined, the 2 × 2 MMI or the directional coupler?", [
+35: [
+ ("In Section 35.7's benchmark, which settled sooner as the grid was refined, the 2 × 2 MMI or the directional coupler?", [
    ("The coupler, because it is shorter", F, "Its coupling hangs on a 0.236 µm gap, three cells wide at 6 cells per wavelength, and changes by about 0.9 % per nanometre of gap."),
    ("The MMI, because its imaging depends on a section many cells wide", T, "From 10 cells per wavelength every solver put the MMI within 0.03 of its converged 0.49; the coupler's results still spread over 0.03 at 25."),
    ("Neither: FDTD results never settle", F, "Both do; the coupler needs a finer grid. Converge the number you need before you sweep.")]),
@@ -457,7 +457,7 @@ Q = {
    ("Physics is broken", F, "The method is the same."),
    ("One tool is always right", F, "Check the set-up first.")]),
 ],
-35: [
+36: [
  ("What are GDSII coordinates?", [
    ("32-bit integers in database units, usually 1 nm", T, "Hence a ±2.15 m range at 1 nm."),
    ("Floating-point micrometres", F, "GDSII stores integers."),
@@ -471,7 +471,7 @@ Q = {
    ("As a circle primitive", F, "GDSII has no circles."),
    ("It cannot", F, "The cut line handles it.")]),
 ],
-36: [
+37: [
  ("Which check catches a component moved 50 nm off its waveguide?", [
    ("Connectivity and LVS, not DRC", T, "Every width and space rule can still pass."),
    ("DRC", F, "Shapes may all be legal."),
@@ -485,7 +485,7 @@ Q = {
    ("373", F, "Markers are not mistakes."),
    ("0", F, "There were real mistakes.")]),
 ],
-37: [
+38: [
  ("How are SOI wafers made?", [
    ("By Smart Cut", T, "Hydrogen implantation, bonding and splitting."),
    ("By growing silicon on glass", F, "Not the standard process."),
@@ -499,13 +499,13 @@ Q = {
    ("Higher throughput", F, "EBL is slow."),
    ("Lower resolution", F, "It resolves finer features.")]),
 ],
-38: [
+39: [
  ("Why is tuning mandatory for silicon rings?", [
    ("Wafer-scale variation spreads resonances by several nanometres", T, "About 0.6 nm per nm of width and 1.4 nm per nm of thickness: a few nanometres of film and linewidth spread the resonances over about 12 nm."),
    ("Rings have no resonances without heaters", F, "They resonate; just at the wrong wavelength."),
    ("Tuning reduces loss", F, "It shifts wavelength.")]),
  ("Two identical rings sit 50 µm apart on one die. What sets the difference between their resonances?", [
-   ("The sidewall roughness, averaged around each ring", T, "Close together, the smooth within-die field is the same under both rings; only the roughness differs, and it averages around each circumference to about 0.12 nm of resonance (Worked Example 38.2)."),
+   ("The sidewall roughness, averaged around each ring", T, "Close together, the smooth within-die field is the same under both rings; only the roughness differs, and it averages around each circumference to about 0.12 nm of resonance (Worked Example 39.2)."),
    ("The thickness bowl of the wafer", F, "The bowl changes over centimetres: two rings 50 µm apart see the same thickness."),
    ("The die-to-die scatter", F, "Both rings are on the same die, so they share its offset.")]),
  ("How does the phase error of a balanced MZI grow with its arm length when the arms run close together?", [
@@ -513,7 +513,7 @@ Q = {
    ("In proportion to the length", F, "That is the smooth field's gradient term, which takes over when the arms are far apart: it grows as L times their separation."),
    ("Not at all: a balanced MZI cancels every error", F, "It cancels what both arms share, not what differs between them.")]),
 ],
-39: [
+40: [
  ("How are grating couplers de-embedded from a measurement?", [
    ("With a loopback or a fitted envelope", T, "Relative quantities are more robust than absolute losses."),
    ("They cannot be", F, "Loopbacks remove them."),
@@ -527,7 +527,7 @@ Q = {
    ("They are polarisation-independent", F, "They are not."),
    ("They have the lowest loss", F, "Edge couplers can lose less.")]),
 ],
-40: [
+41: [
  ("What gives the propagation loss in a cutback measurement?", [
    ("The slope of insertion loss against length", T, "Its error bar shrinks with the spread of lengths."),
    ("The intercept", F, "The intercept is the coupler loss."),
@@ -541,7 +541,7 @@ Q = {
    ("A longer sweep", F, "The ambiguity remains."),
    ("Nothing", F, "Several gaps resolve it.")]),
 ],
-41: [
+42: [
  ("In a coherent receiver, why does the local oscillator help?", [
    ("The beat current grows as √(P_S P_LO), lifting the signal above the TIA noise", T, "About 30 dB more electrical signal for −20 dBm signal and +10 dBm LO."),
    ("It adds power to the fibre", F, "It is local to the receiver."),
@@ -555,7 +555,7 @@ Q = {
    ("−3 dB", F, "It closes."),
    ("50 dB", F, "Far too optimistic.")]),
 ],
-42: [
+43: [
  ("What sets FMCW LiDAR's range resolution?", [
    ("The chirp bandwidth: c/(2B)", T, "A wider sweep resolves smaller distances."),
    ("The laser power", F, "Power sets reach, not resolution."),
@@ -569,7 +569,7 @@ Q = {
    ("206 and 54 nm/RIU", F, "TM is the more sensitive one."),
    ("Both 1 nm/RIU", F, "Far too low.")]),
 ],
-29: [
+30: [
  ("What sets how far a laser's heat spreads sideways before it crosses the buried oxide?", [
    ("The conducting layer over the BOX: L_s = √(k_s t_s t_b / k_b), about 10 µm for a 500 nm silicon layer", T, "A silicon layer spreads the heat over about 10 µm, the 110 nm n-InP layer over only 3.7 µm, which is why keeping silicon under the laser halves its thermal impedance (390 to 170 K/W)."),
    ("The length of the laser", F, "Length divides the per-length impedance; the sideways spreading is set by the layers over the BOX."),
@@ -579,11 +579,11 @@ Q = {
    ("It divides the output power by the current", F, "That is a slope efficiency, not a thermal impedance."),
    ("It reads a thermocouple on the package", F, "No thermometer reaches the active region; the laser's own wavelength (or junction voltage) is the thermometer.")]),
  ("In a STOP tolerance budget, how do a thermal displacement at the extreme temperature and random alignment errors combine?", [
-   ("The deterministic displacement adds linearly; independent random errors add in quadrature", T, "In Worked Example 29.3, 0.87 µm of thermal motion plus 0.34 µm of random terms (RSS) gives a 1.21 µm worst case, 2.8 dB."),
+   ("The deterministic displacement adds linearly; independent random errors add in quadrature", T, "In Worked Example 30.3, 0.87 µm of thermal motion plus 0.34 µm of random terms (RSS) gives a 1.21 µm worst case, 2.8 dB."),
    ("Everything adds in quadrature", F, "A displacement that certainly occurs at the hottest case temperature is not a random error and must not be averaged away."),
    ("Only the largest term matters", F, "Smaller terms still add; the budget combines all of them.")]),
 ],
-30: [
+31: [
  ("Why is an MTTF of 1,141 years (a constant 100 FIT) not a laser's life?", [
    ("It describes a constant random rate: 10⁵ such lasers still lose 88 a year, and wear-out comes on top", T, "MTTF = 1/λ for random failures; a population's losses per year and its lognormal wear-out are what matter."),
    ("Because lasers really last longer than that", F, "No laser runs for a thousand years; the number is a rate in disguise."),
@@ -597,7 +597,7 @@ Q = {
    ("Always 500 days of service", F, "The field swings are smaller and slower, so each test cycle stands for a different number of field cycles."),
    ("Nothing: temperature cycling does not age joints", F, "Cycling drives the fatigue that cracks die attaches and bumps.")]),
 ],
-44: [
+45: [
  ("Why can't a quantum circuit amplify away its loss?", [
    ("An amplifier adds at least one noise photon per mode, and an unknown quantum state cannot be copied", T, "N photons survive with η^N, so loss compounds; the 3 dB noise-figure limit and no-cloning forbid recovering it."),
    ("Amplifiers do not work at 1550 nm", F, "SOAs and EDFAs work there; they add noise, which a single photon cannot afford."),
@@ -611,7 +611,7 @@ Q = {
    ("60 %", F, "Visibility is not the splitting ratio; near 50:50 it falls only quadratically."),
    ("Zero: HOM needs exactly 50:50", F, "An unequal split only makes the dip shallower.")]),
 ],
-43: [
+44: [
  ("Why are continuous-wave Kerr microcombs at 1550 nm made in silicon nitride rather than silicon?", [
    ("Silicon's two-photon absorption, and the free carriers it creates, add loss that grows with power", T, "Silicon's figure of merit n2/(λβ_TPA) is only about 0.55, and its free carriers absorb more still under continuous light; nitride has no TPA at 1550 nm."),
    ("Silicon nitride has a larger Kerr coefficient", F, "Its n2, about 2.5 × 10⁻¹⁹ m²/W, is 24 times smaller than silicon's; nitride wins on loss and power handling."),
@@ -625,7 +625,7 @@ Q = {
    ("The ring is over-coupled", F, "Coupling sets the width and depth of the dip, but not a dependence on sweep direction."),
    ("Backscattering splits the resonance", F, "Splitting gives a symmetric doublet that does not depend on sweep direction.")]),
 ],
-45: [
+12: [
  ("A grating coupler has S11 = −15 dB. What is its return loss?", [
    ("15 dB", T, "Return loss is −20 log₁₀|S11|, the same number with the sign turned: 15 dB, so 3.2 % of the power comes back."),
    ("30 dB", F, "That squares the reflection twice; S11 in dB is already 20 log₁₀|S11|."),

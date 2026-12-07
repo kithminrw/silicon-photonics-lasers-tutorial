@@ -1,9 +1,9 @@
-"""Supermodes of a heterogeneous III-V-on-silicon laser waveguide against the silicon width (Chapter 27), with femwell.
+"""Supermodes of a heterogeneous III-V-on-silicon laser waveguide against the silicon width (Chapter 28), with femwell.
 Generic stack (illustrative, not any company's process): 500 nm thick Si strip in oxide on a BOX (substrate left out),
 30 nm oxide bond layer, n-InP contact layer (110 nm, 12 um wide), then a 3 um wide mesa: MQW active region
 (300 nm, average index 3.37), p-InP cladding (1.5 um), p-InGaAs contact (100 nm, index 3.6); air around the mesa.
 For each Si width: the TE supermodes' effective indices, their confinement in the MQW and in the Si, and, for the
-demo, Figure 27.3 and the cross-section of Figure 27.2 (xsec_figs.py), maps of the fundamental and its partner (the laterally even mode that shares the silicon most)
+demo, Figure 28.3 and the cross-section of Figure 28.2 (xsec_figs.py), maps of the fundamental and its partner (the laterally even mode that shares the silicon most)
 on a 49 x 27 grid: "map", the intensity (0..99), and "field",
 the signed E_x (-99..99; the mode's phase taken out, the sign chosen so that E_x summed over the MQW region is
 positive, so an in-phase supermode is positive in the silicon too and an anti-phase one negative there).

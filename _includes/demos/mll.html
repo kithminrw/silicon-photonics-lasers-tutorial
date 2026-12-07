@@ -153,7 +153,7 @@
     var c = 'A cavity of length L has modes c/(2n<sub>g</sub>L) = ' + (R.f / 1e9).toFixed(1) + ' GHz apart (' + (dlam * 1e12).toFixed(0) + ' pm at 1310 nm), and about ' + lines.toFixed(0) + ' of them sit within the locked bandwidth. ';
     if (ph === 'lock') c += 'With their phases locked they add up in step once per round trip: one pulse circulates, and the output is a train of pulses every ' + fmtT(R.T) + ', ' + (isFinite(R.tau) ? fmtT(R.tau) + ' wide, ' : '') + 'with a peak ' + R.mx.toFixed(0) + ' times the mean power. The transform limit for this spectrum is ' + fmtT(R.tau0) + ' (0.44 divided by the bandwidth). ';
     else c += 'With random phases the same lines add up to noise: the power fluctuates around its mean, with peaks only a few times higher, and no pulse. ';
-    c += 'In a passively mode-locked laser a reverse-biased absorber section locks the phases (Figure 26.8b). <i>Gaussian spectrum and quadratic spectral phase; the gain dynamics, noise and timing jitter are left out.</i>';
+    c += 'In a passively mode-locked laser a reverse-biased absorber section locks the phases (Figure 27.8b). <i>Gaussian spectrum and quadratic spectral phase; the gain dynamics, noise and timing jitter are left out.</i>';
     q('[data-o="cap"]').innerHTML = c;
   }
   calc(); BD.observe(root, draw);

@@ -125,7 +125,7 @@ def fig_combined():
     for sgn in (-1, 1):
         cbox(ax, x3 + sgn * (2.5 + 1.5), Y_TOP + T_LN, 3.0, T_AU, "metal", z=3)
     dim(ax, (x3 - 2.5, Y_TOP + T_LN + 0.75), (x3 + 2.5, Y_TOP + T_LN + 0.75), "5 µm gap", fs=6.0)
-    # 4. III-V gain section bonded over a silicon waveguide (stack as in Chapter 27, illustrative)
+    # 4. III-V gain section bonded over a silicon waveguide (stack as in Chapter 28, illustrative)
     x4 = 27.3
     cbox(ax, x4, 0, 0.8, T_SI, "si", z=3)
     yb = T_SI + 0.03                                                    # 30 nm bond layer above the silicon

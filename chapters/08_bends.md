@@ -2,7 +2,7 @@
 title: "8. Bends, Tapers and Transitions"
 parent: "Part II · Waveguides"
 nav_order: 8
-permalink: /part-2/ch08/
+permalink: /part-2/ch8/
 chapter: 8
 ---
 
@@ -130,14 +130,14 @@ Planar circuits often have to cross two waveguides. A plain crossing scatters li
 
 ## <span class="secnum">8.6</span>Transitions between layers and modes
 
-Platforms with two guiding layers, such as silicon nitride above silicon, move light between them with **interlayer transitions** (escalators): the lower waveguide tapers down to a narrow tip while the upper one tapers up, so the mode moves adiabatically from one to the other ([Figure 8.5](#fig-8-5)). The same principle of slowly crossing the effective indices underlies the edge coupler of [Chapter 16]({% link chapters/16_edge.md %}) and the III–V-to-silicon couplers of lasers on silicon ([Chapter 27]({% link chapters/27_lasersonsi.md %})).
+Platforms with two guiding layers, such as silicon nitride above silicon, move light between them with **interlayer transitions** (escalators): the lower waveguide tapers down to a narrow tip while the upper one tapers up, so the mode moves adiabatically from one to the other ([Figure 8.5](#fig-8-5)). The same principle of slowly crossing the effective indices underlies the edge coupler of [Chapter 17]({% link chapters/17_edge.md %}) and the III–V-to-silicon couplers of lasers on silicon ([Chapter 28]({% link chapters/28_lasersonsi.md %})).
 
 <figure id="fig-8-5">
   <img src="{{ '/assets/figs/ch08_escalator.svg' | relative_url }}" style="width:600px" alt="Schematic side and top views of a silicon strip tapering to a tip under a silicon nitride guide that widens, with the mode moving from the silicon to the nitride, and a plot of the two guides' effective indices along the transition crossing three quarters of the way along">
   <figcaption><span class="capnum">Figure 8.5.</span> <strong>A silicon-to-nitride escalator</strong> (schematic, not to scale). (a) Side view: the light starts in the silicon strip, is shared between the layers partway, and ends in the nitride. (b) Top view: the silicon tapers to a tip while the nitride above it widens. (c) Effective indices of the two guides on their own along the transition: a 220 nm silicon strip narrowing from 500 to 180 nm (femwell) and a 400 nm thick nitride guide widening from 0.3 to 1.2 µm (effective-index method; 1.673 at full width). They cross three quarters of the way along, where the silicon is 260 nm wide; tapered slowly enough, the mode stays in the upper of the two coupled modes and so changes layer. Drawn by <code>figsrc/ch08_figs.py</code> from <code>figsrc/ch16_taper.json</code>.</figcaption>
 </figure>
 
-**Mode converters** change the mode order instead of the layer. An asymmetric directional coupler, with a narrow waveguide whose TE0 index equals the TE1 index of a wider one, transfers TE0 in the narrow guide to TE1 in the wide one ([Figure 8.6](#fig-8-6)); chains of such couplers multiplex several modes in one waveguide. Polarisation rotators work similarly, through hybridised modes ([Chapter 14]({% link chapters/14_wdm.md %})).
+**Mode converters** change the mode order instead of the layer. An asymmetric directional coupler, with a narrow waveguide whose TE0 index equals the TE1 index of a wider one, transfers TE0 in the narrow guide to TE1 in the wide one ([Figure 8.6](#fig-8-6)); chains of such couplers multiplex several modes in one waveguide. Polarisation rotators work similarly, through hybridised modes ([Chapter 15]({% link chapters/15_wdm.md %})).
 
 <figure id="fig-8-6">
   <img src="{{ '/assets/figs/ch08_converter.svg' | relative_url }}" style="width:600px" alt="Top view to scale of a 486 nanometre waveguide running beside a 1 micrometre waveguide, with TE0 entering the narrow guide and TE1 leaving the wide one, and a plot of TE0 and TE1 effective index against width showing that TE1 at 1 micrometre equals TE0 at 486 nanometres">

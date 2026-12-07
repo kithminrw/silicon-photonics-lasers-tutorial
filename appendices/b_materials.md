@@ -27,7 +27,7 @@ These are typical values for orientation. Film properties depend on how the mate
 | Indium phosphide (InP) | 3.17 | 1.34 eV, direct | substrate for 1310 and 1550 nm lasers |
 | Gallium arsenide (GaAs) | 3.37 | 1.42 eV, direct | substrate for quantum-dot lasers |
 | Germanium (Ge) | ≈ 4.3 | 0.66 eV indirect, 0.80 eV direct | absorbs through the C band: photodetectors |
-| Water | 1.318 | | the analyte medium of [Chapter 42]({% link chapters/42_apps.md %}) |
+| Water | 1.318 | | the analyte medium of [Chapter 43]({% link chapters/43_apps.md %}) |
 
 ## Dispersion models
 
@@ -45,7 +45,7 @@ The figure scripts in <code>figsrc/</code> use these published Sellmeier fits:
 
 ## Thermal and thermo-optic properties
 
-**Table B.3. Thermo-optic and thermal constants (room temperature).** The thermal conductivities and heat capacities are those of the heater model of [Chapter 18]({% link chapters/18_thermal.md %}).
+**Table B.3. Thermo-optic and thermal constants (room temperature).** The thermal conductivities and heat capacities are those of the heater model of [Chapter 19]({% link chapters/19_thermal.md %}).
 {: .tabcaption #tab-b-3 }
 
 | Material | dn/dT (1/K) | Thermal conductivity (W/m·K) | Volumetric heat capacity (J/m³·K) |
@@ -64,17 +64,17 @@ The figure scripts in <code>figsrc/</code> use these published Sellmeier fits:
 
 | Quantity | Value | Chapter |
 |---|---|---|
-| Plasma dispersion, electrons | Δn = −8.8 × 10⁻²² ΔN, Δα = 8.5 × 10⁻¹⁸ ΔN cm⁻¹ | [19]({% link chapters/19_eo.md %}) {% include cite.html keys="soref1987" %} |
-| Plasma dispersion, holes | Δn = −8.5 × 10⁻¹⁸ ΔP<sup>0.8</sup>, Δα = 6.0 × 10⁻¹⁸ ΔP cm⁻¹ | [19]({% link chapters/19_eo.md %}) |
-| Relative permittivity (DC) | 11.7 | [19]({% link chapters/19_eo.md %}) |
-| Intrinsic carrier density | 1.0 × 10¹⁰ cm⁻³ | [19]({% link chapters/19_eo.md %}) |
+| Plasma dispersion, electrons | Δn = −8.8 × 10⁻²² ΔN, Δα = 8.5 × 10⁻¹⁸ ΔN cm⁻¹ | [20]({% link chapters/20_eo.md %}) {% include cite.html keys="soref1987" %} |
+| Plasma dispersion, holes | Δn = −8.5 × 10⁻¹⁸ ΔP<sup>0.8</sup>, Δα = 6.0 × 10⁻¹⁸ ΔP cm⁻¹ | [20]({% link chapters/20_eo.md %}) |
+| Relative permittivity (DC) | 11.7 | [20]({% link chapters/20_eo.md %}) |
+| Intrinsic carrier density | 1.0 × 10¹⁰ cm⁻³ | [20]({% link chapters/20_eo.md %}) |
 | Kerr coefficient n<sub>2</sub> | ≈ 6 × 10⁻¹⁸ m²/W (SiN ≈ 2.5 × 10⁻¹⁹) | [7]({% link chapters/07_loss.md %}) |
 | Two-photon absorption β<sub>TPA</sub> | 0.5–1 cm/GW | [7]({% link chapters/07_loss.md %}) |
-| Radiative recombination B | ≈ 10⁻¹⁴ cm³/s (InGaAsP ≈ 10⁻¹⁰) | [22]({% link chapters/22_emission.md %}) |
+| Radiative recombination B | ≈ 10⁻¹⁴ cm³/s (InGaAsP ≈ 10⁻¹⁰) | [23]({% link chapters/23_emission.md %}) |
 
 ## III–V gain material
 
-**Table B.5. Parameters of the laser models (InGaAsP-like, 1550 nm).** Illustrative textbook values, used consistently in Chapters 23–25.
+**Table B.5. Parameters of the laser models (InGaAsP-like, 1550 nm).** Illustrative textbook values, used consistently in Chapters 24–26.
 {: .tabcaption #tab-b-5 }
 
 | Quantity | Value |
@@ -92,7 +92,7 @@ The figure scripts in <code>figsrc/</code> use these published Sellmeier fits:
 
 ## Packaging, mechanics and reliability
 
-**Table B.6. Thermal and mechanical constants of the laser stacks and packages of [Chapter 29]({% link chapters/29_thermal.md %}).** Typical room-temperature handbook values; they vary with grade, filler, doping and temperature, so treat them as illustrative.
+**Table B.6. Thermal and mechanical constants of the laser stacks and packages of [Chapter 30]({% link chapters/30_thermal.md %}).** Typical room-temperature handbook values; they vary with grade, filler, doping and temperature, so treat them as illustrative.
 {: .tabcaption #tab-b-6 }
 
 | Material | Thermal conductivity (W/m·K) | Expansion (ppm/K) | Young's modulus (GPa) |
@@ -111,7 +111,7 @@ The figure scripts in <code>figsrc/</code> use these published Sellmeier fits:
 | Epoxy, filled | | 30 | |
 | Air | 0.026 | | |
 
-**Table B.7. Reliability model constants used in [Chapter 30]({% link chapters/30_reliability.md %}).**
+**Table B.7. Reliability model constants used in [Chapter 31]({% link chapters/31_reliability.md %}).**
 {: .tabcaption #tab-b-7 }
 
 | Model | Constants | Note |
@@ -121,7 +121,7 @@ The figure scripts in <code>figsrc/</code> use these published Sellmeier fits:
 | Coffin–Manson | $$c \approx 2$$ | many metals |
 | Norris–Landzberg | $$n \approx 1.9$$, $$m \approx 1/3$$, $$E_a/k \approx 1414$$ K | the original tin–lead flip-chip fits |
 | Peck (damp heat) | $$n = 2.7$$, $$E_a = 0.79$$ eV | fitted to epoxy-packaged integrated circuits |
-| Black (electromigration) | $$n \approx 2$$; $$E_a$$ = 0.7 eV in Worked Example 30.8 | illustrative; the foundry's rule sets the limit |
+| Black (electromigration) | $$n \approx 2$$; $$E_a$$ = 0.7 eV in Worked Example 31.8 | illustrative; the foundry's rule sets the limit |
 | ESD, human-body model | 100 pF through 1.5 kΩ | the standard test circuit |
 
 ## Physical constants

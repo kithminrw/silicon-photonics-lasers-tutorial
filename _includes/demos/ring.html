@@ -21,7 +21,7 @@
   </ol></div>
   <div class="bd-check"><p class="bd-check-q"><span class="bd-check-h">Check yourself</span>An all-pass ring shows a 15 dB dip at its through port. Is it under- or over-coupled?</p>
     <div class="bd-check-opts" role="group" aria-label="Answers">
-      <button type="button" data-correct data-why="The through-port transmission is symmetric in a and t, so an under-coupled ring with (a, t) and an over-coupled one with (t, a) give the same dip; you need several gaps, a drop port or the phase response (Section 12.5).">You cannot tell from that spectrum alone</button>
+      <button type="button" data-correct data-why="The through-port transmission is symmetric in a and t, so an under-coupled ring with (a, t) and an over-coupled one with (t, a) give the same dip; you need several gaps, a drop port or the phase response (Section 13.5).">You cannot tell from that spectrum alone</button>
       <button type="button" data-why="An under-coupled ring can give a 15 dB dip, but so can an over-coupled one with a and t swapped: the through port alone cannot tell them apart.">Under-coupled</button>
       <button type="button" data-why="An over-coupled ring can give a 15 dB dip, but so can an under-coupled one with a and t swapped: the through port alone cannot tell them apart.">Over-coupled</button>
     </div>
@@ -36,7 +36,7 @@
   var S = BD.bind(root, {
     R: { fmt: function (x) { return x.toFixed(1) + ' µm'; } },
     g: { fmt: function (x) { return (1000 * x).toFixed(0) + ' nm'; } },
-    a: { map: function (v) { var x = 0.3 * Math.pow(10, 2 * v / 100); return x < 10 ? Math.round(100 * x) / 100 : Math.round(x); },   // rounded as shown, so the default 41.2 is 2.00 dB/cm (Table 12.1)
+    a: { map: function (v) { var x = 0.3 * Math.pow(10, 2 * v / 100); return x < 10 ? Math.round(100 * x) / 100 : Math.round(x); },   // rounded as shown, so the default 41.2 is 2.00 dB/cm (Table 13.1)
          fmt: function (x) { return x.toFixed(x < 10 ? 2 : 0) + ' dB/cm'; } },
     det: { fmt: function () { return ''; } }   // labelled in draw(): its scale is the resonance width, out to half an FSR at either end
   }, function () { draw(); });
@@ -194,7 +194,7 @@
       if (Math.abs(t1 - a) / (1 - a + 1e-9) < 0.15) c = '<b>Near critical coupling</b> (t ≈ a): the light coupled out of the ring cancels the light passing by, and the through port drops to almost nothing.';
       else if (t1 > a) c = '<b>Under-coupled</b> (t > a): the ring loses more per round trip than it couples out. The resonance is narrow but shallow; Q is close to the intrinsic Q.';
       else c = '<b>Over-coupled</b> (t < a): the coupler dominates, the resonance broadens and the dip shallows again.';
-      c += ' From the through port alone, under- and over-coupling with swapped t and a give the same spectrum, which is why Chapter 40 needs more than one measurement to separate them.';
+      c += ' From the through port alone, under- and over-coupling with swapped t and a give the same spectrum, which is why Chapter 41 needs more than one measurement to separate them.';
     } else c = 'In the add-drop ring the drop port peaks where the through port dips; with equal couplers and no loss the drop would take all the power on resonance. Loss lowers the drop peak and leaves a residual dip at the through port.';
     c += ' A narrower gap couples more (κ² is computed from the illustrative coupler model of the Chapter 9 demo). The FSR falls as 1/R, while the intrinsic Q depends only on the loss: about ' + BD.eng(Qi).replace(' ', '') + ' at ' + S.a.toFixed(1) + ' dB/cm.';
     q('[data-o="cap"]').innerHTML = c;

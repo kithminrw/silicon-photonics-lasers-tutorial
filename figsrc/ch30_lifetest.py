@@ -1,8 +1,8 @@
-"""Section 30.5: turning a life test into a lifetime (Worked Example 30.4 and Figure 30.5).
+"""Section 31.5: turning a life test into a lifetime (Worked Example 31.4 and Figure 31.5).
 
     ~/opt/anaconda3/envs/gmid/bin/python3 figsrc/ch30_lifetest.py
 
-NumPy and math only. A synthetic high-stress test: 30 lasers drawn from the wear-out population of Worked Example 30.3
+NumPy and math only. A synthetic high-stress test: 30 lasers drawn from the wear-out population of Worked Example 31.3
 (lognormal, t50 = 1.064e6 h at 40 degC, sigma = 0.618, Ea = 0.61 eV), run at a 125 degC junction and 1.5 times the use
 current (current exponent n = 2) for 3000 h. Lasers that reach end of life during the test are failures; the rest are
 right-censored at 3000 h. The script fits the lognormal by maximum likelihood with the survivors included, compares a
@@ -17,7 +17,7 @@ from geomstyle import save
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 KB, C2K, H_YR = 8.617e-5, 273.15, 8766.0
-EA, T50_40, SIG = 0.61, 1.064e6, 0.618                 # Worked Example 30.3
+EA, T50_40, SIG = 0.61, 1.064e6, 0.618                 # Worked Example 31.3
 T_STRESS, I_RATIO, N_CUR = 125.0, 1.5, 2.0
 N_LASERS, T_TEST, SEED = 30, 3000.0, 7
 CL1 = 1.642                                            # chi-square(0.80; 1): one-sided 90 % profile bound

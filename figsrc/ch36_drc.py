@@ -1,4 +1,4 @@
-"""ch36_drc.py -- the DRC example of Chapter 36: a small test layout with deliberate mistakes, checked by the rule
+"""ch36_drc.py -- the DRC example of Chapter 37: a small test layout with deliberate mistakes, checked by the rule
 deck figsrc/ch36_deck.lydrc.
 
 Three steps (all lengths in micrometres, database unit 1 nm):

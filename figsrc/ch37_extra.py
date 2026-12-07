@@ -1,12 +1,12 @@
-"""Numbers and Figure 37.6 for the new sections of Chapter 37 (which step sets which dimension, alignment, gap fill,
+"""Numbers and Figure 38.6 for the new sections of Chapter 38 (which step sets which dimension, alignment, gap fill,
 electron-beam lithography, measurement). Everything printed here is quoted in the chapter.
 
     python -I -X utf8 figsrc/ch37_extra.py          (prints the numbers, draws assets/figs/ch37_tolerance.svg)
 
-Inputs from the book: the sensitivities of Table 38.2 and Section 38.3 (figsrc/ch38_sims.json), the variation of
-Section 31.5 (sigma_W 2.1 nm, sigma_t 1.4 nm), the PN-junction mode weights of Chapter 19 (figsrc/ch19_pn.json), the
-heater cross-section of Table 18.1 (re-solved here by finite volumes, checked against its G' = 6.24 W/(m K)), the
-coupler-void and stitching mode solves of figsrc/ch40_fde.py (ch40_fde.json), and gamma = 8.0 /um of Worked Example 36.2.
+Inputs from the book: the sensitivities of Table 39.2 and Section 39.3 (figsrc/ch38_sims.json), the variation of
+Section 32.5 (sigma_W 2.1 nm, sigma_t 1.4 nm), the PN-junction mode weights of Chapter 20 (figsrc/ch19_pn.json), the
+heater cross-section of Table 19.1 (re-solved here by finite volumes, checked against its G' = 6.24 W/(m K)), the
+coupler-void and stitching mode solves of figsrc/ch40_fde.py (ch40_fde.json), and gamma = 8.0 /um of Worked Example 37.2.
 Tolerances marked "illustrative" are round numbers of the size the text explains, not a foundry's values.
 """
 import os, sys, json
@@ -32,13 +32,13 @@ def out(fig, name):
     savefig(fig, name)
 
 
-# ------------------------------------------------------------------ Table 37.1 / Figure 37.6a: one sigma of each step
-SIG_T, SIG_W = 1.4, 2.1          # nm, Section 31.5 (the wafers of Chapter 38)
+# ------------------------------------------------------------------ Table 38.1 / Figure 38.6a: one sigma of each step
+SIG_T, SIG_W = 1.4, 2.1          # nm, Section 32.5 (the wafers of Chapter 39)
 SIG_E = 2.0                      # nm, timed partial etch (illustrative: about 1.5 % of a 130 nm etch)
 SIG_A = 1.0                      # degrees of sidewall angle within a process (illustrative)
-GC_T, GC_E = 2.0, -1.29          # grating-coupler centre, nm per nm of film and of etch depth (Section 38.3)
-ANGLE = 2.4                      # nm of resonance per degree, bottom width held (Section 38.3, 500 nm strip)
-DLNLX_DGAP = 0.00894             # per nm: coupling length against gap, femwell (ch31_sims.json, Chapter 31)
+GC_T, GC_E = 2.0, -1.29          # grating-coupler centre, nm per nm of film and of etch depth (Section 39.3)
+ANGLE = 2.4                      # nm of resonance per degree, bottom width held (Section 39.3, 500 nm strip)
+DLNLX_DGAP = 0.00894             # per nm: coupling length against gap, femwell (ch31_sims.json, Chapter 32)
 
 
 def tolerance_table():
@@ -54,7 +54,7 @@ def tolerance_table():
         print(f"  {k:20s} strip ring {v[0]:.2f}  rib ring {v[1]:.2f}  grating-coupler centre {v[2]:.2f}")
     s_strip = np.hypot(rows["film thickness"][0], rows["linewidth"][0])
     s_rib = np.sqrt(sum(rows[k][1] ** 2 for k in ("film thickness", "linewidth", "partial-etch depth")))
-    print(f"  Worked Example 37.1: strip ring sigma (t, W independent) {s_strip:.2f} nm, 3 sigma {3*s_strip:.1f} nm")
+    print(f"  Worked Example 38.1: strip ring sigma (t, W independent) {s_strip:.2f} nm, 3 sigma {3*s_strip:.1f} nm")
     print(f"  rib ring: thickness {rows['film thickness'][1]:.2f}, width {rows['linewidth'][1]:.2f}, etch {rows['partial-etch depth'][1]:.2f}"
           f" -> sigma {s_rib:.2f} nm, 3 sigma {3*s_rib:.1f} nm; share of variance: t {rows['film thickness'][1]**2/s_rib**2*100:.0f} %, "
           f"W {rows['linewidth'][1]**2/s_rib**2*100:.0f} %, e {rows['partial-etch depth'][1]**2/s_rib**2*100:.0f} %")
@@ -73,9 +73,9 @@ def sidewall():
               f"quoting top or bottom as the width misplaces a 500 nm strip ring by {LAM*dn/S['strip500']['ng']:.1f} nm")
 
 
-# ------------------------------------------------------------------ junction overlay: PN phase shifter of Chapter 19
+# ------------------------------------------------------------------ junction overlay: PN phase shifter of Chapter 20
 def junction():
-    hdr("implant overlay: lateral PN junction (Chapter 19, 5e17, 0 -> 2 V) moved off the rib's centre")
+    hdr("implant overlay: lateral PN junction (Chapter 20, 5e17, 0 -> 2 V) moved off the rib's centre")
     d = json.load(open(os.path.join(HERE, "ch19_pn.json")))
     x = np.array(d["x"]); w = np.array(d["w"]); dx = x[1] - x[0]
     lo, hi = x - dx / 2, x + dx / 2
@@ -98,7 +98,7 @@ def junction():
 
     base = neff(2, 0) - neff(0, 0)
     ref = [r["dneff"] for r in d["cases"][1]["rows"] if r["V"] == 2][0]
-    print(f"  centred: dn_eff(0->2 V) {base:.4e} from the binned weights (Chapter 19's exact weights: {ref:.4e})")
+    print(f"  centred: dn_eff(0->2 V) {base:.4e} from the binned weights (Chapter 20's exact weights: {ref:.4e})")
     out = {}
     for s in (-100, -75, -50, -25, 25, 50, 75, 100):
         r = (neff(2, s / 1000) - neff(0, s / 1000)) / base
@@ -107,7 +107,7 @@ def junction():
     return out
 
 
-# ------------------------------------------------------------------ heater: height and lateral overlay (Table 18.1 cross-section)
+# ------------------------------------------------------------------ heater: height and lateral overlay (Table 19.1 cross-section)
 MATK = {"si": 148.0, "ox": 1.38, "tin": 28.0}
 
 
@@ -130,7 +130,7 @@ def axis(breaks, feats, hmin=0.01, hmax=2.0, g=0.25):
 
 
 def heater_G(yh=1.90, xoff=0.0, hmin=0.01):
-    """G' = P'/dT_core (W/(m K)) for the plain TiN heater of Table 18.1: rib 500 x 220 nm, 90 nm slab to +-2.5 um,
+    """G' = P'/dT_core (W/(m K)) for the plain TiN heater of Table 19.1: rib 500 x 220 nm, 90 nm slab to +-2.5 um,
     2 um BOX on 40 um of silicon (bottom at T = 0), cladding to 0.40 um above the heater's bottom (2.3 um for the
     standard 1.90 um), insulating top and sides at +-40 um. Heater 2 um x 120 nm."""
     top = yh + 0.40
@@ -169,11 +169,11 @@ def heater_G(yh=1.90, xoff=0.0, hmin=0.01):
 
 
 def heater():
-    hdr("heater (Table 18.1 plain TiN, P_pi = G' lambda / (2 dn_eff/dT), dn_eff/dT 1.89e-4 /K)")
+    hdr("heater (Table 19.1 plain TiN, P_pi = G' lambda / (2 dn_eff/dT), dn_eff/dT 1.89e-4 /K)")
     ppi = lambda G: G * 1.55e-6 / (2 * 1.89e-4) * 1e3
     g0, n0 = heater_G()
     g1, n1 = heater_G(hmin=0.005)
-    print(f"  G' {g0:.3f} W/(m K) ({n0} cells), {g1:.3f} with a grid twice as fine; Table 18.1: 6.24 -> P_pi {ppi(g0):.1f} mW (25.6)")
+    print(f"  G' {g0:.3f} W/(m K) ({n0} cells), {g1:.3f} with a grid twice as fine; Table 19.1: 6.24 -> P_pi {ppi(g0):.1f} mW (25.6)")
     out = {"G0": g0, "height": {}, "offset": {}}
     for yh in (1.70, 1.80, 1.90, 2.00, 2.10):
         g, _ = heater_G(yh)
@@ -210,7 +210,7 @@ def coupler():
     for s in (10, 20):
         r = 0.5 * (1 + np.exp(gam * s / 1000))
         print(f"  half of a coupler {s} nm narrower: coupling (kappa L) x{r:.3f}")
-    # a ring and its bus in different write fields: the whole gap moves (Table 12.1 ring, Chapter 9 coupler model:
+    # a ring and its bus in different write fields: the whole gap moves (Table 13.1 ring, Chapter 9 coupler model:
     # kappa^2 falls 5.75 times per 100 nm of gap; 2 dB/cm, R = 10 um)
     a = 10 ** (-2.0 * 2 * np.pi * 10e-4 / 20)
     for s in (-20, -10, 0, 10, 20):
@@ -219,14 +219,14 @@ def coupler():
         T = ((a - t) / (1 - a * t)) ** 2
         print(f"  250 nm ring, gap {250+s} nm by a {abs(s)} nm stitch: kappa^2 {100*k2:.3f} %, extinction {-10*np.log10(T):.1f} dB, "
               f"{'over' if t < a else 'under'}-coupled")
-    print(f"  coupler gap 20 nm narrower: L_x x{np.exp(-DLNLX_DGAP*20):.3f} (Chapter 31 femwell d ln L_x / d gap = {DLNLX_DGAP} per nm)")
+    print(f"  coupler gap 20 nm narrower: L_x x{np.exp(-DLNLX_DGAP*20):.3f} (Chapter 32 femwell d ln L_x / d gap = {DLNLX_DGAP} per nm)")
     o = d["overlap"]
     for s, l in zip(o["shift_nm"], o["loss_dB"]):
         print(f"  waveguide stitched {s} nm sideways: {l:.4f} dB")
     return c, out, o
 
 
-# ------------------------------------------------------------------ Figure 37.6
+# ------------------------------------------------------------------ Figure 38.6
 def figure(rows, junc, heat, cpl):
     fig = plt.figure(figsize=(6.3, 2.7))
     a = fig.add_axes([0.20, 0.17, 0.30, 0.72])

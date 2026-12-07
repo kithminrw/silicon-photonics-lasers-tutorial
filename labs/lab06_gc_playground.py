@@ -1,6 +1,6 @@
 # SPDX-License-Identifier: MIT
 # Copyright (c) 2026 the Open-Photonics authors
-"""Lab 6 in the Photonics Playground: a grating coupler in 2D FDTD, in your browser (Open-Photonics, Chapter 15).
+"""Lab 6 in the Photonics Playground: a grating coupler in 2D FDTD, in your browser (Open-Photonics, Chapter 16).
 
 This is lab06_gc_meep.py with the playground's own 2D FDTD in place of MEEP: the grating coupler preset of its 2D FDTD
 tab, a side view with E_z normal to the picture (TE), run on your graphics card. Everything else, the phase-matching
@@ -32,7 +32,7 @@ DEMO_NG = (3.58, 3.40)
 
 
 # ---------------------------------------------------------------------------------------------------------
-# Part A. The phase-matching estimate (Chapter 15, Section 15.1, Worked Example 15.1)
+# Part A. The phase-matching estimate (Chapter 16, Section 16.1, Worked Example 16.1)
 # ---------------------------------------------------------------------------------------------------------
 def slab_te(d, n1=N_SI, n2=N_OX, n3=N_OX, lam=LAM0):
     """Effective index of the TE0 mode of a slab, by bisection on the eigenvalue equation (Lab 1)."""
@@ -101,7 +101,7 @@ def phase_matched_wavelength(period, theta_air=THETA_AIR, ff=FF):
 
 
 # ---------------------------------------------------------------------------------------------------------
-# Part B. The FDTD model: a uniform shallow-etched grating launched from the waveguide (Sections 15.1-15.3)
+# Part B. The FDTD model: a uniform shallow-etched grating launched from the waveguide (Sections 16.1-15.3)
 # ---------------------------------------------------------------------------------------------------------
 # x runs along the waveguide, with x = 0 at the first groove's tooth; y is vertical, with y = 0 at the bottom of the
 # silicon. The 2D model is a slice through the middle of a 12 um wide grating: the out-of-plane field Ez is the TE
@@ -147,7 +147,7 @@ async def simulate(period, t_box=T_BOX, cells=CELLS, n_per=N_PER, etch=ETCH, ff=
 
 
 # ---------------------------------------------------------------------------------------------------------
-# Part B, continued. Into the fibre: overlap with a tilted Gaussian (Section 15.3), peak and bandwidth (Section 15.4)
+# Part B, continued. Into the fibre: overlap with a tilted Gaussian (Section 16.3), peak and bandwidth (Section 16.4)
 # ---------------------------------------------------------------------------------------------------------
 def fibre_overlap(run, x_f, theta_air=THETA_AIR, w0=W0):
     """Fraction of the power crossing the line above the grating that couples into the fibre's mode.
@@ -253,18 +253,18 @@ async def main(plot=True, res=CELLS):
     s = np.sin(np.radians(THETA_AIR))
     p_est = LAM0 / (n_avg - s)
     th_ox = np.degrees(np.arcsin(s / N_OX))
-    print("A. The phase-matching estimate (Worked Example 15.1)")
+    print("A. The phase-matching estimate (Worked Example 16.1)")
     print(f"   TE slab indices at 1550 nm: 220 nm {n_hi:.3f}, 150 nm {n_lo:.3f}; average {n_avg:.3f}"
-          "   (Chapter 15: 2.848, 2.539, 2.694)")
+          "   (Chapter 16: 2.848, 2.539, 2.694)")
     print(f"   period for 1550 nm at {THETA_AIR:g} deg in air: {1000 * p_est:.1f} nm; angle in the oxide {th_ox:.2f} deg"
-          "   (Chapter 15: 607 nm, 5.5 deg)")
+          "   (Chapter 16: 607 nm, 5.5 deg)")
     print(f"   group indices without material dispersion (as in the FDTD): {slab_group_index(T_SI):.2f} and "
           f"{slab_group_index(T_SI - ETCH):.2f}   (the demo's 3.58 and 3.40)")
     n_eps = stack_te([(N_SI, T_SI - ETCH), (np.sqrt(FF * N_SI**2 + (1 - FF) * N_OX**2), ETCH)])
     print(f"   averaging the permittivity of the etched layer instead: n_eff = {n_eps:.3f}, period "
           f"{1000 * LAM0 / (n_eps - s):.1f} nm   (not in the chapter)\n")
 
-    # ---- Part B: the grating of Worked Example 15.1
+    # ---- Part B: the grating of Worked Example 16.1
     P0 = round(p_est, 3)
     main_run = await simulate(P0, cells=res, field_map=True)
     lam = main_run["lam"]
@@ -276,14 +276,14 @@ async def main(plot=True, res=CELLS):
     print(f"B. FDTD of the {1000 * P0:.0f} nm grating, {N_PER} periods, 2 um BOX ({main_run['seconds']:.0f} s)")
     print(f"   at the peak: up {100 * up:.1f} %, down {100 * down:.1f} %, through {100 * T:.1f} %, reflected {100 * R:.2f} %,"
           f" sum {100 * (up + down + T + R):.1f} %")
-    print(f"   directionality {100 * up / (up + down):.1f} %   (Chapter 15 thin-sheet model: 62 % at 2 um)")
+    print(f"   directionality {100 * up / (up + down):.1f} %   (Chapter 16 thin-sheet model: 62 % at 2 um)")
     print(f"   grating strength alpha = {alpha:.3f} /um, 1/alpha = {1 / alpha:.1f} um   "
-          f"(Chapter 15: best uniform grating 1/alpha = 1.46 w0 = 7.6 um)")
+          f"(Chapter 16: best uniform grating 1/alpha = 1.46 w0 = 7.6 um)")
     print(f"   fibre at {THETA_AIR:g} deg, {x_f:.1f} um from the start of the grating, overlap {100 * ov:.1f} %"
-          "   (Chapter 15: at best about 80 %, fibre 3.8 um from the start)")
+          "   (Chapter 16: at best about 80 %, fibre 3.8 um from the start)")
     print(f"   peak {1000 * lam_pk:.1f} nm, coupling efficiency {db_pk:.2f} dB ({100 * 10 ** (db_pk / 10):.1f} %)"
-          f"   (Chapter 15: 1550 nm by phase matching; thin-sheet budget -3.0 dB)")
-    print(f"   1 dB bandwidth {1000 * bw:.1f} nm   (Chapter 15: about 42 nm from the fibre's acceptance; measured 30-40 nm)")
+          f"   (Chapter 16: 1550 nm by phase matching; thin-sheet budget -3.0 dB)")
+    print(f"   1 dB bandwidth {1000 * bw:.1f} nm   (Chapter 16: about 42 nm from the fibre's acceptance; measured 30-40 nm)")
     print(f"   back-reflection into the waveguide {10 * np.log10(R):.1f} dB at the peak, "
           f"{10 * np.log10(at(lam, main_run['R'], LAM0)):.1f} dB at 1550 nm; strongest in range "
           f"{10 * np.log10(main_run['R'].max()):.1f} dB at {1000 * lam[np.argmax(main_run['R'])]:.0f} nm"
@@ -306,7 +306,7 @@ async def main(plot=True, res=CELLS):
     est_slope = (phase_matched_wavelength(P0 + 0.02) - phase_matched_wavelength(P0 - 0.02)) / 0.04
     p1550 = (LAM0 - icept) / slope
     print(f"   d(lambda)/d(Lambda) = {slope:.2f} (FDTD) against {est_slope:.2f} (phase matching, the demo's indices)")
-    print(f"   period for a 1550 nm peak: {1000 * p1550:.1f} nm   (Chapter 15: 607 nm by the averaged index)")
+    print(f"   period for a 1550 nm peak: {1000 * p1550:.1f} nm   (Chapter 16: 607 nm by the averaged index)")
     print(f"   {1000 * P0:.0f} nm peaks {1000 * (lam_pk - LAM0):+.1f} nm from 1550 nm: the grating index lambda/Lambda +"
           f" sin(theta) is {lam_pk / P0 + s:.3f}, against the averaged {n_avg:.3f}")
     print("   fibre angle, from the same simulation (fibre moved to its best position each time):")
@@ -320,7 +320,7 @@ async def main(plot=True, res=CELLS):
     ng = 0.5 * (DEMO_NG[0] + DEMO_NG[1])
     est = -LAM0 * np.cos(np.radians(THETA_AIR)) / (ng - s) * np.pi / 180
     print(f"   d(lambda)/d(theta) = {1000 * dl_dth:.2f} nm/deg against -lambda cos(theta)/(n_g - sin theta) = "
-          f"{1000 * est:.2f} nm/deg (Section 15.4, n_g = {ng:.2f})\n")
+          f"{1000 * est:.2f} nm/deg (Section 16.4, n_g = {ng:.2f})\n")
 
     # ---- Part D: the BOX thickness, a quarter of the chapter's 0.54 um period apart
     print(f"D. Directionality against BOX thickness ({1000 * P0:.0f} nm grating, at 1550 nm)")
@@ -336,7 +336,7 @@ async def main(plot=True, res=CELLS):
     ts, Ds = np.array([b[0] for b in box_runs]), np.array([b[1] for b in box_runs])
     mean, amp, t_best, period_t = fit_box(ts, Ds)
     print(f"   fit with the chapter's {period_t:.3f} um period: directionality {100 * (mean - amp):.0f}-{100 * (mean + amp):.0f} %,"
-          f" best at {t_best:.2f} and {t_best + period_t:.2f} um   (Chapter 15 thin sheet: 29-71 %, best 1.89 and 2.43 um)\n")
+          f" best at {t_best:.2f} and {t_best + period_t:.2f} um   (Chapter 16 thin sheet: 29-71 %, best 1.89 and 2.43 um)\n")
     print(f"Total time {time.time() - t_start:.0f} s")
     if plot:
         make_figure(main_run, ce, x_f, lam_pk, sweep, P0, slope, icept, box_runs, (mean, amp, t_best, period_t), res)

@@ -1,4 +1,4 @@
-"""Figures of Chapter 31 (design principles and simulation workflows), and every number the chapter computes.
+"""Figures of Chapter 32 (design principles and simulation workflows), and every number the chapter computes.
 
     python -I -X utf8 figsrc/ch31_figs.py [workflow flowdown costmap convergence sensitivity montecarlo tuning loop numbers]
 
@@ -8,11 +8,11 @@ ch31_costmap      what each level of model captures against what one evaluation 
 ch31_convergence  femwell mesh convergence of the coupler's cross-over length and of its sensitivity to a width bias
 ch31_sensitivity  tornado chart of the coupling against each variation; the bias-tolerant width
 ch31_montecarlo   Monte Carlo histograms with spec limits: the coupler's coupling, the ring's resonance error
-ch31_tuning       yield against heater range for three ways of locking the rings (Worked Example 31.3)
+ch31_tuning       yield against heater range for three ways of locking the rings (Worked Example 32.3)
 ch31_loop         separating width and thickness errors from two measured rings
 
 The femwell and MEEP results come from figsrc/ch31_sims.py (run in the photonics-labs Docker container), stored in
-figsrc/ch31_sims.json. The wafer model is that of Worked Example 38.1 and Figure 40.6.
+figsrc/ch31_sims.json. The wafer model is that of Worked Example 39.1 and Figure 41.6.
 """
 import json, os, sys, time
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
@@ -25,26 +25,26 @@ SIMS = json.load(open(os.path.join(HERE, "ch31_sims.json")))
 SPEC_FC, VER_FC, LAB_FC = "#EEF3FA", "#EAF5F2", "#FBF3E6"     # block fills: specify (down), verify (up), lab
 NL = "\n"
 
-# ------------------------------------------------------------------ shared numbers (Chapters 1, 6, 12, 14, 18, 37)
+# ------------------------------------------------------------------ shared numbers (Chapters 1, 6, 13, 15, 19, 38)
 LAM = 1550.0                     # nm
 NG = 4.18                        # group index of the 500 x 220 nm strip (Chapter 6)
 SPACING = 3.2                    # channel spacing, nm (400 GHz)
-FSR = 4 * SPACING                # 12.8 nm (Chapter 14)
+FSR = 4 * SPACING                # 12.8 nm (Chapter 15)
 L_RING = (LAM * 1e-3) ** 2 / (NG * FSR * 1e-3)        # um
 ALPHA_DB_CM = 2.0                # propagation loss, dB/cm
 A_RT = 10 ** (-ALPHA_DB_CM * L_RING * 1e-4 / 20)       # single-pass amplitude transmission
 XT_SPEC = -20.0                  # dB, neighbouring-channel crosstalk (Table 1.3)
-PASS_MIN = 0.4                   # nm: drop passband no narrower than a 50 Gb/s NRZ signal (Chapter 14)
-SW, ST = 0.6, 1.4                # ring shift per nm of width and of thickness, nm/nm (Chapters 6, 37)
-DTDT = 0.075                     # nm/K (Chapter 1, 18)
+PASS_MIN = 0.4                   # nm: drop passband no narrower than a 50 Gb/s NRZ signal (Chapter 15)
+SW, ST = 0.6, 1.4                # ring shift per nm of width and of thickness, nm/nm (Chapters 6, 38)
+DTDT = 0.075                     # nm/K (Chapter 1, 19)
 T_RANGE = 50.0                   # K, 20 to 70 C
-ETA = 0.267                      # nm/mW heater tuning efficiency: 13.65 nm FSR per 2 P_pi = 51.2 mW (Worked Example 18.2)
+ETA = 0.267                      # nm/mW heater tuning efficiency: 13.65 nm FSR per 2 P_pi = 51.2 mW (Worked Example 19.2)
 BL = 2.5                         # um, effective coupling length added by the bends (Chapter 9)
 
 
 # ------------------------------------------------------------------ ring and coupler models
 def drop(phi, k2, a=A_RT):
-    """Drop-port power of a symmetric add-drop ring (Chapter 12), phase phi from resonance."""
+    """Drop-port power of a symmetric add-drop ring (Chapter 13), phase phi from resonance."""
     t2 = 1 - k2
     return k2 ** 2 * a / (1 - 2 * a * t2 * np.cos(phi) + a ** 2 * t2 ** 2)
 
@@ -98,7 +98,7 @@ def twoline(ax, x, y, title, sub, fs1=6.9, fs2=5.6, dy=(0.15, -0.13)):
     label(ax, x, y + dy[1], sub, fs=fs2, col=MUTED)
 
 
-# ------------------------------------------------------------------ Figure 31.1
+# ------------------------------------------------------------------ Figure 32.1
 def fig_workflow():
     fig, ax = geom_axes(figsize=(6.3, 3.3), xlim=(0, 10.6), ylim=(-0.15, 5.4), equal=False)
     bw, bh = 2.3, 0.66
@@ -106,8 +106,8 @@ def fig_workflow():
             ("architecture and budgets", "blocks; loss, wavelength," + NL + "heater and energy budgets"),
             ("component targets", "FSR, coupling window, Q," + NL + "extinction, insertion loss"),
             ("device design", "cheapest model first: formula," + NL + "mode solver, EME, 2.5D FDTD")]
-    right = [("chip measured", "test and analysis" + NL + "(Chapters 39, 40)"),
-             ("layout verified", "DRC, connectivity, test" + NL + "structures (Chapters 35, 36)"),
+    right = [("chip measured", "test and analysis" + NL + "(Chapters 40, 41)"),
+             ("layout verified", "DRC, connectivity, test" + NL + "structures (Chapters 36, 37)"),
              ("circuit verified", "compact models with their" + NL + "variation; circuit yield"),
              ("device verified", "full-wave check (3D FDTD);" + NL + "corners and Monte Carlo")]
     ys = [4.55, 3.45, 2.35, 1.25]
@@ -145,7 +145,7 @@ def fig_workflow():
     save(fig, "ch31_workflow")
 
 
-# ------------------------------------------------------------------ Figure 31.2
+# ------------------------------------------------------------------ Figure 32.2
 def fig_flowdown():
     lo, c, hi = window()
     fig, ax = geom_axes(figsize=(6.3, 3.35), xlim=(0, 10.9), ylim=(0.25, 5.25), equal=False)
@@ -170,19 +170,19 @@ def fig_flowdown():
     card(5.65, ys[0], 8.2, "reference link (Table 1.3)",
          "4 × 50 Gb/s NRZ over 2 km, BER below 10$^{-12}$, margin ≥ 3 dB, ≤ 5 pJ/bit, 20–70 °C", "Chapter 1", fc="#F7F9FC")
     xd = (xs[0] + xs[1]) / 2
-    card(xd, ys[1], 5.02, "demultiplexer", "crosstalk ≤ −20 dB, drop loss ≤ 1 dB," + NL + "four channels 3.2 nm apart", "Chapter 14")
-    card(xs[2], ys[1], bw, "ring modulator", "extinction ≥ 4 dB at 2 Vpp," + NL + "insertion loss ≤ 3 dB", "Chapter 20")
-    card(xs[3], ys[1], bw, "thermal control", "rings on channel, 20–70 °C," + NL + "inside the energy budget", "Chapter 18")
+    card(xd, ys[1], 5.02, "demultiplexer", "crosstalk ≤ −20 dB, drop loss ≤ 1 dB," + NL + "four channels 3.2 nm apart", "Chapter 15")
+    card(xs[2], ys[1], bw, "ring modulator", "extinction ≥ 4 dB at 2 Vpp," + NL + "insertion loss ≤ 3 dB", "Chapter 21")
+    card(xs[3], ys[1], bw, "thermal control", "rings on channel, 20–70 °C," + NL + "inside the energy budget", "Chapter 19")
     for x in (xd, xs[2], xs[3]):
         link(x, ys[0], x, ys[1])
-    comp = [("free spectral range", "4 × 3.2 nm = 12.8 nm", "Chapter 14"),
-            ("coupling per coupler", f"κ² between {lo*100:.1f} and {hi*100:.1f} %" + NL + "(passband, crosstalk)", "Example 31.1"),
-            ("tuning per volt, Q", "≈ 50 pm/V; Q$_i$ 15 000," + NL + "Q$_L$ 8000", "Chapter 20"),
-            ("tuning range", "3.75 nm of drift" + NL + "+ fabrication spread", "Chapters 18, 37")]
-    dev = [("ring length", f"L = {L_RING:.1f} µm (R = {L_RING/2/np.pi:.2f} µm)" + NL + f"for n$_g$ = {NG}", "Chapter 14"),
-           ("coupler", f"200 nm gap, {lc_for(c):.1f} µm effective" + NL + "length (centre of window)", "Example 31.1"),
-           ("junction", "lateral junction made" + NL + "L- or U-shaped", "Chapters 19, 20"),
-           ("heater", "TiN, 0.27 nm/mW; range set" + NL + "by the locking scheme", "Ch. 18, Example 31.3")]
+    comp = [("free spectral range", "4 × 3.2 nm = 12.8 nm", "Chapter 15"),
+            ("coupling per coupler", f"κ² between {lo*100:.1f} and {hi*100:.1f} %" + NL + "(passband, crosstalk)", "Example 32.1"),
+            ("tuning per volt, Q", "≈ 50 pm/V; Q$_i$ 15 000," + NL + "Q$_L$ 8000", "Chapter 21"),
+            ("tuning range", "3.75 nm of drift" + NL + "+ fabrication spread", "Chapters 19, 38")]
+    dev = [("ring length", f"L = {L_RING:.1f} µm (R = {L_RING/2/np.pi:.2f} µm)" + NL + f"for n$_g$ = {NG}", "Chapter 15"),
+           ("coupler", f"200 nm gap, {lc_for(c):.1f} µm effective" + NL + "length (centre of window)", "Example 32.1"),
+           ("junction", "lateral junction made" + NL + "L- or U-shaped", "Chapters 20, 21"),
+           ("heater", "TiN, 0.27 nm/mW; range set" + NL + "by the locking scheme", "Ch. 19, Example 32.3")]
     for i in range(4):
         card(xs[i], ys[2], bw, *comp[i])
         card(xs[i], ys[3], bw, *dev[i], fc="#F3F0FA")
@@ -191,7 +191,7 @@ def fig_flowdown():
     save(fig, "ch31_flowdown")
 
 
-# ------------------------------------------------------------------ the cost of each level of model (Worked Example 31.2)
+# ------------------------------------------------------------------ the cost of each level of model (Worked Example 32.2)
 def costs():
     """Time per evaluation of the demultiplexer ring's coupler with each level of model, on one CPU core.
     Measured: femwell supermode solve (4 and 12 modes) and MEEP's FDTD speed and memory per cell (ch31_sims.py);
@@ -242,7 +242,7 @@ def fmt_time(s):
     return f"{s*1e9:.0f} ns"
 
 
-# ------------------------------------------------------------------ Figure 31.3
+# ------------------------------------------------------------------ Figure 32.3
 def fig_costmap():
     C = costs()
     fig = plt.figure(figsize=(6.3, 3.0))
@@ -298,7 +298,7 @@ def fig_costmap():
     save(fig, "ch31_costmap")
 
 
-# ------------------------------------------------------------------ Figure 31.4
+# ------------------------------------------------------------------ Figure 32.4
 def fig_convergence():
     rows = SIMS["convergence"]
     h = np.array([r["res"] for r in rows]) * 1000
@@ -347,8 +347,8 @@ NWAF = 177                       # wafers of 113 dies: 20 001 dies
 
 
 def wafer(nwaf, rng):
-    """The 113 dies of Figure 40.6's 200 mm wafer (15 mm pitch), on nwaf wafers, with the variations of Worked
-    Example 37.1: thickness and width bowls of 6 nm from centre to edge, small tilts, and a random die-to-die width
+    """The 113 dies of Figure 41.6's 200 mm wafer (15 mm pitch), on nwaf wafers, with the variations of Worked
+    Example 38.1: thickness and width bowls of 6 nm from centre to edge, small tilts, and a random die-to-die width
     of sigma 1.5 nm (fresh on every wafer)."""
     R, P = 100.0, 15.0
     g = np.arange(-R, R + 0.1, P) + P / 2
@@ -438,7 +438,7 @@ def mean_heater(d, _):
     return d.mean() - DTDT * T_RANGE / 2
 
 
-# ------------------------------------------------------------------ Figure 31.5
+# ------------------------------------------------------------------ Figure 32.5
 def fig_sensitivity():
     S = SIMS["sens"]
     lo, c, hi = window()
@@ -497,7 +497,7 @@ def fig_sensitivity():
     return dict(w0=w0)
 
 
-# ------------------------------------------------------------------ Figure 31.6
+# ------------------------------------------------------------------ Figure 32.6
 def fig_montecarlo():
     lo, c, hi = window()
     k2c, okc, infoc = coupler_mc()
@@ -544,7 +544,7 @@ def fig_montecarlo():
                 rms=infoc["rms"], H=H, yH=y, e_sd=e.std(), e_lo=e_lo, e_hi=e_hi)
 
 
-# ------------------------------------------------------------------ Figure 31.7
+# ------------------------------------------------------------------ Figure 32.7
 def fig_tuning():
     e, dw, dt = ring_mc()
     Hs = np.linspace(2.5, 20, 176)
@@ -596,7 +596,7 @@ def refine_h99(e, st, H):
     return hi_
 
 
-# ------------------------------------------------------------------ Figure 31.8
+# ------------------------------------------------------------------ Figure 32.8
 def fig_loop():
     st = {round(r["w"] * 1000): r for r in SIMS["strip"]}
     a1, b1 = st[500]["shift_W"], st[500]["shift_t"]
@@ -647,7 +647,7 @@ def fig_loop():
 def fig_numbers():
     lo, c, hi = window()
     print(f"[29.1] ring L {L_RING:.2f} um, R {L_RING/2/np.pi:.3f} um, a {A_RT:.5f}")
-    print(f"[29.1] Ch 14 design k2 14.5 %: crosstalk {crosstalk_db(0.145):.2f} dB, FWHM {fwhm_nm(0.145):.3f} nm")
+    print(f"[29.1] Ch 15 design k2 14.5 %: crosstalk {crosstalk_db(0.145):.2f} dB, FWHM {fwhm_nm(0.145):.3f} nm")
     print(f"[29.1] window k2 {lo*100:.2f}-{hi*100:.2f} %, centre {c*100:.2f} % (x/÷ {hi/c:.3f}); at centre: crosstalk "
           f"{crosstalk_db(c):.2f} dB, FWHM {fwhm_nm(c):.3f} nm, Q_L {LAM/fwhm_nm(c):.0f}, drop loss {drop_loss_db(c):.3f} dB")
     th = np.arcsin(np.sqrt(c)); g = -2 * th / np.tan(th)

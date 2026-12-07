@@ -110,27 +110,33 @@ Demos: MMI self-imaging
 
 Demos: Mach–Zehnder interferometer
 
-### [12. Ring Resonators]({% link chapters/12_rings.md %})
+### [12. S-Parameters and Network Analysis]({% link chapters/12_sparams.md %})
+
+*The reference link's power budget closes, but how much of the laser's light comes back to it, what do the chain's reflections do to the transmission, and does the link need an isolator?*
+
+12.1 Scattering parameters · 12.2 Reciprocity and losslessness · 12.3 Cascading two-ports · 12.4 A transmitter-to-receiver chain · 12.5 S-parameters on the RF side
+
+### [13. Ring Resonators]({% link chapters/13_rings.md %})
 
 *How do coupling and loss shape a ring's resonance?*
 
-12.1 Resonance condition · 12.2 The all-pass ring · 12.3 The add-drop ring · 12.4 Quality factor and finesse · 12.5 Extracting parameters from measurements · 12.6 Non-idealities · 12.7 Applications
+13.1 Resonance condition · 13.2 The all-pass ring · 13.3 The add-drop ring · 13.4 Quality factor and finesse · 13.5 Extracting parameters from measurements · 13.6 Non-idealities · 13.7 Applications
 
 Demos: Ring resonator
 
-### [13. Bragg Gratings and Photonic Crystals]({% link chapters/13_bragg.md %})
+### [14. Bragg Gratings and Photonic Crystals]({% link chapters/14_bragg.md %})
 
 *How long and how strong must a grating be for a given reflectivity and bandwidth?*
 
-13.1 Periodic waveguides and the Bragg condition · 13.2 Coupled-mode theory of gratings · 13.3 The transfer-matrix method · 13.4 Apodisation and chirp · 13.5 The Fabry–Pérot cavity · 13.6 Phase-shifted gratings · 13.7 Contra-directional couplers and SWG metamaterials · 13.8 Photonic crystals
+14.1 Periodic waveguides and the Bragg condition · 14.2 Coupled-mode theory of gratings · 14.3 The transfer-matrix method · 14.4 Apodisation and chirp · 14.5 The Fabry–Pérot cavity · 14.6 Phase-shifted gratings · 14.7 Contra-directional couplers and SWG metamaterials · 14.8 Photonic crystals
 
 Demos: Bragg grating · Fabry–Pérot cavity
 
-### [14. WDM Filters and Polarisation Management]({% link chapters/14_wdm.md %})
+### [15. WDM Filters and Polarisation Management]({% link chapters/15_wdm.md %})
 
 *How do you separate four wavelengths with low crosstalk?*
 
-14.1 WDM grids and requirements · 14.2 Ring and MZI-lattice multiplexers · 14.3 Arrayed-waveguide and echelle gratings · 14.4 Crosstalk, flat-top responses and tuning · 14.5 Polarisation splitters and rotators · 14.6 Polarisation diversity · 14.7 Mode-division multiplexing
+15.1 WDM grids and requirements · 15.2 Ring and MZI-lattice multiplexers · 15.3 Arrayed-waveguide and echelle gratings · 15.4 Crosstalk, flat-top responses and tuning · 15.5 Polarisation splitters and rotators · 15.6 Polarisation diversity · 15.7 Mode-division multiplexing
 
 Demos: Four-ring demultiplexer
 
@@ -138,27 +144,27 @@ Demos: Four-ring demultiplexer
 
 Getting light on and off the chip: grating couplers, edge couplers, fibre arrays, photonic wire bonds and the packaging that turns a die into a product.
 
-### [15. Grating Couplers]({% link chapters/15_gc.md %})
+### [16. Grating Couplers]({% link chapters/16_gc.md %})
 
 *Which period and angle couple 1550 nm TE light into a fibre tilted at 8°, and how much of the light can you expect to get?*
 
-15.1 Phase matching · 15.2 Directionality · 15.3 Mode matching to the fibre · 15.4 Bandwidth and polarisation · 15.5 Back-reflection · 15.6 Focusing, SWG and 2D grating couplers · 15.7 Grating couplers in practice · 15.8 Polarisation diversity with 2D grating couplers
+16.1 Phase matching · 16.2 Directionality · 16.3 Mode matching to the fibre · 16.4 Bandwidth and polarisation · 16.5 Back-reflection · 16.6 Focusing, SWG and 2D grating couplers · 16.7 Grating couplers in practice · 16.8 Polarisation diversity with 2D grating couplers
 
 Demos: Grating-coupler phase matching · Grating-coupler efficiency budget
 
-### [16. Edge Couplers and Spot-Size Converters]({% link chapters/16_edge.md %})
+### [17. Edge Couplers and Spot-Size Converters]({% link chapters/17_edge.md %})
 
 *How narrow must the taper tip be to match a 3 µm or a 10 µm spot?*
 
-16.1 Edge-coupling basics · 16.2 Inverse tapers · 16.3 Multi-stage couplers and overlays · 16.4 Facets · 16.5 Fibres at the edge · 16.6 Edge against grating couplers
+17.1 Edge-coupling basics · 17.2 Inverse tapers · 17.3 Multi-stage couplers and overlays · 17.4 Facets · 17.5 Fibres at the edge · 17.6 Edge against grating couplers
 
 Demos: Inverse-taper edge coupler
 
-### [17. Fibre Arrays, Photonic Wire Bonds and Packaging]({% link chapters/17_fiberarrays.md %})
+### [18. Fibre Arrays, Photonic Wire Bonds and Packaging]({% link chapters/18_fiberarrays.md %})
 
 *How tolerant is a coupling interface, and how do you find the peak quickly?*
 
-17.1 Fibre arrays · 17.2 Alignment · 17.3 Attaching fibres · 17.4 Photonic wire bonds and micro-optics · 17.5 Facet-attached microlenses · 17.6 Laser and chip assembly · 17.7 Co-packaged optics · 17.8 Design rules for test and packaging
+18.1 Fibre arrays · 18.2 Alignment · 18.3 Attaching fibres · 18.4 Photonic wire bonds and micro-optics · 18.5 Facet-attached microlenses · 18.6 Laser and chip assembly · 18.7 Co-packaged optics · 18.8 Design rules for test and packaging
 
 Demos: Alignment tolerance · Fibre-array alignment · Facet-attached microlenses
 
@@ -166,35 +172,35 @@ Demos: Alignment tolerance · Fibre-array alignment · Facet-attached microlense
 
 Tuning, modulating and detecting light: thermo-optic phase shifters, electro-optic effects in each platform, modulators, and germanium photodetectors and receivers.
 
-### [18. Thermo-Optic Phase Shifters]({% link chapters/18_thermal.md %})
+### [19. Thermo-Optic Phase Shifters]({% link chapters/19_thermal.md %})
 
 *How many milliwatts for a π shift, and how fast?*
 
-18.1 The thermo-optic effect · 18.2 Heater types · 18.3 Thermal circuits · 18.4 Improving efficiency · 18.5 Crosstalk and stabilisation
+19.1 The thermo-optic effect · 19.2 Heater types · 19.3 Thermal circuits · 19.4 Improving efficiency · 19.5 Crosstalk and stabilisation
 
 Demos: Thermo-optic phase shifter · Ring locking
 
-### [19. Electro-Optic Effects Across Platforms]({% link chapters/19_eo.md %})
+### [20. Electro-Optic Effects Across Platforms]({% link chapters/20_eo.md %})
 
 *Which effect gives the best VπL for a given loss and bandwidth?*
 
-19.1 Free-carrier plasma dispersion · 19.2 PN, PIN and MOS structures · 19.3 The Pockels effect · 19.4 Electro-absorption · 19.5 Figures of merit
+20.1 Free-carrier plasma dispersion · 20.2 PN, PIN and MOS structures · 20.3 The Pockels effect · 20.4 Electro-absorption · 20.5 Figures of merit
 
 Demos: PN depletion phase shifter · Pockels phase shifter on thin-film LiNbO₃ and BTO
 
-### [20. Modulators]({% link chapters/20_modulators.md %})
+### [21. Modulators]({% link chapters/21_modulators.md %})
 
 *Mach–Zehnder or ring modulator for a four-wavelength link?*
 
-20.1 Modulator metrics · 20.2 Mach–Zehnder modulators · 20.3 Ring modulators · 20.4 Electro-absorption modulators · 20.5 TFLN and BTO modulators · 20.6 Modulation formats · 20.7 Driver and modulator co-design · 20.8 Ring-modulator dynamics · 20.9 Driving, linearising and locking a ring
+21.1 Modulator metrics · 21.2 Mach–Zehnder modulators · 21.3 Ring modulators · 21.4 Electro-absorption modulators · 21.5 TFLN and BTO modulators · 21.6 Modulation formats · 21.7 Driver and modulator co-design · 21.8 Ring-modulator dynamics · 21.9 Driving, linearising and locking a ring
 
 Demos: MZM and eye diagram · Ring modulator
 
-### [21. Photodetectors and Receivers]({% link chapters/21_pd.md %})
+### [22. Photodetectors and Receivers]({% link chapters/22_pd.md %})
 
 *How much optical power does the receiver need for a target BER?*
 
-21.1 Absorption and responsivity · 21.2 Germanium-on-silicon photodiodes · 21.3 Bandwidth · 21.4 Dark current and noise · 21.5 Avalanche photodiodes · 21.6 Receivers · 21.7 Monitor photodiodes · 21.8 Designing the receiver front end, step by step · 21.9 Equalisation, clock recovery and measuring sensitivity
+22.1 Absorption and responsivity · 22.2 Germanium-on-silicon photodiodes · 22.3 Bandwidth · 22.4 Dark current and noise · 22.5 Avalanche photodiodes · 22.6 Receivers · 22.7 Monitor photodiodes · 22.8 Designing the receiver front end, step by step · 22.9 Equalisation, clock recovery and measuring sensitivity
 
 Demos: Photodiode bandwidth · Receiver sensitivity
 
@@ -202,59 +208,59 @@ Demos: Photodiode bandwidth · Receiver sensitivity
 
 From the physics of gain to working lasers: emission and gain in semiconductors, the Fabry–Pérot laser and its rate equations, noise and linewidth, tunable and narrow-linewidth lasers, lasers on silicon, and semiconductor optical amplifiers.
 
-### [22. Light Meets Matter: Absorption, Emission and Gain]({% link chapters/22_emission.md %})
+### [23. Light Meets Matter: Absorption, Emission and Gain]({% link chapters/23_emission.md %})
 
 *What does it take for a material to amplify light?*
 
-22.1 Photons and energy levels · 22.2 Absorption and emission · 22.3 Population inversion and gain · 22.4 Lineshape and gain spectrum · 22.5 Direct and indirect band gaps
+23.1 Photons and energy levels · 23.2 Absorption and emission · 23.3 Population inversion and gain · 23.4 Lineshape and gain spectrum · 23.5 Direct and indirect band gaps
 
 Demos: Level-system model
 
-### [23. Semiconductor Gain Media]({% link chapters/23_gain.md %})
+### [24. Semiconductor Gain Media]({% link chapters/24_gain.md %})
 
 *How many carriers does it take to reach gain, and where is the gain peak?*
 
-23.1 Bands, density of states and occupation · 23.2 Quasi-Fermi levels and the condition for gain · 23.3 The gain spectrum · 23.4 Heterostructures, quantum wells and quantum dots · 23.5 Material systems for 1310 and 1550 nm · 23.6 Recombination
+24.1 Bands, density of states and occupation · 24.2 Quasi-Fermi levels and the condition for gain · 24.3 The gain spectrum · 24.4 Heterostructures, quantum wells and quantum dots · 24.5 Material systems for 1310 and 1550 nm · 24.6 Recombination
 
 Demos: Gain spectrum
 
-### [24. The Fabry–Pérot Laser and the Rate Equations]({% link chapters/24_fp.md %})
+### [25. The Fabry–Pérot Laser and the Rate Equations]({% link chapters/25_fp.md %})
 
 *What sets a laser's threshold current and slope efficiency?*
 
-24.1 The optical cavity · 24.2 Threshold · 24.3 Rate equations · 24.4 The L–I curve and efficiency · 24.5 Temperature · 24.6 Transients · 24.7 The Fabry–Pérot spectrum · 24.8 The vertical-cavity surface-emitting laser · 24.9 Inside the chip: layer stacks in 3D
+25.1 The optical cavity · 25.2 Threshold · 25.3 Rate equations · 25.4 The L–I curve and efficiency · 25.5 Temperature · 25.6 Transients · 25.7 The Fabry–Pérot spectrum · 25.8 The vertical-cavity surface-emitting laser · 25.9 Inside the chip: layer stacks in 3D
 
 Demos: Laser rate equations, with self-heating · 3D models of laser, SOA and VCSEL stacks
 
-### [25. Laser Dynamics, Noise and Linewidth]({% link chapters/25_dynamics.md %})
+### [26. Laser Dynamics, Noise and Linewidth]({% link chapters/26_dynamics.md %})
 
 *How fast can you modulate a laser directly, and how narrow is its line?*
 
-25.1 Small-signal modulation · 25.2 Chirp and the α-factor · 25.3 Relative intensity noise · 25.4 Phase noise and linewidth · 25.5 Optical feedback · 25.6 Narrowing the linewidth · 25.7 Driving a laser: bias, modulation and extinction ratio · 25.8 The laser as a circuit, and equalisation · 25.9 Output stages and temperature control · 25.10 Laser transmitters compared: VCSELs, DMLs and EMLs
+26.1 Small-signal modulation · 26.2 Chirp and the α-factor · 26.3 Relative intensity noise · 26.4 Phase noise and linewidth · 26.5 Optical feedback · 26.6 Narrowing the linewidth · 26.7 Driving a laser: bias, modulation and extinction ratio · 26.8 The laser as a circuit, and equalisation · 26.9 Output stages and temperature control · 26.10 Laser transmitters compared: VCSELs, DMLs and EMLs
 
 Demos: Modulation response, RIN and linewidth
 
-### [26. Single-Frequency and Tunable Lasers]({% link chapters/26_tunable.md %})
+### [27. Single-Frequency and Tunable Lasers]({% link chapters/27_tunable.md %})
 
 *How do two rings select one lasing mode over a 40 nm range?*
 
-26.1 Why single-frequency · 26.2 DFB lasers · 26.3 DBR lasers and tuning · 26.4 External-cavity lasers on Si and SiN · 26.5 The Vernier effect · 26.6 Self-injection locking · 26.7 Multi-wavelength sources · 26.8 Mode-locked lasers
+27.1 Why single-frequency · 27.2 DFB lasers · 27.3 DBR lasers and tuning · 27.4 External-cavity lasers on Si and SiN · 27.5 The Vernier effect · 27.6 Self-injection locking · 27.7 Multi-wavelength sources · 27.8 Mode-locked lasers
 
 Demos: Vernier ring laser · Mode-locked laser
 
-### [27. Lasers on Silicon]({% link chapters/27_lasersonsi.md %})
+### [28. Lasers on Silicon]({% link chapters/28_lasersonsi.md %})
 
 *Which integration approach for which volume and performance?*
 
-27.1 Why the light source is the hard part · 27.2 External and flip-chip lasers · 27.3 Heterogeneous integration · 27.4 Micro-transfer printing · 27.5 Monolithic growth · 27.6 Thermal and reliability · 27.7 Open laser-integration projects · 27.8 Directly modulated microring lasers · 27.9 Reliability: how lasers age and fail · 27.10 Isolators and non-reciprocity
+28.1 Why the light source is the hard part · 28.2 External and flip-chip lasers · 28.3 Heterogeneous integration · 28.4 Micro-transfer printing · 28.5 Monolithic growth · 28.6 Thermal and reliability · 28.7 Open laser-integration projects · 28.8 Directly modulated microring lasers · 28.9 Reliability: how lasers age and fail · 28.10 Isolators and non-reciprocity
 
 Demos: III–V/Si supermodes · Magneto-optic isolator
 
-### [28. Semiconductor Optical Amplifiers]({% link chapters/28_soa.md %})
+### [29. Semiconductor Optical Amplifiers]({% link chapters/29_soa.md %})
 
 *How much gain, at what output power and noise figure?*
 
-28.1 From laser to amplifier · 28.2 Gain and saturation · 28.3 Noise figure · 28.4 Dynamics and patterning · 28.5 Polarisation and reflections · 28.6 SOAs in photonic circuits · 28.7 Erbium and other amplifiers
+29.1 From laser to amplifier · 29.2 Gain and saturation · 29.3 Noise figure · 29.4 Dynamics and patterning · 29.5 Polarisation and reflections · 29.6 SOAs in photonic circuits · 29.7 Erbium and other amplifiers
 
 Demos: SOA gain and noise figure
 
@@ -262,97 +268,97 @@ Demos: SOA gain and noise figure
 
 What keeps a laser on a chip working: how to model its heat and the stresses it causes, what they do to its light, and how lasers age, fail and are qualified.
 
-### [29. Self-Heating, Stress and STOP Analysis]({% link chapters/29_thermal.md %})
+### [30. Self-Heating, Stress and STOP Analysis]({% link chapters/30_thermal.md %})
 
 *How hot does a laser on silicon run, and what does that heat do to its light and to its alignment?*
 
-29.1 Where the heat comes from · 29.2 Lumped models and measuring Zth · 29.3 Thermal transients · 29.4 The heat equation in the laser · 29.5 Light, voltage and temperature together · 29.6 Stress from heat · 29.7 STOP analysis
+30.1 Where the heat comes from · 30.2 Lumped models and measuring Zth · 30.3 Thermal transients · 30.4 The heat equation in the laser · 30.5 Light, voltage and temperature together · 30.6 Stress from heat · 30.7 STOP analysis
 
 Demos: STOP analysis of a laser package
 
-### [30. Laser Reliability]({% link chapters/30_reliability.md %})
+### [31. Laser Reliability]({% link chapters/31_reliability.md %})
 
 *How long will the lasers of a transceiver live, and what in its design sets that?*
 
-30.1 How lasers fail · 30.2 Life statistics: the bathtub curve · 30.3 End of life and automatic power control · 30.4 Accelerated testing · 30.5 Turning a life test into a lifetime · 30.6 Qualification · 30.7 Failure analysis · 30.8 Heat and life on silicon · 30.9 Package and assembly reliability · 30.10 Reliability of the rest of the PIC · 30.11 A reliability budget for a transceiver
+31.1 How lasers fail · 31.2 Life statistics: the bathtub curve · 31.3 End of life and automatic power control · 31.4 Accelerated testing · 31.5 Turning a life test into a lifetime · 31.6 Qualification · 31.7 Failure analysis · 31.8 Heat and life on silicon · 31.9 Package and assembly reliability · 31.10 Reliability of the rest of the PIC · 31.11 A reliability budget for a transceiver
 
 ## Part VIII · Design, Simulation and Layout
 
 From a specification to a verified layout: design principles, how the simulators work, how to use them, layout in KLayout and GDSII, and the checks before tape-out.
 
-### [31. Design Principles and Simulation Workflows]({% link chapters/31_design.md %})
+### [32. Design Principles and Simulation Workflows]({% link chapters/32_design.md %})
 
 *How do you get from a system specification to a design that works on most of the dies, with the least simulation?*
 
-31.1 From specification to component targets · 31.2 Architecture and margins · 31.3 Choosing the level of model · 31.4 Simulations are experiments · 31.5 Corners, Monte Carlo and yield · 31.6 Optimisation and inverse design · 31.7 Compact models and their validity · 31.8 Closing the loop with measurement · 31.9 Reproducible simulation · 31.10 Design for manufacturing and for test
+32.1 From specification to component targets · 32.2 Architecture and margins · 32.3 Choosing the level of model · 32.4 Simulations are experiments · 32.5 Corners, Monte Carlo and yield · 32.6 Optimisation and inverse design · 32.7 Compact models and their validity · 32.8 Closing the loop with measurement · 32.9 Reproducible simulation · 32.10 Design for manufacturing and for test
 
 Demos: Corners or Monte Carlo
 
-### [32. Design Flow and Open PDKs]({% link chapters/32_flow.md %})
+### [33. Design Flow and Open PDKs]({% link chapters/33_flow.md %})
 
 *What happens between a simulation and a manufacturable layout?*
 
-32.1 The design flow · 32.2 Process design kits · 32.3 Layout with KLayout and SiEPIC-Tools · 32.4 Layout as code with gdsfactory · 32.5 Component simulation · 32.6 Circuit simulation · 32.7 Verification · 32.8 Tape-out through openEBL
+33.1 The design flow · 33.2 Process design kits · 33.3 Layout with KLayout and SiEPIC-Tools · 33.4 Layout as code with gdsfactory · 33.5 Component simulation · 33.6 Circuit simulation · 33.7 Verification · 33.8 Tape-out through openEBL
 
 Demos: Circuit simulator
 
-### [33. How Photonic Simulators Work]({% link chapters/33_simulators.md %})
+### [34. How Photonic Simulators Work]({% link chapters/34_simulators.md %})
 
 *Which solver, and how fine a grid, gives an answer you can trust in a time you can afford?*
 
-33.1 What every simulator does · 33.2 Mode solvers · 33.3 Eigenmode expansion · 33.4 Beam propagation · 33.5 FDTD: the Yee grid and the leapfrog · 33.6 Stability and numerical dispersion · 33.7 Absorbing boundaries: the perfectly matched layer · 33.8 Sources, monitors and the Fourier transform · 33.9 Materials, meshes and symmetry · 33.10 Convergence and cost · 33.11 2D, 2.5D and frequency-domain solvers · 33.12 Semi-analytic, circuit and multiphysics solvers · 33.13 Choosing a method · 33.14 Inverse design and the adjoint method
+34.1 What every simulator does · 34.2 Mode solvers · 34.3 Eigenmode expansion · 34.4 Beam propagation · 34.5 FDTD: the Yee grid and the leapfrog · 34.6 Stability and numerical dispersion · 34.7 Absorbing boundaries: the perfectly matched layer · 34.8 Sources, monitors and the Fourier transform · 34.9 Materials, meshes and symmetry · 34.10 Convergence and cost · 34.11 2D, 2.5D and frequency-domain solvers · 34.12 Semi-analytic, circuit and multiphysics solvers · 34.13 Choosing a method · 34.14 Inverse design and the adjoint method
 
 Demos: FDTD in the browser
 
-### [34. Simulation Tools in Practice]({% link chapters/34_simtools.md %})
+### [35. Simulation Tools in Practice]({% link chapters/35_simtools.md %})
 
 *You need the loss of a 2 µm-radius silicon bend to within 0.01 dB. Which tool, which settings, and how do you know the answer is right?*
 
-34.1 From a solver to a tool · 34.2 Ansys Lumerical · 34.3 Tidy3D · 34.4 Open tools · 34.5 Setting up a run, step by step · 34.6 One problem, three tools: a 2 µm bend · 34.7 Benchmarks: six devices, five tools {#benchmarks} · 34.8 Choosing a tool
+35.1 From a solver to a tool · 35.2 Ansys Lumerical · 35.3 Tidy3D · 35.4 Open tools · 35.5 Setting up a run, step by step · 35.6 One problem, three tools: a 2 µm bend · 35.7 Benchmarks: six devices, five tools {#benchmarks} · 35.8 Choosing a tool
 
-### [35. Layout with KLayout and GDSII]({% link chapters/35_layout.md %})
+### [36. Layout with KLayout and GDSII]({% link chapters/36_layout.md %})
 
 *How does a drawing become masks, and what do the file format and its grid do to a curved waveguide?*
 
-35.1 What a layout is for · 35.2 GDSII as data · 35.3 KLayout · 35.4 Layout as code with gdsfactory · 35.5 Curves on a grid · 35.6 Floorplans, routing and labels · 35.7 Hierarchy hygiene and version control
+36.1 What a layout is for · 36.2 GDSII as data · 36.3 KLayout · 36.4 Layout as code with gdsfactory · 36.5 Curves on a grid · 36.6 Floorplans, routing and labels · 36.7 Hierarchy hygiene and version control
 
-### [36. Verification and Tape-Out]({% link chapters/36_verification.md %})
+### [37. Verification and Tape-Out]({% link chapters/37_verification.md %})
 
 *How do you know, before the chips come back, that the file you send is the chip you meant?*
 
-36.1 What can go wrong · 36.2 Design rules · 36.3 How a DRC engine works · 36.4 Running DRC in KLayout · 36.5 Curved geometry, grids and waivers · 36.6 Connectivity and layout versus schematic · 36.7 Design-for-test rules · 36.8 Foundry sign-off · 36.9 A pre-fabrication checklist
+37.1 What can go wrong · 37.2 Design rules · 37.3 How a DRC engine works · 37.4 Running DRC in KLayout · 37.5 Curved geometry, grids and waivers · 37.6 Connectivity and layout versus schematic · 37.7 Design-for-test rules · 37.8 Foundry sign-off · 37.9 A pre-fabrication checklist
 
 ## Part IX · Fabrication, Testing and Data Analysis
 
 How photonic chips are made and measured: fabrication and its variations, test setups and data analysis.
 
-### [37. Fabrication]({% link chapters/37_fab.md %})
+### [38. Fabrication]({% link chapters/38_fab.md %})
 
 *Which process step sets which dimension of a device, and how well can it be held?*
 
-37.1 SOI wafers · 37.2 Lithography · 37.3 Etching and cladding · 37.4 Doping, metals and germanium · 37.5 Other platforms · 37.6 Access · 37.7 Which step sets which dimension · 37.8 Alignment, gap fill and polishing · 37.9 Electron-beam lithography in practice · 37.10 Measuring what was made
+38.1 SOI wafers · 38.2 Lithography · 38.3 Etching and cladding · 38.4 Doping, metals and germanium · 38.5 Other platforms · 38.6 Access · 38.7 Which step sets which dimension · 38.8 Alignment, gap fill and polishing · 38.9 Electron-beam lithography in practice · 38.10 Measuring what was made
 
-### [38. Fabrication Variation]({% link chapters/38_variation.md %})
+### [39. Fabrication Variation]({% link chapters/39_variation.md %})
 
 *Which variations must a design survive, and which can it be made blind to?*
 
-38.1 Where variation comes from · 38.2 Scales and correlations · 38.3 How devices feel it · 38.4 Mismatch: devices side by side · 38.5 Measuring the variation · 38.6 Designing for variation
+39.1 Where variation comes from · 39.2 Scales and correlations · 39.3 How devices feel it · 39.4 Mismatch: devices side by side · 39.5 Measuring the variation · 39.6 Designing for variation
 
 Demos: Wafer-map Monte Carlo
 
-### [39. Testing Photonic Chips]({% link chapters/39_testing.md %})
+### [40. Testing Photonic Chips]({% link chapters/40_testing.md %})
 
 *How do you trust a measured spectrum?*
 
-39.1 The passive test setup · 39.2 Automated testing and design for test · 39.3 Calibration and de-embedding · 39.4 Testing active devices · 39.5 Testing lasers · 39.6 High-speed testing · 39.7 Wafer-scale testing · 39.8 Testing edge couplers: lensed fibre arrays · 39.9 A sweep you can trust: step, speed and wavelength · 39.10 What else moves a measured spectrum: power, ranges and placement · 39.11 Electrical measurements on the bench · 39.12 High-speed and laser measurements in more depth
+40.1 The passive test setup · 40.2 Automated testing and design for test · 40.3 Calibration and de-embedding · 40.4 Testing active devices · 40.5 Testing lasers · 40.6 High-speed testing · 40.7 Wafer-scale testing · 40.8 Testing edge couplers: lensed fibre arrays · 40.9 A sweep you can trust: step, speed and wavelength · 40.10 What else moves a measured spectrum: power, ranges and placement · 40.11 Electrical measurements on the bench · 40.12 High-speed and laser measurements in more depth
 
 Demos: Virtual test bench
 
-### [40. Data Analysis]({% link chapters/40_analysis.md %})
+### [41. Data Analysis]({% link chapters/41_analysis.md %})
 
 *How do you extract physical parameters, with error bars, from measured spectra?*
 
-40.1 Data formats and open datasets · 40.2 Calibrating out the grating couplers · 40.3 Propagation loss by cutback · 40.4 Group index from interferometers and rings · 40.5 Fitting ring resonances · 40.6 Bragg-grating parameters · 40.7 Statistics across a wafer · 40.8 Back to compact models · 40.9 Fitting a ring resonance step by step · 40.10 Error bars for the group index, the couplers and the splitters · 40.11 Width and thickness from the measured indices · 40.12 Laser and photodiode data
+41.1 Data formats and open datasets · 41.2 Calibrating out the grating couplers · 41.3 Propagation loss by cutback · 41.4 Group index from interferometers and rings · 41.5 Fitting ring resonances · 41.6 Bragg-grating parameters · 41.7 Statistics across a wafer · 41.8 Back to compact models · 41.9 Fitting a ring resonance step by step · 41.10 Error bars for the group index, the couplers and the splitters · 41.11 Width and thickness from the measured indices · 41.12 Laser and photodiode data
 
 Demos: Ring-fit playground
 
@@ -360,39 +366,33 @@ Demos: Ring-fit playground
 
 Everything together: optical links and transceivers, and the sensing, LiDAR, quantum and computing systems built from the same blocks.
 
-### [41. Optical Links and Transceivers]({% link chapters/41_links.md %})
+### [42. Optical Links and Transceivers]({% link chapters/42_links.md %})
 
 *Does the reference link close, and what does each block contribute?*
 
-41.1 Link architectures · 41.2 Power budget and penalties · 41.3 WDM transceivers · 41.4 Coherent transceivers · 41.5 Energy per bit · 41.6 Co-packaged optics · 41.7 The reference link, block by block · 41.8 NRZ or PAM4 · 41.9 Drivers and equalisation · 41.10 Clocking, jitter and the timing budget · 41.11 Optimising for energy
+42.1 Link architectures · 42.2 Power budget and penalties · 42.3 WDM transceivers · 42.4 Coherent transceivers · 42.5 Energy per bit · 42.6 Co-packaged optics · 42.7 The reference link, block by block · 42.8 NRZ or PAM4 · 42.9 Drivers and equalisation · 42.10 Clocking, jitter and the timing budget · 42.11 Optimising for energy
 
 Demos: Link budget · Coherent transmission
 
-### [42. Beyond Datacom: Sensing, LiDAR, Quantum and Computing]({% link chapters/42_apps.md %})
+### [43. Beyond Datacom: Sensing, LiDAR, Quantum and Computing]({% link chapters/43_apps.md %})
 
 *What changes when the chip is a sensor, a beam steerer or a processor instead of a transceiver?*
 
-42.1 Biosensing with evanescent fields · 42.2 LiDAR and optical phased arrays · 42.3 Quantum photonics · 42.4 Photonic computing · 42.5 Microwave photonics and frequency combs · 42.6 On-chip spectrometers · 42.7 Optical gyroscopes · 42.8 Visible and mid-infrared photonics
+43.1 Biosensing with evanescent fields · 43.2 LiDAR and optical phased arrays · 43.3 Quantum photonics · 43.4 Photonic computing · 43.5 Microwave photonics and frequency combs · 43.6 On-chip spectrometers · 43.7 Optical gyroscopes · 43.8 Visible and mid-infrared photonics
 
 Demos: Ring biosensor · Optical phased array · Programmable MZI mesh
 
-### [43. Nonlinear Integrated Photonics]({% link chapters/43_nonlinear.md %})
+### [44. Nonlinear Integrated Photonics]({% link chapters/44_nonlinear.md %})
 
 *Could one laser and a high-Q ring replace the four lasers of the reference link, and what waveguide, Q and pump power would that take?*
 
-43.1 Second- and third-order nonlinearity · 43.2 The Kerr effect and the nonlinear parameter · 43.3 Two-photon and free-carrier absorption · 43.4 Self-phase modulation · 43.5 Four-wave mixing and phase matching · 43.6 Resonant enhancement in rings · 43.7 Thermal and Kerr bistability · 43.8 Kerr microcombs · 43.9 Second-harmonic generation in thin-film lithium niobate · 43.10 Electro-optic combs and supercontinuum
+44.1 Second- and third-order nonlinearity · 44.2 The Kerr effect and the nonlinear parameter · 44.3 Two-photon and free-carrier absorption · 44.4 Self-phase modulation · 44.5 Four-wave mixing and phase matching · 44.6 Resonant enhancement in rings · 44.7 Thermal and Kerr bistability · 44.8 Kerr microcombs · 44.9 Second-harmonic generation in thin-film lithium niobate · 44.10 Electro-optic combs and supercontinuum
 
-### [44. Quantum Photonics on a Chip]({% link chapters/44_quantum.md %})
+### [45. Quantum Photonics on a Chip]({% link chapters/45_quantum.md %})
 
 *A six-photon experiment sends one photon from each of six silicon ring sources through 30 components to six detectors. What do the sources, the components and the detectors each have to achieve for it to record events at a usable rate?*
 
-44.1 What changes when light is quantum · 44.2 Photon pairs from a silicon ring · 44.3 Two photons on a beam splitter · 44.4 Linear-optical circuits for qubits · 44.5 Single-photon detectors · 44.6 Loss budgets for quantum circuits · 44.7 Quantum key distribution and quantum computers
-
-### [45. S-Parameters and Network Analysis]({% link chapters/45_sparams.md %})
-
-*The reference link's power budget closes, but how much of the laser's light comes back to it, what do the chain's reflections do to the transmission, and does the link need an isolator?*
-
-45.1 Scattering parameters · 45.2 Reciprocity and losslessness · 45.3 Cascading two-ports · 45.4 A transmitter-to-receiver chain · 45.5 S-parameters on the RF side
+45.1 What changes when light is quantum · 45.2 Photon pairs from a silicon ring · 45.3 Two photons on a beam splitter · 45.4 Linear-optical circuits for qubits · 45.5 Single-photon detectors · 45.6 Loss budgets for quantum circuits · 45.7 Quantum key distribution and quantum computers
 
 ## Hands-On Labs
 

@@ -1,4 +1,4 @@
-"""Inverse design by the adjoint method, for Chapter 33 (Section 33.14, Worked Example 33.4, Figure 33.12).
+"""Inverse design by the adjoint method, for Chapter 34 (Section 34.14, Worked Example 34.4, Figure 34.12).
 
     python -I -X utf8 figsrc/ch33_adjoint.py run      # the computations; writes figsrc/ch33_adjoint.json (minutes)
     python -I -X utf8 figsrc/ch33_adjoint.py fig      # draws assets/figs/ch33_adjoint.svg from the JSON files

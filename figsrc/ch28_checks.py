@@ -1,8 +1,8 @@
-"""Checks of the noise-figure derivation and the numbers of the pitfall added to Chapter 28.
+"""Checks of the noise-figure derivation and the numbers of the pitfall added to Chapter 29.
 
 Run from the repository root:  python -I -X utf8 figsrc/ch28_checks.py   (NumPy only)
-The amplifier is that of Worked Example 28.1 (modal gain 35 /cm, alpha_i 5 /cm, 1 mm, n_sp 2) with the illustrative
-parabolic gain spectrum of the ASE figure (Figure 28.4a: 40 nm half-width, one polarisation).
+The amplifier is that of Worked Example 29.1 (modal gain 35 /cm, alpha_i 5 /cm, 1 mm, n_sp 2) with the illustrative
+parabolic gain spectrum of the ASE figure (Figure 29.4a: 40 nm half-width, one polarisation).
 """
 import numpy as np
 
@@ -37,7 +37,7 @@ print(f"total ASE (one polarisation, whole band): {Pase*1e3:.4f} mW = {10*np.log
       f" ASE inside a 1 nm filter {10*np.log10(Sa_cf*c*1e-9/lam0**2*1e3):.1f} dBm")
 import os, sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from ch28_figs import amp                       # the saturating amplifier of Worked Example 28.1
+from ch28_figs import amp                       # the saturating amplifier of Worked Example 29.1
 for pin in (-30.0, -25.0, -20.0, -10.0):
     ps = amp(np.array([10 ** (pin / 10)]), 1.0)[0]  # mW, with saturation (the ASE is taken as unsaturated)
     meas = 10 * np.log10((ps + Pase * 1e3) / 10 ** (pin / 10))

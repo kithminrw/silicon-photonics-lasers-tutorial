@@ -2,7 +2,7 @@
 title: "7. Loss, Dispersion and Nonlinearity"
 parent: "Part II · Waveguides"
 nav_order: 7
-permalink: /part-2/ch07/
+permalink: /part-2/ch7/
 chapter: 7
 ---
 
@@ -83,16 +83,16 @@ $$\Delta\alpha\ [\mathrm{cm^{-1}}] = 8.5\times10^{-18}\,\Delta N_e + 6.0\times10
 <div class="tbox tbox-example" markdown="1">
 <div class="tbox-title">Worked Example 7.1 · The cost of doping</div>
 
-A p-type region doped to $$10^{18}\ \mathrm{cm^{-3}}$$ absorbs $$6.0\times10^{-18}\times10^{18} = 6\ \mathrm{cm^{-1}}$$, or $$4.343\times6 = 26$$ dB/cm, for the fraction of the mode that overlaps it. A depletion modulator ([Chapter 20]({% link chapters/20_modulators.md %})) dopes its waveguide to around this level on purpose, which is why its insertion loss is several dB even though it is only millimetres long, and why contacts are placed on heavily doped regions kept well away from the mode.
+A p-type region doped to $$10^{18}\ \mathrm{cm^{-3}}$$ absorbs $$6.0\times10^{-18}\times10^{18} = 6\ \mathrm{cm^{-1}}$$, or $$4.343\times6 = 26$$ dB/cm, for the fraction of the mode that overlaps it. A depletion modulator ([Chapter 21]({% link chapters/21_modulators.md %})) dopes its waveguide to around this level on purpose, which is why its insertion loss is several dB even though it is only millimetres long, and why contacts are placed on heavily doped regions kept well away from the mode.
 
 </div>
 
 <figure id="fig-7-3">
   <img src="{{ '/assets/figs/ch07_fca.svg' | relative_url }}" style="width:360px" alt="Free-carrier absorption in decibels per centimetre against carrier density on log axes for electrons and holes, with 26 dB/cm marked for holes at 10 to the 18 per cubic centimetre and shaded bands for modulator and contact doping">
-  <figcaption><span class="capnum">Figure 7.3.</span> <strong>Free-carrier absorption in silicon at 1550 nm</strong>, from the coefficients above {% include cite.html keys="soref1987" %}. \(10^{18}\ \mathrm{cm^{-3}}\) of holes absorb 26 dB/cm, of electrons 37 dB/cm. Shaded: the doping of depletion modulators (\(5\times10^{17}\)–\(10^{18}\ \mathrm{cm^{-3}}\), Chapter 19) and typical heavily doped contact regions (\(10^{19}\)–\(10^{20}\ \mathrm{cm^{-3}}\)), where the absorption reaches thousands of dB/cm. Drawn by <code>figsrc/ch07_figs.py</code>.</figcaption>
+  <figcaption><span class="capnum">Figure 7.3.</span> <strong>Free-carrier absorption in silicon at 1550 nm</strong>, from the coefficients above {% include cite.html keys="soref1987" %}. \(10^{18}\ \mathrm{cm^{-3}}\) of holes absorb 26 dB/cm, of electrons 37 dB/cm. Shaded: the doping of depletion modulators (\(5\times10^{17}\)–\(10^{18}\ \mathrm{cm^{-3}}\), Chapter 20) and typical heavily doped contact regions (\(10^{19}\)–\(10^{20}\ \mathrm{cm^{-3}}\)), where the absorption reaches thousands of dB/cm. Drawn by <code>figsrc/ch07_figs.py</code>.</figcaption>
 </figure>
 
-Metals absorb much more strongly. Heaters and electrodes are therefore kept a micrometre or more above or beside the waveguide ([Chapter 18]({% link chapters/18_thermal.md %})), so that the evanescent tail, decaying over about 100 nm, has vanished before it reaches them.
+Metals absorb much more strongly. Heaters and electrodes are therefore kept a micrometre or more above or beside the waveguide ([Chapter 19]({% link chapters/19_thermal.md %})), so that the evanescent tail, decaying over about 100 nm, has vanished before it reaches them.
 
 ## <span class="secnum">7.4</span>Substrate leakage
 
@@ -116,7 +116,7 @@ For a 500 × 220 nm strip at 1550 nm, the TE mode has $$n_\mathrm{eff} = 2.446$$
 
 The group index varies with wavelength, and so pulses spread: the group-velocity dispersion $$\beta_2 = \mathrm{d}^2\beta/\mathrm{d}\omega^2$$ of [Chapter 2]({% link chapters/02_em.md %}). In a silicon wire, waveguide dispersion is so strong that $$\beta_2$$ is orders of magnitude larger than in fibre, and its sign and size can be tuned by the cross-section: wider and thicker guides move towards the material's normal dispersion, narrow ones towards anomalous. For a few millimetres of waveguide carrying tens of gigabits per second this is negligible. It matters for long delay lines and, above all, for nonlinear optics, where the phase matching of four-wave mixing and the formation of frequency combs require anomalous dispersion, engineered with the waveguide's width and thickness, especially in thick silicon nitride.
 
-What does matter in every interferometric device is the **group index** itself, which sets free spectral ranges and time delays ([Chapters 11–12]({% link chapters/11_mzi.md %})).
+What does matter in every interferometric device is the **group index** itself, which sets free spectral ranges and time delays ([Chapters 11–13]({% link chapters/11_mzi.md %})).
 
 ## <span class="secnum">7.6</span>Nonlinear effects
 
@@ -144,7 +144,7 @@ Loss is small per millimetre and the fibre couplers are large and variable, so m
 
 - **Cutback.** Measure several waveguides of different lengths, each between identical grating couplers, and fit insertion loss against length: the slope is the propagation loss and the intercept twice the coupler loss. Coupler-to-coupler variation is the main error, and it averages down with more structures and longer lengths.
 - **Spirals.** Folding centimetres of waveguide into a compact spiral gives a large length span on a small area, at the cost of including some bend loss.
-- **Resonators.** The intrinsic Q of a ring depends only on the propagation loss, $$Q_i = 2\pi n_g/(\lambda\alpha)$$ ([Chapter 12]({% link chapters/12_rings.md %})), so fitting a ring's resonance measures loss in a few hundred micrometres, independently of the couplers {% include cite.html keys="shi2012" %}.
+- **Resonators.** The intrinsic Q of a ring depends only on the propagation loss, $$Q_i = 2\pi n_g/(\lambda\alpha)$$ ([Chapter 13]({% link chapters/13_rings.md %})), so fitting a ring's resonance measures loss in a few hundred micrometres, independently of the couplers {% include cite.html keys="shi2012" %}.
 - **Reflectometry.** Optical frequency-domain reflectometry maps the backscatter along a waveguide and reads the loss from its decay.
 
 **Try it.** Measure the loss of a chip by cutback; change the number of structures, their lengths and the coupler variation, and watch the error bar.
@@ -161,7 +161,7 @@ The resonator formula $$Q_i = 2\pi n_g/(\lambda\alpha)$$ takes the power attenua
 <div class="tbox tbox-insight" markdown="1">
 <div class="tbox-title">What this means for your design</div>
 
-On your first chip, the cutback set is the reference everything else is measured against: put at least four lengths spanning a centimetre or more between identical couplers, and add a ring or two as an independent check. [Chapter 40]({% link chapters/40_analysis.md %}) fits real openEBL data this way.
+On your first chip, the cutback set is the reference everything else is measured against: put at least four lengths spanning a centimetre or more between identical couplers, and add a ring or two as an independent check. [Chapter 41]({% link chapters/41_analysis.md %}) fits real openEBL data this way.
 
 </div>
 
@@ -169,7 +169,7 @@ On your first chip, the cutback set is the reference everything else is measured
 
 The effects of Section 7.6 are a nuisance in a transmitter. Designed for, they make light at new frequencies. Two families matter on chips.
 
-**Second-order processes.** In materials without a centre of symmetry, such as lithium niobate, aluminium nitride, GaAs and BTO, the polarisation has a term in $$E^2$$ ($$\chi^{(2)}$$). Two photons at $$\omega$$ can merge into one at $$2\omega$$ (**second-harmonic generation**, SHG). Sum- and difference-frequency generation and optical parametric amplification work the same way. Silicon and silicon nitride are centrosymmetric and lack these processes ([Chapter 19]({% link chapters/19_eo.md %})). The difficulty is **phase matching**. The second harmonic made at each point adds in phase with what was made earlier only if $$n(2\omega) = n(\omega)$$, and dispersion forbids that. After a **coherence length** $$L_c = \lambda/[4(n_{2\omega} - n_\omega)]$$ (not the roughness correlation length of Section 7.2) the new light starts to cancel the old ([Figure 7.6](#fig-7-6)a). In bulk lithium niobate, for 1550 → 775 nm, $$L_c$$ is about 10 µm. **Quasi-phase-matching** flips the sign of the nonlinearity every coherence length by **periodic poling**: high-voltage pulses through patterned electrodes reverse the crystal's ferroelectric domains. The power then grows almost as if phase-matched, at $$(2/\pi)^2$$ of the ideal. In bulk the period would be about 21 µm. Thin-film LN waveguides add their own dispersion and need about 4 µm, but they confine the light so tightly that their efficiency rises by more than an order of magnitude: 2600 %/W/cm² was reported for SHG at 1550 nm {% include cite.html keys="wang2018ppln" %}.
+**Second-order processes.** In materials without a centre of symmetry, such as lithium niobate, aluminium nitride, GaAs and BTO, the polarisation has a term in $$E^2$$ ($$\chi^{(2)}$$). Two photons at $$\omega$$ can merge into one at $$2\omega$$ (**second-harmonic generation**, SHG). Sum- and difference-frequency generation and optical parametric amplification work the same way. Silicon and silicon nitride are centrosymmetric and lack these processes ([Chapter 20]({% link chapters/20_eo.md %})). The difficulty is **phase matching**. The second harmonic made at each point adds in phase with what was made earlier only if $$n(2\omega) = n(\omega)$$, and dispersion forbids that. After a **coherence length** $$L_c = \lambda/[4(n_{2\omega} - n_\omega)]$$ (not the roughness correlation length of Section 7.2) the new light starts to cancel the old ([Figure 7.6](#fig-7-6)a). In bulk lithium niobate, for 1550 → 775 nm, $$L_c$$ is about 10 µm. **Quasi-phase-matching** flips the sign of the nonlinearity every coherence length by **periodic poling**: high-voltage pulses through patterned electrodes reverse the crystal's ferroelectric domains. The power then grows almost as if phase-matched, at $$(2/\pi)^2$$ of the ideal. In bulk the period would be about 21 µm. Thin-film LN waveguides add their own dispersion and need about 4 µm, but they confine the light so tightly that their efficiency rises by more than an order of magnitude: 2600 %/W/cm² was reported for SHG at 1550 nm {% include cite.html keys="wang2018ppln" %}.
 
 **Third-order processes.** The Kerr effect is present in every material. In **four-wave mixing**, two pump photons become a signal and an idler photon placed symmetrically about the pump, $$2\omega_p = \omega_s + \omega_i$$. Its phase matching depends on the waveguide's group-velocity dispersion. Gain near the pump needs **anomalous** dispersion, which in silicon nitride means films about 800 nm thick or more, a dispersion-engineering task like those of [Chapter 6]({% link chapters/06_soi.md %}). In a high-Q ring the mixing feeds itself. Above a threshold pump power, the ring oscillates on the resonances on either side of the pump, the new lines mix further, and a **microcomb** grows: a row of lines exactly one FSR apart. Tuned carefully into the resonance, the comb can lock into a **dissipative Kerr soliton**: a single pulse circulating in the ring with a smooth sech² spectrum ([Figure 7.6](#fig-7-6)b) {% include cite.html keys="gaeta2019,kippenberg2004" %}. The threshold scales as
 
@@ -186,11 +186,11 @@ up to a factor of order one that depends on the coupling, with $$V_\mathrm{eff}$
 <div class="tbox-title">Worked Example 7.4 · Two nonlinear devices on a chip</div>
 
 - **Frequency doubling in thin-film LN.** With the reported 2600 %/W/cm² ($$\eta$$ = 26 W⁻¹ cm⁻², a normalised conversion efficiency, not the coupling efficiency of Chapter 3), an undepleted pump gives $$P_{2\omega} = \eta P_\omega^2L^2$$. For 10 mW in a 4 mm waveguide, $$P_{2\omega} = 26 \times 0.01^2 \times 0.4^2 = 0.42$$ mW, 4 % of the pump. At higher powers the pump depletes and the formula overestimates.
-- **A 100 GHz microcomb in SiN.** An FSR of 100 GHz with $$n_g \approx 2.1$$ needs a round trip of $$c/(n_g\,\mathrm{FSR}) = 1.43$$ mm, a ring of 227 µm radius. With a 1 µm² mode, $$n \approx 1.9$$ and $$n_2 = 2.5\times10^{-19}$$ m²/W (Section 7.6), the scaling gives $$n^2V_\mathrm{eff}/(n_2\lambda Q_L^2) \approx 13$$ mW at $$Q_L = 10^6$$ and 0.13 mW at $$10^7$$. Each tenfold improvement in Q lowers the threshold a hundredfold. This is the scaling without its prefactor: the full threshold, with the group index in place of $$n$$ and a factor of π/2, is about twice as high, 27 mW at $$Q_L = 10^6$$ ([Chapter 43]({% link chapters/43_nonlinear.md %})).
+- **A 100 GHz microcomb in SiN.** An FSR of 100 GHz with $$n_g \approx 2.1$$ needs a round trip of $$c/(n_g\,\mathrm{FSR}) = 1.43$$ mm, a ring of 227 µm radius. With a 1 µm² mode, $$n \approx 1.9$$ and $$n_2 = 2.5\times10^{-19}$$ m²/W (Section 7.6), the scaling gives $$n^2V_\mathrm{eff}/(n_2\lambda Q_L^2) \approx 13$$ mW at $$Q_L = 10^6$$ and 0.13 mW at $$10^7$$. Each tenfold improvement in Q lowers the threshold a hundredfold. This is the scaling without its prefactor: the full threshold, with the group index in place of $$n$$ and a factor of π/2, is about twice as high, 27 mW at $$Q_L = 10^6$$ ([Chapter 44]({% link chapters/44_nonlinear.md %})).
 
 </div>
 
-Such sources serve the rest of the tutorial. A microcomb is a dense-WDM light source with lines locked together (Section 26.7 of [Chapter 26]({% link chapters/26_tunable.md %})), and a broadband source for LiDAR and spectroscopy. Below threshold, four-wave mixing makes pairs of single photons, the source of many integrated quantum-photonic circuits ([Chapters 42]({% link chapters/42_apps.md %}) and [44]({% link chapters/44_quantum.md %})); [Chapter 43]({% link chapters/43_nonlinear.md %}) treats the nonlinear devices in depth.
+Such sources serve the rest of the tutorial. A microcomb is a dense-WDM light source with lines locked together (Section 27.7 of [Chapter 27]({% link chapters/27_tunable.md %})), and a broadband source for LiDAR and spectroscopy. Below threshold, four-wave mixing makes pairs of single photons, the source of many integrated quantum-photonic circuits ([Chapters 43]({% link chapters/43_apps.md %}) and [45]({% link chapters/45_quantum.md %})); [Chapter 44]({% link chapters/44_nonlinear.md %}) treats the nonlinear devices in depth.
 
 <div class="tbox tbox-insight" markdown="1">
 <div class="tbox-title">Answer to the design question</div>

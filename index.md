@@ -31,7 +31,7 @@ A photonic integrated circuit does with light what an electronic chip does with 
 
 <figure class="chain-figure">
   <img src="{{ '/assets/figs/pic-chain.svg' | relative_url }}" alt="The building blocks of a photonic link, from laser to photodetector, with the chapters that cover each">
-  <figcaption>The blocks of a photonic link and the chapters that cover each. The reference link of Chapters 1 and 41 is a four-wavelength version of this chain.</figcaption>
+  <figcaption>The blocks of a photonic link and the chapters that cover each. The reference link of Chapters 1 and 42 is a four-wavelength version of this chain.</figcaption>
 </figure>
 
 ## What is inside
@@ -39,14 +39,14 @@ A photonic integrated circuit does with light what an electronic chip does with 
 <div class="card-grid">
   <div class="card"><span class="card-label">Part I · Ch 1–4</span><h3><a href="{% link parts/part-1.md %}">Foundations</a></h3><p>Why integrated photonics, electromagnetic theory, Gaussian beams and fibres, and the Si, SiN, TFLN, BTO and InP platforms.</p></div>
   <div class="card"><span class="card-label">Part II · Ch 5–8</span><h3><a href="{% link parts/part-2.md %}">Waveguides</a></h3><p>Slab and channel waveguides on SOI and other platforms, loss and dispersion, bends, tapers and transitions.</p></div>
-  <div class="card"><span class="card-label">Part III · Ch 9–14</span><h3><a href="{% link parts/part-3.md %}">Passive devices</a></h3><p>Directional couplers, Y-branches and MMIs, Mach–Zehnder interferometers, rings, Bragg gratings, WDM and polarisation devices.</p></div>
-  <div class="card"><span class="card-label">Part IV · Ch 15–17</span><h3><a href="{% link parts/part-4.md %}">Coupling and packaging</a></h3><p>Grating and edge couplers, fibre arrays, photonic wire bonds and packaging.</p></div>
-  <div class="card"><span class="card-label">Part V · Ch 18–21</span><h3><a href="{% link parts/part-5.md %}">Active devices</a></h3><p>Thermo-optic tuning, electro-optic effects in each platform, modulators, photodetectors and receivers.</p></div>
-  <div class="card"><span class="card-label">Part VI · Ch 22–28</span><h3><a href="{% link parts/part-6.md %}">Lasers and amplifiers</a></h3><p>Gain from first principles, the Fabry–Pérot laser and its rate equations, noise and linewidth, tunable lasers, lasers on silicon and SOAs.</p></div>
-  <div class="card"><span class="card-label">Part VII · Ch 29–30</span><h3><a href="{% link parts/part-7.md %}">Heat, stress and reliability</a></h3><p>Self-heating models of lasers, thermal stress and STOP analysis, and how lasers and their packages age, fail and are qualified.</p></div>
-  <div class="card"><span class="card-label">Part VIII · Ch 31–36</span><h3><a href="{% link parts/part-8.md %}">Design, simulation and layout</a></h3><p>Design principles and simulation workflows, how mode solvers, EME and FDTD work, Lumerical and Tidy3D in practice, layout in KLayout and GDSII, and verification before tape-out.</p></div>
-  <div class="card"><span class="card-label">Part IX · Ch 37–40</span><h3><a href="{% link parts/part-9.md %}">Fabrication, testing and data</a></h3><p>Fabrication and its variations, test setups and data analysis.</p></div>
-  <div class="card"><span class="card-label">Part X · Ch 41–45</span><h3><a href="{% link parts/part-10.md %}">Systems and applications</a></h3><p>Optical links and transceivers, and the sensing, LiDAR, quantum and computing systems built from the same blocks.</p></div>
+  <div class="card"><span class="card-label">Part III · Ch 9–15</span><h3><a href="{% link parts/part-3.md %}">Passive devices</a></h3><p>Directional couplers, Y-branches and MMIs, Mach–Zehnder interferometers, rings, Bragg gratings, WDM and polarisation devices.</p></div>
+  <div class="card"><span class="card-label">Part IV · Ch 16–18</span><h3><a href="{% link parts/part-4.md %}">Coupling and packaging</a></h3><p>Grating and edge couplers, fibre arrays, photonic wire bonds and packaging.</p></div>
+  <div class="card"><span class="card-label">Part V · Ch 19–22</span><h3><a href="{% link parts/part-5.md %}">Active devices</a></h3><p>Thermo-optic tuning, electro-optic effects in each platform, modulators, photodetectors and receivers.</p></div>
+  <div class="card"><span class="card-label">Part VI · Ch 23–29</span><h3><a href="{% link parts/part-6.md %}">Lasers and amplifiers</a></h3><p>Gain from first principles, the Fabry–Pérot laser and its rate equations, noise and linewidth, tunable lasers, lasers on silicon and SOAs.</p></div>
+  <div class="card"><span class="card-label">Part VII · Ch 30–31</span><h3><a href="{% link parts/part-7.md %}">Heat, stress and reliability</a></h3><p>Self-heating models of lasers, thermal stress and STOP analysis, and how lasers and their packages age, fail and are qualified.</p></div>
+  <div class="card"><span class="card-label">Part VIII · Ch 32–37</span><h3><a href="{% link parts/part-8.md %}">Design, simulation and layout</a></h3><p>Design principles and simulation workflows, how mode solvers, EME and FDTD work, Lumerical and Tidy3D in practice, layout in KLayout and GDSII, and verification before tape-out.</p></div>
+  <div class="card"><span class="card-label">Part IX · Ch 38–41</span><h3><a href="{% link parts/part-9.md %}">Fabrication, testing and data</a></h3><p>Fabrication and its variations, test setups and data analysis.</p></div>
+  <div class="card"><span class="card-label">Part X · Ch 42–45</span><h3><a href="{% link parts/part-10.md %}">Systems and applications</a></h3><p>Optical links and transceivers, and the sensing, LiDAR, quantum and computing systems built from the same blocks.</p></div>
   <div class="card"><span class="card-label">Labs · 19</span><h3><a href="{% link labs.md %}">Hands-on labs</a></h3><p>Simulate devices with free solvers, lay out and submit an openEBL chip, analyse openEBL-style measurements, and model lasers and the reference link.</p></div>
   <div class="card"><span class="card-label">Gallery and appendices</span><h3><a href="{% link devices-3d.md %}">PDK devices in 3D</a></h3><p>Devices from the SiEPIC EBeam, CORNERSTONE and Luxtelligence open PDKs, with credit to their designers; plus formulas, constants, a glossary and a directory of open tools.</p></div>
 </div>

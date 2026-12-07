@@ -1,16 +1,16 @@
-"""Figure 15.8 and the numbers of Section 15.8 (polarisation diversity). Pure NumPy/Matplotlib.
+"""Figure 16.8 and the numbers of Section 16.8 (polarisation diversity). Pure NumPy/Matplotlib.
 Run from the repository root:   python -I -X utf8 figsrc/ch15_diversity.py   (FIGPREVIEW=<folder> for a PNG preview)
 
 (a) A polarisation-diversity circuit between two 2D grating couplers: each coupler splits the fibre's two polarisations
     into two TE waveguides; two identical ring filters; the second coupler sends the two arms back out in orthogonal
     polarisations, so their powers add whatever their phases.
-(b) The same with edge couplers and polarisation splitter-rotators (Chapter 14, Figure 14.5).
+(b) The same with edge couplers and polarisation splitter-rotators (Chapter 15, Figure 15.5).
 (c) The PDL the two arms' mismatch causes: one arm's ring on the laser line, the other detuned by d, Lorentzian drop
-    responses T = 1 / (1 + (2 d / FWHM)^2): the reference link's demux ring (FWHM 0.64 nm, Q_L ~ 2400, Chapter 14) and a
+    responses T = 1 / (1 + (2 d / FWHM)^2): the reference link's demux ring (FWHM 0.64 nm, Q_L ~ 2400, Chapter 15) and a
     narrower ring (FWHM 0.1 nm, Q_L ~ 15 500).
 Numbers: the receiver's PDL is the difference of the two arms' transmissions in dB; doubling the reference link's demux
-(Table 41.1: 8 rings, heaters 0.80 pJ/bit); two photodiodes in parallel against one fed from both ends (Chapter 21,
-Worked Example 21.1: 17 fF junction + 5 fF pads, 70 ohm, 54 GHz transit).
+(Table 42.1: 8 rings, heaters 0.80 pJ/bit); two photodiodes in parallel against one fed from both ends (Chapter 22,
+Worked Example 22.1: 17 fF junction + 5 fF pads, 70 ohm, 54 GHz transit).
 """
 import os, sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
@@ -22,7 +22,7 @@ ETCHED = "#7C93B0"
 
 
 def numbers():
-    print("=== Section 15.8 ===")
+    print("=== Section 16.8 ===")
     for fwhm in (0.64, 0.1):
         q = LAM / fwhm * 1000 / 1000
         for d in (0.01, 0.05, 0.1):
@@ -30,7 +30,7 @@ def numbers():
             print(f"  FWHM {fwhm*1000:.0f} pm (Q_L {LAM*1000/(fwhm*1000)*1000/1:.0f}): arms {d*1000:.0f} pm apart -> PDL {pdl:.3f} dB")
         dd = fwhm / 2 * np.sqrt(10 ** 0.01 - 1)
         print(f"    PDL 0.1 dB at {dd*1000*1:.1f} pm apart; 0.5 dB at {fwhm/2*np.sqrt(10**0.05-1)*1000:.0f} pm")
-    # energy: Table 41.1 heaters 0.80 pJ/bit for 8 rings (4 modulators + 4 demux)
+    # energy: Table 42.1 heaters 0.80 pJ/bit for 8 rings (4 modulators + 4 demux)
     h8 = 0.80; e = 3.65
     print(f"  doubling the demux rings: heaters {h8:.2f} -> {h8*12/8:.2f} pJ/bit; total {e:.2f} -> {e + h8*4/8:.2f} pJ/bit")
     # photodiodes
@@ -38,7 +38,7 @@ def numbers():
     for name, Ctot in (("one PD", Cj + Cp), ("one PD fed from both ends", Cj + Cp), ("two PDs in parallel", 2 * Cj + Cp)):
         frc = 1 / (2 * np.pi * R * Ctot)
         print(f"  {name}: {Ctot*1e15:.0f} fF, f_RC {frc/1e9:.0f} GHz, with transit {1/np.sqrt(1/ft**2 + 1/frc**2)/1e9:.1f} GHz")
-    # margin if the 2D coupler is 1 dB worse than Table 41.1's receive coupler
+    # margin if the 2D coupler is 1 dB worse than Table 42.1's receive coupler
     print(f"  margin 5.9 dB -> {5.9 - 1.0:.1f} dB with a 2D coupler 1 dB worse than the 3.0 dB receive coupler")
 
 
@@ -117,7 +117,7 @@ def fig_diversity():
     # ---------------- (c) PDL against the arms' detuning
     cx = fig.add_axes([0.66, 0.09, 0.33, 0.31])
     d = np.linspace(0, 150, 400)
-    for fwhm, col, lab in ((640, C1, "FWHM 0.64 nm (Ch 14 demux)"), (100, C2, "FWHM 0.10 nm")):
+    for fwhm, col, lab in ((640, C1, "FWHM 0.64 nm (Ch 15 demux)"), (100, C2, "FWHM 0.10 nm")):
         cx.plot(d, 10 * np.log10(1 + (2 * d / fwhm) ** 2), color=col, label=lab)
     cx.set_xlim(0, 150); cx.set_ylim(0, 3)
     finish(cx, "Detuning between the arms' rings (pm)", "PDL (dB)")

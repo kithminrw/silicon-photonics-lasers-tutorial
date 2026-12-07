@@ -1,11 +1,11 @@
-"""Figures and numbers for Chapter 14 (WDM filters and polarisation management).
+"""Figures and numbers for Chapter 15 (WDM filters and polarisation management).
 
 Run from the worktree root:   python -I -X utf8 figsrc/ch14_figs.py
 Writes assets/figs/ch14_*.svg (and PNG previews if $FIGPREVIEW is set) and prints every number the figures and
 captions use.
 
 Reference link (Chapter 1, Table 1.3): four channels on the 400 GHz ITU grid, 193.9 to 192.7 THz. Ring
-demultiplexer of Worked Example 14.1: n_g = 4.18, FSR = 4 x 3.2 nm = 12.8 nm, so L = 44.9 um (R = 7.15 um), and
+demultiplexer of Worked Example 15.1: n_g = 4.18, FSR = 4 x 3.2 nm = 12.8 nm, so L = 44.9 um (R = 7.15 um), and
 FWHM 0.64 nm (Q_L ~ 2400) for -20 dB at the neighbouring channel (Lorentzian estimate).
 """
 import os, sys, json; sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
@@ -63,7 +63,7 @@ def numbers():
     print(f"radius step per channel (no heater): {dr:.1f} nm")
 
 
-# ------------------------------------------------------------------ Figure 14.1: grids
+# ------------------------------------------------------------------ Figure 15.1: grids
 def fig_grids():
     cw = [1271, 1291, 1311, 1331]
     lan_f = [231.4, 230.6, 229.8, 229.0]
@@ -103,7 +103,7 @@ def fig_grids():
     save(fig, "ch14_grids")
 
 
-# ------------------------------------------------------------------ Figure 14.2: ring demultiplexer
+# ------------------------------------------------------------------ Figure 15.2: ring demultiplexer
 def fig_demux():
     fig = plt.figure(figsize=(6.3, 3.95))
     ax = fig.add_axes([0.0, 0.55, 1.0, 0.45])
@@ -158,7 +158,7 @@ def fig_demux():
     save(fig, "ch14_demux")
 
 
-# ------------------------------------------------------------------ Figure 14.4: AWG and echelle (schematic)
+# ------------------------------------------------------------------ Figure 15.4: AWG and echelle (schematic)
 def fig_awg_echelle():
     fig = plt.figure(figsize=(6.3, 2.75))
     ax = fig.add_axes([0.0, 0.0, 0.56, 1.0]); frameless(ax, (-5.6, 5.6), (-3.6, 4.0))   # top above the outermost arc (3.43)
@@ -218,7 +218,7 @@ def fig_awg_echelle():
     save(fig, "ch14_awg")
 
 
-# ------------------------------------------------------------------ Figure 14.3: Lorentzian against flat-top
+# ------------------------------------------------------------------ Figure 15.3: Lorentzian against flat-top
 def fig_flattop():
     d = np.linspace(-5, 5, 4001)
     fig, (a1, a2) = plt.subplots(1, 2, figsize=FULL, gridspec_kw=dict(width_ratios=[1.5, 1]))
@@ -245,7 +245,7 @@ def fig_flattop():
     save(fig, "ch14_flattop")
 
 
-# ------------------------------------------------------------------ Figure 14.5: polarisation splitter-rotator (schematic)
+# ------------------------------------------------------------------ Figure 15.5: polarisation splitter-rotator (schematic)
 def fig_psr():
     SLAB = "#C9D6E4"                                   # partially etched slab: a lighter shade of silicon
     fig = plt.figure(figsize=(6.3, 3.0))
@@ -293,7 +293,7 @@ def fig_psr():
     save(fig, "ch14_psr")
 
 
-# ------------------------------------------------------------------ Figure 14.6: polarisation diversity
+# ------------------------------------------------------------------ Figure 15.6: polarisation diversity
 def fig_diversity():
     fig = plt.figure(figsize=(6.3, 3.3))
     for row, (rect, kind) in enumerate((([0.0, 0.52, 1.0, 0.48], "psr"), ([0.0, 0.0, 1.0, 0.48], "gc2d"))):
@@ -321,7 +321,7 @@ def fig_diversity():
     save(fig, "ch14_diversity")
 
 
-# ------------------------------------------------------------------ Figure 14.7: mode-division multiplexing (Section 14.7)
+# ------------------------------------------------------------------ Figure 15.7: mode-division multiplexing (Section 15.7)
 def fig_mdm():
     """(a) n_eff of the TE0, TE1 and TE2 modes and TM0 of 220 nm strips against width, from the femwell sweep of
     Chapter 6 (figsrc/ch06_sweep.json), and the width at which TE1 of a wide guide matches TE0 of a 0.45 um guide.

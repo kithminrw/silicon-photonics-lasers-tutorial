@@ -24,7 +24,7 @@ Write the first chip of this tutorial as Python code, with gdsfactory and the Si
 
 ## What you need
 
-- [Chapter 32]({% link chapters/32_flow.md %}) (Sections 32.2 to 32.4, 32.7 and 32.8), with [Chapter 17]({% link chapters/17_fiberarrays.md %}) (Section 17.8), [Chapter 15]({% link chapters/15_gc.md %}) (Section 15.7), [Chapter 11]({% link chapters/11_mzi.md %}) (Section 11.3), [Chapter 12]({% link chapters/12_rings.md %}) (Table 12.1) and [Chapter 7]({% link chapters/07_loss.md %}) (Section 7.7).
+- [Chapter 33]({% link chapters/33_flow.md %}) (Sections 33.2 to 33.4, 33.7 and 33.8), with [Chapter 18]({% link chapters/18_fiberarrays.md %}) (Section 18.8), [Chapter 16]({% link chapters/16_gc.md %}) (Section 16.7), [Chapter 11]({% link chapters/11_mzi.md %}) (Section 11.3), [Chapter 13]({% link chapters/13_rings.md %}) (Table 13.1) and [Chapter 7]({% link chapters/07_loss.md %}) (Section 7.7).
 - Python 3.11 or newer with gdsfactory, ubcpdk and Matplotlib: `pip install "gdsfactory==9.51.0" "ubcpdk==3.3.5" matplotlib`. Tested with Python 3.12, gdsfactory 9.51.0, ubcpdk 3.3.5 (the SiEPIC EBeam PDK for gdsfactory {% include cite.html keys="ubcpdk" %}), the KLayout Python module 0.30.13 that gdsfactory installs, NumPy 2.4 and Matplotlib 3.11.
 - Optionally [KLayout](https://www.klayout.de) 0.29 or newer, to look at the layout (Section L7.7). The lab does not need it.
 - The script <a href="{{ '/labs/lab07_layout.py' | relative_url }}" download><code>lab07_layout.py</code></a>.
@@ -40,7 +40,7 @@ python lab07_layout.py
 
 It prints a checkpoint for each part below, writes the layout `EBeam_YourName_firstchip.gds` and saves the figure `lab07_layout.png`, in a minute or two. Read each part, then the matching function in the script; change things and run it again. All lengths are in micrometres. Before you submit anything, set `USER` at the top of the script to your own name (letters and digits only): it goes into the file name, the top cell and every label.
 
-The chip is the "your first chip" of Chapters 6–39: a passive 220 nm SOI chip at 1550 nm, measured through grating couplers. [Lab 8]({% link labs/lab08_submit.md %}) checks it and walks through the submission, and [Lab 9]({% link labs/lab09_analysis.md %}) analyses the kind of data it returns.
+The chip is the "your first chip" of Chapters 6–40: a passive 220 nm SOI chip at 1550 nm, measured through grating couplers. [Lab 8]({% link labs/lab08_submit.md %}) checks it and walks through the submission, and [Lab 9]({% link labs/lab09_analysis.md %}) analyses the kind of data it returns.
 
 ## <span class="secnum">L7.1</span>The openEBL rules
 
@@ -65,7 +65,7 @@ Three things we could not confirm, and so do not treat as rules. No check reads 
 
 ## <span class="secnum">L7.2</span>Couplers on the pitch, and the loopback
 
-Every device on this chip has the same frame: two of the PDK's TE grating couplers, `ebeam_gc_te1550`, one above the other, 127 µm apart, both facing east, with the input above the output ([Chapter 17]({% link chapters/17_fiberarrays.md %}), Section 17.7). A coupler's origin is its waveguide port, and its grating reaches 40 µm to the west of it. The cell is a black box: we place it, but never rename, rotate or edit it.
+Every device on this chip has the same frame: two of the PDK's TE grating couplers, `ebeam_gc_te1550`, one above the other, 127 µm apart, both facing east, with the input above the output ([Chapter 18]({% link chapters/18_fiberarrays.md %}), Section 18.7). A coupler's origin is its waveguide port, and its grating reaches 40 µm to the west of it. The cell is a black box: we place it, but never rename, rotate or edit it.
 
 ```python
 def coupler_pair(name):
@@ -82,7 +82,7 @@ def loopback(name="loopback"):
     return c
 ```
 
-`route` calls gdsfactory's `route_single`, which draws a Manhattan route of 500 nm strip with 10 µm Euler bends, and keeps its length. The loopback is the shortest device: its spectrum is the couplers' own, and every other device's is divided by it ([Chapter 15]({% link chapters/15_gc.md %}), Section 15.7; [Lab 9]({% link labs/lab09_analysis.md %})).
+`route` calls gdsfactory's `route_single`, which draws a Manhattan route of 500 nm strip with 10 µm Euler bends, and keeps its length. The loopback is the shortest device: its spectrum is the couplers' own, and every other device's is divided by it ([Chapter 16]({% link chapters/16_gc.md %}), Section 16.7; [Lab 9]({% link labs/lab09_analysis.md %})).
 
 One detail matters for the verification of Lab 8. SiEPIC-Tools, which openEBL runs on every submission, recognises a component by a DevRec shape (68/0) around it, and finds which component connects to which by PinRec pins (1/10) at their ports: short paths across the port, pointing out, each with a text naming it. gdsfactory's routed straights and bends, and the parts inside its rings and spirals, have DevRec but no pins, so SiEPIC-Tools would see 196 unconnected pieces and no circuit at all. (In the versions tested, ubcpdk's own `add_pins_siepic` put its pins where SiEPIC-Tools reported them as invalid.) ubcpdk also redraws the pins of the PDK's fixed cells, the coupler and the Y-branch, as boxes, which SiEPIC-Tools does not recognise, so `pdk_cell` reads those cells from the PDK's GDS files exactly as they are. And the script routes with `straight_pins` and `bend_pins`, which pass each piece through `siepic`: flatten it, keep one DevRec polygon, and draw a 20 nm pin at each port the way SiEPIC-Tools' own `make_pin` does:
 
@@ -114,7 +114,7 @@ The MZI of [Worked Example 11.2]({% link chapters/11_mzi.md %}) has $$\Delta L =
           waypoints=[(s[0] + r, s[1]), (s[0] + r, s[1] - depth), (e[0] - r, e[1] - depth), (e[0] - r, e[1])])
 ```
 
-The script then measures $$\Delta L$$ from the two drawn routes rather than trusting the formula. This is the habit of [Section 32.7]({% link chapters/32_flow.md %}): simulate and check what was drawn, not what was meant.
+The script then measures $$\Delta L$$ from the two drawn routes rather than trusting the formula. This is the habit of [Section 33.7]({% link chapters/33_flow.md %}): simulate and check what was drawn, not what was meant.
 
 <div class="tbox tbox-specnote" markdown="1">
 <div class="tbox-title">Checkpoint B</div>
@@ -125,7 +125,7 @@ The short arm is 50.000 µm and the long arm 150.001 µm: $$\Delta L$$ = 100.001
 
 ## <span class="secnum">L7.4</span>Rings with three gaps
 
-The rings are those of [Table 12.1]({% link chapters/12_rings.md %}): radius 10 µm, point-coupled to a straight bus, with gaps of 200, 250 and 300 nm, which the chapter's model puts over-coupled, slightly over-coupled and slightly under-coupled at 2 dB/cm. ubcpdk's `ring_single` draws a racetrack; with both straight sections set to zero it is a circle. It is mirrored to hang below the bus, so that it stays clear of the device above.
+The rings are those of [Table 13.1]({% link chapters/13_rings.md %}): radius 10 µm, point-coupled to a straight bus, with gaps of 200, 250 and 300 nm, which the chapter's model puts over-coupled, slightly over-coupled and slightly under-coupled at 2 dB/cm. ubcpdk's `ring_single` draws a racetrack; with both straight sections set to zero it is a circle. It is mirrored to hang below the bus, so that it stays clear of the device above.
 
 ```python
 @gf.cell
@@ -142,7 +142,7 @@ A gap of 200 nm is more than twice the 70 nm minimum, so all three are safely dr
 <div class="tbox tbox-specnote" markdown="1">
 <div class="tbox-title">Checkpoint C</div>
 
-Three rings, with gaps of 200, 250 and 300 nm, each 62.83 µm round, with an FSR of 9.15 nm at $$n_g$$ = 4.18 (Chapter 12: 9.1 nm for a 10 µm ring).
+Three rings, with gaps of 200, 250 and 300 nm, each 62.83 µm round, with an FSR of 9.15 nm at $$n_g$$ = 4.18 (Chapter 13: 9.1 nm for a 10 µm ring).
 
 </div>
 
@@ -172,7 +172,7 @@ The routed lengths per device: loopback 140.3 µm; each ring 230.3 µm (25.0 in,
 
 </div>
 
-Chapter 7 asks for lengths spanning a centimetre or more; 605 × 410 µm does not allow it beside everything else. Exercise 4 works out what this costs in precision, and why the rings' loss is the independent check that Chapter 12 recommends.
+Chapter 7 asks for lengths spanning a centimetre or more; 605 × 410 µm does not allow it beside everything else. Exercise 4 works out what this costs in precision, and why the rings' loss is the independent check that Chapter 13 recommends.
 
 ## <span class="secnum">L7.6</span>Floorplan, labels and the GDS file
 
@@ -185,7 +185,7 @@ def label_text(name, user=USER):
             chip.add_label(label_text(name), position=(in_xy[0] + lx, in_xy[1] + ly), layer=LAYER_TEXT)
 ```
 
-The label tells the automated prober what to do: align to this coupler (the "laser" fibre, [Chapter 39]({% link chapters/39_testing.md %})), sweep the TE laser around 1550 nm, and record the couplers of the same circuit as detectors. ubcpdk's own `add_fiber_array` writes labels with hyphens, `…device_<user>-<name>`; this lab uses the underscores of SiEPIC's examples. The extra arguments `move_label` and `move_device` exist to break the chip on purpose in Lab 8.
+The label tells the automated prober what to do: align to this coupler (the "laser" fibre, [Chapter 40]({% link chapters/40_testing.md %})), sweep the TE laser around 1550 nm, and record the couplers of the same circuit as detectors. ubcpdk's own `add_fiber_array` writes labels with hyphens, `…device_<user>-<name>`; this lab uses the underscores of SiEPIC's examples. The extra arguments `move_label` and `move_device` exist to break the chip on purpose in Lab 8.
 
 <div class="tbox tbox-specnote" markdown="1">
 <div class="tbox-title">Checkpoint E</div>
@@ -221,9 +221,9 @@ The script's figure is drawn from the GDS file with KLayout's Python module, whi
 <summary>Answers</summary>
 
 1. The long arm's route comes out 60.001 µm longer than the short one, so $$\Delta L$$ = 60.001 µm, the FSR is 9.58 nm and the dip is 36.7 µm deep: $$(60 + 13.45)/2$$, where 13.45 µm is what the four Euler bends save. An FSR of 6.4 nm needs $$\Delta L = 2.4025/(4.18 \times 0.0064) = 89.8$$ µm (Section 11.3: 90 µm).
-2. $$2\pi \times 10 + 2 \times 4 = 70.83$$ µm round, so the FSR falls to 8.11 nm. The coupling grows a lot. With Chapter 9's coupler model, Table 12.1's point couplers act like 2.7 µm of parallel waveguide (from $$\kappa = \sin(\pi L_\mathrm{eff}/2L_x)$$ with $$L_x$$ = 37.8 µm at 200 nm, ×2.4 per 100 nm); 4 µm more makes 6.7 µm, and κ² rises from 1.23, 0.52 and 0.22 % to about 7.5, 3.2 and 1.3 %. Critical coupling at 2 dB/cm is 0.33 % for this length, so all three would be over-coupled; the same sweep through critical coupling would need gaps around 380 nm. These are estimates from the chapter's model, not from the layout.
+2. $$2\pi \times 10 + 2 \times 4 = 70.83$$ µm round, so the FSR falls to 8.11 nm. The coupling grows a lot. With Chapter 9's coupler model, Table 13.1's point couplers act like 2.7 µm of parallel waveguide (from $$\kappa = \sin(\pi L_\mathrm{eff}/2L_x)$$ with $$L_x$$ = 37.8 µm at 200 nm, ×2.4 per 100 nm); 4 µm more makes 6.7 µm, and κ² rises from 1.23, 0.52 and 0.22 % to about 7.5, 3.2 and 1.3 %. Critical coupling at 2 dB/cm is 0.33 % for this length, so all three would be over-coupled; the same sweep through critical coupling would need gaps around 380 nm. These are estimates from the chapter's model, not from the layout.
 3. 16 loops: the spiral device is 5797.6 µm long (5.80 mm) and the silicon reaches $$x$$ = 599.4 µm, still inside the 605 µm floorplan. 18 loops (6.79 mm) reach 612.2 µm and leave it. Keep the number of loops even: with an odd number, ubcpdk's spiral brings its output out on the other side (15 loops reach $$y$$ = 468 µm, far outside).
-4. With $$L$$ = 0.014, 0.130, 0.301 and 0.487 cm, $$\sum(L_i - \bar L)^2 = 0.128$$ cm², and the slope's standard error is $$0.3/\sqrt{0.128} = 0.84$$ dB/cm: 42 % of 2 dB/cm. The error falls as the inverse of the span, so 10 % (0.2 dB/cm) needs lengths 4.2 times longer, up to 2.0 cm; four lengths spread evenly from 0 to 2 cm give the same. That is far more waveguide than fits in 605 × 410 µm beside the other devices, which is why the rings, whose loss comes from the width of one resonance rather than from comparing devices, are the better check here ([Section 12.5]({% link chapters/12_rings.md %})).
+4. With $$L$$ = 0.014, 0.130, 0.301 and 0.487 cm, $$\sum(L_i - \bar L)^2 = 0.128$$ cm², and the slope's standard error is $$0.3/\sqrt{0.128} = 0.84$$ dB/cm: 42 % of 2 dB/cm. The error falls as the inverse of the span, so 10 % (0.2 dB/cm) needs lengths 4.2 times longer, up to 2.0 cm; four lengths spread evenly from 0 to 2 cm give the same. That is far more waveguide than fits in 605 × 410 µm beside the other devices, which is why the rings, whose loss comes from the width of one resonance rather than from comparing devices, are the better check here ([Section 13.5]({% link chapters/13_rings.md %})).
 5. Write the new device in `build_devices` under a new key, for example `devs["mzi200"] = mzi("mzi200" + suffix, dl=200.0)`, and put that key in `COLUMNS` in place of `"spiral1"`; the label follows the key. The MZI with $$\Delta L$$ = 200.001 µm (FSR 2.87 nm) fits in the spiral's place: its dip, 106.7 µm deep, stays 17.5 µm above the output route, the silicon reaches $$x$$ = 585.5 µm, and Lab 8's checks all pass (40 of 40). Rings of radius 5 µm need only `radius=5.0` in `ring_cell`; their FSR doubles to 18.3 nm, and their coupling at the same gap falls, since the bus and the ring part faster.
 
 </details>
@@ -231,6 +231,6 @@ The script's figure is drawn from the GDS file with KLayout's Python module, whi
 ## Going further
 
 - [Lab 8]({% link labs/lab08_submit.md %}) runs the openEBL checks on this file, breaks it on purpose, and walks through the pull request; [Lab 9]({% link labs/lab09_analysis.md %}) analyses measurements of the same set of devices.
-- Add a Bragg grating ([Chapter 13]({% link chapters/13_bragg.md %})): the KLayout PDK has a parameterised `ebeam_bragg_te1550` cell; in gdsfactory, a corrugated waveguide can be drawn from `gf.components.dbr` with the period of [Lab 5]({% link labs/lab05_bragg.md %}), 317 nm. Run Lab 8 after adding it: a corrugation is the narrowest feature on the chip.
-- Simulate the layout before you submit it: extract the netlist in KLayout with SiEPIC-Tools, or simulate the gdsfactory component with SAX {% include cite.html keys="sax" %} ([Section 32.6]({% link chapters/32_flow.md %})).
+- Add a Bragg grating ([Chapter 14]({% link chapters/14_bragg.md %})): the KLayout PDK has a parameterised `ebeam_bragg_te1550` cell; in gdsfactory, a corrugated waveguide can be drawn from `gf.components.dbr` with the period of [Lab 5]({% link labs/lab05_bragg.md %}), 317 nm. Run Lab 8 after adding it: a corrugation is the narrowest feature on the chip.
+- Simulate the layout before you submit it: extract the netlist in KLayout with SiEPIC-Tools, or simulate the gdsfactory component with SAX {% include cite.html keys="sax" %} ([Section 33.6]({% link chapters/33_flow.md %})).
 - SiEPIC's own example, [`EBeam_LukasChrostowski_MZI.py`](https://github.com/SiEPIC/openEBL-2024-10/blob/main/submissions/KLayout%20Python/EBeam_LukasChrostowski_MZI.py), draws MZIs with SiEPIC-Tools' Python API instead of gdsfactory; openEBL also accepts such a script in place of a GDS file.

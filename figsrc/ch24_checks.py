@@ -1,8 +1,8 @@
-"""Numbers for the derivations, the design-question answer and the pitfall added to Chapter 24.
+"""Numbers for the derivations, the design-question answer and the pitfall added to Chapter 25.
 
 Run from the repository root:  python -I -X utf8 figsrc/ch24_checks.py
-NumPy only. The laser is the 400 um Fabry-Perot laser of Worked Example 24.1 (FP in ch2x_lasers.py); the cavity-length
-analysis (Figure 24.4, Worked Example 24.2) is in ch24_figs.py (fig_cavity), which also prints the pitfall's numbers.
+NumPy only. The laser is the 400 um Fabry-Perot laser of Worked Example 25.1 (FP in ch2x_lasers.py); the cavity-length
+analysis (Figure 25.4, Worked Example 25.2) is in ch24_figs.py (fig_cavity), which also prints the pitfall's numbers.
 """
 import os, sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))

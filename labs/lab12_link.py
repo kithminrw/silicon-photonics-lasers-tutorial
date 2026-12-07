@@ -1,6 +1,6 @@
 # SPDX-License-Identifier: MIT
 # Copyright (c) 2026 the Open-Photonics authors
-"""Lab 12: close the reference link budget (Open-Photonics, Chapters 1, 2, 14, 21 and 40).
+"""Lab 12: close the reference link budget (Open-Photonics, Chapters 1, 2, 15, 22 and 41).
 
 Run it from a terminal:
     python lab12_link.py              # prints every checkpoint and saves lab12_link.png
@@ -29,14 +29,14 @@ TARGET_ENERGY = 5.0         # pJ/bit, whole link
 
 
 # ---------------------------------------------------------------------------------------------------------
-# Part A. The budget, block by block (Chapter 1, Example 1.1; Chapter 41, Table 41.1)
+# Part A. The budget, block by block (Chapter 1, Example 1.1; Chapter 42, Table 42.1)
 # ---------------------------------------------------------------------------------------------------------
 P_LASER = 10.0              # dBm per lane in the transmitter waveguide
 FIBRE_DB_PER_KM = 0.2       # standard single-mode fibre in the C band (Chapter 3)
 
 
 def link_blocks(km=FIBRE_KM, gc=3.0, fibre_db_per_km=FIBRE_DB_PER_KM):
-    """Each block's loss in dB for one wavelength, in the order the light meets them (Table 41.1)."""
+    """Each block's loss in dB for one wavelength, in the order the light meets them (Table 42.1)."""
     return [("ring modulator", 3.0),
             ("other rings, routing", 0.8),
             ("TX grating coupler", gc),
@@ -46,7 +46,7 @@ def link_blocks(km=FIBRE_KM, gc=3.0, fibre_db_per_km=FIBRE_DB_PER_KM):
             ("demux ring, routing", 1.5)]
 
 
-# Allowances of Table 41.1, in dB. The extinction-ratio penalty is not here: it is inside the sensitivity.
+# Allowances of Table 42.1, in dB. The extinction-ratio penalty is not here: it is inside the sensitivity.
 PENALTIES = {"crosstalk": 0.5, "dispersion": 0.5, "drift and locking": 1.0, "ageing": 1.0}
 
 
@@ -56,17 +56,17 @@ def power_levels(p_laser, blocks):
 
 
 def margin(p_rx, sens, penalties):
-    """margin = P_launch - sum(losses) - sum(penalties) - P_sens (the key equation of Section 41.2)."""
+    """margin = P_launch - sum(losses) - sum(penalties) - P_sens (the key equation of Section 42.2)."""
     return p_rx - sum(penalties.values()) - sens
 
 
 # ---------------------------------------------------------------------------------------------------------
-# Part B. Bit-error ratio, Q and sensitivity (Chapter 21, Section 21.6 and Worked Example 21.2)
+# Part B. Bit-error ratio, Q and sensitivity (Chapter 22, Section 22.6 and Worked Example 22.2)
 # ---------------------------------------------------------------------------------------------------------
 RESP = 0.9                  # Ge PIN responsivity, A/W
 I_N = 20e-12                # TIA input-referred noise current density, A/sqrt(Hz)
-I_DARK = 0.1e-6             # dark current, A (the Chapter 21 demo's value)
-ER_DB = 4.0                 # extinction ratio of the ring modulator (Chapter 20)
+I_DARK = 0.1e-6             # dark current, A (the Chapter 22 demo's value)
+ER_DB = 4.0                 # extinction ratio of the ring modulator (Chapter 21)
 
 
 def ber_from_q(q):
@@ -97,7 +97,7 @@ def levels(p_dbm, er_db):
 def q_factor(p_dbm, er_db=ER_DB, i_n=I_N, bit_rate=BIT_RATE, shot=True):
     """Q = (I1 - I0) / (sigma1 + sigma0) for a PIN receiver: TIA thermal noise plus shot noise of each level.
 
-    The noise bandwidth is 0.7 times the bit rate, 35 GHz at 50 Gb/s (Chapter 21).
+    The noise bandwidth is 0.7 times the bit rate, 35 GHz at 50 Gb/s (Chapter 22).
     """
     bw = 0.7 * bit_rate
     p1, p0 = levels(p_dbm, er_db)
@@ -129,7 +129,7 @@ def er_penalty(er_db):
 
 
 # ---------------------------------------------------------------------------------------------------------
-# Part C. Crosstalk from the ring demultiplexer (Chapter 14, Worked Example 14.1)
+# Part C. Crosstalk from the ring demultiplexer (Chapter 15, Worked Example 15.1)
 # ---------------------------------------------------------------------------------------------------------
 SPACING_GHZ = 400.0
 FSR_GHZ = 4 * SPACING_GHZ   # cyclic demultiplexer: FSR of four channel spacings (12.8 nm)
@@ -256,12 +256,12 @@ def dispersion_for_penalty(pen_db, lo=0.0, hi=100.0, **kw):
 
 
 # ---------------------------------------------------------------------------------------------------------
-# Part E. Energy per bit, and margin traded for laser power (Chapter 41, Section 41.5)
+# Part E. Energy per bit, and margin traded for laser power (Chapter 42, Section 42.5)
 # ---------------------------------------------------------------------------------------------------------
 WALL_PLUG = 0.15            # laser wall-plug efficiency
-HEATER_MW = 20.0            # per ring, at the worst case (Chapter 18, Worked Example 18.2)
+HEATER_MW = 20.0            # per ring, at the worst case (Chapter 19, Worked Example 19.2)
 N_RINGS = 8                 # four modulators and four drop rings
-E_TIA, E_DRIVER, E_RING = 1.0, 0.5, 0.02            # pJ/bit: typical TIA and driver values; ring (Chapter 20)
+E_TIA, E_DRIVER, E_RING = 1.0, 0.5, 0.02            # pJ/bit: typical TIA and driver values; ring (Chapter 21)
 
 
 def energy_per_bit(p_laser=P_LASER, wall_plug=WALL_PLUG, heater_mw=HEATER_MW):
@@ -279,19 +279,19 @@ def main(plot=True):
     blocks = link_blocks()
     lv = power_levels(P_LASER, blocks)
     p_rx = lv[-1]
-    sens_table = -11.6                               # Table 41.1, from Chapter 21; Part B derives it
-    print("A. The budget, block by block (Table 41.1)")
+    sens_table = -11.6                               # Table 42.1, from Chapter 22; Part B derives it
+    print("A. The budget, block by block (Table 42.1)")
     print(f"   {'laser':<22}{P_LASER:+6.1f} dBm")
     for (name, loss), p in zip(blocks, lv):
         print(f"   {name:<22}{-loss:+6.1f} dB  ->  {p:+5.1f} dBm")
     print(f"   total loss {sum(l for _, l in blocks):.1f} dB, received {p_rx:.1f} dBm = {10 ** (p_rx / 10):.2f} mW"
-          "   (Chapter 41: 12.7 dB, -2.7 dBm)")
+          "   (Chapter 42: 12.7 dB, -2.7 dBm)")
     print(f"   margin against -12 dBm before penalties = {p_rx + 12:.1f} dB   (Example 1.1: 9.3 dB)")
     print(f"   penalties {' + '.join(f'{v:.1f}' for v in PENALTIES.values())} = {sum(PENALTIES.values()):.1f} dB;"
-          f" margin = {margin(p_rx, sens_table, PENALTIES):.1f} dB   (Chapter 41: 3.0 dB and 5.9 dB)")
+          f" margin = {margin(p_rx, sens_table, PENALTIES):.1f} dB   (Chapter 42: 3.0 dB and 5.9 dB)")
     print(f"   with the measured -4 dB grating couplers: received {power_levels(P_LASER, link_blocks(gc=4.0))[-1]:.1f} dBm,"
           f" margin {margin(power_levels(P_LASER, link_blocks(gc=4.0))[-1], sens_table, PENALTIES):.1f} dB"
-          "   (Chapter 41: 3.9 dB)\n")
+          "   (Chapter 42: 3.9 dB)\n")
 
     # ---- Part B
     q12 = q_for_ber(TARGET_BER)
@@ -303,17 +303,17 @@ def main(plot=True):
     s_full = sensitivity()
     print("B. Bit-error ratio and sensitivity (R = 0.9 A/W, 20 pA/sqrt(Hz), noise bandwidth 35 GHz, 4 dB ER)")
     print(f"   Q for BER 1e-12 = {q12:.3f}; for the KP4 threshold 2.4e-4, Q = {q_for_ber(2.4e-4):.2f}"
-          "   (Chapter 21: 7.03 and 3.49)")
+          "   (Chapter 22: 7.03 and 3.49)")
     print(f"   sigma = {1e6 * sigma:.2f} uA, I1 - I0 = 2 Q sigma = {2e6 * q12 * sigma:.1f} uA, OMA = {1e6 * oma:.1f} uW,"
-          f" OMA/average = {2 * (r - 1) / (r + 1):.3f}   (Chapter 21: 3.7 uA, 52 uA, 58 uW, 0.86)")
-    print(f"   sensitivity, TIA noise only: {1e6 * p_avg:.1f} uW = {s_th:.2f} dBm   (Chapter 21: 68 uW, -11.7 dBm)")
-    print(f"   with shot and dark-current noise:        {s_full:.2f} dBm   (Chapters 21 and 40: -11.6 dBm)")
+          f" OMA/average = {2 * (r - 1) / (r + 1):.3f}   (Chapter 22: 3.7 uA, 52 uA, 58 uW, 0.86)")
+    print(f"   sensitivity, TIA noise only: {1e6 * p_avg:.1f} uW = {s_th:.2f} dBm   (Chapter 22: 68 uW, -11.7 dBm)")
+    print(f"   with shot and dark-current noise:        {s_full:.2f} dBm   (Chapters 22 and 41: -11.6 dBm)")
     print(f"   extinction-ratio penalty at 4 dB: {er_penalty(ER_DB):.2f} dB (inside the sensitivity);"
           f" a perfect '0' gives {sensitivity(er_db=math.inf):.1f} dBm, 15 dB ER {sensitivity(er_db=15.0):.1f} dBm"
-          "   (Chapter 21: -15.0 dBm)")
+          "   (Chapter 22: -15.0 dBm)")
     print(f"   KP4 FEC: {sensitivity(2.4e-4):.1f} dBm; a 10 pA/sqrt(Hz) TIA: {sensitivity(i_n=10e-12):.1f} dBm"
-          "   (Chapter 21: -14.7 and -14.5 dBm)")
-    print(f"   margin before penalties with this sensitivity: {p_rx - s_full:.1f} dB   (Chapter 21: 8.9 dB)\n")
+          "   (Chapter 22: -14.7 and -14.5 dBm)")
+    print(f"   margin before penalties with this sensitivity: {p_rx - s_full:.1f} dB   (Chapter 22: 8.9 dB)\n")
 
     # ---- Part C
     fwhm = fwhm_for_rejection()
@@ -323,14 +323,14 @@ def main(plot=True):
     print(f"   channels: {', '.join(f'{l:.2f}' for l in CHANNELS_NM)} nm   (Table 1.3: 1546.12, 1549.32, 1552.52, 1555.75)")
     print(f"   -20 dB at 400 GHz needs FWHM = {fwhm:.1f} GHz = {fwhm * ghz_to_nm:.2f} nm, loaded Q = {C / LAM / 1e9 / fwhm:.0f};"
           f" FSR {FSR_GHZ:.0f} GHz = {FSR_GHZ * ghz_to_nm:.1f} nm"
-          "   (Chapter 14: 0.64 nm, Q about 2400, 12.8 nm)")
+          "   (Chapter 15: 0.64 nm, Q about 2400, 12.8 nm)")
     print(f"   leak from the neighbours at 400 GHz: {100 * float(drop(SPACING_GHZ, fwhm)):.2f} % each;"
           f" from the channel 800 GHz away: {100 * float(drop(2 * SPACING_GHZ, fwhm)):.2f} %")
     print(f"   total crosstalk {100 * x:.2f} % ({10 * math.log10(x):.1f} dB): penalty {crosstalk_penalty(x):.2f} dB"
-          "   (Chapter 41: about 2 %, roughly 0.1 dB; allowance 0.5 dB)")
+          "   (Chapter 42: about 2 %, roughly 0.1 dB; allowance 0.5 dB)")
     eo_ring = eye_opening(received_waveform(0.0, ring_fwhm=fwhm))
     print(f"   the drop ring also filters its own channel: eye-closure penalty"
-          f" {10 * math.log10(eye_opening(received_waveform(0.0)) / eo_ring):.2f} dB   (Chapter 14: 'little filtering penalty')\n")
+          f" {10 * math.log10(eye_opening(received_waveform(0.0)) / eo_ring):.2f} dB   (Chapter 15: 'little filtering penalty')\n")
 
     # ---- Part D
     disp = D_FIBRE * FIBRE_KM
@@ -341,7 +341,7 @@ def main(plot=True):
           "   (Example 2.5: 34 ps/nm, about 14 ps)")
     print(f"   eye opening back-to-back {eye_opening(received_waveform(0.0)):.3f}, after 2 km"
           f" {eye_opening(received_waveform(disp)):.3f} (OMA = {2 * (r - 1) / (r + 1):.3f}, average 1)")
-    print(f"   eye-closure penalty at 34 ps/nm: {pen_d:.2f} dB   (Chapter 41: 'a few tenths of a decibel', allowance 0.5 dB)")
+    print(f"   eye-closure penalty at 34 ps/nm: {pen_d:.2f} dB   (Chapter 42: 'a few tenths of a decibel', allowance 0.5 dB)")
     print(f"   with a perfect extinction ratio: {dispersion_penalty(disp, er_db=math.inf):.2f} dB;"
           f" without the transmitter filter: {dispersion_penalty(disp, f_tx=1e15):.2f} dB")
     print(f"   penalty reaches 1 dB at {d1:.0f} ps/nm and 2 dB at {d2:.0f} ps/nm   (Example 2.5: tolerance 40-60 ps/nm)")
@@ -357,12 +357,12 @@ def main(plot=True):
     e_cut = energy_per_bit(P_LASER - cut)
     print("E. Energy per bit, and margin traded for laser power")
     print(f"   {' + '.join(f'{v:.2f}' for v in e.values())} = {etot:.2f} pJ/bit"
-          f" ({', '.join(e)})   (Chapter 41: 1.33 + 0.80 + 1.0 + 0.5 + 0.02 = 3.65)")
+          f" ({', '.join(e)})   (Chapter 42: 1.33 + 0.80 + 1.0 + 0.5 + 0.02 = 3.65)")
     print(f"   one laser: {10 ** (P_LASER / 10):.0f} mW of light draws {10 ** (P_LASER / 10) / WALL_PLUG:.0f} mW;"
           f" laser share {100 * e['lasers'] / etot:.0f} %   (Chapter 1: about 67 mW, 1.3 pJ/bit)")
     print(f"   cut the laser by {cut:.1f} dB to {P_LASER - cut:.1f} dBm: margin {TARGET_MARGIN:.1f} dB,"
           f" saves {etot - sum(e_cut.values()):.2f} pJ/bit, total {sum(e_cut.values()):.2f} pJ/bit"
-          "   (Chapter 41: 2.9 dB, 0.65 pJ/bit)")
+          "   (Chapter 42: 2.9 dB, 0.65 pJ/bit)")
     print(f"   targets: margin {m0:.1f} >= {TARGET_MARGIN:.0f} dB, energy {etot:.2f} <= {TARGET_ENERGY:.0f} pJ/bit:"
           f" {'the link closes' if m0 >= TARGET_MARGIN and etot <= TARGET_ENERGY else 'the link does not close'}\n")
 

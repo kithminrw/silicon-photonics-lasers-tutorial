@@ -117,7 +117,7 @@
       sase: 'The signal beating with the amplifier\'s ASE leads. With enough gain the SNR tends to P/(2hνFB), set by the noise figure F: a quieter amplifier helps, more gain hardly does. ',
       aa: 'The ASE beating with itself leads: a narrower optical filter in front of the photodiode would help, and so would less gain. ' }[dom];
     if (amp && isFinite(sen) && isFinite(sen0)) c += 'The amplifier moves the sensitivity by ' + (sen0 - sen).toFixed(1).replace('-', '−') + ' dB. ';
-    c += ' <i>NRZ at 4 dB extinction, 100 nA dark current, 1550 nm, Gaussian noise; optical filter: the 0.64 nm drop ring of Worked Example 14.1 (noise bandwidth 125 GHz); amplifier coupling losses left out.</i>';
+    c += ' <i>NRZ at 4 dB extinction, 100 nA dark current, 1550 nm, Gaussian noise; optical filter: the 0.64 nm drop ring of Worked Example 15.1 (noise bandwidth 125 GHz); amplifier coupling losses left out.</i>';
     q('[data-o="cap"]').innerHTML = c;
   }
   BD.observe(root, draw);

@@ -1,4 +1,4 @@
-"""Figures of Chapter 32 (design flow and open PDKs).
+"""Figures of Chapter 33 (design flow and open PDKs).
 
     python -I -X utf8 figsrc/ch32_figs.py
 
@@ -18,12 +18,12 @@ MONO = {"family": "monospace"}
 
 # compact models shared by the layout and netlist figures
 N0, NG, L0 = 2.446, 4.18, 1.55                 # 500 x 220 nm strip, femwell (Chapter 6)
-GC_IL, GC_BW1 = 4.1, 30.6                      # SiEPIC EBeam PDK TE grating coupler: peak loss (dB), 1 dB bandwidth (nm) (Chapter 15)
+GC_IL, GC_BW1 = 4.1, 30.6                      # SiEPIC EBeam PDK TE grating coupler: peak loss (dB), 1 dB bandwidth (nm) (Chapter 16)
 R_BEND, DL = 5.0, 100.0                        # bend radius and arm-length difference of the test MZI (um)
 PITCH = 127.0                                  # fibre-array pitch (um)
 
 
-# ------------------------------------------------------------------ Figure 32.1
+# ------------------------------------------------------------------ Figure 33.1
 def fig_flow():
     fig, ax = geom_axes(figsize=(6.3, 2.75), xlim=(0, 10.5), ylim=(0, 4.6), equal=False)
     bw, bh = 1.62, 0.78
@@ -36,9 +36,9 @@ def fig_flow():
            ("layout", "PDK cells + routing\n(KLayout, gdsfactory)")]
     bot = [("verification", "DRC, connectivity,\ndesign for test"),
            ("tape-out", "GDS file to the\nfoundry or openEBL"),
-           ("fabrication", "foundry process\n(Chapter 37)"),
-           ("test", "probe station,\nspectra (Chapter 39)"),
-           ("analysis", "fits and statistics\n(Chapter 40)")]
+           ("fabrication", "foundry process\n(Chapter 38)"),
+           ("test", "probe station,\nspectra (Chapter 40)"),
+           ("analysis", "fits and statistics\n(Chapter 41)")]
     for i, (t, sub) in enumerate(top):
         block(ax, xs[i], yt, bw, bh, t, fc=DESIGN_FC, fs=7.2, bold=True)
         label(ax, xs[i], yt + bh / 2 + 0.3, sub, fs=6.0, col=MUTED)
@@ -69,7 +69,7 @@ def fig_flow():
     save(fig, "ch32_flow")
 
 
-# ------------------------------------------------------------------ Figure 32.2
+# ------------------------------------------------------------------ Figure 33.2
 def fig_pdk():
     fig = plt.figure(figsize=(6.3, 3.25))
     cards = [("layer table", "used by layout, DRC"), ("cells and PCells", "used by layout"),
@@ -224,7 +224,7 @@ def draw_y(ax, x, y, LY, SEP, flip=False, col=MAT["si"], z=3):
     ax.add_patch(Polygon(pts + [x, y], fc=col, ec="none", zorder=z))
 
 
-# ------------------------------------------------------------------ Figure 32.3
+# ------------------------------------------------------------------ Figure 33.3
 def fig_layout():
     P, g = mzi_cell()
     fig = plt.figure(figsize=(6.3, 2.95))
@@ -287,7 +287,7 @@ def fig_layout():
     save(fig, "ch32_layout")
 
 
-# ------------------------------------------------------------------ Figure 32.4
+# ------------------------------------------------------------------ Figure 33.4
 def gc_t(lam_nm):
     """Power transmission of the grating-coupler compact model: Gaussian in wavelength, GC_IL dB at 1550 nm, 1 dB down at +-BW/2."""
     return 10 ** (-(GC_IL + ((lam_nm - 1550) / (GC_BW1 / 2)) ** 2) / 10)
@@ -364,7 +364,7 @@ def fig_netlist():
     save(fig, "ch32_netlist")
 
 
-# ------------------------------------------------------------------ Figure 32.5 (solvers)
+# ------------------------------------------------------------------ Figure 33.5 (solvers)
 def fig_solvers():
     import matplotlib.tri as mtri
     fig = plt.figure(figsize=(6.3, 2.55))

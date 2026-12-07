@@ -1,13 +1,13 @@
-"""Figures for Chapter 24 (the Fabry-Perot laser and the rate equations), Sections 24.1-24.7 and 24.9.
+"""Figures for Chapter 25 (the Fabry-Perot laser and the rate equations), Sections 25.1-24.7 and 24.9.
 
 Run from the repository root:  python -I -X utf8 figsrc/ch24_figs.py [function names, e.g. fig_cavity]
-Writes assets/figs/ch24_ridge.svg (Figure 24.1), ch24_threshold.svg (24.2), ch24_clamp.svg (24.3), ch24_cavity.svg (24.4,
-the cavity-length analysis of Worked Example 24.2), ch24_turnon.svg (24.5), ch24_modes.svg (24.6), ch24_process.svg (24.10)
+Writes assets/figs/ch24_ridge.svg (Figure 25.1), ch24_threshold.svg (24.2), ch24_clamp.svg (24.3), ch24_cavity.svg (24.4,
+the cavity-length analysis of Worked Example 25.2), ch24_turnon.svg (24.5), ch24_modes.svg (24.6), ch24_process.svg (24.10)
 and ch24_astig.svg (24.13), and prints every number the figures and captions use. (The VCSEL figures 24.7-24.9 come from
 figsrc/ch2x_lasers.py and figsrc/xsec_figs.py, the facet cross-sections 24.11-24.12 from figsrc/xsec_figs.py.)
 
-The laser is the 400 um InGaAsP Fabry-Perot laser of Worked Example 24.1 with the parameters of the laser and dyn demos
-(FP in ch2x_lasers.py). The ridge cross-section uses the illustrative layer stack of figsrc/ch23_figs.py (Figure 23.3b)
+The laser is the 400 um InGaAsP Fabry-Perot laser of Worked Example 25.1 with the parameters of the laser and dyn demos
+(FP in ch2x_lasers.py). The ridge cross-section uses the illustrative layer stack of figsrc/ch23_figs.py (Figure 24.3b)
 and an effective-index estimate of the mode.
 """
 import math, os, sys
@@ -38,7 +38,7 @@ def p_facet(S):
     return 0.5 * S * V / P_["Gam"] * VG * AM * HV
 
 
-# ================================================================== Figure 24.1: the ridge laser
+# ================================================================== Figure 25.1: the ridge laser
 HRES, HP = 0.35, 1.80                             # p-InP left beside the ridge, and on the ridge (um)
 
 
@@ -143,7 +143,7 @@ def fig_ridge():
     return m
 
 
-# ================================================================== Figure 24.2: threshold
+# ================================================================== Figure 25.2: threshold
 def fig_threshold():
     L = P_["L"]; R = P_["R"]
     net_th = AM                                       # Gamma g - alpha_i at threshold, per cm
@@ -192,7 +192,7 @@ def fig_threshold():
     save(fig, "ch24_threshold")
 
 
-# ================================================================== Figure 24.3: clamping
+# ================================================================== Figure 25.3: clamping
 def steady_curve():
     """Steady state of the rate equations (with gain compression and spontaneous emission), parametric in S."""
     g0, Ntr, G, eps = P_["g0"], P_["Ntr"], P_["Gam"], P_["eps"]
@@ -243,7 +243,7 @@ def fig_clamp():
     save(fig, "ch24_clamp")
 
 
-# ================================================================== Figure 24.4: cavity-length analysis (Worked Example 24.2)
+# ================================================================== Figure 25.4: cavity-length analysis (Worked Example 25.2)
 CAV_L = np.array([300.0, 500.0, 750.0, 1000.0, 1500.0])   # um: five lengths cleaved from one wafer, three lasers each
 CAV_N = 3
 CAV_SIG = dict(L=5.0, slope=0.03, ith=0.04)                # cleave +-5 um, 3 % slope, 4 % threshold (1 sigma)
@@ -251,7 +251,7 @@ HVQ = 1.2398 / P_["lam"]                                  # photon energy in eV 
 
 
 def cavity_model(Lum, R=None):
-    """Threshold current (A), threshold current density (A/cm2), total eta_d and N_th of the Chapter 24 laser of length Lum."""
+    """Threshold current (A), threshold current density (A/cm2), total eta_d and N_th of the Chapter 25 laser of length Lum."""
     R = P_["R"] if R is None else R
     L = np.asarray(Lum, float) * 1e-4; am = np.log(1 / R ** 2) / (2 * L)
     Nth = P_["Ntr"] * np.exp((P_["ai"] + am) / (P_["Gam"] * P_["g0"]))
@@ -267,7 +267,7 @@ def _linfit(x, y):
 
 
 def cavity_data(seed=0, R_assumed=None):
-    """Synthetic 'measurements' from the model with scatter, and the two straight-line fits of Section 24.4."""
+    """Synthetic 'measurements' from the model with scatter, and the two straight-line fits of Section 25.4."""
     rng = np.random.default_rng(seed)
     Lt = np.repeat(CAV_L, CAV_N)
     Ith, J, etad, Nth = cavity_model(Lt)
@@ -359,7 +359,7 @@ def fig_cavity():
     save(fig, "ch24_cavity")
 
 
-# ================================================================== Figure 24.5: turn-on delay and relaxation oscillations
+# ================================================================== Figure 25.5: turn-on delay and relaxation oscillations
 def simulate_step(Is, t_end=3e-9, dt=0.1e-12):
     Is = np.asarray(Is, float); g0, Ntr, G, eps = P_["g0"], P_["Ntr"], P_["Gam"], P_["eps"]
     N = np.zeros_like(Is); S = np.full_like(Is, 1.0)
@@ -421,7 +421,7 @@ def fig_turnon():
     save(fig, "ch24_turnon")
 
 
-# ================================================================== Figure 24.6: longitudinal modes under the gain
+# ================================================================== Figure 25.6: longitudinal modes under the gain
 def fig_modes():
     lam0 = 1550.0; dlam = lam0 ** 2 / (2 * P_["ng"] * P_["L"] * 1e7)       # nm
     Dg = 30.0                                                              # nm: the laser demo's parabolic gain width
@@ -463,9 +463,9 @@ def fig_modes():
     save(fig, "ch24_modes")
 
 
-# ================================================================== Figure 24.10: making a ridge laser (Section 24.9)
+# ================================================================== Figure 25.10: making a ridge laser (Section 25.9)
 def fig_process():
-    """Six schematic cross-sections of the ridge laser of Figure 24.1 from the epitaxial wafer to coated bars."""
+    """Six schematic cross-sections of the ridge laser of Figure 25.1 from the epitaxial wafer to coated bars."""
     fig = plt.figure(figsize=(6.3, 3.55))
     titles = ["1 · grow the layers", "2 · etch the ridge", "3 · passivate", "4 · planarise, open the ridge",
               "5 · contacts, thin, back metal", "6 · cleave into bars, coat"]
@@ -543,11 +543,11 @@ def fig_process():
         label(ax, 0, -1.25, "n-InP", fs=FS_SMALL)
     fig.text(0.995, 0.005, "schematic: layers and ridge exaggerated", ha="right", va="bottom", fontsize=6.0, color=MUTED, style="italic")
     save(fig, "ch24_process")
-    print("Fig 24.10: schematic (layer names and order as in Table 24.1)")
+    print("Fig 24.10: schematic (layer names and order as in Table 25.1)")
 
 
 
-# ================================================================== Figure 24.13: elliptical and astigmatic laser beams
+# ================================================================== Figure 25.13: elliptical and astigmatic laser beams
 def _gw(z, w0, z0, lam=1.55):
     zr = math.pi * w0 ** 2 / lam
     return w0 * np.sqrt(1 + ((z - z0) / zr) ** 2)
@@ -555,7 +555,7 @@ def _gw(z, w0, z0, lam=1.55):
 
 def fig_astig():
     lam = 1.55
-    # Gaussian beams with the far field of Figure 24.11 (16 x 36 degrees FWHM): w0 = 1.177 lam / (pi theta_FWHM)
+    # Gaussian beams with the far field of Figure 25.11 (16 x 36 degrees FWHM): w0 = 1.177 lam / (pi theta_FWHM)
     wx0 = 1.1774 * lam / (math.pi * math.radians(16)); wy0 = 1.1774 * lam / (math.pi * math.radians(36))
     zrx, zry = math.pi * wx0 ** 2 / lam, math.pi * wy0 ** 2 / lam
     zr = math.sqrt((wx0 ** 2 - wy0 ** 2) / (wy0 ** 2 / zry ** 2 - wx0 ** 2 / zrx ** 2))      # where the spot is round

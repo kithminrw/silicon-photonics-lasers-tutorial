@@ -1,4 +1,4 @@
-"""Figures of Chapter 34 (simulation tools in practice).
+"""Figures of Chapter 35 (simulation tools in practice).
 
     python -I -X utf8 figsrc/ch34_figs.py
 
@@ -27,7 +27,7 @@ MEEP = json.load(open(os.path.join(HERE, "ch34_meep_bend.json"))) if os.path.exi
 PROD_FC, DATA_FC, AUTO_FC, CLOUD_FC = "#EEF3FA", "#FBF3E6", "#EEF6F1", "#F3EEF9"
 MONO = {"family": "monospace"}
 
-# the worked example (Section 34.6): a 2 um-radius 90-degree bend of a 500 x 220 nm strip
+# the worked example (Section 35.6): a 2 um-radius 90-degree bend of a 500 x 220 nm strip
 R, W, T = 2.0, 0.5, 0.22
 DOM = dict(x=(-1.5, 3.25), y=(-3.25, 1.5), z=(-1.0, 1.0))   # region inside the absorbing layers (um)
 N_SI, N_OX = 3.476, 1.444
@@ -36,7 +36,7 @@ C0 = 299792458.0
 T_RUN = 250e-15                                              # physical time simulated in every set-up (s)
 
 
-# ------------------------------------------------------------------ Figure 34.1
+# ------------------------------------------------------------------ Figure 35.1
 def fig_lumerical():
     fig, ax = geom_axes(figsize=(6.3, 3.85), xlim=(0, 10.4), ylim=(0, 6.35), equal=False)
 
@@ -91,7 +91,7 @@ def fig_lumerical():
     save(fig, "ch34_lumerical")
 
 
-# ------------------------------------------------------------------ Figure 34.2
+# ------------------------------------------------------------------ Figure 35.2
 def fig_tidy3d():
     fig, ax = geom_axes(figsize=(6.3, 3.0), xlim=(0, 10.4), ylim=(0, 4.95), equal=False)
     ax.add_patch(FancyBboxPatch((0.45, 0.62), 4.15, 4.2, boxstyle="round,pad=0,rounding_size=0.1", fc="#F7F9FC", ec=GRID, lw=0.8))
@@ -127,7 +127,7 @@ def fig_tidy3d():
     save(fig, "ch34_tidy3d")
 
 
-# ------------------------------------------------------------------ Figure 34.4
+# ------------------------------------------------------------------ Figure 35.4
 def fig_loop():
     fig, ax = geom_axes(figsize=(6.3, 3.35), xlim=(0, 10.4), ylim=(0, 5.6), equal=False)
     setup = [("1 geometry", "from the GDS or\nparametric code"), ("2 materials", "dispersion fit,\nthen check it"),
@@ -236,7 +236,7 @@ def setups():
     return out
 
 
-# ------------------------------------------------------------------ Figure 34.3
+# ------------------------------------------------------------------ Figure 35.3
 def fig_modeconv():
     if not (T3D and FEM):
         return
@@ -266,7 +266,7 @@ def fig_modeconv():
     savefig(fig, "ch34_modeconv")
 
 
-# ------------------------------------------------------------------ Figure 34.5
+# ------------------------------------------------------------------ Figure 35.5
 def fig_fit():
     if not T3D:
         return
@@ -290,7 +290,7 @@ def fig_fit():
     savefig(fig, "ch34_fit")
 
 
-# ------------------------------------------------------------------ Figure 34.6
+# ------------------------------------------------------------------ Figure 35.6
 def fig_region():
     if not T3D:
         return
@@ -342,7 +342,7 @@ def fig_region():
     save(fig, "ch34_region")
 
 
-# ------------------------------------------------------------------ Figure 34.7
+# ------------------------------------------------------------------ Figure 35.7
 def fig_cost():
     S = setups()
     fig, axs = plt.subplots(1, 2, figsize=(6.3, 2.45), sharey=True)
@@ -367,7 +367,7 @@ def fig_cost():
     savefig(fig, "ch34_cost")
 
 
-# ------------------------------------------------------------------ Figure 34.8
+# ------------------------------------------------------------------ Figure 35.8
 def fig_bendconv():
     runs = meep_runs()
     if not runs:

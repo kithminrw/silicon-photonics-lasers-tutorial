@@ -3,8 +3,8 @@
 // in quasi-equilibrium, then the Soref–Bennett relations), or Pockels electrodes on thin-film lithium niobate
 // (Laplace's equation with the anisotropic permittivity). Each map is weighted by the waveguide's own TE0 mode
 // (pg-fde.js), so the result is the change of n_eff, and from it the phase and loss against the drive.
-// The models are those of Chapters 18 and 19 (figsrc/ch18_heater.py, figsrc/ch19_pn.py), solved here on 2D grids.
-// A germanium photodiode (Chapter 21) is the fourth: the mode of the germanium-loaded waveguide gives how much of its
+// The models are those of Chapters 19 and 20 (figsrc/ch18_heater.py, figsrc/ch19_pn.py), solved here on 2D grids.
+// A germanium photodiode (Chapter 22) is the fourth: the mode of the germanium-loaded waveguide gives how much of its
 // absorption is in the germanium, and the page turns that into responsivity, capacitance and bandwidth.
 // Units: µm for lengths unless stated; temperatures in K per (W/m) of heater; densities in cm⁻³.
 import { gridLines, cellOf, solveTE } from './pg-fde.js';
@@ -121,7 +121,7 @@ function modePicture(M) {   // |E|² on the nodes, mirrored to the full width, f
 // (hx × hy, from forEachSample) and is shared between the cells it overlaps in proportion to the overlap. Dropping
 // it whole into the cell that holds its centre aliased: the rib mode's samples, 4.8 nm apart, against the PN grid's
 // 5 nm cells left most cells 4 % light and one cell in every 125 nm (0.06 and 0.19 µm from the rib's centre) 92 %
-// heavy, so V_πL jumped wherever a depletion edge crossed one (up to 12 % at 2e17 cm⁻³, Chapter 19).
+// heavy, so V_πL jumped wherever a depletion edge crossed one (up to 12 % at 2e17 cm⁻³, Chapter 20).
 function weightsOn(M, xs, ys, use) {
   const nx = xs.length - 1, ny = ys.length - 1, W = new Float64Array(nx * ny), fastY = ny <= nx; let outside = 0;
   // the cells [i0, i1] that [a, b] overlaps, with the overlap fractions
@@ -187,7 +187,7 @@ export function solveHeater(spec, M, progress) {
   // ---- the step response: BDF2 (second order; implicit Euler for the very first step), the time step doubling every 6
   // steps from 1 ns. The first step of each band has twice the step before it, so it takes the variable-step BDF2
   // weights (w = 2) and a matrix of its own; the rest the constant-step ones. (Implicit Euler alone left the 10-90 % rise
-  // about 10 % long, as it did in Chapter 18's own model before it changed to BDF2.)
+  // about 10 % long, as it did in Chapter 19's own model before it changed to BDF2.)
   const ts = [0], rCore = [0], rMode = [0]; let u = new Float64Array(n), uo = new Float64Array(n), tnow = 0, first = true;
   const A2 = new Float64Array(K.length), A1 = new Float64Array(K.length), rhs = new Float64Array(n);
   for (let band = 0; band < 26 && tnow < 8e-3; band++) {
@@ -330,8 +330,8 @@ export function solvePockels(spec, M) {
     map: { xs: xs.slice(i0, i1 + 2), ys: ys.slice(j0, j1 + 2), v: mv, E: mE, mats: mM }, grid: [nx, ny] };
 }
 
-// ---------------------------------------------------------------- germanium photodiodes (Chapter 21)
-// A vertical PIN on a silicon waveguide, as in Worked Example 21.1 and Figure 21.1(a): p-doped silicon, 220 nm thick
+// ---------------------------------------------------------------- germanium photodiodes (Chapter 22)
+// A vertical PIN on a silicon waveguide, as in Worked Example 22.1 and Figure 22.1(a): p-doped silicon, 220 nm thick
 // and 1 µm wider than the germanium on each side (its contacts sit there), intrinsic germanium of thickness d and an
 // n⁺ germanium cap of 100 nm, in oxide. Germanium's index is about 4.3 (Appendix B), above silicon's, so the mode is
 // pulled up into it. The share of the mode's absorption that is in the germanium is
@@ -353,9 +353,9 @@ function solvePD(spec) {
   return { M: { m, N, NG, ng, dndT: 0, rects }, Gamma };
 }
 
-// Section 21.3, from the mode's Γ and the set-up: absorbed share and responsivity over L (µm), the diode's capacitance
+// Section 22.3, from the mode's Γ and the set-up: absorbed share and responsivity over L (µm), the diode's capacitance
 // (ε A / d plus the parasitics), and its RC, transit (0.45 v_sat / d) and combined bandwidths; germanium ε_r = 16.2 and
-// v_sat = 6 × 10⁴ m/s, as in Worked Example 21.1. d and gamma override the set-up's (for curves and comparisons).
+// v_sat = 6 × 10⁴ m/s, as in Worked Example 22.1. d and gamma override the set-up's (for curves and comparisons).
 const EPSR_GE = 16.2, VSAT_GE = 6e4;
 export function pdNumbers(r, L, d, gamma) {
   const s = r.spec, p = s.pd, dd = d || p.d, a = (gamma == null ? r.Gamma : gamma) * p.alpha;   // modal absorption, 1/cm

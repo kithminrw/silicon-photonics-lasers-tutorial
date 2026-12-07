@@ -1,4 +1,4 @@
-"""Block diagrams for Chapter 41 (optical links and transceivers): a coherent transceiver, and where the electrical
+"""Block diagrams for Chapter 42 (optical links and transceivers): a coherent transceiver, and where the electrical
 path runs in pluggable, linear-drive and co-packaged optics.
 
 Run from the repository root:   python -I -X utf8 figsrc/ch41_figs.py

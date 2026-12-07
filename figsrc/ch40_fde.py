@@ -1,17 +1,17 @@
-"""Full-vectorial finite-difference mode solves for Chapters 37 and 40 (no femwell needed: NumPy and SciPy only).
+"""Full-vectorial finite-difference mode solves for Chapters 38 and 41 (no femwell needed: NumPy and SciPy only).
 
 The solver is the Yee-grid formulation of figsrc/ch33_fde.py (E_x and E_y unknowns, tangential E zero on the window's
 edges), generalised to any stack of rectangles painted over a background, with the permittivity of each field point
 averaged over its cell from M x M samples (harmonic along the field, arithmetic across it; arithmetic for E_z) and the
 Sellmeier indices of figsrc/femwell_modes.py, so that the group index includes the material dispersion as femwell's does.
 
-    python -I -X utf8 figsrc/ch40_fde.py sens       ->  ch40_fde.json["sens"]     (Chapter 40: n_eff, n_g against W and t)
-    python -I -X utf8 figsrc/ch40_fde.py coupler    ->  ch40_fde.json["coupler"]  (Chapter 37: a void in a coupler gap)
-    python -I -X utf8 figsrc/ch40_fde.py overlap    ->  ch40_fde.json["overlap"]  (Chapter 37: a stitching offset)
+    python -I -X utf8 figsrc/ch40_fde.py sens       ->  ch40_fde.json["sens"]     (Chapter 41: n_eff, n_g against W and t)
+    python -I -X utf8 figsrc/ch40_fde.py coupler    ->  ch40_fde.json["coupler"]  (Chapter 38: a void in a coupler gap)
+    python -I -X utf8 figsrc/ch40_fde.py overlap    ->  ch40_fde.json["overlap"]  (Chapter 38: a stitching offset)
 
 sens: the 500 x 220 nm strip at 1545/1550/1555 nm for W = 490/500/510 nm and t = 215/220/225 nm, on a 10 nm grid with
 20 x 20 sub-samples (0.5 nm), n_g = n_eff - lambda dn_eff/dlambda. The derivatives are checked against femwell's
-(Table 38.2: dn_eff/dW 1.58e-3, dn_eff/dt 3.71e-3 per nm, n_g 4.184) and against the femwell width sweep of Chapter 6
+(Table 39.2: dn_eff/dW 1.58e-3, dn_eff/dt 3.71e-3 per nm, n_g 4.184) and against the femwell width sweep of Chapter 6
 (ch06_sweep.json) for dn_g/dW before dn_g/dt, which no femwell run in the book gives, is used.
 """
 import json, os, sys, time

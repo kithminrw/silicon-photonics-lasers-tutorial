@@ -1,10 +1,10 @@
-"""Figures for Chapter 17 (fibre arrays, photonic wire bonds and packaging).
+"""Figures for Chapter 18 (fibre arrays, photonic wire bonds and packaging).
 
 Run from the repository root:   python -I -X utf8 figsrc/ch17_figs.py [name ...]
 Writes assets/figs/ch17_*.svg and prints every number the figures and captions use.
 
 Geometry: standard fibre (125 um cladding, 8.2 um core, 10.4 um mode at 1550 nm; Chapter 3), 127 um array pitch,
-V-grooves in (100) silicon with {111} walls at 54.74 degrees to the surface (Section 17.1). Everything else is
+V-grooves in (100) silicon with {111} walls at 54.74 degrees to the surface (Section 18.1). Everything else is
 schematic and says so.
 """
 import math
@@ -22,7 +22,7 @@ N_GL = 1.444
 
 
 # =====================================================================================================
-# Figure 17.1: cross-section of an eight-fibre V-groove array, to scale
+# Figure 18.1: cross-section of an eight-fibre V-groove array, to scale
 # =====================================================================================================
 def vgroove(W):
     """Groove of opening W: apex depth, fibre-centre height above the surface, contact point along the wall."""
@@ -87,7 +87,7 @@ def fig_vgroove():
 
 
 # =====================================================================================================
-# Figure 17.2: fibre arrays over grating couplers: angle-polished, and low-profile (TIR)
+# Figure 18.2: fibre arrays over grating couplers: angle-polished, and low-profile (TIR)
 # =====================================================================================================
 def _chip(ax, x0, x1, gc_x, t_ox=10, depth=55):
     box(ax, x0, -depth, x1 - x0, depth - t_ox, "sub")
@@ -178,7 +178,7 @@ def fig_arrays():
 
 
 # =====================================================================================================
-# Figure 17.4: a photonic wire bond and printed micro-lenses (schematic side views)
+# Figure 18.4: a photonic wire bond and printed micro-lenses (schematic side views)
 # =====================================================================================================
 def fig_pwb():
     fig = plt.figure(figsize=(6.3, 2.3))
@@ -221,7 +221,7 @@ def fig_pwb():
 
 
 # =====================================================================================================
-# Section 17.5: facet-attached microlenses (FaML). One shared model for Figure 17.5, the text and the faml demo.
+# Section 18.5: facet-attached microlenses (FaML). One shared model for Figure 18.5, the text and the faml demo.
 # A printed lens is a polymer body on the facet (n = 1.53, the resist index reported by Xu et al. 2023) in which the
 # device's Gaussian mode expands from waist w0 to the target waist W; its far end is an ellipsoid of eccentricity
 # 1/n whose far focus sits at the centre of curvature of the arriving wavefront, which turns that wavefront flat
@@ -289,9 +289,9 @@ def faml_numbers():
 
 
 # =====================================================================================================
-# Figure 17.3: a fibre array in detail: core tolerance, the gap over a grating, PM fibres, mode fields
+# Figure 18.3: a fibre array in detail: core tolerance, the gap over a grating, PM fibres, mode fields
 # =====================================================================================================
-MFD_GC, MFD_UHNA, MFD_EDGE = 9.2, 4.0, 4.8      # grating spot (Worked Example 17.1), UHNA fibre and its 160 nm tip (Table 16.1)
+MFD_GC, MFD_UHNA, MFD_EDGE = 9.2, 4.0, 4.8      # grating spot (Worked Example 18.1), UHNA fibre and its 160 nm tip (Table 17.1)
 TOL_CORE = 0.5                                  # core position tolerance of an array, +- um (typical specification)
 
 
@@ -567,7 +567,7 @@ def fig_faml():
 
 
 # =====================================================================================================
-# Figure 17.6: how facet-attached microlenses are made (schematic)
+# Figure 18.6: how facet-attached microlenses are made (schematic)
 # =====================================================================================================
 def _chip_edge(ax, x0=4, xf=46, yw=52, bot=24, floor=32):
     """Side view of a chip ending at a deep-etched facet at xf (schematic heights)."""
@@ -635,7 +635,7 @@ def fig_famlprint():
 
 
 # =====================================================================================================
-# Figure 17.7: flip-chip laser on a silicon chip, height set by pedestals (schematic cross-section)
+# Figure 18.7: flip-chip laser on a silicon chip, height set by pedestals (schematic cross-section)
 # =====================================================================================================
 def fig_flipchip():
     """Cleaner construction: heights chosen so that the laser's active layer lines up with the Si waveguide."""
@@ -681,7 +681,7 @@ def fig_flipchip():
 
 
 # =====================================================================================================
-# Figure 17.8: pluggable modules against co-packaged optics (schematic top views of a switch board)
+# Figure 18.8: pluggable modules against co-packaged optics (schematic top views of a switch board)
 # =====================================================================================================
 def fig_cpo():
     PCB, PKG = "#EEF1F4", "#DDE3EA"
@@ -729,7 +729,7 @@ def fig_cpo():
 
 
 # =====================================================================================================
-# Figure 17.9: a test layout for a fibre array (to scale), and a packaging template (illustrative)
+# Figure 18.9: a test layout for a fibre array (to scale), and a packaging template (illustrative)
 # =====================================================================================================
 def _gc(ax, x, y, L=30.0, half=20.0):
     """Focusing grating coupler footprint: a sector with its apex (the waveguide end) at (x, y), opening to -x."""

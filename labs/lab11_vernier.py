@@ -1,6 +1,6 @@
 # SPDX-License-Identifier: MIT
 # Copyright (c) 2026 the Open-Photonics authors
-"""Lab 11: design a Vernier tunable laser in Python (Open-Photonics, Chapter 26).
+"""Lab 11: design a Vernier tunable laser in Python (Open-Photonics, Chapter 27).
 
 Run it from a terminal:
     python lab11_vernier.py              # prints every checkpoint and saves lab11_vernier.png
@@ -15,17 +15,17 @@ import sys
 
 import numpy as np
 
-# The model of the Chapter 26 demo: a III-V gain chip and two silicon rings closed by a loop mirror
+# The model of the Chapter 27 demo: a III-V gain chip and two silicon rings closed by a loop mirror
 NEFF0, NG, LAM0 = 2.446, 4.18, 1.55   # 500 x 220 nm strip at 1550 nm: effective and group index (Chapter 6)
 LOSS_DB_CM = 3.0                      # propagation loss in the rings
 A_UM = math.exp(-(LOSS_DB_CM * 100 / 4.343) / 2 * 1e-6)   # field amplitude left after 1 um of ring
 L_CAV, NG_CAV = 2500.0, 3.9           # the whole laser cavity: about 2.5 mm, average group index 3.9
 DEMO_BAND = (1.5, 1.6)                # the demo looks for lasing modes from 1500 to 1600 nm
-P_PI = 25.6                           # mW for a pi phase shift with the TiN heater of Chapter 18 (Table 18.1)
+P_PI = 25.6                           # mW for a pi phase shift with the TiN heater of Chapter 19 (Table 19.1)
 
 
 # ---------------------------------------------------------------------------------------------------------
-# Part A. One ring: drop response, FSR and linewidth (Chapter 12; Chapter 26, Section 26.5)
+# Part A. One ring: drop response, FSR and linewidth (Chapter 13; Chapter 27, Section 27.5)
 # ---------------------------------------------------------------------------------------------------------
 def n_eff(lam):
     """Effective index, falling linearly with wavelength so that n_eff - lam dn_eff/dlam = NG."""
@@ -65,7 +65,7 @@ def fwhm(f, lam_peak, span=0.005, n=20001):
 
 
 # ---------------------------------------------------------------------------------------------------------
-# Part B. Two rings: the Vernier filter and the gain (Chapter 26, Section 26.5)
+# Part B. Two rings: the Vernier filter and the gain (Chapter 27, Section 27.5)
 # ---------------------------------------------------------------------------------------------------------
 def vernier_fsr(R1, R2):
     """FSR_V = FSR1 FSR2 / |FSR1 - FSR2| at 1550 nm."""
@@ -83,7 +83,7 @@ def gain(lam):
 
 
 # ---------------------------------------------------------------------------------------------------------
-# Part C. Cavity modes and the lasing mode (Chapter 26, Section 26.5)
+# Part C. Cavity modes and the lasing mode (Chapter 27, Section 27.5)
 # ---------------------------------------------------------------------------------------------------------
 def cavity_modes(band=DEMO_BAND, L=L_CAV, ngc=NG_CAV):
     """Cavity modes lambda^2/(2 n_g L) apart (0.123 nm), on the demo's grid that starts at 1500 nm.
@@ -114,7 +114,7 @@ def lase(modes, p1=0.0, p2=0.0, R1=10.0, R2=11.0, k2=0.15):
 
 
 # ---------------------------------------------------------------------------------------------------------
-# Part D. Tuning with the two heaters (Chapter 26, Section 26.5; heaters from Chapter 18)
+# Part D. Tuning with the two heaters (Chapter 27, Section 27.5; heaters from Chapter 19)
 # ---------------------------------------------------------------------------------------------------------
 def heater_mw(phase):
     """Heater power (mW) for a round-trip phase shift: P_pi per pi, whatever the ring's length."""
@@ -192,7 +192,7 @@ def main(plot=True):
     F1, F2 = fsr(R1), fsr(R2)
     lam = np.linspace(1.40, 1.70, 600001)                 # 0.5 pm steps
     print("A. One ring at a time: radii 10 and 11 um, n_g = 4.18, 3 dB/cm, power coupling 15 %")
-    print(f"   FSR = lambda^2/(n_g 2 pi R) = {1e3 * F1:.3f} and {1e3 * F2:.3f} nm   (Chapter 26: 9.148 and 8.316 nm)")
+    print(f"   FSR = lambda^2/(n_g 2 pi R) = {1e3 * F1:.3f} and {1e3 * F2:.3f} nm   (Chapter 27: 9.148 and 8.316 nm)")
     for R in (R1, R2):
         pk = local_peaks(lam, drop(lam, R))
         near = pk[(pk > 1.537) & (pk < 1.565)]
@@ -207,7 +207,7 @@ def main(plot=True):
     nu = 299792.458 / (1e3 * co)                           # THz
     print("B. The Vernier filter")
     print(f"   FSR_V = FSR1 FSR2/|FSR1 - FSR2| = {1e3 * FV:.1f} nm, gearing FSR1/(FSR1 - FSR2) = {F1 / (F1 - F2):.1f}"
-          "   (Chapter 26: about 91 nm and 11)")
+          "   (Chapter 27: about 91 nm and 11)")
     print(f"   coincidences of the two combs at {', '.join(f'{1e3 * c:.1f}' for c in co)} nm:"
           f" {', '.join(f'{1e3 * d:.1f}' for d in np.diff(co))} nm apart, {', '.join(f'{-d:.2f}' for d in np.diff(nu))} THz")
     print(f"   gain there: {', '.join(f'{gain(c):.2f}' for c in co)}: only one coincidence lies in the gain window\n")
@@ -236,13 +236,13 @@ def main(plot=True):
     print(f"   56 x 56 heater map: lasing from {1e3 * lmap.min():.1f} to {1e3 * lmap.max():.1f} nm,"
           f" {len(np.unique(np.round(lmap, 7)))} of the {len(modes)} cavity modes reached")
     print(f"   heater tuning FSR/(2 P_pi) with P_pi = {P_PI:.0f} mW: {1e3 * F1 / (2 * P_PI):.3f} nm/mW for ring 1,"
-          f" {1e3 * F2 / (2 * P_PI):.3f} nm/mW for ring 2   (Chapter 26: 0.18 nm/mW for a 9.15 nm FSR)")
+          f" {1e3 * F2 / (2 * P_PI):.3f} nm/mW for ring 2   (Chapter 27: 0.18 nm/mW for a 9.15 nm FSR)")
     print(f"   heating ring 2 alone, the laser hops every {step / np.pi:.3f} pi of phase, {heater_mw(step):.2f} mW,"
-          f" a {1e3 * F2 * step / (2 * np.pi):.3f} nm shift of ring 2   (Chapter 26: 0.83 nm, about 5 mW)")
+          f" a {1e3 * F2 * step / (2 * np.pi):.3f} nm shift of ring 2   (Chapter 27: 0.83 nm, about 5 mW)")
     print(f"   ring 2 heated by {', '.join(f'{heater_mw(p):.1f}' for p in p_on)} mW lines up with ring 1 at"
           f" {', '.join(f'{1e3 * x:.2f}' for x in res1)} nm;")
     print(f"   it lases at {', '.join(f'{1e3 * x:.2f}' for x in las)} nm, hops of"
-          f" {', '.join(f'{1e3 * x:.2f}' for x in np.diff(las))} nm   (Chapter 26: 9.15 nm)")
+          f" {', '.join(f'{1e3 * x:.2f}' for x in np.diff(las))} nm   (Chapter 27: 9.15 nm)")
     print(f"   a full Vernier period, {1e3 * FV:.0f} nm, takes 2 P_pi = {2 * P_PI:.0f} mW on ring 2\n")
 
     # ---- Part E

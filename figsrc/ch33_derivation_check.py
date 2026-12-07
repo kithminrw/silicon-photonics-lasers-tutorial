@@ -1,18 +1,18 @@
-"""Checks of the derivation in Section 33.6 (Yee dispersion relation, Courant limit, numerical dispersion).
+"""Checks of the derivation in Section 34.6 (Yee dispersion relation, Courant limit, numerical dispersion).
 
     python -I -X utf8 figsrc/ch33_derivation_check.py
 
 What it checks, numerically:
  1. A centred difference over one cell multiplies a plane wave e^{-jkx} by -j (2/dx) sin(k dx/2).
- 2. The Yee leapfrog in a uniform medium (1D and 3D, periodic grids, the update form of Section 33.5 and of
+ 2. The Yee leapfrog in a uniform medium (1D and 3D, periodic grids, the update form of Section 34.5 and of
     figsrc/ch33_figs.py) oscillates each plane-wave eigenmode at exactly the frequency given by
         [sin(w dt/2)/(v dt)]^2 = sum_i [sin(k_i d_i/2)/d_i]^2,
     measured from the three-term recurrence a[n+1] + a[n-1] = 2 cos(w dt) a[n] of the mode amplitude.
  3. Above the Courant limit the step amplification |g| = 2s^2 - 1 + 2s sqrt(s^2 - 1), s = sin(w dt/2) of the
-    checkerboard wave: 1.327 at 1.01 of the 3D limit (Figure 33.5a), and 1.20 (field), 1.44 (energy) for the
+    checkerboard wave: 1.327 at 1.01 of the 3D limit (Figure 34.5a), and 1.20 (field), 1.44 (energy) for the
     2D demo at S = 0.71 against 1/sqrt(2); a 3D run is checked against it.
  4. The third-order expansion delta = (1 - S^2)(pi/N)^2/6 against the exact relation, and the numbers quoted in
-    Section 33.6 and Worked Example 33.2 (0.33 % along an axis and 0.10 % along a body diagonal for 20 nm cells
+    Section 34.6 and Worked Example 34.2 (0.33 % along an axis and 0.10 % along a body diagonal for 20 nm cells
     in silicon at MEEP's S = 0.5; N = 121 cells per wavelength for delta = 1.1e-4).
 Units: c = dx = 1 (as in the chapter's 1D listing), so dt equals the vacuum Courant number.
 """
@@ -130,7 +130,7 @@ def main():
     for nm, u in (("axis", (1, 0, 0)), ("face diagonal", (1 / np.sqrt(2), 1 / np.sqrt(2), 0)),
                   ("body diagonal", (1 / np.sqrt(3),) * 3)):
         print(f"   {nm:14s}: exact {100*vp_error_exact(N20, u, Sn):+.3f} %")
-    print(f"   axis, expansion: {100*delta_approx(N20, Sn):.3f} % (Worked Example 33.2 rounds to 0.33 %)")
+    print(f"   axis, expansion: {100*delta_approx(N20, Sn):.3f} % (Worked Example 34.2 rounds to 0.33 %)")
     d = 0.1 / (LAM * 1e3 * 2.45 / 4.18)      # 0.1 nm / (lambda n_eff / n_g)
     N_req = np.pi * np.sqrt((1 - 0.144 ** 2) / (6 * 1.1e-4))
     print(f"   WE 33.2: delta for 0.1 nm = {d:.2e}; N = {N_req:.1f}; cell = {1550/N_SI/N_req:.2f} nm; "

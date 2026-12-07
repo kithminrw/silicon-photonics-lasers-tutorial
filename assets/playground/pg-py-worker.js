@@ -181,7 +181,7 @@ def _plain(o):
     return json.loads(json.dumps(o, default=lambda a: a.tolist() if hasattr(a, 'tolist') else str(a)))
 
 def active(effect='heater', **p):
-    """Solve an active cross-section as the Active devices tab does (Chapters 18 to 21). Lengths and lam in µm.
+    """Solve an active cross-section as the Active devices tab does (Chapters 19 to 22). Lengths and lam in µm.
 
     'heater'  platform 'rib' | 'strip' | 'sin', w, lam; type 'metal' (TiN above) | 'doped', width and height (of the
               metal, above the guide), iso 'none' | 'trench' | 'undercut', trench (its depth)
@@ -196,7 +196,7 @@ def active(effect='heater', **p):
     return _np(json.loads(_js.active(effect, json.dumps(p))))
 
 def photodiode(r, L, d=None, gamma=None):
-    """Section 21.3 for a germanium photodiode solved by active('pd'), at length L (µm): modal absorption a (1/cm),
+    """Section 22.3 for a germanium photodiode solved by active('pd'), at length L (µm): modal absorption a (1/cm),
     the share absorbed absb, responsivity resp (A/W), capacitance Cj and C (F), the RC, transit and total bandwidths
     fRC, ft, f3 (Hz) and L95, the length that absorbs 95 % (µm). d (µm) and gamma override the solved ones."""
     rr = {'spec': _plain(r['spec']), 'Gamma': float(r['Gamma'])}
@@ -227,7 +227,7 @@ def spectrum(net, lmin=1.5, lmax=1.6, points=1001, src=None):
     return {'lam_nm': 1000 * np.array(r['lam']), 'pins': pins, 'S': S, 'src': pins[k], 'T': {p: np.abs(S[:, m, k]) ** 2 for m, p in enumerate(pins)}}
 
 def fringes(net, to, src=None, lmin=1.5, lmax=1.6, points=4001):
-    """An output's fringes or resonance, found as the Circuits tab's read-out finds them (Chapter 12): kind ('notch',
+    """An output's fringes or resonance, found as the Circuits tab's read-out finds them (Chapter 13): kind ('notch',
     'peak', 'fringes', 'band' or None), fsr (µm), er (dB, top to bottom), and for a resonance (the one nearest the middle,
     solved again finely) lam (µm), depth (dB), fwhm (µm), Q (loaded) and finesse; for a passband lam and bw3 (µm)."""
     pins = [c.get('name') or c['id'] for c in net['comps'] if c['type'] == 'pin'] + [c['id'] for c in net['comps'] if c['type'] == 'pd']

@@ -2,7 +2,7 @@
 title: "3. Gaussian Beams and Optical Fibres"
 parent: "Part I · Foundations"
 nav_order: 3
-permalink: /part-1/ch03/
+permalink: /part-1/ch3/
 chapter: 3
 ---
 
@@ -175,7 +175,7 @@ Silica fibre is used in six telecom bands: O (1260–1360 nm), E (1360–1460), 
   <figcaption><span class="capnum">Figure 3.4.</span> <strong>Loss and dispersion across the bands.</strong> (a) Loss modelled as Rayleigh scattering (∝ λ<sup>−4</sup>) plus a constant, set to the typical 0.35 dB/km at 1310 nm and 0.2 dB/km at 1550 nm; real fibre also absorbs in the infrared beyond about 1.6 µm, and near 1383 nm unless it is of the low-water-peak kind. (b) Chromatic dispersion of the step-index model of Worked Example 3.3, from the exact LP<sub>01</sub> effective index with Malitson's silica in core and cladding {% include cite.html keys="malitson1965" %}: 17.1 ps/(nm·km) at 1550 nm and zero at 1296 nm. The waveguide's own dispersion moves the zero from silica's 1272 nm (dashed) to longer wavelengths. Drawn by <code>figsrc/ch03_figs.py</code>.</figcaption>
 </figure>
 
-Section 3.7 solves the full LP mode family and looks at real fibres. Three special fibres appear in photonic-chip work. **Polarisation-maintaining (PM)** fibres have stress rods that make them strongly birefringent, so light launched along one axis stays there; fibre arrays for testing grating couplers usually use them ([Chapter 17]({% link chapters/17_fiberarrays.md %})). **High-NA** fibres have small cores and spots of about 3–4 µm, closer to on-chip modes. **Lensed fibres** have a shaped tip that focuses the mode to a spot of about 2–3 µm for edge coupling ([Chapter 16]({% link chapters/16_edge.md %})).
+Section 3.7 solves the full LP mode family and looks at real fibres. Three special fibres appear in photonic-chip work. **Polarisation-maintaining (PM)** fibres have stress rods that make them strongly birefringent, so light launched along one axis stays there; fibre arrays for testing grating couplers usually use them ([Chapter 18]({% link chapters/18_fiberarrays.md %})). **High-NA** fibres have small cores and spots of about 3–4 µm, closer to on-chip modes. **Lensed fibres** have a shaped tip that focuses the mode to a spot of about 2–3 µm for edge coupling ([Chapter 17]({% link chapters/17_edge.md %})).
 
 ## <span class="secnum">3.5</span>Mode overlap and coupling efficiency
 
@@ -216,13 +216,13 @@ Data sheets quote the mode-field diameter, about 10.4 µm for standard fibre at 
 <div class="tbox tbox-insight" markdown="1">
 <div class="tbox-title">What this means for your design</div>
 
-Coupling to fibre is a mode-matching problem. On-chip silicon modes are a few hundred nanometres across and fibre modes ten micrometres, a factor of about twenty-five in diameter: without help, almost all the light is lost. Every fibre coupler in Part IV is a way of building a large, Gaussian-like mode on the chip, by diffraction from a grating ([Chapter 15]({% link chapters/15_gc.md %})) or by an inverse taper that lets the mode expand ([Chapter 16]({% link chapters/16_edge.md %})), and the alignment tolerances of Chapter 17 follow from the same overlap integral.
+Coupling to fibre is a mode-matching problem. On-chip silicon modes are a few hundred nanometres across and fibre modes ten micrometres, a factor of about twenty-five in diameter: without help, almost all the light is lost. Every fibre coupler in Part IV is a way of building a large, Gaussian-like mode on the chip, by diffraction from a grating ([Chapter 16]({% link chapters/16_gc.md %})) or by an inverse taper that lets the mode expand ([Chapter 17]({% link chapters/17_edge.md %})), and the alignment tolerances of Chapter 18 follow from the same overlap integral.
 
 </div>
 
 ## <span class="secnum">3.6</span>Gaussian beams in photonic chips
 
-Gaussian beams turn up wherever light leaves a waveguide. A **grating coupler** radiates a beam about the size of a fibre mode, tilted by around 10° from the vertical; its profile is closer to an exponential than to a Gaussian unless the grating is apodised, which costs about 1 dB of overlap ([Chapter 15]({% link chapters/15_gc.md %})). An **edge coupler** produces a spot of a few micrometres at the facet, matched to a lensed or high-NA fibre ([Chapter 16]({% link chapters/16_edge.md %})). A **semiconductor laser** emits an elliptical, strongly diverging beam, often tens of degrees in one direction and less in the other, which micro-optics reshape for a fibre or for a silicon chip ([Chapter 27]({% link chapters/27_lasersonsi.md %})). And 3D-printed micro-lenses and photonic wire bonds now let the beam be shaped right at the chip ([Chapter 17]({% link chapters/17_fiberarrays.md %})).
+Gaussian beams turn up wherever light leaves a waveguide. A **grating coupler** radiates a beam about the size of a fibre mode, tilted by around 10° from the vertical; its profile is closer to an exponential than to a Gaussian unless the grating is apodised, which costs about 1 dB of overlap ([Chapter 16]({% link chapters/16_gc.md %})). An **edge coupler** produces a spot of a few micrometres at the facet, matched to a lensed or high-NA fibre ([Chapter 17]({% link chapters/17_edge.md %})). A **semiconductor laser** emits an elliptical, strongly diverging beam, often tens of degrees in one direction and less in the other, which micro-optics reshape for a fibre or for a silicon chip ([Chapter 28]({% link chapters/28_lasersonsi.md %})). And 3D-printed micro-lenses and photonic wire bonds now let the beam be shaped right at the chip ([Chapter 18]({% link chapters/18_fiberarrays.md %})).
 
 ## <span class="secnum">3.7</span>Step-index fibre modes in detail
 
@@ -246,7 +246,7 @@ which runs from 0 at cut-off ($$n_\mathrm{eff} = n_2$$) towards 1 for a mode hel
 **Real fibres.** Three fibres meet most photonic chips ([Figure 3.7](#fig-3-7)).
 
 - **Standard single-mode fibre (G.652, such as SMF-28).** In the step-index model of Worked Example 3.3, 75 % of the LP<sub>01</sub> power travels in the core at 1550 nm and 83 % at 1310 nm. At 1310 nm the model's $$V = 2.42$$ is just above 2.405, so it guides LP<sub>11</sub> too, but with $$b = 0.003$$: its index is only $$1.4\times10^{-5}$$ above the cladding's and only 22 % of its power is in the core, and a few centimetres of gently bent fibre strip it. That is why the specified (cabled) cut-off, at most 1260 nm {% include cite.html keys="itug652" %}, lies below the model's 1.32 µm.
-- **Ultra-high-NA (UHNA) fibre.** A model with $$a = 1.25$$ µm and NA = 0.35 (the fibre demo's high-NA preset) has a core 2.8 % above its cladding, a cut-off of 1143 nm and $$V = 1.77$$ at 1550 nm. Its mode is 3.56 µm across (best-fit Gaussian; Petermann II 3.47 µm) and still 98.5 % Gaussian. It butt-couples to a 3 µm chip spot ($$w = 1.5$$ µm) with 0.13 dB of loss, but spliced directly to SMF-28 it would lose 4.1 dB, so the two are joined by a heat-diffused splice that tapers the mode ([Chapter 16]({% link chapters/16_edge.md %})).
+- **Ultra-high-NA (UHNA) fibre.** A model with $$a = 1.25$$ µm and NA = 0.35 (the fibre demo's high-NA preset) has a core 2.8 % above its cladding, a cut-off of 1143 nm and $$V = 1.77$$ at 1550 nm. Its mode is 3.56 µm across (best-fit Gaussian; Petermann II 3.47 µm) and still 98.5 % Gaussian. It butt-couples to a 3 µm chip spot ($$w = 1.5$$ µm) with 0.13 dB of loss, but spliced directly to SMF-28 it would lose 4.1 dB, so the two are joined by a heat-diffused splice that tapers the mode ([Chapter 17]({% link chapters/17_edge.md %})).
 - **PANDA polarisation-maintaining fibre.** Two rods of boron-doped silica beside the core shrink more than the silica as the fibre cools after drawing, and the stress they leave makes the core birefringent. The **slow axis** (higher index) runs through the rods, the **fast axis** across them. A typical beat length of 4 mm at 1550 nm means $$\Delta n = \lambda_0/L_B = 3.9\times10^{-4}$$, hundreds to thousands of times the stray birefringence of standard fibre; light launched along either axis stays there, because random perturbations cannot make up so large a phase mismatch.
 
 <figure id="fig-3-7">
@@ -264,7 +264,7 @@ For the SMF-28 model ($$a = 4.1$$ µm, $$\Delta = 0.36\ \%$$), at 1550 nm $$V = 
 <div class="tbox tbox-example" markdown="1">
 <div class="tbox-title">Worked Example 3.6 · Launching into PANDA fibre</div>
 
-A PANDA fibre with a 4 mm beat length acts as a wave plate with $$\Delta n = 3.9\times10^{-4}$$: 2 mm of it is a half-wave plate. Its two axes also travel at different speeds, about $$\Delta n/c = 1.3$$ ps per metre, so it is no use carrying light in both. Launch linearly polarised light at an angle θ to the slow axis and a fraction $$\sin^2\theta$$ of the power goes into the fast axis: 0.76 % at 5°, a polarisation extinction ratio of $$10\log_{10}\cot^2\theta = 21.2$$ dB, and 29.1 dB at 2°. The connector key, the fibre-array groove and the chip's grating coupler must therefore all be aligned to the slow axis within a degree or two ([Chapter 17]({% link chapters/17_fiberarrays.md %})).
+A PANDA fibre with a 4 mm beat length acts as a wave plate with $$\Delta n = 3.9\times10^{-4}$$: 2 mm of it is a half-wave plate. Its two axes also travel at different speeds, about $$\Delta n/c = 1.3$$ ps per metre, so it is no use carrying light in both. Launch linearly polarised light at an angle θ to the slow axis and a fraction $$\sin^2\theta$$ of the power goes into the fast axis: 0.76 % at 5°, a polarisation extinction ratio of $$10\log_{10}\cot^2\theta = 21.2$$ dB, and 29.1 dB at 2°. The connector key, the fibre-array groove and the chip's grating coupler must therefore all be aligned to the slow axis within a degree or two ([Chapter 18]({% link chapters/18_fiberarrays.md %})).
 
 </div>
 

@@ -1,15 +1,15 @@
-"""Figures and numbers for Chapter 21 (photodetectors and receivers), Sections 21.2-21.5. The front-end figures of
-Sections 21.8-21.9 are drawn by figsrc/ch21_rx.py.
+"""Figures and numbers for Chapter 22 (photodetectors and receivers), Sections 22.2-21.5. The front-end figures of
+Sections 22.8-21.9 are drawn by figsrc/ch21_rx.py.
 
 Run from the worktree root:   python -I -X utf8 figsrc/ch21_figs.py
 Writes assets/figs/ch21_*.svg (and PNG previews if $FIGPREVIEW is set) and prints every number the figures and
 captions use.
 
 Models are those of the chapter and its demos:
-- photodiode bandwidth (Worked Example 21.1, _includes/demos/pdbw.html): v_sat 6e4 m/s, eps_r 16.2, 5 fF parasitic,
+- photodiode bandwidth (Worked Example 22.1, _includes/demos/pdbw.html): v_sat 6e4 m/s, eps_r 16.2, 5 fF parasitic,
   70 ohm, f_t = 0.45 v_sat/d, f_RC = 1/(2 pi R C), 1/f^2 = 1/f_t^2 + 1/f_RC^2; responsivity 0.9 x 1.25 A/W x absorbed
   fraction x 0.92 (waveguide) or 0.95 (normal incidence), alpha 3000 /cm (assumed), overlap 0.5, waveguide width 4 um;
-- receiver sensitivity (Worked Example 21.2, _includes/demos/rx.html): 50 Gb/s, B = 35 GHz, 0.9 A/W, 20 pA/sqrt(Hz),
+- receiver sensitivity (Worked Example 22.2, _includes/demos/rx.html): 50 Gb/s, B = 35 GHz, 0.9 A/W, 20 pA/sqrt(Hz),
   ER 4 dB, dark current 100 nA, BER 1e-12, APD excess noise F = kM + (1 - k)(2 - 1/M).
 """
 import os, sys; sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
@@ -22,7 +22,7 @@ QE, RB, RESP, IN, ID = 1.602e-19, 50e9, 0.9, 20e-12, 1e-7
 B = 0.7 * RB
 
 
-# ------------------------------------------------------------------ Figure 21.1: Ge-on-Si photodiodes
+# ------------------------------------------------------------------ Figure 22.1: Ge-on-Si photodiodes
 def fig_pd():
     fig = plt.figure(figsize=(6.3, 3.55))
     # (a) vertical PIN, waveguide-fed, cross-section to scale
@@ -82,7 +82,7 @@ def fig_pd():
     print(f"[21.1] evanescent: Gamma alpha = {a:.3f} /um, absorbed in {L:.0f} um: {100*pab:.1f} %")
 
 
-# ------------------------------------------------------------------ Figure 21.2: bandwidth and responsivity
+# ------------------------------------------------------------------ Figure 22.2: bandwidth and responsivity
 def pd_model(d_um, area_um2, wg=True, length_um=15.0):
     C = EPS * area_um2 * 1e-12 / (d_um * 1e-6) + CPAR
     frc = 1 / (2 * np.pi * RL * C); ft = 0.45 * VS / (d_um * 1e-6)
@@ -102,7 +102,7 @@ def fig_bw():
         print(f"[21.2] {Lw} x 4 um: optimum d {d[j]:.2f} um, {f[j]/1e9:.0f} GHz; at 0.5 um {np.interp(0.5, d, f)/1e9:.0f} GHz")
     f, frc, ft, C, R = pd_model(np.array([0.5]), 15 * WWG)
     a.plot(0.5, f[0] / 1e9, "s", color=C1, ms=5, mfc="white", mew=1.2)
-    a.annotate(f"Worked Example 21.1\n{f[0]/1e9:.0f} GHz", xy=(0.5, f[0] / 1e9), xytext=(0.62, 104), fontsize=6.6,
+    a.annotate(f"Worked Example 22.1\n{f[0]/1e9:.0f} GHz", xy=(0.5, f[0] / 1e9), xytext=(0.62, 104), fontsize=6.6,
                arrowprops=dict(arrowstyle="-", color=MUTED, lw=0.6))
     a.set_xlim(0, 2); a.set_ylim(0, 140)
     finish(a, "Intrinsic Ge thickness (µm)", "3 dB bandwidth (GHz)", legend=True, loc="upper right")
@@ -131,7 +131,7 @@ def fig_bw():
     save(fig, "ch21_bw")
 
 
-# ------------------------------------------------------------------ Figure 21.3: noise against received power (PIN)
+# ------------------------------------------------------------------ Figure 22.3: noise against received power (PIN)
 def fig_noise():
     qt = qtarget()
     r = 10 ** 0.4
@@ -162,7 +162,7 @@ def fig_noise():
           f"({100*(sh1[j]/th[j])**2:.0f} % of the thermal noise power); at -2.7 dBm: {1e6*sh1[np.argmin(abs(p+2.7))]:.2f} uA")
 
 
-# ------------------------------------------------------------------ Figure 21.4: avalanche photodiode
+# ------------------------------------------------------------------ Figure 22.4: avalanche photodiode
 def sens_dbm(M, k, er_db=4.0, ber_q=7.034):
     r = 10 ** (er_db / 10); F = k * M + (1 - k) * (2 - 1 / M) if M > 1 else 1.0
     th = IN ** 2 * B

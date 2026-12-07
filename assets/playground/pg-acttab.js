@@ -1,7 +1,7 @@
 // Photonics Playground: the Active devices tab. Pick a waveguide and an effect (heater, PN junction, Pockels
 // electrodes), solve the cross-section in a worker (pg-active.js), and read the change of n_eff as phase and loss
-// against the drive; the result goes to the Circuits tab as a part. A germanium photodiode (Chapter 21) is solved for
-// its mode's absorption Γ; its responsivity, capacitance and bandwidth follow on the page (Section 21.3), and it goes
+// against the drive; the result goes to the Circuits tab as a part. A germanium photodiode (Chapter 22) is solved for
+// its mode's absorption Γ; its responsivity, capacitance and bandwidth follow on the page (Section 22.3), and it goes
 // to the Circuits tab as a photodiode with its receiver.
 import { XPF, pdNumbers as pdNums } from './pg-active.js';
 import { cellOf } from './pg-fde.js';
@@ -59,7 +59,7 @@ function onMsg(ev) {
   if (d.error) { $('pg-ac-status').textContent = 'The solve failed: ' + d.error; return; }
   R = d.result; resetZoom(); R.L = num('pg-ac-L', 1, 1e5, LDEF[R.kind === 'eo' ? 'eo' : R.kind]);
   $('pg-ac-send').disabled = false; $('pg-ac-csv').disabled = false;
-  if (R.kind === 'pd') $('pg-ac-status').textContent = 'Solved in ' + (R.ms / 1000).toFixed(1) + ' s: the mode of the germanium-loaded waveguide (' + R.mode.unknowns.toLocaleString('en') + ' unknowns); the responsivity and bandwidth follow from it (Section 21.3), for any length.';
+  if (R.kind === 'pd') $('pg-ac-status').textContent = 'Solved in ' + (R.ms / 1000).toFixed(1) + ' s: the mode of the germanium-loaded waveguide (' + R.mode.unknowns.toLocaleString('en') + ' unknowns); the responsivity and bandwidth follow from it (Section 22.3), for any length.';
   else $('pg-ac-status').textContent = 'Solved in ' + (R.ms / 1000).toFixed(1) + ' s: the mode (' + R.mode.unknowns.toLocaleString('en') + ' unknowns) and the ' + (R.kind === 'heater' ? 'heat equation on ' + R.grid[0] + ' × ' + R.grid[1] + ' cells, steady and in time' : R.kind === 'pn' ? 'carriers on ' + R.grid[0] + ' × ' + R.grid[1] + ' cells at ' + R.V.length + ' biases' : 'electric field on ' + R.grid[0] + ' × ' + R.grid[1] + ' cells') + '.';
   if (R.kind === 'pn') { const v = $('pg-ac-v'); v.max = R.V[R.V.length - 1]; v.value = Math.min(+v.value, +v.max); }
   c2view = null; redrawAct();
@@ -243,9 +243,9 @@ function charts() {
   seg.hidden = opts.length < 2;
   // chart 1: the phase over this length against the drive
   let c1;
-  if (R.kind === 'pd') {   // responsivity against length: this cross-section's Γ, and Worked Example 21.1's assumed 0.5
+  if (R.kind === 'pd') {   // responsivity against length: this cross-section's Γ, and Worked Example 22.1's assumed 0.5
     const Lm = Math.max(40, 3 * L), x = []; for (let k = 0; k <= 40; k++) x.push(+(Lm * k / 40).toFixed(2));
-    c1 = { x, series: [{ name: 'this cross-section, Γ = ' + R.Gamma.toFixed(2), color: col(1), y: x.map(l => pdNums(R, l).resp) }, { name: 'Γ = 0.5 (Worked Example 21.1)', color: col(2), y: x.map(l => pdNums(R, l, null, 0.5).resp) }],
+    c1 = { x, series: [{ name: 'this cross-section, Γ = ' + R.Gamma.toFixed(2), color: col(1), y: x.map(l => pdNums(R, l).resp) }, { name: 'Γ = 0.5 (Worked Example 22.1)', color: col(2), y: x.map(l => pdNums(R, l, null, 0.5).resp) }],
       xlabel: 'germanium length (µm)', xname: 'L', xunit: 'µm', ylabel: 'A/W', fmt: v => v.toFixed(3) + ' A/W' };
     $('pg-ac-c1-h').textContent = 'Responsivity against length at ' + Math.round(1000 * lam) + ' nm';
   } else if (R.kind === 'heater') { const x = []; for (let k = 0; k <= 40; k++) x.push(+(2 * R.Ppi * k / 40).toFixed(3)); c1 = { x, series: [{ name: 'phase', color: col(1), y: x.map(P => P / R.Ppi) }], xlabel: 'heater power (mW)', xname: 'P', xunit: 'mW', fmt: v => v.toFixed(3) + ' π' }; $('pg-ac-c1-h').textContent = 'Phase against heater power (any length)'; }
@@ -260,7 +260,7 @@ function charts() {
   else if (c2view === 'vpil') { const k = R.V.map((v, i) => i).filter(i => i > 0); c2 = { x: k.map(i => R.V[i]), series: [{ name: 'V_πL', color: col(1), y: k.map(i => R.VpiL[i]) }], xlabel: 'reverse bias driven to (V)', xname: 'V', xunit: 'V', ylabel: 'V·cm', fmt: v => v.toFixed(3) + ' V·cm' }; h2.textContent = 'V_πL from 0 V to the bias'; }
   else if (c2view === 'loss') { c2 = { x: R.V, series: [{ name: 'loss', color: col(1), y: R.loss }], xlabel: 'reverse bias (V)', xname: 'V', xunit: 'V', ylabel: 'dB/cm', fmt: v => v.toFixed(2) + ' dB/cm' }; h2.textContent = 'Free-carrier loss against bias'; }
   else if (c2view === 'cap') { c2 = { x: R.V, series: [{ name: 'capacitance', color: col(1), y: R.C }], xlabel: 'reverse bias (V)', xname: 'V', xunit: 'V', ymin: 0, ylabel: 'fF/µm', fmt: v => v.toFixed(3) + ' fF/µm' }; h2.textContent = 'Junction capacitance per length'; }
-  else if (c2view === 'bw') {   // Figure 21.2(a) for this diode: thin layers are RC-limited, thick ones transit-limited
+  else if (c2view === 'bw') {   // Figure 22.2(a) for this diode: thin layers are RC-limited, thick ones transit-limited
     const x = []; for (let k = 0; k <= 28; k++) x.push(+(0.1 + 0.05 * k).toFixed(2));
     const nn = x.map(d => pdNums(R, L, d));
     c2 = { x, series: [{ name: '3 dB', color: col(1), y: nn.map(n => n.f3 / 1e9) }, { name: 'RC limit', color: col(2), y: nn.map(n => n.fRC / 1e9) }, { name: 'transit limit', color: col(3), y: nn.map(n => n.ft / 1e9) }],
@@ -289,10 +289,10 @@ function numbers() {
     row('P_π × rise', (R.Ppi * (R.t90 - R.t10) * 1e6).toFixed(0) + ' mW·µs');
     const at = x => { const X = R.crosstalk.x, F = R.crosstalk.f, k = X.findIndex(v => v >= x); if (k < 1) return k === 0 ? 100 * F[0] : NaN; return 100 * (F[k - 1] + (F[k] - F[k - 1]) * (x - X[k - 1]) / (X[k] - X[k - 1])); };
     row('crosstalk at 5 / 10 µm', at(5).toFixed(0) + ' / ' + at(10).toFixed(0) + ' %');
-    // Chapter 18's Table 18.1 (converged: quadratic elements on a fine mesh, BDF2 time steps; corrected on 3 Dec 2026)
+    // Chapter 19's Table 19.1 (converged: quadratic elements on a fine mesh, BDF2 time steps; corrected on 3 Dec 2026)
     const book = { 'metal none': [25.6, 16], 'metal trench': [16.3, 20], 'metal undercut': [4.3, 184], 'doped none': [21.6, 13], 'doped trench': [15.6, 18], 'doped undercut': [4.1, 181] }[s.heater.type + ' ' + s.heater.iso];
     if (book && s.platform === 'rib' && Math.abs(s.w - 0.5) < 1e-6 && Math.abs(s.lam - 1.55) < 1e-6 && (s.heater.type === 'doped' || (Math.abs(s.heater.width - 2) < 1e-6 && Math.abs(s.heater.height - 1.68) < 1e-6)))
-      $('pg-ac-cmp').textContent = 'Chapter 18, Table 18.1 gives ' + book[0] + ' mW and ' + book[1] + ' µs for this heater, from a converged finite-element model of the same cross-section.';
+      $('pg-ac-cmp').textContent = 'Chapter 19, Table 19.1 gives ' + book[0] + ' mW and ' + book[1] + ' µs for this heater, from a converged finite-element model of the same cross-section.';
   } else if (R.kind === 'pn') {
     const at = v => R.V.indexOf(v);
     row('built-in voltage', R.vbi.toFixed(3) + ' V');
@@ -305,7 +305,7 @@ function numbers() {
     row('loss over ' + L + ' µm at 2 V', at(2) >= 0 ? (R.loss[at(2)] * L * 1e-4).toFixed(2) + ' dB' : '–');
     const book = { 2e17: [106, 2.04, 4.7], 5e17: [69, 1.41, 13], 1e18: [50, 1.09, 28] }[s.pn.Na];
     if (book && s.pn.Na === s.pn.Nd && s.pn.shape === 'lateral' && !s.pn.xj && Math.abs(s.pn.xc - 1.2) < 1e-6 && Math.abs(s.w - 0.5) < 1e-6 && Math.abs(s.lam - 1.55) < 1e-6)
-      $('pg-ac-cmp').textContent = 'Chapter 19, Table 19.1 (the depletion approximation with femwell’s mode) gives ' + book[0] + ' nm, ' + book[1] + ' V·cm at 2 V and ' + book[2] + ' dB/cm. Here Poisson’s equation is solved, so the depletion edges are soft, not abrupt: that puts V_πL 1–3 % below the book’s.';
+      $('pg-ac-cmp').textContent = 'Chapter 20, Table 20.1 (the depletion approximation with femwell’s mode) gives ' + book[0] + ' nm, ' + book[1] + ' V·cm at 2 V and ' + book[2] + ' dB/cm. Here Poisson’s equation is solved, so the depletion edges are soft, not abrupt: that puts V_πL 1–3 % below the book’s.';
   } else if (R.kind === 'pd') {
     const n = pdNums(R, L), p = s.pd;
     row('Γ (absorption in the Ge)', R.Gamma.toFixed(3));
@@ -317,14 +317,14 @@ function numbers() {
     row('dark current', p.dark + ' nA');
     if (Math.abs(s.w - 4) < 1e-6 && Math.abs(p.d - 0.5) < 1e-6 && Math.abs(L - 15) < 1e-6 && p.alpha === 3000 && p.eta === 0.9 && p.cpl === 0.92 && p.Rl === 70 && p.Cp === 5 && Math.abs(s.lam - 1.55) < 1e-6) {
       const b = pdNums(R, L, null, 0.5);
-      $('pg-ac-cmp').textContent = 'Worked Example 21.1 assumes half of the mode in the germanium (Γ = 0.5): ' + (100 * b.absb).toFixed(0) + ' % absorbed in 15 µm and ' + b.resp.toFixed(2) + ' A/W; 17 + 5 fF, 102 GHz RC, 54 GHz transit, 48 GHz together. This cross-section’s own mode gives Γ = ' + R.Gamma.toFixed(2) + ': germanium’s index is above silicon’s, so this mode is in effect a germanium mode (Γ weighs the field by n_Ge/n_eff, so it can pass 1). Light arriving from the silicon waveguide starts in a mix of it and slower-absorbing modes, so the book’s 0.5 is the cautious figure; the chart shows both.';
+      $('pg-ac-cmp').textContent = 'Worked Example 22.1 assumes half of the mode in the germanium (Γ = 0.5): ' + (100 * b.absb).toFixed(0) + ' % absorbed in 15 µm and ' + b.resp.toFixed(2) + ' A/W; 17 + 5 fF, 102 GHz RC, 54 GHz transit, 48 GHz together. This cross-section’s own mode gives Γ = ' + R.Gamma.toFixed(2) + ': germanium’s index is above silicon’s, so this mode is in effect a germanium mode (Γ weighs the field by n_Ge/n_eff, so it can pass 1). Light arriving from the silicon waveguide starts in a mix of it and slower-absorbing modes, so the book’s 0.5 is the cautious figure; the chart shows both.';
     }
   } else {
     row('V_πL, one arm', R.VpiL1.toFixed(2) + ' V·cm'); row('V_πL, push-pull', (R.VpiL1 / 2).toFixed(2) + ' V·cm');
     row('overlap Γ', R.Gamma.toFixed(3)); row('field at the ridge centre', R.Ecentre.toFixed(3) + ' × V/g');
     row('V_π over ' + (L / 10000) + ' cm', (R.VpiL / (L * 1e-4)).toFixed(2) + ' V (' + (R.pushpull ? 'push-pull' : 'one arm') + ')');
     if (Math.abs(R.gap - 5) < 1e-6 && Math.abs(R.r33 - 30.9) < 1e-6 && Math.abs(s.w - 1.2) < 1e-6)
-      $('pg-ac-cmp').textContent = 'Chapter 19, Worked Example 19.2 assumes Γ = 0.5: 5.1 V·cm for one arm, 2.6 V·cm push-pull. Its field picture (sloped ridge walls, ground–signal–ground) gives 0.56 V/g at the ridge centre.';
+      $('pg-ac-cmp').textContent = 'Chapter 20, Worked Example 20.2 assumes Γ = 0.5: 5.1 V·cm for one arm, 2.6 V·cm push-pull. Its field picture (sloped ridge walls, ground–signal–ground) gives 0.56 V/g at the ridge centre.';
   }
 }
 function csv() {

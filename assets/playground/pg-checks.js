@@ -19,8 +19,8 @@ const fdtd = (preset, p, simExtra) => {
 };
 const at1550 = (o, arr) => { let k = 0; o.lam_nm.forEach((l, i) => { if (Math.abs(l - 1550) < Math.abs(o.lam_nm[k] - 1550)) k = i; }); return arr[k]; };
 const gcRun = once(() => fdtd('gc', {}, { N: 24 }));
-// Table 12.1's 250 nm gap: the Circuits tab's all-pass ring (R = 10 µm, 2 dB/cm) with κ² = 0.52 %, read as its read-out does
-// Worked Example 28.1's SOA (1 mm, Γg₀ 35 /cm, α_i 5 /cm, P_sat 12 mW, n_sp 2): its small-signal gain, and the input
+// Table 13.1's 250 nm gap: the Circuits tab's all-pass ring (R = 10 µm, 2 dB/cm) with κ² = 0.52 %, read as its read-out does
+// Worked Example 29.1's SOA (1 mm, Γg₀ 35 /cm, α_i 5 /cm, P_sat 12 mW, n_sp 2): its small-signal gain, and the input
 // and output where the gain has fallen 3 dB, found by halving
 const SOA281 = { L: 1000, g0: 35, ai: 5, psat: 12, nsp: 2 };
 const soa281 = once(async () => {
@@ -28,19 +28,19 @@ const soa281 = once(async () => {
   for (let i = 0; i < 60; i++) { const m = (lo + hi) / 2; if (soaGain(SOA281, 1e-3 * 10 ** (m / 10)) > G0 / 2) lo = m; else hi = m; }
   const pin = (lo + hi) / 2; return { G0: 10 * Math.log10(G0), out: pin + 10 * Math.log10(soaGain(SOA281, 1e-3 * 10 ** (pin / 10))), NF: soaNF(SOA281, G0) };
 });
-// the four-channel ring demultiplexer preset: its channels' spacing, from the through port's notches (Section 14.2)
+// the four-channel ring demultiplexer preset: its channels' spacing, from the through port's notches (Section 15.2)
 const demux = once(async () => { const net = circuitPreset('ringdemux').build(), r = solve(net, 1.54, 1.56, 4001); return fringes(net, r, r.pins.indexOf('in'), r.pins.indexOf('through')); });
 const ring121 = once(async () => { const net = circuitPreset('ring').build(); net.comps.find(c => c.id === 'dc').params.k2 = 0.0052; const r = solve(net, 1.5, 1.6, 4001); return fringes(net, r, r.pins.indexOf('in'), r.pins.indexOf('through')); });
 const layoutAll = once(async () => CIRCUITS.map(pr => { const net = pr.build(), s = compactScale(net, {}); return { id: pr.id, L: buildLayout(net, { scale: s }) }; }));
 const fpDyn = once(async () => { const net = circuitPreset('fp').build(); net.comps.find(c => c.id === 'g').params.drive = 50; return laserAnalysis(net, { lam0: 1.5, lam1: 1.6 }); });
 const heater = once(async () => { const m = await import('./pg-active.js'); return m.solveActive({ effect: 'heater', platform: 'rib', w: m.XPF.rib.w, lam: 1.55, heater: { type: 'metal', width: 2, height: 1.68, iso: 'none', trench: 3 } }); });
-// Table 19.1's lateral PN shifters (symmetric doping, junction at the rib's centre): V_πL at 2 V reverse bias. The
+// Table 20.1's lateral PN shifters (symmetric doping, junction at the rib's centre): V_πL at 2 V reverse bias. The
 // playground solves Poisson's equation, whose soft depletion edges give 1–3 % less than the book's abrupt-edge
 // depletion approximation; the 2e17 case caught the mode weights aliasing on the PN grid (1.89 against 2.04).
 const pnRib = N => async () => { const m = await import('./pg-active.js'); const spec = { platform: 'rib', w: m.XPF.rib.w, lam: 1.55, pn: { Na: N, Nd: N, xj: 0, xc: 1.2, Vmax: 2 } }; const r = m.solvePN(spec, m.solveMode(spec)); return r.VpiL[r.V.indexOf(2)]; };
 const pn2e17 = once(pnRib(2e17)), pn5e17 = once(pnRib(5e17));
 
-// Worked Example 21.1's photodiode: 15 × 4 µm, 0.5 µm of intrinsic germanium, 3000 /cm, 70 Ω and 5 fF, its mode solved
+// Worked Example 22.1's photodiode: 15 × 4 µm, 0.5 µm of intrinsic germanium, 3000 /cm, 70 Ω and 5 fF, its mode solved
 const geDiode = once(async () => { const m = await import('./pg-active.js'); const r = m.solveActive({ effect: 'pd', platform: 'gepd', w: 4, lam: 1.55, pd: { d: 0.5, alpha: 3000, eta: 0.9, cpl: 0.92, Rl: 70, Cp: 5, dark: 10 } }); return { r, n: m.pdNumbers(r, 15), half: m.pdNumbers(r, 15, null, 0.5) }; });
 // a 220 nm silicon slab seen from the side (the grating coupler's TE view), silicon and oxide following n(λ): its group
 // index from the phase between two ports 8 µm apart, at 1550 nm
@@ -55,14 +55,14 @@ const sideSlabNg = once(async () => {
   return Math.abs((ph[c + 1] - ph[c - 1]) / (k0[c + 1] - k0[c - 1])) / 8;
 });
 
-// Worked Example 21.2's receiver: 0.9 A/W, 20 pA/√Hz over 35 GHz, 4 dB extinction, no ISI
+// Worked Example 22.2's receiver: 0.9 A/W, 20 pA/√Hz over 35 GHz, 4 dB extinction, no ISI
 function sensitivity(er, Id, shot, target) {
   const q = 1.602e-19, R = 0.9, Bn = 35e9, inz = 20e-12, n = 200, li = Array.from({ length: n }, (_, k) => k % 2);
   const sig = v => Math.sqrt(inz * inz * Bn + (shot ? 2 * q * (v + Id) * Bn : 0)), v = li.map(l => R * 2 * (l ? er : 1) / (er + 1));
   let a = -8, b = 0; for (let it = 0; it < 60; it++) { const m = (a + b) / 2, x = Math.pow(10, m); if (berOf(v.map(z => x * z), li, 2, sig) > target) a = m; else b = m; }
   return 10 * Math.log10(Math.pow(10, (a + b) / 2) * 1e3);
 }
-// Chapter 25's chirp-free transmitter: an EAM between −3 and −13 dB behind its 56 GHz RC pole, raised-cosine NRZ, PRBS7
+// Chapter 26's chirp-free transmitter: an EAM between −3 and −13 dB behind its 56 GHz RC pole, raised-cosine NRZ, PRBS7
 function eamPenalty(BR, DL, spb = 64) {
   const bits = []; { let s = [1, 1, 1, 1, 1, 1, 1]; for (let k = 0; k < 127; k++) { bits.push(s[6]); s = [s[6] ^ s[5]].concat(s.slice(0, 6)); } }
   const dt = 1 / BR / spb, N = 127 * spb, kk = Math.max(2, Math.floor(0.3 * spb)), ker = []; let sm = 0;
@@ -74,7 +74,7 @@ function eamPenalty(BR, DL, spb = 64) {
   const [fr, fi] = filterRecord(Er, Ei, dt, dispersion(DL, 1.55));
   return dispersionPenalty(Er, Ei, fr, fi, dt, BR, Float64Array.from(bits), spb, false, 8);
 }
-// Chapter 31.5's strip ring on 1000 dies: σW 2.1 nm, σt 1.4 nm, correlation 0.66
+// Chapter 32.5's strip ring on 1000 dies: σW 2.1 nm, σt 1.4 nm, correlation 0.66
 function ringMonteCarlo() {
   const net = circuitPreset('ring').build();
   const dip = (nt, a, b, n) => { const r = solve(nt, a, b, n), k = r.pins.indexOf('in'), m = r.pins.indexOf('through'); let bf = 0, bv = 9; for (let f = 0; f < r.nf; f++) { const o = 2 * ((f * r.np + m) * r.np + k), v = r.S[o] ** 2 + r.S[o + 1] ** 2; if (v < bv) { bv = v; bf = f; } } return r.lam[bf]; };
@@ -109,44 +109,44 @@ export const CHECKS = [
   C('2D FDTD', 'Grating coupler: 1 dB bandwidth', 43.0, 1.0, 'nm', 1, 'Lab 6, MEEP converged (Table L6.1)', 'labs/lab-06/', async () => (await gcRun()).gc.bw_nm),
   C('2D FDTD', 'Grating coupler: directionality', 65.9, 1.0, '%', 1, 'Lab 6, MEEP converged (Table L6.1)', 'labs/lab-06/', async () => 100 * (await gcRun()).gc.directionality),
   C('2D FDTD', 'Grating coupler: overlap with the fibre', 83.5, 1.0, '%', 1, 'Lab 6, MEEP converged (Table L6.1)', 'labs/lab-06/', async () => 100 * (await gcRun()).gc.eta),
-  C('2D FDTD', 'Subwavelength grating, 0.2 µm period: power passing (1550 nm)', 100, 1, '%', 1, 'Section 13.7: below the Bragg period nothing is reflected', 'part-3/ch13/', async () => { const o = await fdtd('swg'); return 100 * at1550(o, o.T_total.out); }),
+  C('2D FDTD', 'Subwavelength grating, 0.2 µm period: power passing (1550 nm)', 100, 1, '%', 1, 'Section 14.7: below the Bragg period nothing is reflected', 'part-3/ch14/', async () => { const o = await fdtd('swg'); return 100 * at1550(o, o.T_total.out); }),
   C('2D FDTD', 'Side view, silicon and oxide following n(λ): 220 nm slab TE0 group index', 3.70, 0.03, '', 3, 'Lab 1, Checkpoint C', 'labs/lab-01/', async () => sideSlabNg()),
-  C('Circuits', '10 µm ring, κ² = 0.52 %, 2 dB/cm: resonance width', 11.7, 0.3, 'pm', 1, 'Table 12.1', 'part-3/ch12/', async () => 1e6 * (await ring121()).fwhm),
-  C('Circuits', '10 µm ring, κ² = 0.52 %, 2 dB/cm: loaded Q', 132000, 3000, '', 0, 'Table 12.1', 'part-3/ch12/', async () => (await ring121()).Q),
-  C('Circuits', '10 µm ring, κ² = 0.52 %, 2 dB/cm: extinction', 11.0, 0.3, 'dB', 1, 'Table 12.1', 'part-3/ch12/', async () => (await ring121()).depth),
-  C('Circuits', 'Four-channel ring demultiplexer: channel spacing', 3.2, 0.05, 'nm', 2, 'Section 14.2', 'part-3/ch14/', async () => 1000 * (await demux()).fsr),
-  C('Circuits', '1 mm SOA: small-signal gain', 13.0, 0.1, 'dB', 2, 'Worked Example 28.1', 'part-6/ch28/', async () => (await soa281()).G0),
-  C('Circuits', '1 mm SOA: output power where the gain is 3 dB down', 8.7, 0.1, 'dBm', 2, 'Worked Example 28.1', 'part-6/ch28/', async () => (await soa281()).out),
-  C('Circuits', '1 mm SOA: noise figure', 6.5, 0.1, 'dB', 2, 'Chapter 28, Section 28.3', 'part-6/ch28/', async () => (await soa281()).NF),
-  C('Layout', 'Euler bend, 10 µm footprint, p = 0.5: length', 16.637, 0.001, 'µm', 3, 'Chapter 35', 'part-8/ch35/', async () => 10 * eulerUnit(0.5).length),
-  C('Layout', 'Euler bend, 10 µm footprint, p = 0.5: tightest radius', 7.061, 0.001, 'µm', 3, 'Chapter 35', 'part-8/ch35/', async () => 10 * eulerUnit(0.5).rmin),
-  C('Layout', 'Circuit presets drawn with no design-rule marker', CIRCUITS.length, 0, '', 0, 'every preset should lay out clean', 'part-8/ch36/', async () => (await layoutAll()).filter(x => !x.L.drc.length).length),
-  C('Layout', 'Circuit presets whose every join LVS finds', CIRCUITS.length, 0, '', 0, 'layout versus schematic (Chapter 36)', 'part-8/ch36/', async () => (await layoutAll()).filter(x => !x.L.lvs.missing.length).length),
+  C('Circuits', '10 µm ring, κ² = 0.52 %, 2 dB/cm: resonance width', 11.7, 0.3, 'pm', 1, 'Table 13.1', 'part-3/ch13/', async () => 1e6 * (await ring121()).fwhm),
+  C('Circuits', '10 µm ring, κ² = 0.52 %, 2 dB/cm: loaded Q', 132000, 3000, '', 0, 'Table 13.1', 'part-3/ch13/', async () => (await ring121()).Q),
+  C('Circuits', '10 µm ring, κ² = 0.52 %, 2 dB/cm: extinction', 11.0, 0.3, 'dB', 1, 'Table 13.1', 'part-3/ch13/', async () => (await ring121()).depth),
+  C('Circuits', 'Four-channel ring demultiplexer: channel spacing', 3.2, 0.05, 'nm', 2, 'Section 15.2', 'part-3/ch15/', async () => 1000 * (await demux()).fsr),
+  C('Circuits', '1 mm SOA: small-signal gain', 13.0, 0.1, 'dB', 2, 'Worked Example 29.1', 'part-6/ch29/', async () => (await soa281()).G0),
+  C('Circuits', '1 mm SOA: output power where the gain is 3 dB down', 8.7, 0.1, 'dBm', 2, 'Worked Example 29.1', 'part-6/ch29/', async () => (await soa281()).out),
+  C('Circuits', '1 mm SOA: noise figure', 6.5, 0.1, 'dB', 2, 'Chapter 29, Section 29.3', 'part-6/ch29/', async () => (await soa281()).NF),
+  C('Layout', 'Euler bend, 10 µm footprint, p = 0.5: length', 16.637, 0.001, 'µm', 3, 'Chapter 36', 'part-8/ch36/', async () => 10 * eulerUnit(0.5).length),
+  C('Layout', 'Euler bend, 10 µm footprint, p = 0.5: tightest radius', 7.061, 0.001, 'µm', 3, 'Chapter 36', 'part-8/ch36/', async () => 10 * eulerUnit(0.5).rmin),
+  C('Layout', 'Circuit presets drawn with no design-rule marker', CIRCUITS.length, 0, '', 0, 'every preset should lay out clean', 'part-8/ch37/', async () => (await layoutAll()).filter(x => !x.L.drc.length).length),
+  C('Layout', 'Circuit presets whose every join LVS finds', CIRCUITS.length, 0, '', 0, 'layout versus schematic (Chapter 37)', 'part-8/ch37/', async () => (await layoutAll()).filter(x => !x.L.lvs.missing.length).length),
   C('Layout', 'Mach–Zehnder preset: drawn arm difference', 50.0, 0.01, 'µm', 3, 'the circuit’s ΔL', null, async () => { const a = (await layoutAll()).find(x => x.id === 'mzi').L.lvs.arms[0]; return Math.abs(a.drawn[0] - a.drawn[1]); }),
-  C('Layout', 'Circuit presets written as GDS and read back: files with no design-rule marker', CIRCUITS.length, 0, '', 0, 'the file check of Open GDS', 'part-8/ch36/', async () => (await layoutAll()).filter(x => { const flat = { layers: new Map(), truncated: false }; gdsPolys(x.L).forEach(p => { const k = p.layer + '/' + p.datatype; if (!flat.layers.has(k)) flat.layers.set(k, []); flat.layers.get(k).push(p.points); }); return !checkGds(flat).drc.length; }).length),
-  C('Variability', 'Phase error of two 100 µm arms from roughness', 0.09, 0.005, 'rad', 3, 'Section 38.4', 'part-9/ch38/', async () => armVariation({ paths: [[[[0, 0], [100, 0]]], [[[0, 10], [100, 10]]]], circuit: [100, 100] }).rough),
-  C('Variability', 'Within-die phase error of 1 mm arms 100 µm apart', 0.31, 0.01, 'rad', 3, 'Section 38.4', 'part-9/ch38/', async () => armVariation({ paths: [[[[0, 0], [1000, 0]]], [[[0, 100], [1000, 100]]]], circuit: [1000, 1000] }).field),
-  C('Links', 'Receiver sensitivity, thermal noise only (4 dB ER)', -11.7, 0.05, 'dBm', 2, 'Worked Example 21.2', 'part-5/ch21/', async () => sensitivity(Math.pow(10, 0.4), 0, false, 1e-12)),
-  C('Links', 'Receiver sensitivity with shot noise and 10 nA dark current', -11.6, 0.05, 'dBm', 2, 'Worked Example 21.2', 'part-5/ch21/', async () => sensitivity(Math.pow(10, 0.4), 10e-9, true, 1e-12)),
-  C('Links', 'Receiver sensitivity at the KP4 FEC threshold', -14.7, 0.05, 'dBm', 2, 'Worked Example 21.2', 'part-5/ch21/', async () => sensitivity(Math.pow(10, 0.4), 10e-9, true, 2.4e-4)),
-  C('Links', 'Receiver sensitivity with a perfect extinction ratio', -15.3, 0.05, 'dBm', 2, 'Worked Example 21.2', 'part-5/ch21/', async () => sensitivity(1e9, 10e-9, true, 1e-12)),
-  C('Links', 'Chirp-free EAM at 10 Gb/s: dispersion for a 1 dB penalty', 995, 10, 'ps/nm', 0, 'Worked Example 25.4', 'part-6/ch25/', async () => { let lo = 0, hi = 3000; for (let it = 0; it < 22; it++) { const m = (lo + hi) / 2; if (eamPenalty(10e9, m) < 1) lo = m; else hi = m; } return (lo + hi) / 2; }),
-  C('Links', 'Chirp-free EAM at 50 Gb/s: penalty of 34 ps/nm', 0.71, 0.03, 'dB', 2, 'Worked Example 25.4', 'part-6/ch25/', async () => eamPenalty(50e9, 34)),
-  C('Lasers', 'Chapter 24 laser at 50 mA: relaxation frequency', 4.7, 0.05, 'GHz', 2, 'Worked Example 25.1', 'part-6/ch25/', async () => (await fpDyn()).dyn.fr / 1e9),
-  C('Lasers', 'Chapter 24 laser at 50 mA: 3 dB modulation bandwidth', 7.2, 0.1, 'GHz', 2, 'Worked Example 25.1', 'part-6/ch25/', async () => (await fpDyn()).dyn.f3 / 1e9),
-  C('Lasers', 'Chapter 24 laser at 50 mA: K factor', 314, 3, 'ps', 0, 'Worked Example 25.1', 'part-6/ch25/', async () => (await fpDyn()).dyn.K * 1e12),
-  C('Lasers', 'Chapter 24 laser at 50 mA: linewidth', 2.1, 0.05, 'MHz', 2, 'Worked Example 25.1', 'part-6/ch25/', async () => (await fpDyn()).dyn.linewidth / 1e6),
-  C('Active devices', 'TiN heater over a rib guide: P_π', 25.6, 0.3, 'mW', 2, 'Table 18.1', 'part-5/ch18/', async () => (await heater()).Ppi),
-  C('Active devices', 'TiN heater over a rib guide: 10–90 % rise', 16, 0.5, 'µs', 1, 'Table 18.1', 'part-5/ch18/', async () => { const r = await heater(); return (r.t90 - r.t10) * 1e6; }),
-  C('Active devices', 'PN rib shifter, 2 × 10¹⁷ cm⁻³: V_πL at 2 V (Poisson; the book uses the depletion approximation)', 2.04, 0.07, 'V·cm', 2, 'Table 19.1', 'part-5/ch19/', pn2e17),
-  C('Active devices', 'PN rib shifter, 5 × 10¹⁷ cm⁻³: V_πL at 2 V (Poisson; the book uses the depletion approximation)', 1.41, 0.05, 'V·cm', 2, 'Table 19.1', 'part-5/ch19/', pn5e17),
-  C('Active devices', 'Ge photodiode, 15 × 4 µm: capacitance with 5 fF of parasitics', 22, 0.5, 'fF', 1, 'Worked Example 21.1', 'part-5/ch21/', async () => (await geDiode()).n.C * 1e15),
-  C('Active devices', 'Ge photodiode, 15 × 4 µm: 3 dB bandwidth (RC and transit)', 48, 0.5, 'GHz', 1, 'Worked Example 21.1', 'part-5/ch21/', async () => (await geDiode()).n.f3 / 1e9),
-  C('Active devices', 'Ge photodiode, Γ = 0.5: absorbed in 15 µm at 3000 cm⁻¹', 89.5, 0.1, '%', 1, 'Figure 21.1', 'part-5/ch21/', async () => 100 * (await geDiode()).half.absb),
-  C('Active devices', 'Ge photodiode, Γ = 0.5: responsivity', 0.93, 0.005, 'A/W', 3, 'Worked Example 21.1', 'part-5/ch21/', async () => (await geDiode()).half.resp),
-  C('Variability', 'Strip ring on 1000 dies: resonance spread (3σ)', 9.0, 0.5, 'nm', 2, 'Section 31.5', 'part-8/ch31/', async () => ringMonteCarlo()),
-  C('Mode solver', '500 × 220 nm strip: TE0 effective index (femwell)', 2.446, 0.002, '', 4, 'Chapter 6', 'part-2/ch06/', async () => (await femwellRun()).neff[0], true),
-  C('Mode solver', '500 × 220 nm strip: TE0 group index (femwell)', 4.18, 0.02, '', 3, 'Chapter 6', 'part-2/ch06/', async () => (await femwellRun()).ng[0], true)
+  C('Layout', 'Circuit presets written as GDS and read back: files with no design-rule marker', CIRCUITS.length, 0, '', 0, 'the file check of Open GDS', 'part-8/ch37/', async () => (await layoutAll()).filter(x => { const flat = { layers: new Map(), truncated: false }; gdsPolys(x.L).forEach(p => { const k = p.layer + '/' + p.datatype; if (!flat.layers.has(k)) flat.layers.set(k, []); flat.layers.get(k).push(p.points); }); return !checkGds(flat).drc.length; }).length),
+  C('Variability', 'Phase error of two 100 µm arms from roughness', 0.09, 0.005, 'rad', 3, 'Section 39.4', 'part-9/ch39/', async () => armVariation({ paths: [[[[0, 0], [100, 0]]], [[[0, 10], [100, 10]]]], circuit: [100, 100] }).rough),
+  C('Variability', 'Within-die phase error of 1 mm arms 100 µm apart', 0.31, 0.01, 'rad', 3, 'Section 39.4', 'part-9/ch39/', async () => armVariation({ paths: [[[[0, 0], [1000, 0]]], [[[0, 100], [1000, 100]]]], circuit: [1000, 1000] }).field),
+  C('Links', 'Receiver sensitivity, thermal noise only (4 dB ER)', -11.7, 0.05, 'dBm', 2, 'Worked Example 22.2', 'part-5/ch22/', async () => sensitivity(Math.pow(10, 0.4), 0, false, 1e-12)),
+  C('Links', 'Receiver sensitivity with shot noise and 10 nA dark current', -11.6, 0.05, 'dBm', 2, 'Worked Example 22.2', 'part-5/ch22/', async () => sensitivity(Math.pow(10, 0.4), 10e-9, true, 1e-12)),
+  C('Links', 'Receiver sensitivity at the KP4 FEC threshold', -14.7, 0.05, 'dBm', 2, 'Worked Example 22.2', 'part-5/ch22/', async () => sensitivity(Math.pow(10, 0.4), 10e-9, true, 2.4e-4)),
+  C('Links', 'Receiver sensitivity with a perfect extinction ratio', -15.3, 0.05, 'dBm', 2, 'Worked Example 22.2', 'part-5/ch22/', async () => sensitivity(1e9, 10e-9, true, 1e-12)),
+  C('Links', 'Chirp-free EAM at 10 Gb/s: dispersion for a 1 dB penalty', 995, 10, 'ps/nm', 0, 'Worked Example 26.4', 'part-6/ch26/', async () => { let lo = 0, hi = 3000; for (let it = 0; it < 22; it++) { const m = (lo + hi) / 2; if (eamPenalty(10e9, m) < 1) lo = m; else hi = m; } return (lo + hi) / 2; }),
+  C('Links', 'Chirp-free EAM at 50 Gb/s: penalty of 34 ps/nm', 0.71, 0.03, 'dB', 2, 'Worked Example 26.4', 'part-6/ch26/', async () => eamPenalty(50e9, 34)),
+  C('Lasers', 'Chapter 25 laser at 50 mA: relaxation frequency', 4.7, 0.05, 'GHz', 2, 'Worked Example 26.1', 'part-6/ch26/', async () => (await fpDyn()).dyn.fr / 1e9),
+  C('Lasers', 'Chapter 25 laser at 50 mA: 3 dB modulation bandwidth', 7.2, 0.1, 'GHz', 2, 'Worked Example 26.1', 'part-6/ch26/', async () => (await fpDyn()).dyn.f3 / 1e9),
+  C('Lasers', 'Chapter 25 laser at 50 mA: K factor', 314, 3, 'ps', 0, 'Worked Example 26.1', 'part-6/ch26/', async () => (await fpDyn()).dyn.K * 1e12),
+  C('Lasers', 'Chapter 25 laser at 50 mA: linewidth', 2.1, 0.05, 'MHz', 2, 'Worked Example 26.1', 'part-6/ch26/', async () => (await fpDyn()).dyn.linewidth / 1e6),
+  C('Active devices', 'TiN heater over a rib guide: P_π', 25.6, 0.3, 'mW', 2, 'Table 19.1', 'part-5/ch19/', async () => (await heater()).Ppi),
+  C('Active devices', 'TiN heater over a rib guide: 10–90 % rise', 16, 0.5, 'µs', 1, 'Table 19.1', 'part-5/ch19/', async () => { const r = await heater(); return (r.t90 - r.t10) * 1e6; }),
+  C('Active devices', 'PN rib shifter, 2 × 10¹⁷ cm⁻³: V_πL at 2 V (Poisson; the book uses the depletion approximation)', 2.04, 0.07, 'V·cm', 2, 'Table 20.1', 'part-5/ch20/', pn2e17),
+  C('Active devices', 'PN rib shifter, 5 × 10¹⁷ cm⁻³: V_πL at 2 V (Poisson; the book uses the depletion approximation)', 1.41, 0.05, 'V·cm', 2, 'Table 20.1', 'part-5/ch20/', pn5e17),
+  C('Active devices', 'Ge photodiode, 15 × 4 µm: capacitance with 5 fF of parasitics', 22, 0.5, 'fF', 1, 'Worked Example 22.1', 'part-5/ch22/', async () => (await geDiode()).n.C * 1e15),
+  C('Active devices', 'Ge photodiode, 15 × 4 µm: 3 dB bandwidth (RC and transit)', 48, 0.5, 'GHz', 1, 'Worked Example 22.1', 'part-5/ch22/', async () => (await geDiode()).n.f3 / 1e9),
+  C('Active devices', 'Ge photodiode, Γ = 0.5: absorbed in 15 µm at 3000 cm⁻¹', 89.5, 0.1, '%', 1, 'Figure 22.1', 'part-5/ch22/', async () => 100 * (await geDiode()).half.absb),
+  C('Active devices', 'Ge photodiode, Γ = 0.5: responsivity', 0.93, 0.005, 'A/W', 3, 'Worked Example 22.1', 'part-5/ch22/', async () => (await geDiode()).half.resp),
+  C('Variability', 'Strip ring on 1000 dies: resonance spread (3σ)', 9.0, 0.5, 'nm', 2, 'Section 32.5', 'part-8/ch32/', async () => ringMonteCarlo()),
+  C('Mode solver', '500 × 220 nm strip: TE0 effective index (femwell)', 2.446, 0.002, '', 4, 'Chapter 6', 'part-2/ch6/', async () => (await femwellRun()).neff[0], true),
+  C('Mode solver', '500 × 220 nm strip: TE0 group index (femwell)', 4.18, 0.02, '', 3, 'Chapter 6', 'part-2/ch6/', async () => (await femwellRun()).ng[0], true)
 ];
 const femwellRun = once(femwellStrip);
 

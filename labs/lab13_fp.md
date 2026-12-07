@@ -14,7 +14,7 @@ Add up the round trips of a Fabry–Pérot cavity, check the result against the 
 <div class="tbox-title">In this lab you will</div>
 
 - compute the Airy transmission and reflection of a cavity, its finesse (exactly and approximately) and the effect of unequal mirrors and loss;
-- model the Bragg-mirror cavity of Worked Example 13.3 with coupled-mode transfer matrices, and test the penetration-depth picture against it;
+- model the Bragg-mirror cavity of Worked Example 14.3 with coupled-mode transfer matrices, and test the penetration-depth picture against it;
 - extract the propagation loss of a cleaved waveguide from its fringe contrast (the Fabry–Pérot method), and see what limits it;
 - extract a laser's net modal gain below threshold from its emission fringes (the Hakki–Paoli method), and see how the spectrometer's resolution biases it.
 
@@ -22,7 +22,7 @@ Add up the round trips of a Fabry–Pérot cavity, check the result against the 
 
 ## What you need
 
-- [Chapter 13]({% link chapters/13_bragg.md %}) (Sections 13.2, 13.3 and 13.5) and [Chapter 24]({% link chapters/24_fp.md %}) (Sections 24.1 and 24.2).
+- [Chapter 14]({% link chapters/14_bragg.md %}) (Sections 14.2, 14.3 and 14.5) and [Chapter 25]({% link chapters/25_fp.md %}) (Sections 25.1 and 25.2).
 - Python 3.11 or newer with NumPy and Matplotlib: `pip install numpy matplotlib`.
 - The script <a href="{{ '/labs/lab13_fp.py' | relative_url }}" download><code>lab13_fp.py</code></a>.
 - About two hours, including the exercises.
@@ -39,7 +39,7 @@ It prints a checkpoint for each part below, with the chapter's value beside it, 
 
 ## <span class="secnum">L13.1</span>The Airy function
 
-Light that enters through mirror 1 makes round trips; each returns $$\rho = \sqrt{R_1R_2}\,A$$ of the field's power, turned by the round-trip phase $$\phi$$. The function `airy` sums the series in closed form (Section 13.5):
+Light that enters through mirror 1 makes round trips; each returns $$\rho = \sqrt{R_1R_2}\,A$$ of the field's power, turned by the round-trip phase $$\phi$$. The function `airy` sums the series in closed form (Section 14.5):
 
 ```python
     rho = math.sqrt(R1 * R2) * A                          # what one round trip returns, in amplitude squared
@@ -54,13 +54,13 @@ Light that enters through mirror 1 makes round trips; each returns $$\rho = \sqr
 <div class="tbox tbox-specnote" markdown="1">
 <div class="tbox-title">Checkpoint A</div>
 
-Lossless equal mirrors: finesse 2.27, 8.71 and 61.23 for $$R$$ = 0.30, 0.70 and 0.95 (Figure 13.5a: 2.3, 8.7 and 61.2). The approximation gives 2.46, 8.76 and 61.24: it is good only at high finesse. Every peak reaches $$T = 1$$, and $$T + R - 1$$ stays below 3 × 10⁻¹⁶. Unequal mirrors, 0.95 and 0.60: 33.3 % on resonance (the fp demo: 33 %); 0.60 and 0.60: 100 %.
+Lossless equal mirrors: finesse 2.27, 8.71 and 61.23 for $$R$$ = 0.30, 0.70 and 0.95 (Figure 14.5a: 2.3, 8.7 and 61.2). The approximation gives 2.46, 8.76 and 61.24: it is good only at high finesse. Every peak reaches $$T = 1$$, and $$T + R - 1$$ stays below 3 × 10⁻¹⁶. Unequal mirrors, 0.95 and 0.60: 33.3 % on resonance (the fp demo: 33 %); 0.60 and 0.60: 100 %.
 
 </div>
 
 ## <span class="secnum">L13.2</span>A cavity between two Bragg mirrors
 
-Worked Example 13.3 treats each grating as a mirror of reflectance $$\tanh^2(\kappa L_g)$$ placed a penetration depth $$L_p = \tanh(\kappa L_g)/(2\kappa)$$ inside it. Part B tests that picture against the coupled-mode transfer matrices of Section 13.3, with the grating of Worked Example 13.2: a 500 × 220 nm strip, $$\kappa$$ = 12.6 mm⁻¹, 300 periods of 316.8 nm. A uniform grating is a single matrix, and a spacer is the same matrix with $$\kappa = 0$$:
+Worked Example 14.3 treats each grating as a mirror of reflectance $$\tanh^2(\kappa L_g)$$ placed a penetration depth $$L_p = \tanh(\kappa L_g)/(2\kappa)$$ inside it. Part B tests that picture against the coupled-mode transfer matrices of Section 14.3, with the grating of Worked Example 14.2: a 500 × 220 nm strip, $$\kappa$$ = 12.6 mm⁻¹, 300 periods of 316.8 nm. A uniform grating is a single matrix, and a spacer is the same matrix with $$\kappa = 0$$:
 
 ```python
     d = delta(lam, alpha)
@@ -76,7 +76,7 @@ The matrix `Q` adds a quarter wave each way, so the spacer is 316.5 periods long
 <div class="tbox tbox-specnote" markdown="1">
 <div class="tbox-title">Checkpoint B</div>
 
-$$\kappa L_g$$ = 1.198, $$R$$ = 69.4 %, $$L_p$$ = 33.1 µm, spacer 100.28 µm, $$L_\mathrm{eff}$$ = 166.4 µm. The Airy picture gives an FSR of 1.727 nm, finesse 8.50, FWHM 203 pm, $$Q$$ = 7626 and a photon lifetime of 6.27 ps. The transfer matrices give a resonance at 1550.000 nm, 204.0 pm wide, and neighbours at −1.656 and +1.659 nm, 0.44 nm wide (Worked Example 13.3: 33.1 µm, 166.4 µm, 1.73 nm, 8.50, 203 pm, 7600, 6.3 ps; 204 pm, ±1.66 nm, 0.44 nm). With 2 dB/cm: the Airy picture gives a peak of 0.959 and finesse 8.32; the transfer matrices, with the loss in every section, 0.956 and 208 pm (Worked Example 13.3: 96 % and 8.3).
+$$\kappa L_g$$ = 1.198, $$R$$ = 69.4 %, $$L_p$$ = 33.1 µm, spacer 100.28 µm, $$L_\mathrm{eff}$$ = 166.4 µm. The Airy picture gives an FSR of 1.727 nm, finesse 8.50, FWHM 203 pm, $$Q$$ = 7626 and a photon lifetime of 6.27 ps. The transfer matrices give a resonance at 1550.000 nm, 204.0 pm wide, and neighbours at −1.656 and +1.659 nm, 0.44 nm wide (Worked Example 14.3: 33.1 µm, 166.4 µm, 1.73 nm, 8.50, 203 pm, 7600, 6.3 ps; 204 pm, ±1.66 nm, 0.44 nm). With 2 dB/cm: the Airy picture gives a peak of 0.959 and finesse 8.32; the transfer matrices, with the loss in every section, 0.956 and 208 pm (Worked Example 14.3: 96 % and 8.3).
 
 </div>
 
@@ -106,7 +106,7 @@ Two lessons. First, the coupling's drift does not cancel within a fringe: a slop
 
 ## <span class="secnum">L13.4</span>Gain from the fringes below threshold
 
-Below threshold a laser chip emits spontaneous emission filtered by its own cavity, and the round trip now has gain: $$\rho = \sqrt{R_1R_2}\,G$$ with $$G = e^{(\Gamma g - \alpha_i)L}$$. The peak-to-valley ratio $$r$$ of each fringe gives $$\rho = (\sqrt{r} - 1)/(\sqrt{r} + 1)$$ and hence the net modal gain $$\Gamma g - \alpha_i = \ln(\rho/\sqrt{R_1R_2})/L$$: the Hakki–Paoli method {% include cite.html keys="hakki1975" %}. Part D uses the laser of Worked Example 24.1 (400 µm, $$R$$ = 0.32, $$n_g$$ = 3.6, $$\alpha_i$$ = 15 cm⁻¹) with the parabolic gain of the laser demo, at three currents that give a net modal gain of 10, 20 and 26 cm⁻¹ at the peak. Threshold is at 28.5 cm⁻¹, the mirror loss. `osa` then blurs the spectrum as an optical spectrum analyser with a given resolution would:
+Below threshold a laser chip emits spontaneous emission filtered by its own cavity, and the round trip now has gain: $$\rho = \sqrt{R_1R_2}\,G$$ with $$G = e^{(\Gamma g - \alpha_i)L}$$. The peak-to-valley ratio $$r$$ of each fringe gives $$\rho = (\sqrt{r} - 1)/(\sqrt{r} + 1)$$ and hence the net modal gain $$\Gamma g - \alpha_i = \ln(\rho/\sqrt{R_1R_2})/L$$: the Hakki–Paoli method {% include cite.html keys="hakki1975" %}. Part D uses the laser of Worked Example 25.1 (400 µm, $$R$$ = 0.32, $$n_g$$ = 3.6, $$\alpha_i$$ = 15 cm⁻¹) with the parabolic gain of the laser demo, at three currents that give a net modal gain of 10, 20 and 26 cm⁻¹ at the peak. Threshold is at 28.5 cm⁻¹, the mirror loss. `osa` then blurs the spectrum as an optical spectrum analyser with a given resolution would:
 
 ```python
     for res in (0.0, 0.02e-3, 0.06e-3, 0.1e-3):
@@ -116,7 +116,7 @@ Below threshold a laser chip emits spontaneous emission filtered by its own cavi
 <div class="tbox tbox-specnote" markdown="1">
 <div class="tbox-title">Checkpoint D</div>
 
-FSR 834 pm; $$\alpha_m$$ = 28.5 cm⁻¹ (Chapter 24: 0.83 nm and 28.5 cm⁻¹). With a perfect spectrometer the method returns 10.0, 20.0 and 26.0 cm⁻¹ at the peak. The fringes are 206, 91 and 26.4 pm wide there, and a finite resolution reads them low:
+FSR 834 pm; $$\alpha_m$$ = 28.5 cm⁻¹ (Chapter 25: 0.83 nm and 28.5 cm⁻¹). With a perfect spectrometer the method returns 10.0, 20.0 and 26.0 cm⁻¹ at the peak. The fringes are 206, 91 and 26.4 pm wide there, and a finite resolution reads them low:
 
 | Net gain | Fringe FWHM | 20 pm | 60 pm | 100 pm |
 |---|---|---|---|---|
@@ -130,7 +130,7 @@ The closer to threshold, the narrower the fringes and the larger the error: a sp
 
 <figure id="fig-l13-1">
   <img src="{{ '/assets/figs/lab13_expected.png' | relative_url }}" style="width:760px" alt="Four plots from the lab script: Airy transmission against round-trip phase for mirrors of 0.3, 0.7 and 0.95; the transmission of the Bragg-mirror cavity from transfer matrices against the Airy formula with the effective length, agreeing at the central resonance and drifting apart away from it; the simulated fringes of a 2 mm cleaved waveguide with an inset of the loss extracted from each fringe scattering around 3 dB/cm; and the net modal gain from Hakki-Paoli analysis at three currents, exact and read low with a 60 pm spectrometer">
-  <figcaption><span class="capnum">Figure L13.1.</span> <strong>What the script draws.</strong> (a) The Airy function for lossless mirrors, as in Figure 13.5a. (b) The Bragg-mirror cavity of Worked Example 13.3: transfer matrices against the Airy formula with \(L_\mathrm{eff}\) = 166.4 µm, exact at 1550 nm and drifting away from it. (c) Part of the simulated sweep of a 2 mm cleaved waveguide; the inset gives the loss from each fringe, scattered around the true 3 dB/cm by the drifting coupling. (d) Net modal gain from the fringes at three currents: exact (dots, on the model's curves) and with a 60 pm spectrometer (crosses), which reads low, most of all near threshold (dotted line). Drawn by <code>lab13_fp.py</code>.</figcaption>
+  <figcaption><span class="capnum">Figure L13.1.</span> <strong>What the script draws.</strong> (a) The Airy function for lossless mirrors, as in Figure 14.5a. (b) The Bragg-mirror cavity of Worked Example 14.3: transfer matrices against the Airy formula with \(L_\mathrm{eff}\) = 166.4 µm, exact at 1550 nm and drifting away from it. (c) Part of the simulated sweep of a 2 mm cleaved waveguide; the inset gives the loss from each fringe, scattered around the true 3 dB/cm by the drifting coupling. (d) Net modal gain from the fringes at three currents: exact (dots, on the model's curves) and with a 60 pm spectrometer (crosses), which reads low, most of all near threshold (dotted line). Drawn by <code>lab13_fp.py</code>.</figcaption>
 </figure>
 
 ## Exercises
@@ -156,7 +156,7 @@ The closer to threshold, the narrower the fringes and the larger the error: a sp
 
 ## Going further
 
-- The fp demo of [Section 13.5]({% link chapters/13_bragg.md %}) draws the same Airy function, with the transmitted fields added pass by pass.
+- The fp demo of [Section 14.5]({% link chapters/14_bragg.md %}) draws the same Airy function, with the transmitted fields added pass by pass.
 - Hakki–Paoli analysis needs resolved fringes. Methods that use the area under each fringe instead of its peak and valley tolerate a coarser spectrometer; try one on the blurred spectra of Part D.
 - [Lab 5]({% link labs/lab05_bragg.md %}) builds gratings section by section; replace the uniform mirrors of Part B with apodised ones and watch the neighbours of the resonance change.
 - [Lab 10]({% link labs/lab10_rate_equations.md %}) takes the same laser above threshold, where the gain clamps at the 28.5 cm⁻¹ that Part D approaches.

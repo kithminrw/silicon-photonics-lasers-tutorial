@@ -1,8 +1,8 @@
-"""Numbers and figure for Section 17.9 (electrical packaging): wire bonds, ribbons and flip-chip bumps.
+"""Numbers and figure for Section 18.9 (electrical packaging): wire bonds, ribbons and flip-chip bumps.
 
 Run from the repository root:   python -I -X utf8 figsrc/ch17_package.py
 Writes assets/figs/ch17_bonds.svg (and a PNG preview if $FIGPREVIEW is set) and prints every number that
-Section 17.9, Worked Example 17.3 and Figure 17.10 use.
+Section 18.9, Worked Example 18.3 and Figure 18.10 use.
 
 Model (the same as _includes/demos/wirebond.html): a pi network, the pad capacitance C at each end, the bond's
 inductance L in series, between a source of resistance R1 and a load of resistance R2. S-parameters are power waves
@@ -27,7 +27,7 @@ L_BUMP = 20e-12            # H, one flip-chip bump with its return path (assumed
 C_PAD = 50e-15             # F, one bond pad (see pad_cap below)
 R0 = 50.0                  # ohm
 F_LANE = 25e9              # Hz: Nyquist frequency of 50 Gb/s NRZ
-F_RX = 32.1e9              # Hz: the receiver chain of Worked Example 21.3
+F_RX = 32.1e9              # Hz: the receiver chain of Worked Example 22.3
 
 
 def wire_L(l, r):

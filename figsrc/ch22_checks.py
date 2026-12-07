@@ -1,4 +1,4 @@
-"""Checks of the derivations and numbers added to Chapter 22 (Einstein relations, cross-section, pitfall).
+"""Checks of the derivations and numbers added to Chapter 23 (Einstein relations, cross-section, pitfall).
 
 Run from the repository root:  python -I -X utf8 figsrc/ch22_checks.py   (NumPy only)
 """

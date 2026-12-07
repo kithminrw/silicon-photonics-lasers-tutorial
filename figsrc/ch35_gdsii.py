@@ -1,13 +1,13 @@
-"""A minimal GDSII stream writer and reader (Python standard library only), for Chapter 35.
+"""A minimal GDSII stream writer and reader (Python standard library only), for Chapter 36.
 
-It writes the tiny library of Section 35.2 record by record, following the GDSII Stream Format Manual,
+It writes the tiny library of Section 36.2 record by record, following the GDSII Stream Format Manual,
 Release 6.0 (Calma, 1987): every record is a 2-byte length (header included), a 1-byte record type, a
 1-byte data type and its data; integers are big-endian two's complement; reals are 8-byte excess-64
 base-16 numbers; odd-length strings are padded with a null byte.
 
     python -I -X utf8 figsrc/ch35_gdsii.py [out.gds]   # prints the records (and writes the file if a path is given)
 
-ch35_figs.py imports build_tiny() and records() to draw Figure 35.2. figsrc/ch35_klayout.py reads the same
+ch35_figs.py imports build_tiny() and records() to draw Figure 36.2. figsrc/ch35_klayout.py reads the same
 file back with KLayout in Docker to check it.
 """
 from fractions import Fraction
@@ -68,7 +68,7 @@ STAMP = (2026, 11, 19, 12, 0, 0)            # fixed time stamp, so the file is t
 
 
 def build_tiny():
-    """The tiny library of Section 35.2, in nanometre database units (user unit 1 um).
+    """The tiny library of Section 36.2, in nanometre database units (user unit 1 um).
 
     WG  : one BOUNDARY, a 10 x 0.5 um straight waveguide on Si 1/0.
     TOP : an AREF of WG (1 column x 4 rows, 127 um apart), an SREF of WG turned by 90 degrees,

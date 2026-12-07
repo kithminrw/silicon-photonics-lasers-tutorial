@@ -1,37 +1,37 @@
-"""Export generic laser, SOA, VCSEL and silicon-chip layer stacks to glTF (.glb) for Sections 24.9 and 37.4.
+"""Export generic laser, SOA, VCSEL and silicon-chip layer stacks to glTF (.glb) for Sections 25.9 and 38.4.
 
 Unlike tools/export_3d.py, nothing here comes from a PDK: there is no open InP PDK with published layouts. Each model
 is a short, cropped piece of a device, built from boxes and extruded polygons with the generic, illustrative layer
 stacks the chapters already use, so that the 3D views and the 2D figures agree:
 
-  ridge   Fabry-Perot ridge laser of Figure 24.1: the separate-confinement stack of Figure 23.3b (5 x 10 nm wells,
+  ridge   Fabry-Perot ridge laser of Figure 25.1: the separate-confinement stack of Figure 24.3b (5 x 10 nm wells,
           10 nm barriers, 40 nm SCH layers), a 2 um p-InP ridge 1.80 um tall, etched to 0.35 um above the wells,
           p++ InGaAs cap 0.15 um, SiN passivation, BCB planarisation, Ti/Pt/Au contact with a pad arm on the BCB.
   bh      buried-heterostructure DFB laser: a 1.5 um mesa etched through the wells into the n-InP, regrown with
           semi-insulating Fe:InP, an InGaAsP grating (period 242 nm) above the wells, p-InP overgrowth, contact window.
-  hetero  III-V-on-silicon laser of Table 27.1: 500 nm Si strip (0.5 um wide under the gain section, widening to 1.5 um),
+  hetero  III-V-on-silicon laser of Table 28.1: 500 nm Si strip (0.5 um wide under the gain section, widening to 1.5 um),
           30 nm bonding oxide, 110 nm n-InP contact layer 12 um wide, 3 um mesa (300 nm MQW region, 1.5 um p-InP,
           100 nm p-InGaAs) tapering to a 0.6 um tip, n contacts beside the mesa, proton-implanted mesa edges.
-  soa     output end of an angled-waveguide SOA (Figure 28.1): a 2.5 um ridge at 8 degrees to the facet normal, an
+  soa     output end of an angled-waveguide SOA (Figure 29.1): a 2.5 um ridge at 8 degrees to the facet normal, an
           unpumped InP window region 12 um long where the wells stop, and an AR coating on the facet.
-  soi     the active SOI process of Figure 37.5 (Chapter 37): PN phase shifter, Ge photodiode, heater, grating
+  soi     the active SOI process of Figure 38.5 (Chapter 38): PN phase shifter, Ge photodiode, heater, grating
           coupler, W contacts, two metal levels, cladding with a pad opening and a grating window.
-  heater  TiN heater over a 500 x 220 nm rib (90 nm slab) of Table 18.1: 2 um wide, 1.7 um above the rib, 2.3 um of
+  heater  TiN heater over a 500 x 220 nm rib (90 nm slab) of Table 19.1: 2 um wide, 1.7 um above the rib, 2.3 um of
           cladding on a 2 um BOX, deep trenches through cladding and BOX 3 um either side, vias and pads at the ends.
-  pn      lateral PN rib phase shifter of Worked Example 19.1: p and n halves (5e17 cm-3), the 69 nm depletion region at
+  pn      lateral PN rib phase shifter of Worked Example 20.1: p and n halves (5e17 cm-3), the 69 nm depletion region at
           0 V, p++ and n++ contact strips from 1.2 um, tungsten plugs and two metal-1 electrodes.
-  ge      vertical PIN germanium photodiode of Worked Example 21.1: a strip waveguide tapering onto a p-doped silicon pad,
+  ge      vertical PIN germanium photodiode of Worked Example 22.1: a strip waveguide tapering onto a p-doped silicon pad,
           germanium 3.8 um x 0.5 um and 15 um long with an n++ cap, p++ silicon contacts at the sides, plugs and metal 1.
   qddfb   1.3 um quantum-dot laterally coupled DFB laser on GaAs after Li et al. (2018, open access): 8 InAs dot layers
           under 6 nm InGaAs caps, 33 nm GaAs barriers, Al0.3Ga0.7As claddings, a first-order grating (194 nm) etched
           beside a ridge that stops 280 nm above the dots; the dots themselves are drawn only at the front facet.
-  rsoa    reflective SOA, the gain chip of Figure 26.4: the SOA ridge stack on a 200 um bend, square to an HR-coated
+  rsoa    reflective SOA, the gain chip of Figure 27.4: the SOA ridge stack on a 200 um bend, square to an HR-coated
           rear facet (two Al2O3/a-Si quarter-wave pairs) and at 7 degrees to the AR-coated front facet.
   gelat   lateral PIN germanium photodiode butt-coupled to a strip (the type of Vivien et al., 2012): p++ and n++
           germanium along its sides, 1 um undoped between them, plugs on the germanium.
   gesic   silicon-contacted germanium fin photodiode (the type of Chen et al., 2016): no metal on the germanium.
   geapd   waveguide SACM avalanche photodiode with lateral multiplication gaps (the type of Martinez et al., 2016).
-  vcsel   oxide-aperture VCSEL of Figure 24.7, cut open: 34-pair n-DBR and 20-pair p-DBR (AlGaAs, n = 3.52 / 3.05 at
+  vcsel   oxide-aperture VCSEL of Figure 25.7, cut open: 34-pair n-DBR and 20-pair p-DBR (AlGaAs, n = 3.52 / 3.05 at
           850 nm, quarter-wave layers), a one-wavelength cavity with three 8 nm wells, a 30 nm AlAs layer oxidised
           to a 6 um aperture, a 20 um mesa and a ring contact.
 
@@ -97,7 +97,7 @@ MAT = {
     "metal1":  ("metal 1", (0.93, 0.74, 0.36, 1.0), 0.85, "first interconnect level"),
     "metal2":  ("metal 2 (pads)", (0.98, 0.82, 0.42, 1.0), 0.85, "second interconnect level, opened as bond pads"),
     "clad":    ("oxide cladding", (0.55, 0.75, 0.95, 0.10), 0.0, "the deposited dielectrics, opened over the pad and the grating coupler"),
-    "tin18":   ("TiN heater", (0.88, 0.54, 0.23, 1.0), 0.6, "a resistive film 2 µm wide, 1.7 µm above the waveguide (Table 18.1)"),
+    "tin18":   ("TiN heater", (0.88, 0.54, 0.23, 1.0), 0.6, "a resistive film 2 µm wide, 1.7 µm above the waveguide (Table 19.1)"),
     "box":     ("buried oxide, 2 µm", (0.55, 0.75, 0.95, 0.30), 0.0, "insulates the waveguide from the substrate, thermally too"),
     "cladx":   ("oxide cladding, 2.3 µm", (0.55, 0.75, 0.95, 0.14), 0.0, "deposited oxide; the trenches cut through it and the BOX"),
     "dep":     ("depletion region", (0.97, 0.97, 0.90, 1.0), 0.05, "69 nm wide at 0 V, 123 nm at 2 V: where the carriers are swept out"),
@@ -186,7 +186,7 @@ class Model:
 
 # ------------------------------------------------------------------------------------------------ helpers
 def sch_mqw(m, x0, x1, y0, y1, z, group, nw=5, tw=0.010, tb=0.010, ts=0.040):
-    """Separate-confinement stack of Figure 23.3b from height z; returns its top."""
+    """Separate-confinement stack of Figure 24.3b from height z; returns its top."""
     m.box(x0, x1, y0, y1, z, z + ts, "sch", group); z += ts
     for k in range(nw):
         m.box(x0, x1, y0, y1, z, z + tw, "qw", group); z += tw
@@ -219,7 +219,7 @@ def ridge():
     m.box(12, L, 3.0, 7.0, ztop, ztop + 0.3, "pmetal", 8)            # arm towards a bond pad on the BCB
     return m.export(0.9, dict(
         title="Ridge-waveguide Fabry–Pérot laser (InP)", short="ridge laser",
-        blurb="The laser of Figure 24.1 and Worked Example 24.1. The p-InP ridge is etched down to an etch-stop layer 0.35 µm above the wells, which stay unetched under the whole chip; the ridge's small index step guides the light sideways, and the current spreads a little beyond it. BCB fills the etched area so the contact can cross it to a pad.",
+        blurb="The laser of Figure 25.1 and Worked Example 25.1. The p-InP ridge is etched down to an etch-stop layer 0.35 µm above the wells, which stay unetched under the whole chip; the ridge's small index step guides the light sideways, and the current spreads a little beyond it. BCB fills the etched area so the contact can cross it to a pad.",
         orbit="-75deg 68deg 75%"))
 
 
@@ -250,7 +250,7 @@ def bh():
     m.box(0, L, -6.0, 6.0, zm + 0.2, zm + 0.6, "pmetal", 8)
     return m.export(0.9, dict(
         title="Buried-heterostructure DFB laser (InP)", short="buried heterostructure",
-        blurb="A mesa 1.5 µm wide is etched through the wells and regrown on both sides with semi-insulating Fe:InP, so the active region is buried in InP on every side: no exposed surface, current only through the mesa, strong guiding. An InGaAsP grating above the wells, period 242 nm, gives the feedback of a DFB laser (Chapter 26).",
+        blurb="A mesa 1.5 µm wide is etched through the wells and regrown on both sides with semi-insulating Fe:InP, so the active region is buried in InP on every side: no exposed surface, current only through the mesa, strong guiding. An InGaAsP grating above the wells, period 242 nm, gives the feedback of a DFB laser (Chapter 27).",
         orbit="-75deg 68deg 75%"))
 
 
@@ -291,7 +291,7 @@ def hetero():
     m.box(0, XG - 1, -1.4, 1.4, zc, zc + 0.4, "pmetal", 9)
     return m.export(0.8, dict(
         title="III–V-on-silicon laser: gain section and taper", short="III–V on silicon",
-        blurb="The stack of Table 27.1. Under the gain section (front, with contacts) the silicon strip is 0.5 µm wide and the light lives in the III–V mesa; along the taper the mesa narrows to a 0.6 µm tip while the silicon widens to 1.5 µm, and the light moves down into the silicon (Figure 27.3). Both contacts are on top: electrons flow sideways through the thin n-InP layer, and implanted mesa edges steer the holes to the centre.",
+        blurb="The stack of Table 28.1. Under the gain section (front, with contacts) the silicon strip is 0.5 µm wide and the light lives in the III–V mesa; along the taper the mesa narrows to a 0.6 µm tip while the silicon widens to 1.5 µm, and the light moves down into the silicon (Figure 28.3). Both contacts are on top: electrons flow sideways through the thin n-InP layer, and implanted mesa edges steer the holes to the centre.",
         orbit="-62deg 64deg 80%"))
 
 
@@ -323,7 +323,7 @@ def soa():
     m.box(-0.27, 0, -Y, Y, -4.0, ztop, "ar", 9)
     return m.export(0.9, dict(
         title="Angled-waveguide SOA: the output facet", short="SOA facet",
-        blurb="The output end of the SOA of Figure 28.1. The ridge crosses the chip at 8° to the facet normal, so what the AR coating fails to suppress is reflected away from the waveguide. The wells stop 12 µm before the facet: in the unpumped InP window the beam spreads, so even less of the reflection finds its way back. The contact ends before the window.",
+        blurb="The output end of the SOA of Figure 29.1. The ridge crosses the chip at 8° to the facet normal, so what the AR coating fails to suppress is reflected away from the waveguide. The wells stop 12 µm before the facet: in the unpumped InP window the beam spreads, so even less of the reflection finds its way back. The contact ends before the window.",
         orbit="-62deg 60deg 80%"))
 
 
@@ -368,12 +368,12 @@ def vcsel(seg=56):
     m.prism(disc(15.0, 12.0), zc, zc + 0.3, "nmetal", 4)
     return m.export(0.6, dict(
         title="Oxide-aperture VCSEL, cut open", short="VCSEL",
-        blurb="The VCSEL of Figure 24.7 and Worked Example 24.3, with a quarter cut away. Under 20 p-type mirror pairs a one-wavelength cavity holds three wells, and below it 34 n-type pairs. One AlAs layer, oxidised in from the wall of the 20 µm mesa, leaves a 6 µm conducting aperture that funnels current and light into the centre; the light leaves through the ring contact.",
+        blurb="The VCSEL of Figure 25.7 and Worked Example 25.3, with a quarter cut away. Under 20 p-type mirror pairs a one-wavelength cavity holds three wells, and below it 34 n-type pairs. One AlAs layer, oxidised in from the wall of the 20 µm mesa, leaves a 6 µm conducting aperture that funnels current and light into the centre; the light leaves through the ring contact.",
         orbit="45deg 64deg 85%"))
 
 
 def soi():
-    """The active SOI process of Figure 37.5 (Chapter 37), the same cross-section extruded along y and given ends:
+    """The active SOI process of Figure 38.5 (Chapter 38), the same cross-section extruded along y and given ends:
     a PN rib phase shifter (90 nm slab, p++/p/n/n++), a vertical Ge photodiode (4 um x 0.5 um, 10 um long) on a
     p-doped pad fed by a strip, a strip under a TiN heater 1.9 um above it, a shallow-etched grating coupler under an
     oxide window, W contacts, two metal levels and a pad opening. Heights as in figsrc/ch37_figs.py."""
@@ -401,7 +401,7 @@ def soi():
     m.box(xh - 1.0, xh + 1.0, 2.5, 13.5, 1.9, 2.02, "tin", 4)
     for ya, yb in ((1.0, 2.5), (13.5, 15.0)):
         m.box(xh - 1.0, xh + 1.0, ya, yb, 1.9, 2.02, "tin", 4)
-    # shallow-etched grating coupler: 150 nm slab, 70 nm teeth on the 607 nm period of Chapter 15
+    # shallow-etched grating coupler: 150 nm slab, 70 nm teeth on the 607 nm period of Chapter 16
     m.box(19.4, 23.4, 2.0, 14.0, 0, 0.15, "si", 2)
     x = 19.7
     while x < 23.3:
@@ -432,12 +432,12 @@ def soi():
     m.prism(area.difference(window).difference(padopen), M2[1], PAS, "clad", 9)
     return m.export(0.9, dict(
         title="Active silicon photonics chip (SOI)", short="silicon chip",
-        blurb="The process of Figure 37.5 in three dimensions: from left to right a PN rib phase shifter with its p, n and heavily doped contact strips, a germanium photodiode on a p-doped silicon pad fed by a strip waveguide, a strip under a TiN heater, and a shallow-etched grating coupler under an oxide window. Tungsten plugs rise to metal 1, vias to metal 2, and the cladding is opened over a bond pad.",
+        blurb="The process of Figure 38.5 in three dimensions: from left to right a PN rib phase shifter with its p, n and heavily doped contact strips, a germanium photodiode on a p-doped silicon pad fed by a strip waveguide, a strip under a TiN heater, and a shallow-etched grating coupler under an oxide window. Tungsten plugs rise to metal 1, vias to metal 2, and the cladding is opened over a bond pad.",
         orbit="-28deg 62deg 80%"))
 
 
 def heater():
-    """TiN heater of Table 18.1 and Figure 18.1a, with the deep trenches of Section 18.4."""
+    """TiN heater of Table 19.1 and Figure 19.1a, with the deep trenches of Section 19.4."""
     m = Model("heater")
     X0, X1, Y0, Y1 = -9.0, 9.0, 0.0, 30.0
     T, SLAB, ZH, TH, ZC = 0.22, 0.09, 0.22 + 1.7, 0.12, 0.22 + 2.3
@@ -458,12 +458,12 @@ def heater():
         m.box(-1.6, 1.6, ya - 0.1, yb + 0.1, ZC, ZC + 0.6, "metal1", 6)
     return m.export(0.7, dict(
         title="Thermo-optic phase shifter with deep trenches", short="TiN heater",
-        blurb="The heater of Table 18.1: a TiN strip 2 µm wide, 1.7 µm above a 500 × 220 nm rib with a 90 nm slab, in 2.3 µm of oxide on a 2 µm BOX. Deep trenches 3 µm either side cut through the cladding, the slab and the BOX, so the heat must go down to the substrate through the narrow ridge of oxide under the waveguide: 16 mW per π instead of 26 mW, but a slower response (Section 18.4). Vias and metal pads at both ends carry the current.",
+        blurb="The heater of Table 19.1: a TiN strip 2 µm wide, 1.7 µm above a 500 × 220 nm rib with a 90 nm slab, in 2.3 µm of oxide on a 2 µm BOX. Deep trenches 3 µm either side cut through the cladding, the slab and the BOX, so the heat must go down to the substrate through the narrow ridge of oxide under the waveguide: 16 mW per π instead of 26 mW, but a slower response (Section 19.4). Vias and metal pads at both ends carry the current.",
         orbit="-58deg 62deg 80%"))
 
 
 def pn():
-    """Lateral PN rib phase shifter of Worked Example 19.1 and Figure 19.2a."""
+    """Lateral PN rib phase shifter of Worked Example 20.1 and Figure 20.2a."""
     m = Model("pn")
     X0, X1, Y0, Y1 = -3.6, 3.6, 0.0, 20.0
     T, SLAB = 0.22, 0.09
@@ -485,12 +485,12 @@ def pn():
     m.prism(area, T, CL, "cladx", 3)
     return m.export(0.7, dict(
         title="Depletion-mode PN phase shifter", short="PN phase shifter",
-        blurb="The lateral junction of Worked Example 19.1 in a 500 × 220 nm rib with a 90 nm slab: p and n halves doped 5 × 10¹⁷ cm⁻³ meet in the middle of the rib, where a depletion region 69 nm wide at 0 V (pale) widens to 123 nm at 2 V reverse bias and changes the index the light sees. Heavily doped strips from 1.2 µm carry the current to rows of tungsten plugs and two metal electrodes, kept away from the mode to add little loss.",
+        blurb="The lateral junction of Worked Example 20.1 in a 500 × 220 nm rib with a 90 nm slab: p and n halves doped 5 × 10¹⁷ cm⁻³ meet in the middle of the rib, where a depletion region 69 nm wide at 0 V (pale) widens to 123 nm at 2 V reverse bias and changes the index the light sees. Heavily doped strips from 1.2 µm carry the current to rows of tungsten plugs and two metal electrodes, kept away from the mode to add little loss.",
         orbit="-58deg 62deg 80%"))
 
 
 def gepd():
-    """Vertical PIN germanium photodiode of Worked Example 21.1 and Figure 21.1a, fed by a strip waveguide."""
+    """Vertical PIN germanium photodiode of Worked Example 22.1 and Figure 22.1a, fed by a strip waveguide."""
     m = Model("ge")
     X0, X1, Y0, Y1 = -4.6, 4.6, 0.0, 24.0
     T, M1, CL = 0.22, (2.6, 3.2), 3.4
@@ -515,7 +515,7 @@ def gepd():
     m.prism(area, T + 0.5, CL, "cladx", 4)
     return m.export(0.7, dict(
         title="Vertical germanium photodiode", short="Ge photodiode",
-        blurb="The PIN of Worked Example 21.1: a strip waveguide tapers onto a p-doped silicon pad, and on it sits germanium 3.8 µm wide, 0.5 µm thick and 15 µm long, undoped except for an n++ cap. The light leaks up into the germanium along its length and is absorbed (89.5 % in 15 µm, Figure 21.1c); the field across its thickness sweeps the carriers to the n++ cap above and to the p++ silicon strips at the sides, which tungsten plugs connect to metal 1.",
+        blurb="The PIN of Worked Example 22.1: a strip waveguide tapers onto a p-doped silicon pad, and on it sits germanium 3.8 µm wide, 0.5 µm thick and 15 µm long, undoped except for an n++ cap. The light leaks up into the germanium along its length and is absorbed (89.5 % in 15 µm, Figure 22.1c); the field across its thickness sweeps the carriers to the n++ cap above and to the p++ silicon strips at the sides, which tungsten plugs connect to metal 1.",
         orbit="-50deg 62deg 80%"))
 
 
@@ -577,7 +577,7 @@ def qddfb():
 
 
 def rsoa():
-    """Reflective SOA, the gain chip of Figure 26.4: the ridge stack of the SOA (Figure 28.1) on a curved path that
+    """Reflective SOA, the gain chip of Figure 27.4: the ridge stack of the SOA (Figure 29.1) on a curved path that
     meets the HR-coated rear facet square and the AR-coated front facet at 7 degrees. About 1 mm long, cut to 80 um."""
     m = Model("rsoa")
     L, Y, RW, ANG, R = 80.0, 10.0, 2.5, 7.0, 200.0
@@ -615,7 +615,7 @@ def rsoa():
     m.box(L, L + 0.27, -Y, Y, -4.0, ztop, "ar", 9)
     return m.export(0.9, dict(
         title="Reflective SOA (InP): HR rear facet, angled front", short="reflective SOA",
-        blurb="The gain chip of the external-cavity laser of Figure 26.4, with the ridge stack of the SOA of Figure 28.1. Light enters and leaves through the front facet, which the ridge meets at 7° under an AR coating, so the coating's residual reflection is thrown out of the waveguide. It is amplified on the way in, reflected by the HR coating on the rear facet, which the ridge meets square, and amplified again on the way out. A bend of 200 µm radius joins the two ends. The coatings are quarter-wave layers for 1550 nm; a real chip is about 1 mm long.",
+        blurb="The gain chip of the external-cavity laser of Figure 27.4, with the ridge stack of the SOA of Figure 29.1. Light enters and leaves through the front facet, which the ridge meets at 7° under an AR coating, so the coating's residual reflection is thrown out of the waveguide. It is amplified on the way in, reflected by the HR coating on the rear facet, which the ridge meets square, and amplified again on the way out. A bend of 200 µm radius joins the two ends. The coatings are quarter-wave layers for 1550 nm; a real chip is about 1 mm long.",
         orbit="-24deg 58deg 100%"))
 
 
@@ -660,7 +660,7 @@ def gelat():
     m.prism(area, TG, CL, "cladx", 4)
     return m.export(0.7, dict(
         title="Lateral germanium photodiode, butt-coupled", short="lateral Ge photodiode",
-        blurb="The lateral PIN of Figure 21.1b, of the kind Vivien et al. (2012) built. The strip waveguide ends against a block of germanium 10 µm long, grown selectively in a recess, so the light enters its end face (butt coupling) and is absorbed within a few micrometres. Strips along the two sides of the germanium are implanted p⁺⁺ and n⁺⁺, leaving 1 µm of undoped germanium between them: the field is horizontal and its width is set by lithography, not by the layer thickness. Tungsten plugs land on the doped germanium.",
+        blurb="The lateral PIN of Figure 22.1b, of the kind Vivien et al. (2012) built. The strip waveguide ends against a block of germanium 10 µm long, grown selectively in a recess, so the light enters its end face (butt coupling) and is absorbed within a few micrometres. Strips along the two sides of the germanium are implanted p⁺⁺ and n⁺⁺, leaving 1 µm of undoped germanium between them: the field is horizontal and its width is set by lithography, not by the layer thickness. Tungsten plugs land on the doped germanium.",
         orbit="-50deg 62deg 80%", credit=PD_CREDIT))
 
 
@@ -725,7 +725,7 @@ def geapd():
     m.prism(area, T + 0.5, CL, "cladx", 4)
     return m.export(0.7, dict(
         title="Germanium-on-silicon avalanche photodiode", short="Ge/Si APD",
-        blurb="A waveguide SACM APD with lateral multiplication regions, the type Martinez et al. (2016) built, and Section 21.5's way of combining the two materials. The light is absorbed in undoped germanium on a silicon charge layer, which keeps the field in the germanium low. The holes leave through the p⁺⁺ germanium cap; the electrons drop into the silicon and cross a 0.4 µm undoped gap to the n⁺⁺ strips on either side, where the high field multiplies them. Silicon's small ionisation ratio, k ≈ 0.1, keeps the excess noise low.",
+        blurb="A waveguide SACM APD with lateral multiplication regions, the type Martinez et al. (2016) built, and Section 22.5's way of combining the two materials. The light is absorbed in undoped germanium on a silicon charge layer, which keeps the field in the germanium low. The holes leave through the p⁺⁺ germanium cap; the electrons drop into the silicon and cross a 0.4 µm undoped gap to the n⁺⁺ strips on either side, where the high field multiplies them. Silicon's small ionisation ratio, k ≈ 0.1, keeps the excess noise low.",
         orbit="-50deg 62deg 80%", credit=PD_CREDIT))
 
 

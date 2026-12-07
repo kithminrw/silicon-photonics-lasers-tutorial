@@ -1,12 +1,12 @@
-"""Figures and numbers for Chapter 41 (optical links and transceivers).
+"""Figures and numbers for Chapter 42 (optical links and transceivers).
 
 Run from the repository root:   python -I -X utf8 figsrc/ch41_links.py
 Writes assets/figs/ch41_*.svg and prints every number the chapter quotes from these models.
 
-The receiver model is the one of the Chapter 21 demo (_includes/demos/rx.html): Ge PIN with R = 0.9 A/W,
+The receiver model is the one of the Chapter 22 demo (_includes/demos/rx.html): Ge PIN with R = 0.9 A/W,
 0.1 µA dark current, TIA noise 20 pA/√Hz over a noise bandwidth of 0.7 × the symbol rate, Gaussian noise,
 level-dependent shot noise. Everything else (jitter budget, front-end poles, energy split) is an
-illustrative choice anchored to Table 41.1, and the chapter says so.
+illustrative choice anchored to Table 42.1, and the chapter says so.
 """
 import math
 import os
@@ -18,10 +18,10 @@ from matplotlib.patches import Circle, FancyBboxPatch, Polygon   # noqa: E402
 from matplotlib.colors import LinearSegmentedColormap  # noqa: E402
 
 QE = 1.602e-19
-RESP, IDARK, IN_TIA = 0.9, 1e-7, 20e-12       # A/W, A, A/√Hz (Chapter 21)
-ER_REF = 10 ** 0.4                            # 4 dB extinction (Chapter 20)
-P_RX = -2.7                                   # received power per lane, dBm (Table 41.1)
-LOSS, PEN = 12.7, 3.0                         # link loss and penalty allowances, dB (Table 41.1)
+RESP, IDARK, IN_TIA = 0.9, 1e-7, 20e-12       # A/W, A, A/√Hz (Chapter 22)
+ER_REF = 10 ** 0.4                            # 4 dB extinction (Chapter 21)
+P_RX = -2.7                                   # received power per lane, dBm (Table 42.1)
+LOSS, PEN = 12.7, 3.0                         # link loss and penalty allowances, dB (Table 42.1)
 BER_T, BER_KP4 = 1e-12, 2.4e-4
 UI = 20.0                                     # ps at 50 Gb/s
 
@@ -79,10 +79,10 @@ def sensitivity(fn, target=BER_T, lo=-40.0, hi=30.0):
     return (lo + hi) / 2
 
 
-S_REF = sensitivity(lambda p: nrz_ber(p))            # -11.6 dBm, as in Chapter 21
+S_REF = sensitivity(lambda p: nrz_ber(p))            # -11.6 dBm, as in Chapter 22
 
 
-# ------------------------------------------------------------------ Figure 41.1: one lane of the reference transceiver
+# ------------------------------------------------------------------ Figure 42.1: one lane of the reference transceiver
 def fig_architecture():
     fig, ax = plt.subplots(figsize=(6.3, 3.75))
     ax.set_xlim(0, 100); ax.set_ylim(-3, 60); ax.set_aspect("equal"); ax.axis("off")
@@ -128,7 +128,7 @@ def fig_architecture():
     arrow(31, 47.8, 31, y_bus + 6.7)
     box(52, 49.5, 13, 5.5, "lock loop\n(heater)", ec=CTL, fc="#FBF1DF")
     ax.plot([52, 36], [50.5, y_bus + 4.6], color=CTL, lw=0.9, ls="--")
-    note(76, 52.25, "one heater loop\nper ring (Ch 18)", col=CTL, fs=5.8)
+    note(76, 52.25, "one heater loop\nper ring (Ch 19)", col=CTL, fs=5.8)
 
     # ---------------- fibre (return path)
     ax.plot([86.5, 95, 95, 4, 4, 7], [y_bus, y_bus, 25, 25, 12, 12], color=BLUE, lw=1.5, solid_joinstyle="round")
@@ -168,7 +168,7 @@ def fig_architecture():
           (10 - 3.0 - 0.8 - 3.0, 10 - 3.0 - 0.8 - 3.0 - 1.4, 10 - 3.0 - 0.8 - 3.0 - 1.4 - 3.0, 10 - 12.7))
 
 
-# ------------------------------------------------------------------ Figure 41.2: BER against Q and received power
+# ------------------------------------------------------------------ Figure 42.2: BER against Q and received power
 def fig_ber():
     fig, (a, b) = plt.subplots(1, 2, figsize=FULL, gridspec_kw=dict(width_ratios=[1, 1.45]))
     q = np.linspace(0, 9, 400)
@@ -221,7 +221,7 @@ def fig_ber():
 
 
 def penalty_numbers():
-    """Penalties quoted in Section 41.2 and Worked Example 41.1."""
+    """Penalties quoted in Section 42.2 and Worked Example 42.1."""
     print("Penalties relative to %.2f dBm:" % S_REF)
     for erdb in (4, 6, 10):
         r = 10 ** (erdb / 10)
@@ -242,8 +242,8 @@ def penalty_numbers():
     print("   OMA at sensitivity: %.1f uW (%.2f dBm); thermal sigma %.2f uA" % (2 * p * (ER_REF - 1) / (ER_REF + 1) * 1e6, dbm(2 * p * (ER_REF - 1) / (ER_REF + 1)), sth * 1e6))
 
 
-# ------------------------------------------------------------------ front-end model (Figures 41.3 and the ISI numbers)
-F_RING, F_RX = 24e9, 32e9          # transmitter as one pole at the ring's 24 GHz optical bandwidth (Ch 20); RX 2nd-order Butterworth
+# ------------------------------------------------------------------ front-end model (Figures 42.3 and the ISI numbers)
+F_RING, F_RX = 24e9, 32e9          # transmitter as one pole at the ring's 24 GHz optical bandwidth (Ch 21); RX 2nd-order Butterworth
 
 
 def chain(u, dt, f_ring=F_RING, f_rx=F_RX):
@@ -299,10 +299,10 @@ def front_end_numbers():
     for x in (0.35, 0.4, 0.45, 0.5, 0.55, 0.63, 0.75, 1.0):
         pp = isi_pp(x)
         print("     f3 = %.2f B: ISI %.2f dB, ISI + noise %.2f dB" % (x, pp, pp + 10 * math.log10(math.sqrt(x)) - ref))
-    print("   Ch 21 noise bandwidth 0.7 B corresponds to f3 = %.2f B for this response" % (0.7 / 1.1107))
+    print("   Ch 22 noise bandwidth 0.7 B corresponds to f3 = %.2f B for this response" % (0.7 / 1.1107))
 
 
-# ------------------------------------------------------------------ Figure 41.3: NRZ and PAM4 eyes
+# ------------------------------------------------------------------ Figure 42.3: NRZ and PAM4 eyes
 def fig_eyes():
     rng = np.random.default_rng(7)
     n, nsym = 32, 2600
@@ -373,7 +373,7 @@ def ffe_numbers():
         print("   ISI jitter %s FFE: %.2f ps peak to peak" % (label, (tc.max() - tc.min()) * UI))
 
 
-# ------------------------------------------------------------------ Figure 41.4: bathtub
+# ------------------------------------------------------------------ Figure 42.4: bathtub
 JITTER = [("Transmitter: serialiser, driver, ring", 2.0, 0.30), ("Modulator and fibre ISI (after FFE)", 2.0, 0.0),
           ("Receiver front end: TIA, CTLE", 1.0, 0.25), ("Clock: PLL and CDR", 1.0, 0.35)]
 
@@ -400,7 +400,7 @@ def fig_bathtub():
     finish(ax, "Sampling time within the 20 ps bit (ps)", "Bit-error ratio", legend=True, loc="upper center")
     ax.legend(loc="upper center", fontsize=6.6, ncol=1, bbox_to_anchor=(0.5, 1.0))
     savefig(fig, "ch41_bathtub")
-    print("Fig 39.4 / Table 41.2: DJ %.2f ps, RJ %.3f ps rms; 2Q(1e-12) %.3f, 2Q(KP4) %.3f" % (dj, rj, 2 * q12, 2 * qk))
+    print("Fig 39.4 / Table 42.2: DJ %.2f ps, RJ %.3f ps rms; 2Q(1e-12) %.3f, 2Q(KP4) %.3f" % (dj, rj, 2 * q12, 2 * qk))
     for r, lab in ((rj, "budget"), (2 * rj, "RJ x2")):
         tj12, tjk = dj + 2 * q12 * r, dj + 2 * qk * r
         print("   %s: TJ(1e-12) %.2f ps, open %.2f ps (%.2f UI); TJ(KP4) %.2f ps, open %.2f ps (%.2f UI)" %
@@ -409,8 +409,8 @@ def fig_bathtub():
     print("   lane skew over 2 km across 1546.12-1555.75 nm: %.0f ps = %.1f UI" % (34 * (1555.75 - 1546.12), 34 * (1555.75 - 1546.12) / UI))
 
 
-# ------------------------------------------------------------------ Figure 41.5: energy per bit
-E_HEAT, E_TIA, E_DRV, E_MOD = 0.80, 1.0, 0.5, 0.02     # pJ/bit at 50 Gb/s (Table 41.1)
+# ------------------------------------------------------------------ Figure 42.5: energy per bit
+E_HEAT, E_TIA, E_DRV, E_MOD = 0.80, 1.0, 0.5, 0.02     # pJ/bit at 50 Gb/s (Table 42.1)
 
 
 def e_laser(p_dbm, rate, eta=0.15):
@@ -432,7 +432,7 @@ def fig_energy():
     a.axhline(5, color=RED, lw=0.8, ls=":")
     a.text(39.5, 4.85, "5 pJ/bit target", fontsize=6.6, color=RED, ha="right", va="top")
     a.plot([15], [other + e_laser(10, 50e9, 0.15)], "o", color=INK, ms=3.5)
-    a.annotate("Table 41.1", (15, other + e_laser(10, 50e9, 0.15)), xytext=(6, 6), textcoords="offset points", fontsize=6.6)
+    a.annotate("Table 42.1", (15, other + e_laser(10, 50e9, 0.15)), xytext=(6, 6), textcoords="offset points", fontsize=6.6)
     a.set_xlim(5, 40); a.set_ylim(0, 8)
     h, l = a.get_legend_handles_labels()
     a.legend(h[::-1], l[::-1], fontsize=6.2, loc="upper right", bbox_to_anchor=(1.0, 1.02))

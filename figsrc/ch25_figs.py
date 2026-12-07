@@ -1,10 +1,10 @@
-"""Figures for Chapter 25 (laser dynamics, noise and linewidth), Sections 25.2-25.5.
+"""Figures for Chapter 26 (laser dynamics, noise and linewidth), Sections 26.2-25.5.
 
 Run from the repository root:  python -I -X utf8 figsrc/ch25_figs.py
 Writes assets/figs/ch25_chirp.svg, ch25_rin.svg, ch25_linewidth.svg and ch25_feedback.svg, and prints every number
-the figures and captions use. (Figures 25.1, 25.6 and 25.7 come from figsrc/ch2x_lasers.py.)
+the figures and captions use. (Figures 26.1, 26.6 and 26.7 come from figsrc/ch2x_lasers.py.)
 
-The laser is the Chapter 24 Fabry-Perot laser with the parameters of the dyn demo (FP in ch2x_lasers.py): alpha = 4,
+The laser is the Chapter 25 Fabry-Perot laser with the parameters of the dyn demo (FP in ch2x_lasers.py): alpha = 4,
 n_sp = 1.8, gain compression 2e-17 cm^3. RIN uses the dyn demo's simplified Langevin model.
 """
 import os, sys
@@ -44,7 +44,7 @@ def rin_intrinsic(o, f):
     return 4 * o["Rsp"] * (gN ** 2 + w ** 2) / (o["Np"] * ((o["wr2"] - w ** 2) ** 2 + w ** 2 * o["gam"] ** 2))
 
 
-# ================================================================== Figure 25.2: chirp of a directly modulated laser
+# ================================================================== Figure 26.2: chirp of a directly modulated laser
 def fig_chirp():
     I0, I1, BR = 30e-3, 70e-3, 2.5e9
     bits = np.array([0, 1, 1, 0, 1, 0, 0, 1, 1, 1, 0, 0])
@@ -110,7 +110,7 @@ def fig_chirp():
     save(fig, "ch25_chirp")
 
 
-# ================================================================== Figure 25.3: RIN against power
+# ================================================================== Figure 26.3: RIN against power
 def fig_rin():
     Is = np.linspace(ITH * 1.03, 160e-3, 300)
     Pf, lf, pk, shot = [], [], [], []
@@ -143,7 +143,7 @@ def fig_rin():
     save(fig, "ch25_rin")
 
 
-# ================================================================== Figure 25.4: linewidth
+# ================================================================== Figure 26.4: linewidth
 def fig_linewidth():
     P0 = 6.5e-3
     dnu_st = VG ** 2 * HV * (P_["ai"] + AM) * NSP * AM / (8 * np.pi * P0)
@@ -180,7 +180,7 @@ def fig_linewidth():
     save(fig, "ch25_linewidth")
 
 
-# ================================================================== Figure 25.5: regimes of optical feedback
+# ================================================================== Figure 26.5: regimes of optical feedback
 def fig_feedback():
     fig = plt.figure(figsize=(6.3, 2.75))
     # (top) the set-up
@@ -211,7 +211,7 @@ def fig_feedback():
     ax.annotate("", xy=(-30, 0.04), xytext=(-40, 0.04), arrowprops=dict(arrowstyle="<|-|>", color=C4, lw=0.8, mutation_scale=6, shrinkA=0, shrinkB=0))
     ax.text(-35, 0.07, "onset of collapse,\ntypical lasers", fontsize=6.0, color=C4, ha="center", va="bottom")
     ax.plot([-20, -15], [0.04, 0.04], color=INK, lw=3, solid_capstyle="butt", zorder=5)
-    ax.text(-17.5, 0.08, "grating-coupler\nreflection (Ch. 15)", fontsize=6.0, color=INK, ha="center", va="bottom")
+    ax.text(-17.5, 0.08, "grating-coupler\nreflection (Ch. 16)", fontsize=6.0, color=INK, ha="center", va="bottom")
     ax.set_xlim(-90, 0); ax.set_ylim(0, 1)
     ax.set_yticks([]); ax.spines["left"].set_visible(False); ax.grid(False)
     ax.set_xticks(np.arange(-90, 1, 10))

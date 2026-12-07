@@ -1,4 +1,4 @@
-"""Figures and numbers for Section 25.10 (laser transmitters compared: VCSELs, DMLs and EMLs).
+"""Figures and numbers for Section 26.10 (laser transmitters compared: VCSELs, DMLs and EMLs).
 
 Run from the repository root:  python -I -X utf8 figsrc/ch25_tx.py
 NumPy and matplotlib only; about a minute. Prints every number the section quotes, then writes
@@ -6,7 +6,7 @@ assets/figs/ch25_tx_devices.svg, ch25_tx_dispersion.svg, ch25_tx_energy.svg and 
 
 Models (all illustrative: typical in size, not the numbers of any product):
   * DML: a 150 um single-mode DFB laser built for direct modulation, simulated with the single-mode rate equations
-    and the chirp formula of Sections 24.3 and 25.2 (the same equations as figsrc/ch25_figs.py): six 6 nm strained
+    and the chirp formula of Sections 25.3 and 26.2 (the same equations as figsrc/ch25_figs.py): six 6 nm strained
     quantum wells, a logarithmic gain with g0 = 2400 /cm, gain compression 2e-17 cm^3 and alpha = 3. The grating
     and the HR-coated rear facet are lumped into an effective mirror loss of 35 /cm, 70 % of which leaves through
     the front facet. Forward voltage V = 0.9 V + 5 ohm x I.
@@ -18,7 +18,7 @@ Models (all illustrative: typical in size, not the numbers of any product):
   * Receiver: the fourth-order Bessel-Thomson reference receiver at 0.75 x the bit rate of figsrc/ch2x_lasers.py;
     the eye opening is the inner opening at the best sampling instant of a periodic PRBS7 pattern, and the
     dispersion penalty is 10 log10(eye back-to-back / eye after the fibre), the eye-closure (ISI) penalty of a
-    thermal-noise-limited receiver (Chapter 41). It counts vertical closure only, not the loss of eye width.
+    thermal-noise-limited receiver (Chapter 42). It counts vertical closure only, not the loss of eye width.
 """
 import os, sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
@@ -27,7 +27,7 @@ from figstyle import *
 from geomstyle import *
 from matplotlib.collections import LineCollection
 from matplotlib.patches import Patch
-import ch2x_lasers as VC                                   # the VCSEL of Section 24.8 and Worked Example 25.2
+import ch2x_lasers as VC                                   # the VCSEL of Section 25.8 and Worked Example 26.2
 
 q, c = 1.602e-19, 3e10                                       # C, cm/s
 
@@ -97,7 +97,7 @@ def dml_sim(BR, dt, I0=I0D, I1=I1D):
             N += dt / 6 * (k1[0] + 2 * k2[0] + 2 * k3[0] + k4[0]); S += dt / 6 * (k1[1] + 2 * k2[1] + 2 * k3[1] + k4[1])
             if per == 2: Ns[i], Ss[i] = N, S
     P = Ss * VOL / G * VG * p["am"] * p["F1"] * HV
-    chirp = p["alpha"] / (4 * np.pi) * (G * VG * g0 * np.log(Ns / Ntr) - 1 / TP)     # index follows N (Section 25.2)
+    chirp = p["alpha"] / (4 * np.pi) * (G * VG * g0 * np.log(Ns / Ntr) - 1 / TP)     # index follows N (Section 26.2)
     phi = 2 * np.pi * np.cumsum(chirp - chirp.mean()) * dt                            # mean frequency = carrier offset
     return P, chirp, np.sqrt(P) * np.exp(1j * phi), spb
 
@@ -192,7 +192,7 @@ def numbers():
     print("== the DML")
     print(f"V = {VOL:.3g} cm3, tau_p {TP*1e12:.2f} ps, N_th {NTH:.3g} cm-3, a = g0/N_th {ADIFF:.3g} cm2, I_th {ITH*1e3:.2f} mA,"
           f" slope (front) {SLOPE:.3f} W/A")
-    print(f"D = {DFAC/np.sqrt(1e3)/1e9:.2f} GHz/sqrt(mA) (Ch 24 laser 0.85, VCSEL 6.1), K = {KFAC*1e9:.3f} ns,"
+    print(f"D = {DFAC/np.sqrt(1e3)/1e9:.2f} GHz/sqrt(mA) (Ch 25 laser 0.85, VCSEL 6.1), K = {KFAC*1e9:.3f} ns,"
           f" damping cap 2 pi sqrt2/K = {2*np.pi*np.sqrt(2)/KFAC/1e9:.0f} GHz")
     o0, o1 = dml_op(I0D), dml_op(I1D)
     print(f"levels {I0D*1e3:.0f}/{I1D*1e3:.0f} mA: P {o0['P']*1e3:.2f}/{o1['P']*1e3:.2f} mW (ER {10*np.log10(o1['P']/o0['P']):.2f} dB,"
@@ -280,7 +280,7 @@ def ioffe_cop(Tc, Th, ZT):
 def energy():
     """Electrical power (W) by part for five transmitters at 25 Gb/s NRZ. Assumptions in the comments."""
     E = {}
-    # VCSEL, Worked Example 25.2 levels 2 / 8 mA; current-mode driver from 3.3 V with a 50 ohm back-termination
+    # VCSEL, Worked Example 26.2 levels 2 / 8 mA; current-mode driver from 3.3 V with a 50 ohm back-termination
     T = VC.tj_for(2e-3, 8e-3)
     plas = 0.5 * (2e-3 * VC.volt(2e-3) + 8e-3 * VC.volt(8e-3))
     itail = 6e-3 / (50 / (50 + VC.RS))
@@ -309,10 +309,10 @@ def energy():
           f" photocurrent {iph1*1e3:.1f}/{iph0*1e3:.1f} mA at {EAM['Vb1']}/{EAM['Vb0']} V -> {pph*1e3:.1f} mW; absorbed {pabs*1e3:.1f} mW")
     print(f"     heat on the TEC {heat*1e3:.0f} mW; Ioffe COP_max (45 C chip, 75 C hot side, ZT 0.8) {cop:.2f} -> TEC >= {ptec*1e3:.0f} mW;"
           f" at 25 C case: none")
-    # silicon MZM: CW laser +10 dBm in the waveguide at 15 % wall plug (Ch 41); 2 Vpp into 50 ohm (Ch 20); bias heater
+    # silicon MZM: CW laser +10 dBm in the waveguide at 15 % wall plug (Ch 42); 2 Vpp into 50 ohm (Ch 21); bias heater
     plsi = 10e-3 / 0.15
     E["Si MZM"] = dict(laser=plsi, load=pterm, driver=pdrv - pterm, temp=26e-3 / 2)
-    # silicon ring: the same laser; 20 fJ/bit ring, 0.5 pJ/bit CMOS driver (Ch 41), heater up to 20 mW (Ch 18)
+    # silicon ring: the same laser; 20 fJ/bit ring, 0.5 pJ/bit CMOS driver (Ch 42), heater up to 20 mW (Ch 19)
     E["Si ring"] = dict(laser=plsi, load=20e-15 * BR_E, driver=0.5e-12 * BR_E, temp=20e-3)
     for k, v in E.items():
         tot = sum(v.values())
@@ -322,7 +322,7 @@ def energy():
     return E
 
 
-# ============================================================== Figure 25.8: the devices
+# ============================================================== Figure 26.8: the devices
 def _title(ax, letter, text, x=0.0, y=1.0):
     ax.text(x, y, letter, transform=ax.transAxes, fontweight="bold", color=INK, fontsize=9.5, ha="left", va="top", zorder=10)
     dx = 0.17 / (ax.get_position().width * ax.figure.get_figwidth())       # 0.17 inch to the right of the letter
@@ -332,7 +332,7 @@ def _title(ax, letter, text, x=0.0, y=1.0):
 
 def fig_devices():
     fig = plt.figure(figsize=(6.6, 4.8))
-    # ---- (a) VCSEL: the Section 24.8 design, widths to scale, heights x2
+    # ---- (a) VCSEL: the Section 25.8 design, widths to scale, heights x2
     VS = 2.0
     a = fig.add_axes([0.0, 0.68, 0.42, 0.31]); frameless(a, (-25, 25), (-3.0, 24.0)); a.set_anchor("NW")
     nl, nh = VC.LAM / 4 / VC.NL * VS, VC.LAM / 4 / VC.NH * VS
@@ -475,7 +475,7 @@ def fig_devices():
     save(fig, "ch25_tx_devices")
 
 
-# ============================================================== Figure 25.9: chirp and dispersion
+# ============================================================== Figure 26.9: chirp and dispersion
 def _eye_panel(ax, r, DL, col, BR):
     spb = r["spb"]; n = len(BITS) * spb
     raw = bessel4(abs(fibre(r["E"], DT, DL)) ** 2, DT, 0.75 * BR)
@@ -533,7 +533,7 @@ def fig_dispersion():
     plt.rcParams["savefig.dpi"] = "figure"
 
 
-# ============================================================== Figure 25.10: energy per bit
+# ============================================================== Figure 26.10: energy per bit
 def fig_energy(E):
     fig, ax = plt.subplots(figsize=(6.3, 2.6))
     names = list(E.keys())
@@ -557,7 +557,7 @@ def fig_energy(E):
     save(fig, "ch25_tx_energy")
 
 
-# ============================================================== Figure 25.11: where each transmitter is used
+# ============================================================== Figure 26.11: where each transmitter is used
 STD = [  # (label, GBd, reach in m, band, PAM4, label position (x factor, y factor), ha)
     ("10GBASE-SR", 10.3125, (300, 400), "mmf", False, (1.07, 1.0), "left"),
     ("25GBASE-SR, 100GBASE-SR4", 25.78125, (70, 100), "mmf", False, (1.07, 1.0), "left"),

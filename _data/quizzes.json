@@ -681,7 +681,7 @@
    ]
   }
  ],
- "12": [
+ "13": [
   {
    "q": "What is the FSR of a 10 µm-radius silicon ring at 1550 nm?",
    "options": [
@@ -743,7 +743,7 @@
    ]
   }
  ],
- "13": [
+ "14": [
   {
    "q": "What period gives a first-order Bragg grating at 1550 nm in a 500 × 220 nm silicon strip?",
    "options": [
@@ -805,7 +805,7 @@
    ]
   }
  ],
- "14": [
+ "15": [
   {
    "q": "What sets the DWDM channel grid?",
    "options": [
@@ -867,7 +867,7 @@
    ]
   }
  ],
- "15": [
+ "16": [
   {
    "q": "Why are fibres tilted by 8–12° over grating couplers?",
    "options": [
@@ -929,7 +929,7 @@
    ]
   }
  ],
- "16": [
+ "17": [
   {
    "q": "Butt-coupling a 500 × 220 nm strip straight to SMF-28 loses about:",
    "options": [
@@ -991,7 +991,7 @@
    ]
   }
  ],
- "17": [
+ "18": [
   {
    "q": "What is the 1 dB lateral tolerance of a lensed fibre on an inverse taper (2.5 µm spots)?",
    "options": [
@@ -1053,7 +1053,7 @@
    ]
   }
  ],
- "18": [
+ "19": [
   {
    "q": "How fast does a silicon ring drift with temperature?",
    "options": [
@@ -1115,7 +1115,7 @@
    ]
   }
  ],
- "19": [
+ "20": [
   {
    "q": "In silicon, which carriers change the index more per unit of loss?",
    "options": [
@@ -1177,7 +1177,7 @@
    ]
   }
  ],
- "20": [
+ "21": [
   {
    "q": "What is OMA in terms of average power and extinction ratio?",
    "options": [
@@ -1239,7 +1239,7 @@
    ]
   }
  ],
- "21": [
+ "22": [
   {
    "q": "What is the maximum responsivity at 1550 nm?",
    "options": [
@@ -1301,7 +1301,7 @@
    ]
   }
  ],
- "22": [
+ "23": [
   {
    "q": "Why can a two-level system never invert?",
    "options": [
@@ -1363,7 +1363,7 @@
    ]
   }
  ],
- "23": [
+ "24": [
   {
    "q": "What is the condition for gain in a semiconductor?",
    "options": [
@@ -1425,7 +1425,7 @@
    ]
   }
  ],
- "24": [
+ "25": [
   {
    "q": "What is the threshold condition of a Fabry–Pérot laser?",
    "options": [
@@ -1487,7 +1487,7 @@
    ]
   }
  ],
- "25": [
+ "26": [
   {
    "q": "How does a laser's relaxation frequency grow with current?",
    "options": [
@@ -1549,7 +1549,7 @@
    ]
   }
  ],
- "26": [
+ "27": [
   {
    "q": "What side-mode suppression do single-frequency lasers typically need?",
    "options": [
@@ -1611,7 +1611,7 @@
    ]
   }
  ],
- "27": [
+ "28": [
   {
    "q": "Why is self-heating worse for lasers on SOI?",
    "options": [
@@ -1673,7 +1673,7 @@
    ]
   }
  ],
- "28": [
+ "29": [
   {
    "q": "What turns a laser chip into an SOA?",
    "options": [
@@ -1735,7 +1735,7 @@
    ]
   }
  ],
- "31": [
+ "32": [
   {
    "q": "How should independent variations be combined in a design margin?",
    "options": [
@@ -1797,7 +1797,7 @@
    ]
   }
  ],
- "32": [
+ "33": [
   {
    "q": "What does a PDK contain?",
    "options": [
@@ -1859,7 +1859,7 @@
    ]
   }
  ],
- "33": [
+ "34": [
   {
    "q": "When is 3D FDTD stable?",
    "options": [
@@ -1921,9 +1921,9 @@
    ]
   }
  ],
- "34": [
+ "35": [
   {
-   "q": "In Section 34.7's benchmark, which settled sooner as the grid was refined, the 2 × 2 MMI or the directional coupler?",
+   "q": "In Section 35.7's benchmark, which settled sooner as the grid was refined, the 2 × 2 MMI or the directional coupler?",
    "options": [
     {
      "t": "The coupler, because it is shorter",
@@ -1983,7 +1983,7 @@
    ]
   }
  ],
- "35": [
+ "36": [
   {
    "q": "What are GDSII coordinates?",
    "options": [
@@ -2045,7 +2045,7 @@
    ]
   }
  ],
- "36": [
+ "37": [
   {
    "q": "Which check catches a component moved 50 nm off its waveguide?",
    "options": [
@@ -2107,7 +2107,7 @@
    ]
   }
  ],
- "37": [
+ "38": [
   {
    "q": "How are SOI wafers made?",
    "options": [
@@ -2169,7 +2169,7 @@
    ]
   }
  ],
- "38": [
+ "39": [
   {
    "q": "Why is tuning mandatory for silicon rings?",
    "options": [
@@ -2206,7 +2206,7 @@
     {
      "t": "The sidewall roughness, averaged around each ring",
      "ok": true,
-     "why": "Close together, the smooth within-die field is the same under both rings; only the roughness differs, and it averages around each circumference to about 0.12 nm of resonance (Worked Example 38.2)."
+     "why": "Close together, the smooth within-die field is the same under both rings; only the roughness differs, and it averages around each circumference to about 0.12 nm of resonance (Worked Example 39.2)."
     }
    ]
   },
@@ -2231,7 +2231,7 @@
    ]
   }
  ],
- "39": [
+ "40": [
   {
    "q": "How are grating couplers de-embedded from a measurement?",
    "options": [
@@ -2293,7 +2293,7 @@
    ]
   }
  ],
- "40": [
+ "41": [
   {
    "q": "What gives the propagation loss in a cutback measurement?",
    "options": [
@@ -2355,7 +2355,7 @@
    ]
   }
  ],
- "41": [
+ "42": [
   {
    "q": "In a coherent receiver, why does the local oscillator help?",
    "options": [
@@ -2417,7 +2417,7 @@
    ]
   }
  ],
- "42": [
+ "43": [
   {
    "q": "What sets FMCW LiDAR's range resolution?",
    "options": [
@@ -2479,7 +2479,7 @@
    ]
   }
  ],
- "29": [
+ "30": [
   {
    "q": "What sets how far a laser's heat spreads sideways before it crosses the buried oxide?",
    "options": [
@@ -2531,7 +2531,7 @@
     {
      "t": "The deterministic displacement adds linearly; independent random errors add in quadrature",
      "ok": true,
-     "why": "In Worked Example 29.3, 0.87 µm of thermal motion plus 0.34 µm of random terms (RSS) gives a 1.21 µm worst case, 2.8 dB."
+     "why": "In Worked Example 30.3, 0.87 µm of thermal motion plus 0.34 µm of random terms (RSS) gives a 1.21 µm worst case, 2.8 dB."
     },
     {
      "t": "Everything adds in quadrature",
@@ -2541,7 +2541,7 @@
    ]
   }
  ],
- "30": [
+ "31": [
   {
    "q": "Why is an MTTF of 1,141 years (a constant 100 FIT) not a laser's life?",
    "options": [
@@ -2603,7 +2603,7 @@
    ]
   }
  ],
- "44": [
+ "45": [
   {
    "q": "Why can't a quantum circuit amplify away its loss?",
    "options": [
@@ -2665,7 +2665,7 @@
    ]
   }
  ],
- "43": [
+ "44": [
   {
    "q": "Why are continuous-wave Kerr microcombs at 1550 nm made in silicon nitride rather than silicon?",
    "options": [
@@ -2727,7 +2727,7 @@
    ]
   }
  ],
- "45": [
+ "12": [
   {
    "q": "A grating coupler has S11 = −15 dB. What is its return loss?",
    "options": [

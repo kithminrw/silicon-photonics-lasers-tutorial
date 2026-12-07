@@ -1,13 +1,13 @@
-"""Checks for the numbers added to Chapter 19 in Dec 2026 (answer box and pitfall box).
+"""Checks for the numbers added to Chapter 20 in Dec 2026 (answer box and pitfall box).
 
 Run from the repository root:   python -I -X utf8 figsrc/ch19_checks.py
-Reads figsrc/ch19_pn.json (Table 19.1); nothing here changes the PN numbers, it only quotes them.
+Reads figsrc/ch19_pn.json (Table 20.1); nothing here changes the PN numbers, it only quotes them.
 
-1. Answer box: the loss-efficiency products of Table 19.1's 5e17 junction and of one TFLN arm (Worked Example 19.2,
-   under 0.5 dB/cm from Table 19.2), the length and loss of a single arm that gives pi at 2 V, and the intrinsic Q
+1. Answer box: the loss-efficiency products of Table 20.1's 5e17 junction and of one TFLN arm (Worked Example 20.2,
+   under 0.5 dB/cm from Table 20.2), the length and loss of a single arm that gives pi at 2 V, and the intrinsic Q
    that the 1e18 junction's free-carrier loss alone would allow in a ring, Q_i = 2 pi n_g / (lambda alpha).
 2. Pitfall box: a TM mode in an x-cut TFLN ridge is polarised along x (ordinary) and sees the lateral field along z
-   through r13 instead of r33. Coefficients: n_e 2.14, r33 30.9 pm/V (Worked Example 19.2); n_o 2.21, r13 9.6 pm/V
+   through r13 instead of r33. Coefficients: n_e 2.14, r33 30.9 pm/V (Worked Example 20.2); n_o 2.21, r13 9.6 pm/V
    (the usual values for congruent LN at 1550 nm, as tabulated in the TFLN review zhu2021). Same gap and overlap.
 """
 import json

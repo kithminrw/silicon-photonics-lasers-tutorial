@@ -17,7 +17,7 @@
   <div class="bd-read" aria-live="polite"><span>extinction <b data-o="er">–</b></span><span>insertion loss <b data-o="il">–</b></span><span>linewidth <b data-o="lw">–</b></span><span>modulation bandwidth <b data-o="bw">–</b></span><span>reference target <b data-o="ok">–</b></span><span class="bd-pill" data-o="pill" hidden></span></div>
   <p class="bd-caption" data-o="cap"></p>
   <div class="bd-try"><p class="bd-try-h">Three things to try</p><ol>
-    <li><b>Meet the target.</b> Set the junction efficiency to 50 pm/V and the detuning to −109 pm: 4.3 dB of extinction at 3.0 dB of loss. The resonance is only 24 GHz wide, but with the laser on its side the response peaks, and the small-signal bandwidth reaches 38 GHz (Section 20.8): the target is met.</li>
+    <li><b>Meet the target.</b> Set the junction efficiency to 50 pm/V and the detuning to −109 pm: 4.3 dB of extinction at 3.0 dB of loss. The resonance is only 24 GHz wide, but with the laser on its side the response peaks, and the small-signal bandwidth reaches 38 GHz (Section 21.8): the target is met.</li>
     <li><b>Watch the ring fill.</b> At the defaults, flip the field between low and high bias. At low bias the resonance sits nearer the laser: the ring holds 15 times the bus power and only 28 % gets through; at high bias, 7 times and 68 %.</li>
     <li><b>Trade Q for speed.</b> Lower the loaded Q to 5000: the linewidth rises to 39 GHz and the bandwidth to 59 GHz, but the dip widens, and even at 50 pm/V and −109 pm the loss reaches 4.0 dB.</li>
   </ol></div>
@@ -37,7 +37,7 @@
   var LAM = 1550, R = 7.2, NG = 3.89, FSR = LAM * LAM / (NG * 2 * Math.PI * R * 1000);   // nm
   var S = BD.bind(root, { eff: { fmt: function (x) { return x.toFixed(0) + ' pm/V'; } }, Qi: { fmt: function (x) { return x.toFixed(0); } }, Q: { fmt: function (x) { return x.toFixed(0); } },
     V: { fmt: function (x) { return x.toFixed(2) + ' Vpp'; } }, d: { fmt: function (x) { return x.toFixed(0) + ' pm'; } } }, function () { draw(); });
-  var NEFF = 2.568, lvl = 'lo';   // n_eff of the 500 x 220 nm rib (90 nm slab) of Chapter 19 (femwell): sets only the drawn crest spacing
+  var NEFF = 2.568, lvl = 'lo';   // n_eff of the 500 x 220 nm rib (90 nm slab) of Chapter 20 (femwell): sets only the drawn crest spacing
   BD.seg(root, 'lv', function (v) { lvl = v; draw(); });
   var FV = BD.field(q('[data-c="g"]'), { button: q('.bd-status'), hz: 1.1 }), nfr = 0;
   function ring(Ql) {   // Lorentzian all-pass response; Q_c from 1/Ql = 1/Qi + 1/Qc
@@ -89,7 +89,7 @@
       var Tt = tr[0] * tr[0] + tr[1] * tr[1], bu = K * K / den;
       q('[data-o="tag"]').textContent = cr.n > 1 ? 'field · ' + cr.note + ', ring to scale' : 'field (red +, blue −), ring to scale';
       var stTxt = (lvl === 'hi' ? 'high' : 'low') + ' bias: laser ' + Math.abs(dl).toFixed(0) + ' pm ' + (dl < 0 ? 'blue' : 'red') + ' of the resonance · ' +
-        (cr.n > 1 ? 'crests 1 per ' + cr.n + ' λ (n_eff 2.57, Chapter 19) · ' : '') + 'coupled-mode field of the demo\'s ring model, not a full-wave solve';
+        (cr.n > 1 ? 'crests 1 per ' + cr.n + ' λ (n_eff 2.57, Chapter 20) · ' : '') + 'coupled-mode field of the demo\'s ring model, not a full-wave solve';
       var fst = q('[data-o="fst"]'), msTxt = function () { return FV.ms ? ' · frame ' + FV.ms.toFixed(1) + ' ms' : ''; };
       fst.textContent = stTxt + msTxt();
       FV.overlay = function (g) {
@@ -135,11 +135,11 @@
     q('[data-o="ok"]').textContent = ok ? (fbw >= 30 ? 'met' : 'met, but slow') : 'not met';
     BD.pill(q('[data-o="pill"]'), ok ? (fbw >= 30 ? 'target met' : 'met, but slow') : 'target missed', ok ? (fbw >= 30 ? 'ok' : 'warn') : 'bad');
     var c = 'Reverse bias depletes the junction and moves the resonance red by ' + (S.eff * S.V).toFixed(0) + ' pm; a laser parked on the side of the dip sees its power change. ';
-    c += 'A higher Q makes the dip narrower and steeper, so a small shift gives a large extinction, but light then lives longer in the ring. Its resonance is c/(λQ<sub>L</sub>) = ' + fopt.toFixed(0) + ' GHz wide, and with the laser on resonance the ring would respond roughly as a single pole at half that, ' + (fopt / 2).toFixed(0) + ' GHz. Moving the laser onto the side of the dip makes the response peak and widens it: the small-signal bandwidth at this detuning is ' + (isFinite(fbw) ? fbw.toFixed(0) : '–') + ' GHz (Section 20.8). ';
+    c += 'A higher Q makes the dip narrower and steeper, so a small shift gives a large extinction, but light then lives longer in the ring. Its resonance is c/(λQ<sub>L</sub>) = ' + fopt.toFixed(0) + ' GHz wide, and with the laser on resonance the ring would respond roughly as a single pole at half that, ' + (fopt / 2).toFixed(0) + ' GHz. Moving the laser onto the side of the dip makes the response peak and widens it: the small-signal bandwidth at this detuning is ' + (isFinite(fbw) ? fbw.toFixed(0) : '–') + ' GHz (Section 21.8). ';
     if (S.Q > S.Qi * 0.98) c += 'The loaded Q cannot exceed the intrinsic Q: it is held just below it. ';
     if (r.tmin > 0.2) c += 'With Q<sub>L</sub> far below Q<sub>i</sub> the ring is strongly over-coupled, so the dip is only ' + (-10 * Math.log10(r.tmin)).toFixed(1) + ' dB deep: heavier doping lowers Q<sub>i</sub> and deepens it, but costs loss. ';
-    c += 'A lateral junction gives 10–20 pm/V (Chapter 19); L- and U-shaped or interleaved junctions reach 40 pm/V and more. The reference link asks for 4 dB at 2 Vpp with at most 3 dB loss and enough bandwidth for 50 Gb/s (taken here as 30 GHz of small-signal bandwidth).';
-    c += ' <i>Lorentzian all-pass model; small-signal bandwidth from one-mode coupled-mode theory, as in Section 20.8; electrical bandwidth, the drop in loss with bias and self-heating are left out.</i>';
+    c += 'A lateral junction gives 10–20 pm/V (Chapter 20); L- and U-shaped or interleaved junctions reach 40 pm/V and more. The reference link asks for 4 dB at 2 Vpp with at most 3 dB loss and enough bandwidth for 50 Gb/s (taken here as 30 GHz of small-signal bandwidth).';
+    c += ' <i>Lorentzian all-pass model; small-signal bandwidth from one-mode coupled-mode theory, as in Section 21.8; electrical bandwidth, the drop in loss with bias and self-heating are left out.</i>';
     q('[data-o="cap"]').innerHTML = c;
   }
   BD.observe(root, draw);

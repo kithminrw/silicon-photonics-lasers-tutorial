@@ -186,7 +186,7 @@ def siepic_ebeam_pcells():
          "A 500 nm strip whose sidewalls step in and out by 50 nm every half period: 300 periods of 317 nm (95 µm) "
          "that reflect a band near 1550 nm back down the guide. Offsetting the teeth of one sidewall against the other "
          "(the cell's misalignment parameter) sets how strongly it reflects.",
-         [["Chapter 13", "/part-3/ch13/"]]),
+         [["Chapter 14", "/part-3/ch14/"]]),
         ("contra_directional_coupler",
          dict(number_of_periods=1000, grating_period=0.316, gap=0.1, corrugation1_width=0.05,
               corrugation2_width=0.025, AR=True, sinusoidal=False, wg1_width=0.56, wg2_width=0.44, sbend=True,
@@ -198,7 +198,7 @@ def siepic_ebeam_pcells():
          "add-drop filter with no free spectral range. Each guide's two sidewalls are offset by half a period to cancel "
          "its own reflection, and a Gaussian apodisation leaves visible teeth (sidewall steps of up to 50 and 25 nm) only "
          "in the middle 80 µm or so.",
-         [["Chapter 13 (Section 13.7)", "/part-3/ch13/#fig-13-7"], ["Chapter 14", "/part-3/ch14/"]]),
+         [["Chapter 14 (Section 14.7)", "/part-3/ch14/#fig-14-7"], ["Chapter 15", "/part-3/ch15/"]]),
     ]
     out = []
     for cell, params, slug, title, by, refs, blurb, chapters in items:

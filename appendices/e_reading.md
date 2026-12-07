@@ -16,7 +16,7 @@ Books, courses and free interactive simulations by others that go well with this
 - B. E. A. Saleh and M. C. Teich, *Fundamentals of Photonics* {% include cite.html keys="salehteich" %}: electromagnetic optics, beams, fibres and lasers.
 - K. Okamoto, *Fundamentals of Optical Waveguides* {% include cite.html keys="okamoto" %}: waveguide theory, couplers, AWGs.
 - L. A. Coldren, S. W. Corzine and M. L. Mašanović, *Diode Lasers and Photonic Integrated Circuits* {% include cite.html keys="coldren" %}: the reference for Part VI.
-- M. Fukuda, *Reliability and Degradation of Semiconductor Lasers and LEDs* {% include cite.html keys="fukuda1991" %}, and O. Ueda, *Reliability and Degradation of III–V Optical Devices* {% include cite.html keys="ueda1996" %}: how lasers age and fail, for Chapter 30.
+- M. Fukuda, *Reliability and Degradation of Semiconductor Lasers and LEDs* {% include cite.html keys="fukuda1991" %}, and O. Ueda, *Reliability and Degradation of III–V Optical Devices* {% include cite.html keys="ueda1996" %}: how lasers age and fail, for Chapter 31.
 - The NIST/SEMATECH *e-Handbook of Statistical Methods* {% include cite.html keys="nistreliability" %}, free online: life distributions, censored data, acceleration models and test planning.
 
 ## Courses

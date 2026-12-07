@@ -1,4 +1,4 @@
-"""Figures for Chapter 42 (sensing, LiDAR, quantum and computing).
+"""Figures for Chapter 43 (sensing, LiDAR, quantum and computing).
 
 Run from the repository root:   python -I -X utf8 figsrc/ch42_figs.py
 Writes assets/figs/ch42_sensor.svg (from figsrc/ch42_fields.json, femwell; see ch42_fields.py), ch42_opa.svg,
@@ -125,7 +125,7 @@ def fig_opa():
     dim(a, (28.9, ye[-1]), (28.9, ye[-2]), "", fs=6.0)
     label(a, 29.15, (ye[-1] + ye[-2]) / 2, "pitch $d$", fs=6.4, ha="left")
     label(a, 23.8, min(ye) - 0.95, "beam leaves the chip upwards", fs=6.3, col=MUTED)
-    label(a, 30.8, -4.75, "phase step Δφ steers θ (across the emitters)\nwavelength steers ψ (along them, Chapter 15)",
+    label(a, 30.8, -4.75, "phase step Δφ steers θ (across the emitters)\nwavelength steers ψ (along them, Chapter 16)",
           fs=6.4, ha="right", va="center")
     note(a, "schematic, N = 8 drawn", loc="upper right")
     panel(a, "a", 0.0, 1.0)
@@ -156,7 +156,7 @@ def fig_opa():
 
 # ------------------------------------------------------------------ Figure: FMCW chirp and beat
 def fig_fmcw():
-    B, T, c = 1e9, 10e-6, 3e8                      # Worked Example 42.2
+    B, T, c = 1e9, 10e-6, 3e8                      # Worked Example 43.2
     targets = [(40.0, 0.5), (100.0, 1.0)]
     fb = lambda R: 2 * R * B / (c * T)
     print("FMCW: resolution %.0f cm; beat at 100 m %.1f MHz, at 40 m %.1f MHz; delay at 100 m %.3f µs" %
@@ -352,7 +352,7 @@ def fig_comb():
     tag(b, "b")
     save(fig, "ch42_comb")
 
-# ------------------------------------------------------------------ Figure: a Fourier-transform spectrometer (Section 42.6)
+# ------------------------------------------------------------------ Figure: a Fourier-transform spectrometer (Section 43.6)
 FTS_N, FTS_DL, FTS_NG, FTS_LAM = 32, 0.40e-3, 4.2, 1.55e-6     # MZIs, delay step (m), group index of the Si wire, centre (m)
 
 
@@ -423,7 +423,7 @@ def fig_spectrometer():
     save(fig, "ch42_spectrometer")
 
 
-# ------------------------------------------------------------------ Figure: a chip gyroscope and its shot-noise limit (Section 42.7)
+# ------------------------------------------------------------------ Figure: a chip gyroscope and its shot-noise limit (Section 43.7)
 def gyro_limit(ell, loss_db_cm, r=2.5e-3, P0=1e-3, lam=1.55e-6):
     """Shot-noise-limited rotation rate (deg/h in 1 s) of an interferometric gyroscope: a spiral of length ell (m)
     at mean radius r encloses N A = ell r / 2, so dphi = 4 pi ell r Omega / (lam c); the detected power is P0 e^(-alpha ell),

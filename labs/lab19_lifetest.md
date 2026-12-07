@@ -13,24 +13,24 @@ Analyse an accelerated life test in which some lasers fail and the rest are stil
 <div class="tbox tbox-objectives" markdown="1">
 <div class="tbox-title">In this lab you will</div>
 
-- plot failures on lognormal probability paper with median ranks (Section 30.2);
-- fit a lognormal life by maximum likelihood with censored survivors, and see what leaving them out does (Section 30.5);
-- fit three temperatures at once with an Arrhenius–lognormal model, and move the median life to 40 °C (Section 30.4);
+- plot failures on lognormal probability paper with median ranks (Section 31.2);
+- fit a lognormal life by maximum likelihood with censored survivors, and see what leaving them out does (Section 31.5);
+- fit three temperatures at once with an Arrhenius–lognormal model, and move the median life to 40 °C (Section 31.4);
 - put a one-sided 90 % lower bound on that life from the profile likelihood;
-- size a zero-failure qualification test for a ten-year B1 life (Section 30.6).
+- size a zero-failure qualification test for a ten-year B1 life (Section 31.6).
 
 </div>
 
 ## What you need
 
-- [Chapter 30]({% link chapters/30_reliability.md %}), Sections 30.2 to 30.5.
+- [Chapter 31]({% link chapters/31_reliability.md %}), Sections 31.2 to 31.5.
 - Python 3.11 or newer with NumPy and Matplotlib.
 - The script <a href="{{ '/labs/lab19_lifetest.py' | relative_url }}" download><code>lab19_lifetest.py</code></a>.
 - About an hour.
 
 {% include lab-playground.html n=19 %}
 
-Run `python lab19_lifetest.py`. The test is synthetic: 30 lasers at each of three junction temperatures, 105, 125 and 145 °C, and 1.5 times the use current, run for 6000 h. Their lives are drawn from the wear-out population of Worked Example 30.3 (lognormal, median 1.064 × 10⁶ h at 40 °C, σ = 0.618, 0.61 eV, and a current exponent of 2). A laser that reaches end of life during the test is a failure; the rest are censored at 6000 h. Because you know the population the data came from, you can see how close each analysis gets.
+Run `python lab19_lifetest.py`. The test is synthetic: 30 lasers at each of three junction temperatures, 105, 125 and 145 °C, and 1.5 times the use current, run for 6000 h. Their lives are drawn from the wear-out population of Worked Example 31.3 (lognormal, median 1.064 × 10⁶ h at 40 °C, σ = 0.618, 0.61 eV, and a current exponent of 2). A laser that reaches end of life during the test is a failure; the rest are censored at 6000 h. Because you know the population the data came from, you can see how close each analysis gets.
 
 ## <span class="secnum">L19.1</span>The test and its survivors
 
@@ -45,7 +45,7 @@ At 145 °C the median life is 1,620 h and all 30 lasers fail. At 125 °C it is 3
 
 ## <span class="secnum">L19.2</span>One group at a time
 
-`fit_group` maximises the censored log-likelihood of Section 30.5 with a small Nelder–Mead search; `fit_failures_only` takes the mean and standard deviation of $$\ln t$$ over the failures alone.
+`fit_group` maximises the censored log-likelihood of Section 31.5 with a small Nelder–Mead search; `fit_failures_only` takes the mean and standard deviation of $$\ln t$$ over the failures alone.
 
 <div class="tbox tbox-specnote" markdown="1">
 <div class="tbox-title">Checkpoint B</div>
@@ -67,12 +67,12 @@ The fit gives $$E_a$$ = 0.598 eV and σ = 0.540, and a median life at 40 °C and
 
 ## <span class="secnum">L19.4</span>Planning the qualification
 
-`lasers_needed` is the plan of Section 30.5. A B1 life of ten years means that at most 1 % of the lasers fail by $$t_B$$ = 87,660 h, so the median must be at least $$t_B\,e^{2.326\sigma}$$. If the population had exactly that median, each laser would survive a test of $$T$$ hours at an acceleration AF with probability $$1 - F(\mathrm{AF}\cdot T)$$; a test in which all $$n$$ survive rules that population out with confidence CL when $$[1 - F(\mathrm{AF}\cdot T)]^n \le 1 - \mathrm{CL}$$.
+`lasers_needed` is the plan of Section 31.5. A B1 life of ten years means that at most 1 % of the lasers fail by $$t_B$$ = 87,660 h, so the median must be at least $$t_B\,e^{2.326\sigma}$$. If the population had exactly that median, each laser would survive a test of $$T$$ hours at an acceleration AF with probability $$1 - F(\mathrm{AF}\cdot T)$$; a test in which all $$n$$ survive rules that population out with confidence CL when $$[1 - F(\mathrm{AF}\cdot T)]^n \le 1 - \mathrm{CL}$$.
 
 <div class="tbox tbox-specnote" markdown="1">
 <div class="tbox-title">Checkpoint D</div>
 
-With the fitted 0.598 eV, 85 °C accelerates by 16.2 over 40 °C, and with the fitted σ a zero-failure test needs 152,949 lasers for 2000 h, 344 for 5000 h and 19 for 10,000 h. The number collapses once the test, times its acceleration, reaches the ten years to be shown (Figure 30.5b).
+With the fitted 0.598 eV, 85 °C accelerates by 16.2 over 40 °C, and with the fitted σ a zero-failure test needs 152,949 lasers for 2000 h, 344 for 5000 h and 19 for 10,000 h. The number collapses once the test, times its acceleration, reaches the ten years to be shown (Figure 31.5b).
 
 </div>
 
@@ -98,6 +98,6 @@ With the fitted 0.598 eV, 85 °C accelerates by 16.2 over 40 °C, and with the f
 
 ## Going further
 
-- The `lifetest` demo of [Section 30.5]({% link chapters/30_reliability.md %}#305turning-a-life-test-into-a-lifetime) runs one group of this kind live: change the number of lasers, the test time, the stress and the assumed activation energy.
-- [Lab 18]({% link labs/lab18_stop.md %}) computes the junction temperatures that set the use condition in Section 30.11.
+- The `lifetest` demo of [Section 31.5]({% link chapters/31_reliability.md %}#315turning-a-life-test-into-a-lifetime) runs one group of this kind live: change the number of lasers, the test time, the stress and the assumed activation energy.
+- [Lab 18]({% link labs/lab18_stop.md %}) computes the junction temperatures that set the use condition in Section 31.11.
 - The NIST/SEMATECH e-Handbook, chapter 8, treats censored data, probability plotting and life-test planning in more depth.

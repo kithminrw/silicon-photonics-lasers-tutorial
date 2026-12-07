@@ -1,11 +1,11 @@
-"""Figures for Chapter 22 (absorption, emission and gain).
+"""Figures for Chapter 23 (absorption, emission and gain).
 
 Run from the repository root:  python -I -X utf8 figsrc/ch22_figs.py
 Writes assets/figs/ch22_processes.svg, ch22_levels.svg, ch22_lineshape.svg and ch22_bandgaps.svg, and prints every
 number the figures and captions use.
 
 All drawings are concept diagrams. Energies that carry numbers come from the chapter and Appendix B: erbium's
-980 nm pump and 1530 nm emission (Worked Example 22.1; 1480 nm pumping from Chapter 28), band gaps of 0.80 eV for the
+980 nm pump and 1530 nm emission (Worked Example 23.1; 1480 nm pumping from Chapter 29), band gaps of 0.80 eV for the
 1550 nm InGaAsP alloy, 1.12 eV (indirect) for Si, and 0.66 eV (indirect) / 0.80 eV (direct) for Ge.
 """
 import os, sys
@@ -46,7 +46,7 @@ def electron(ax, x, y, filled=True, r=0.27):
         ax.add_patch(Circle((x, y), r, fc="white", ec=BLUE, lw=0.8, ls=(0, (2, 1.5)), zorder=8))
 
 
-# ================================================================== Figure 22.1: the three processes
+# ================================================================== Figure 23.1: the three processes
 def fig_processes():
     fig = plt.figure(figsize=(6.3, 2.25))
     W = 1 / 3
@@ -88,7 +88,7 @@ def fig_processes():
     save(fig, "ch22_processes")
 
 
-# ================================================================== Figure 22.2: two-, three- and four-level schemes
+# ================================================================== Figure 23.2: two-, three- and four-level schemes
 def fig_levels():
     E980, E1530, E1480 = HC / 980, HC / 1530, HC / 1480
     print(f"Er3+: 980 nm = {E980:.3f} eV, 1480 nm = {E1480:.3f} eV, 1530 nm = {E1530:.3f} eV")
@@ -146,7 +146,7 @@ def fig_levels():
     save(fig, "ch22_levels")
 
 
-# ================================================================== Figure 22.3: lineshapes and saturation
+# ================================================================== Figure 23.3: lineshapes and saturation
 def lorentz(x, fwhm):
     return (fwhm / 2 / np.pi) / (x ** 2 + (fwhm / 2) ** 2)
 
@@ -211,7 +211,7 @@ def fig_lineshape():
     save(fig, "ch22_lineshape")
 
 
-# ================================================================== Figure 22.4: direct and indirect gaps
+# ================================================================== Figure 23.4: direct and indirect gaps
 def fig_bandgaps():
     fig, axs = plt.subplots(1, 3, figsize=(6.3, 2.75), sharey=True)
     k = np.linspace(-1, 1, 401)

@@ -2,7 +2,7 @@
 title: "9. Coupled-Mode Theory and Directional Couplers"
 parent: "Part III · Passive Devices"
 nav_order: 9
-permalink: /part-3/ch09/
+permalink: /part-3/ch9/
 chapter: 9
 ---
 
@@ -40,7 +40,7 @@ $$\frac{\mathrm{d}a_1}{\mathrm{d}z} = -j\beta_1a_1 - j\kappa a_2, \qquad \frac{\
 
 </div>
 
-Here $$\kappa$$ (per unit length, in µm⁻¹) is the coupling coefficient. It is one of several κ in this book. From Section 9.6 on, and in Chapters 11, 12 and 14, κ is instead the dimensionless field coupling of a whole coupler, which for identical guides coupled over a length $$L$$ is $$\sin(\kappa_9L)$$; $$\kappa_9$$ is this section's κ, so written wherever the two must be told apart. Chapter 13's κ is again per unit length, but couples a forward wave to a backward one in the same guide. Chapter 5's κ is the transverse wavenumber in a slab's core, and Chapter 2's the extinction coefficient.
+Here $$\kappa$$ (per unit length, in µm⁻¹) is the coupling coefficient. It is one of several κ in this book. From Section 9.6 on, and in Chapters 11, 13 and 15, κ is instead the dimensionless field coupling of a whole coupler, which for identical guides coupled over a length $$L$$ is $$\sin(\kappa_9L)$$; $$\kappa_9$$ is this section's κ, so written wherever the two must be told apart. Chapter 14's κ is again per unit length, but couples a forward wave to a backward one in the same guide. Chapter 5's κ is the transverse wavenumber in a slab's core, and Chapter 2's the extinction coefficient.
 
 **Where the equations come from.** Each guide alone has its own index profile $$n_i^2(x, y)$$, its core in the common cladding, and its own mode: $$\nabla_t^2E_i + (k_0^2n_i^2 - \beta_i^2)E_i = 0$$. The pair has the profile $$n^2$$, and $$n^2 - n_2^2$$ is guide 1's core, zero everywhere else. Put $$E$$ into the scalar wave equation $$\nabla_t^2E + \partial^2E/\partial z^2 + k_0^2n^2E = 0$$ and use each mode's own equation:
 
@@ -81,7 +81,7 @@ The two forms say the same thing: by Section 9.1 the supermodes travel with $$\b
 
 ## <span class="secnum">9.3</span>The directional coupler
 
-A directional coupler brings two waveguides together through S-bends, runs them in parallel for a length $$L$$ (here the straight section; in Chapter 12 $$L$$ is a ring's circumference, in Chapter 13 a grating's length), and separates them again. The power crossing over is
+A directional coupler brings two waveguides together through S-bends, runs them in parallel for a length $$L$$ (here the straight section; in Chapter 13 $$L$$ is a ring's circumference, in Chapter 14 a grating's length), and separates them again. The power crossing over is
 
 $$\frac{P_\mathrm{cross}}{P_\mathrm{in}} = \sin^2\!\left(\frac{\pi(L + L_b)}{2L_x}\right),$$
 
@@ -120,7 +120,7 @@ At a 200 nm gap femwell gives $$n_\mathrm{even} = 2.4573$$ and $$n_\mathrm{odd} 
 <div class="tbox tbox-pitfall" markdown="1">
 <div class="tbox-title">Leaving out the bends</div>
 
-The straight section is not the whole coupler. Draw the 200 nm-gap coupler of Worked Example 9.1 with $$L = L_x/2 = 18.9$$ µm, as if the S-bends did not couple, and its effective length becomes $$18.9 + 2.5 = 21.4$$ µm: it crosses 60.3 % of the power, not 50 %. Beside a good 50/50 coupler in an MZI, that caps the extinction at 19.6 dB ([Chapter 11]({% link chapters/11_mzi.md %})). Here the bends supply 13 % of a 3 dB coupler's coupling; in a ring that touches a straight bus they supply all of it ([Chapter 12]({% link chapters/12_rings.md %})). Take $$L_b$$ from a simulation of the whole coupler or from a length sweep on a test chip, never from the straight section alone.
+The straight section is not the whole coupler. Draw the 200 nm-gap coupler of Worked Example 9.1 with $$L = L_x/2 = 18.9$$ µm, as if the S-bends did not couple, and its effective length becomes $$18.9 + 2.5 = 21.4$$ µm: it crosses 60.3 % of the power, not 50 %. Beside a good 50/50 coupler in an MZI, that caps the extinction at 19.6 dB ([Chapter 11]({% link chapters/11_mzi.md %})). Here the bends supply 13 % of a 3 dB coupler's coupling; in a ring that touches a straight bus they supply all of it ([Chapter 13]({% link chapters/13_rings.md %})). Take $$L_b$$ from a simulation of the whole coupler or from a length sweep on a test chip, never from the straight section alone.
 
 </div>
 
@@ -131,7 +131,7 @@ A longer wavelength pushes more of each mode into the gap, so coupling grows qui
 <div class="tbox tbox-insight" markdown="1">
 <div class="tbox-title">What this means for your design</div>
 
-A directional coupler is the right choice when you need a specific, possibly small, coupling ratio at one wavelength: ring resonators (whose couplers are short directional couplers, [Chapter 12]({% link chapters/12_rings.md %})), taps and monitors. It is the wrong choice for a broadband 3 dB split: across the 9.6 nm of the reference link's channels the split above moves by about ±1.7 %, and across the C band by ±6 %.
+A directional coupler is the right choice when you need a specific, possibly small, coupling ratio at one wavelength: ring resonators (whose couplers are short directional couplers, [Chapter 13]({% link chapters/13_rings.md %})), taps and monitors. It is the wrong choice for a broadband 3 dB split: across the 9.6 nm of the reference link's channels the split above moves by about ±1.7 %, and across the C band by ±6 %.
 
 </div>
 
@@ -156,7 +156,7 @@ Whatever happens inside, a lossless, reciprocal 2 × 2 coupler connects its inpu
 
 $$\begin{pmatrix}b_1\\ b_2\end{pmatrix} = \begin{pmatrix} t & -j\kappa \\ -j\kappa & t\end{pmatrix}\begin{pmatrix}a_1\\ a_2\end{pmatrix}.$$
 
-Here $$a_1, a_2$$ and $$b_1, b_2$$ are the fields at the input and output ports, not the amplitudes along the guides of Section 9.1, and $$t$$ and $$\kappa$$ are dimensionless field coefficients ($$t$$ for "through"; in Chapter 15 $$t$$ is the BOX thickness, in Chapter 38 the silicon film's). Section 9.1 supplies them. For identical guides coupled over an effective length $$L + L_b$$, its solution gives $$t = \cos[\kappa_9(L + L_b)]$$ and $$\kappa = \sin[\kappa_9(L + L_b)]$$, with the common phase $$e^{-j\beta(L + L_b)}$$ left to the waveguides on either side. The 3 dB coupler of Worked Example 9.1 has $$\kappa_9(L + L_b) = 0.04155\ \mu\mathrm{m}^{-1} \times 18.9\ \mu\mathrm{m} = \pi/4$$, so $$t = \kappa = 1/\sqrt{2}$$; and the −j of the matrix is the −j of $$a_2(z)$$ in Section 9.1.
+Here $$a_1, a_2$$ and $$b_1, b_2$$ are the fields at the input and output ports, not the amplitudes along the guides of Section 9.1, and $$t$$ and $$\kappa$$ are dimensionless field coefficients ($$t$$ for "through"; in Chapter 16 $$t$$ is the BOX thickness, in Chapter 39 the silicon film's). Section 9.1 supplies them. For identical guides coupled over an effective length $$L + L_b$$, its solution gives $$t = \cos[\kappa_9(L + L_b)]$$ and $$\kappa = \sin[\kappa_9(L + L_b)]$$, with the common phase $$e^{-j\beta(L + L_b)}$$ left to the waveguides on either side. The 3 dB coupler of Worked Example 9.1 has $$\kappa_9(L + L_b) = 0.04155\ \mu\mathrm{m}^{-1} \times 18.9\ \mu\mathrm{m} = \pi/4$$, so $$t = \kappa = 1/\sqrt{2}$$; and the −j of the matrix is the −j of $$a_2(z)$$ in Section 9.1.
 
 The −j is not a convention to memorise but a consequence of energy conservation: unitarity requires the cross-coupled fields to be 90° out of phase with the through fields, so that $$\lvert b_1\rvert^2 + \lvert b_2\rvert^2 = \lvert a_1\rvert^2 + \lvert a_2\rvert^2$$ for every input ([Figure 9.5](#fig-9-5)). That quadrature phase is what makes the Mach–Zehnder interferometer and the ring resonator of the next chapters work, and it is the same matrix used in their demos.
 
@@ -170,7 +170,7 @@ The −j is not a convention to memorise but a consequence of energy conservatio
 
 For two 500 × 220 nm strips at 1550 nm (TE), a 200 nm gap gives $$L_x = 37.8$$ µm, so a 50/50 split needs $$L + L_b = L_x/2 = 18.9$$ µm: 16.4 µm of straight section between S-bends that add 2.5 µm. A 300 nm gap needs 43 µm of straight section and prints more reliably; a 100 nm gap needs only about 5 µm, but a 10 nm error in it moves $$L_x$$ by about 10 %.
 
-The split is not robust. Near 50/50 it moves by 0.79 percentage points for every 1 % change of $$L_x$$. Wavelength changes $$L_x$$ fastest: 0.35 % of split per nanometre, from 43.5/56.5 at 1530 nm to 57/43 at 1570 nm, and ±1.7 % across the reference link's four channels. A gap printed 5 nm wider lengthens $$L_x$$ by 4.5 % and crosses only 46.6 %; 5 nm narrower crosses 53.5 % (a lithography bias that also widens the strips largely cancels this, [Chapter 38]({% link chapters/38_variation.md %})). So use the 200 nm, 16.4 µm coupler where one wavelength matters and the ratio can be checked with a length sweep on a test chip: ring couplers, taps and monitors. Where a 3 dB split must hold to a percent or two across a band or from die to die, use an MMI ([Chapter 10]({% link chapters/10_mmi.md %})), an adiabatic coupler or the PDK's broadband coupler (Section 9.5).
+The split is not robust. Near 50/50 it moves by 0.79 percentage points for every 1 % change of $$L_x$$. Wavelength changes $$L_x$$ fastest: 0.35 % of split per nanometre, from 43.5/56.5 at 1530 nm to 57/43 at 1570 nm, and ±1.7 % across the reference link's four channels. A gap printed 5 nm wider lengthens $$L_x$$ by 4.5 % and crosses only 46.6 %; 5 nm narrower crosses 53.5 % (a lithography bias that also widens the strips largely cancels this, [Chapter 39]({% link chapters/39_variation.md %})). So use the 200 nm, 16.4 µm coupler where one wavelength matters and the ratio can be checked with a length sweep on a test chip: ring couplers, taps and monitors. Where a 3 dB split must hold to a percent or two across a band or from die to die, use an MMI ([Chapter 10]({% link chapters/10_mmi.md %})), an adiabatic coupler or the PDK's broadband coupler (Section 9.5).
 
 </div>
 

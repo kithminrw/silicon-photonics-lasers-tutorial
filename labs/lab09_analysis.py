@@ -1,6 +1,6 @@
 # SPDX-License-Identifier: MIT
 # Copyright (c) 2026 the Open-Photonics authors
-"""Lab 9: analyse measured openEBL data (Open-Photonics, Chapter 40), here simulated files that imitate it.
+"""Lab 9: analyse measured openEBL data (Open-Photonics, Chapter 41), here simulated files that imitate it.
 
 Run it from a terminal, with the data files in a folder data/ beside this script:
     python lab09_make_data.py           # once: writes data/lab09_*.csv (or download them from the lab page)
@@ -25,7 +25,7 @@ NG_GUESS = 4.18        # only to start the fringe search; the MZI measures the r
 
 
 # ---------------------------------------------------------------------------------------------------------
-# Part A. Reading a sweep file, and the grating couplers' envelope (Chapter 40, Sections 40.1 and 40.2)
+# Part A. Reading a sweep file, and the grating couplers' envelope (Chapter 41, Sections 41.1 and 41.2)
 # ---------------------------------------------------------------------------------------------------------
 def load_spectrum(path, channel=None):
     """Wavelength (nm), power (dBm) and the header of one sweep file.
@@ -103,10 +103,10 @@ def fringe_cavity(wl, residual_db, ng=NG_GUESS, lengths=np.arange(20.0, 2000.0, 
 
 
 # ---------------------------------------------------------------------------------------------------------
-# Part B. Group index from an unbalanced MZI (Section 40.4, Chapter 11)
+# Part B. Group index from an unbalanced MZI (Section 41.4, Chapter 11)
 # ---------------------------------------------------------------------------------------------------------
 def calibrate(wl, p, wl_ref, p_ref):
-    """Device minus loopback, in dB: the couplers' envelope cancels (Section 40.2)."""
+    """Device minus loopback, in dB: the couplers' envelope cancels (Section 41.2)."""
     return p - np.interp(wl, wl_ref, p_ref)
 
 
@@ -132,7 +132,7 @@ def fringe_troughs(wl, t_lin, fsr_guess):
 
 
 def line_fit(x, y):
-    """Least-squares line y = c0 + c1 x with the standard errors of both (Section 40.3)."""
+    """Least-squares line y = c0 + c1 x with the standard errors of both (Section 41.3)."""
     n, xm = x.size, x.mean()
     sxx = ((x - xm) ** 2).sum()
     c1 = ((x - xm) * (y - y.mean())).sum() / sxx
@@ -156,7 +156,7 @@ def mzi_group_index(wl, cal_db, dl_um, ng_guess=NG_GUESS):
 
 
 # ---------------------------------------------------------------------------------------------------------
-# Part C. Fitting a ring resonance: Lorentzian and all-pass models (Section 40.5, Chapter 12)
+# Part C. Fitting a ring resonance: Lorentzian and all-pass models (Section 41.5, Chapter 13)
 # ---------------------------------------------------------------------------------------------------------
 def levenberg_marquardt(resid, p0, h, ok=lambda p: True, iters=200):
     """Minimise sum(resid(p)^2). h: the finite-difference step of each parameter; ok(p): a constraint.
@@ -200,7 +200,7 @@ def lorentz_db(x, p):
 
 
 def allpass_db(x, p, fsr):
-    """Baseline plus the all-pass ring of Section 12.2, with the round-trip phase 2 pi (x - x0) / FSR."""
+    """Baseline plus the all-pass ring of Section 13.2, with the round-trip phase 2 pi (x - x0) / FSR."""
     x0, a, t, b0, b1, b2 = p
     c = np.cos(2 * np.pi * (x - x0) / fsr)
     return b0 + b1 * x + b2 * x * x + 10 * np.log10((a * a - 2 * a * t * c + t * t) / (1 - 2 * a * t * c + (a * t) ** 2))
@@ -210,7 +210,7 @@ def fit_ring(wl, p, ng, radius_um=RING_R, centre=None, span=12):
     """Fit one through-port resonance. Returns the Lorentzian results and both all-pass solutions.
 
     The window is +-span FWHM around the dip (centre, or the lowest point). The baseline (couplers' envelope,
-    fringes) is a parabola in dB fitted with the dip: the local envelope of Section 40.2.
+    fringes) is a parabola in dB fitted with the dip: the local envelope of Section 41.2.
     """
     sm = np.convolve(p, np.ones(5) / 5, mode="same")                  # a 5-point moving average
     sm[:2] = sm[-2:] = np.inf
@@ -238,7 +238,7 @@ def fit_ring(wl, p, ng, radius_um=RING_R, centre=None, span=12):
                                         h=np.array([1e-5, 1e-5, 1e-5, 1e-4, 1e-4, 1e-3]),
                                         ok=lambda q: q[1] > 0 and 0 < q[2] < 1)
     w, D = lor[1], lor[2]
-    # the two all-pass solutions that match this width and depth (Section 12.4): a t from the FWHM ...
+    # the two all-pass solutions that match this width and depth (Section 13.4): a t from the FWHM ...
     fsr = xc ** 2 / (ng * 2 * np.pi * radius_um * 1e3)
     F = np.pi * w / fsr
     at = ((-F + np.sqrt(F * F + 4)) / 2) ** 2
@@ -262,7 +262,7 @@ def fit_ring(wl, p, ng, radius_um=RING_R, centre=None, span=12):
 
 
 # ---------------------------------------------------------------------------------------------------------
-# Part D. Under or over? Resolve the ambiguity with the gap series (Worked Example 40.1)
+# Part D. Under or over? Resolve the ambiguity with the gap series (Worked Example 41.1)
 # ---------------------------------------------------------------------------------------------------------
 def resolve_gap_series(fits):
     """Choose one solution per ring so that the loss is the same for all gaps.
@@ -283,7 +283,7 @@ def resolve_gap_series(fits):
 
 
 # ---------------------------------------------------------------------------------------------------------
-# Part E. Propagation loss by cutback (Section 40.3, Chapter 7)
+# Part E. Propagation loss by cutback (Section 41.3, Chapter 7)
 # ---------------------------------------------------------------------------------------------------------
 def insertion_loss(wl, p, p_laser, lam=1550.0, half=1.0):
     """Insertion loss at lam: the laser power minus the received power averaged (in mW) over +-half nm."""
@@ -313,7 +313,7 @@ def main(plot=True):
     print(f"   peak {env['peak']:.2f} dBm at {env['centre']:.1f} nm: {gc_peak:.2f} dB per coupler"
           f"   (true {6.0 + off / 2:.2f} dB: 6.0 dB plus half this pair's offset of {off:+.2f} dB; centre"
           f" {1548 + true_value(m_lb, 'coupler centre offset'):.1f} nm)")
-    print(f"   1 dB bandwidth of one coupler {env['bw1']:.1f} nm   (true 32 nm; Chapter 39: a 30-40 nm wide passband)")
+    print(f"   1 dB bandwidth of one coupler {env['bw1']:.1f} nm   (true 32 nm; Chapter 40: a 30-40 nm wide passband)")
     print(f"   ripple {ripple:.2f} dB peak to peak, repeating every {1550**2 / (2 * NG_GUESS * L_fp * 1e3):.2f} nm:"
           f" reflections {L_fp:.0f} um apart   (true: 300 um, R = 1.6 %, 0.27 dB p-p)\n")
 
@@ -327,7 +327,7 @@ def main(plot=True):
     print("B. Unbalanced MZI, dL = 100 um, divided by the loopback")
     print(f"   {mzi['troughs'].size} troughs from {mzi['troughs'][0]:.1f} to {mzi['troughs'][-1]:.1f} nm;"
           f" FSR at 1550 nm {fsr1550:.3f} nm   (true {true_value(m_m, 'FSR at 1550 nm'):.3f}; Chapter 11: 5.75 nm)")
-    print(f"   n_g(1550) = {mzi['ng1550']:.4f} +- {mzi['s_ng']:.4f}   (true {ng_true:.4f}; Chapters 6 and 39: 4.18)")
+    print(f"   n_g(1550) = {mzi['ng1550']:.4f} +- {mzi['s_ng']:.4f}   (true {ng_true:.4f}; Chapters 6 and 40: 4.18)")
     print(f"   dn_g/dlambda = {1e4 * mzi['slope']:.2f} +- {1e4 * mzi['s_slope']:.2f} x 1e-4 per nm   (true {1e4 * slope_true:.2f})")
     split = (1 + 10 ** (-mzi["er"] / 20)) / 2                         # (s - (1 - s)) / (s + (1 - s)) = 2 s - 1
     er_true = true_value({"True x": m_m["True Y-branch split and loss"].split("extinction")[1]}, "x")
@@ -350,7 +350,7 @@ def main(plot=True):
         print(f"   {f['gap']} nm gap: dip at {f['lam0']:.3f} nm, FWHM {1e3 * f['fwhm']:.2f} +- {1e3 * f['s_fwhm']:.2f} pm,"
               f" Q_L {f['Q']:,.0f} +- {f['Q'] * f['s_fwhm'] / f['fwhm']:,.0f}, extinction {f['ext']:.2f} +- {f['s_ext']:.2f} dB")
         print(f"      true {true_value(m, 'FWHM'):.2f} pm, {true_value(m, 'loaded Q'):,.0f}, {true_value(m, 'extinction'):.2f} dB"
-              f"   (Table 12.1: {fw} pm, {q:,}, {ex} dB)")
+              f"   (Table 13.1: {fw} pm, {q:,}, {ex} dB)")
     print()
 
     # ---- Part D
@@ -373,11 +373,11 @@ def main(plot=True):
     print(f"   gap series: the choice ({', '.join(pick)}) gives losses {losses} dB/cm"
           f" (chi^2 {chi2:.1f} for 2 degrees of freedom)")
     print(f"      and couplings {couplings} %, falling {np.exp(-100 * slope_k2):.2f}x per 100 nm"
-          "   (Table 12.1: 1.23, 0.52, 0.22 %; Chapter 9 model: 5.75x)")
+          "   (Table 13.1: 1.23, 0.52, 0.22 %; Chapter 9 model: 5.75x)")
     losses = ", ".join("%.1f" % s["loss"] for s in mirror)
     couplings = ", ".join("%.3f" % (100 * s["k2"]) for s in mirror)
-    print(f"   the other set: losses {losses} dB/cm, couplings {couplings} %   (Worked Example 40.1: 8.6, 3.6, 1.5 dB/cm)")
-    print(f"   ring loss, weighted mean: {mean:.2f} +- {s_mean:.2f} dB/cm   (true 2.00; Table 12.1: 2 dB/cm)\n")
+    print(f"   the other set: losses {losses} dB/cm, couplings {couplings} %   (Worked Example 41.1: 8.6, 3.6, 1.5 dB/cm)")
+    print(f"   ring loss, weighted mean: {mean:.2f} +- {s_mean:.2f} dB/cm   (true 2.00; Table 13.1: 2 dB/cm)\n")
 
     # ---- Part E
     files = sorted(DATA.glob("lab09_cutback_*um.csv"))
@@ -391,7 +391,7 @@ def main(plot=True):
     il_lb = insertion_loss(wl_lb, p_lb, p_laser)
     print(f"E. Cutback: {lengths.size} waveguides, {', '.join(f'{L:g}' for L in lengths)} cm, insertion loss at 1550 nm")
     print(f"   loss {alpha:.2f} +- {s_alpha:.2f} dB/cm, scatter about the line {sy:.2f} dB   (true 2.00, coupler spread 0.25 dB;"
-          " Chapters 7 and 12: 2 dB/cm)")
+          " Chapters 7 and 13: 2 dB/cm)")
     print(f"   intercept {c0:.2f} +- {s_c0:.2f} dB: {c0 / 2:.2f} dB per coupler at 1550 nm   (true 6.02 dB; the loopback"
           f" gives {(il_lb - 0.06) / 2:.2f})")
     print(f"   loss spectrum 1500-1595 nm: {spec[:, 0].min():.2f} to {spec[:, 0].max():.2f} dB/cm, typical error"

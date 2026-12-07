@@ -1,10 +1,10 @@
-"""Numbers for the two pitfalls added to Chapter 38 (printed only; no figure).
+"""Numbers for the two pitfalls added to Chapter 39 (printed only; no figure).
 
     python -I -X utf8 figsrc/ch38_extra.py
 
 1. Which width was measured: top and bottom widths of a strip with sloped walls (Applied Nanotools quotes about 88 deg
    now and 82 deg before January 2021), and the ring error if either is taken for the width a vertical-wall model uses.
-2. Width and thickness treated as independent: Section 31.5's ring on the wafers of Chapter 38 spreads +-7.1 nm (3 sigma)
+2. Width and thickness treated as independent: Section 32.5's ring on the wafers of Chapter 39 spreads +-7.1 nm (3 sigma)
    if the two are independent and +-9.0 nm with their correlation of 0.66; the share of dies a +-7.1 nm budget misses.
 """
 import json, os

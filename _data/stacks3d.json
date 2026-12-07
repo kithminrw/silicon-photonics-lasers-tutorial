@@ -2,7 +2,7 @@
  {
   "title": "Ridge-waveguide Fabry–Pérot laser (InP)",
   "short": "ridge laser",
-  "blurb": "The laser of Figure 24.1 and Worked Example 24.1. The p-InP ridge is etched down to an etch-stop layer 0.35 µm above the wells, which stay unetched under the whole chip; the ridge's small index step guides the light sideways, and the current spreads a little beyond it. BCB fills the etched area so the contact can cross it to a pad.",
+  "blurb": "The laser of Figure 25.1 and Worked Example 25.1. The p-InP ridge is etched down to an etch-stop layer 0.35 µm above the wells, which stay unetched under the whole chip; the ridge's small index step guides the light sideways, and the current spreads a little beyond it. BCB fills the etched area so the contact can cross it to a pad.",
   "orbit": "-75deg 68deg 75%",
   "slug": "ridge",
   "file": "stack-ridge.glb",
@@ -87,7 +87,7 @@
  {
   "title": "Buried-heterostructure DFB laser (InP)",
   "short": "buried heterostructure",
-  "blurb": "A mesa 1.5 µm wide is etched through the wells and regrown on both sides with semi-insulating Fe:InP, so the active region is buried in InP on every side: no exposed surface, current only through the mesa, strong guiding. An InGaAsP grating above the wells, period 242 nm, gives the feedback of a DFB laser (Chapter 26).",
+  "blurb": "A mesa 1.5 µm wide is etched through the wells and regrown on both sides with semi-insulating Fe:InP, so the active region is buried in InP on every side: no exposed surface, current only through the mesa, strong guiding. An InGaAsP grating above the wells, period 242 nm, gives the feedback of a DFB laser (Chapter 27).",
   "orbit": "-75deg 68deg 75%",
   "slug": "bh",
   "file": "stack-bh.glb",
@@ -172,7 +172,7 @@
  {
   "title": "III–V-on-silicon laser: gain section and taper",
   "short": "III–V on silicon",
-  "blurb": "The stack of Table 27.1. Under the gain section (front, with contacts) the silicon strip is 0.5 µm wide and the light lives in the III–V mesa; along the taper the mesa narrows to a 0.6 µm tip while the silicon widens to 1.5 µm, and the light moves down into the silicon (Figure 27.3). Both contacts are on top: electrons flow sideways through the thin n-InP layer, and implanted mesa edges steer the holes to the centre.",
+  "blurb": "The stack of Table 28.1. Under the gain section (front, with contacts) the silicon strip is 0.5 µm wide and the light lives in the III–V mesa; along the taper the mesa narrows to a 0.6 µm tip while the silicon widens to 1.5 µm, and the light moves down into the silicon (Figure 28.3). Both contacts are on top: electrons flow sideways through the thin n-InP layer, and implanted mesa edges steer the holes to the centre.",
   "orbit": "-62deg 64deg 80%",
   "slug": "hetero",
   "file": "stack-hetero.glb",
@@ -263,7 +263,7 @@
  {
   "title": "Angled-waveguide SOA: the output facet",
   "short": "SOA facet",
-  "blurb": "The output end of the SOA of Figure 28.1. The ridge crosses the chip at 8° to the facet normal, so what the AR coating fails to suppress is reflected away from the waveguide. The wells stop 12 µm before the facet: in the unpumped InP window the beam spreads, so even less of the reflection finds its way back. The contact ends before the window.",
+  "blurb": "The output end of the SOA of Figure 29.1. The ridge crosses the chip at 8° to the facet normal, so what the AR coating fails to suppress is reflected away from the waveguide. The wells stop 12 µm before the facet: in the unpumped InP window the beam spreads, so even less of the reflection finds its way back. The contact ends before the window.",
   "orbit": "-62deg 60deg 80%",
   "slug": "soa",
   "file": "stack-soa.glb",
@@ -360,7 +360,7 @@
  {
   "title": "Oxide-aperture VCSEL, cut open",
   "short": "VCSEL",
-  "blurb": "The VCSEL of Figure 24.7 and Worked Example 24.3, with a quarter cut away. Under 20 p-type mirror pairs a one-wavelength cavity holds three wells, and below it 34 n-type pairs. One AlAs layer, oxidised in from the wall of the 20 µm mesa, leaves a 6 µm conducting aperture that funnels current and light into the centre; the light leaves through the ring contact.",
+  "blurb": "The VCSEL of Figure 25.7 and Worked Example 25.3, with a quarter cut away. Under 20 p-type mirror pairs a one-wavelength cavity holds three wells, and below it 34 n-type pairs. One AlAs layer, oxidised in from the wall of the 20 µm mesa, leaves a 6 µm conducting aperture that funnels current and light into the centre; the light leaves through the ring contact.",
   "orbit": "45deg 64deg 85%",
   "slug": "vcsel",
   "file": "stack-vcsel.glb",
@@ -433,7 +433,7 @@
  {
   "title": "Active silicon photonics chip (SOI)",
   "short": "silicon chip",
-  "blurb": "The process of Figure 37.5 in three dimensions: from left to right a PN rib phase shifter with its p, n and heavily doped contact strips, a germanium photodiode on a p-doped silicon pad fed by a strip waveguide, a strip under a TiN heater, and a shallow-etched grating coupler under an oxide window. Tungsten plugs rise to metal 1, vias to metal 2, and the cladding is opened over a bond pad.",
+  "blurb": "The process of Figure 38.5 in three dimensions: from left to right a PN rib phase shifter with its p, n and heavily doped contact strips, a germanium photodiode on a p-doped silicon pad fed by a strip waveguide, a strip under a TiN heater, and a shallow-etched grating coupler under an oxide window. Tungsten plugs rise to metal 1, vias to metal 2, and the cladding is opened over a bond pad.",
   "orbit": "-28deg 62deg 80%",
   "slug": "soi",
   "file": "stack-soi.glb",
@@ -530,7 +530,7 @@
  {
   "title": "Thermo-optic phase shifter with deep trenches",
   "short": "TiN heater",
-  "blurb": "The heater of Table 18.1: a TiN strip 2 µm wide, 1.7 µm above a 500 × 220 nm rib with a 90 nm slab, in 2.3 µm of oxide on a 2 µm BOX. Deep trenches 3 µm either side cut through the cladding, the slab and the BOX, so the heat must go down to the substrate through the narrow ridge of oxide under the waveguide: 16 mW per π instead of 26 mW, but a slower response (Section 18.4). Vias and metal pads at both ends carry the current.",
+  "blurb": "The heater of Table 19.1: a TiN strip 2 µm wide, 1.7 µm above a 500 × 220 nm rib with a 90 nm slab, in 2.3 µm of oxide on a 2 µm BOX. Deep trenches 3 µm either side cut through the cladding, the slab and the BOX, so the heat must go down to the substrate through the narrow ridge of oxide under the waveguide: 16 mW per π instead of 26 mW, but a slower response (Section 19.4). Vias and metal pads at both ends carry the current.",
   "orbit": "-58deg 62deg 80%",
   "slug": "heater",
   "file": "stack-heater.glb",
@@ -565,7 +565,7 @@
    {
     "key": "tin18",
     "label": "TiN heater",
-    "role": "a resistive film 2 µm wide, 1.7 µm above the waveguide (Table 18.1)",
+    "role": "a resistive film 2 µm wide, 1.7 µm above the waveguide (Table 19.1)",
     "colour": "#e0893a"
    },
    {
@@ -591,7 +591,7 @@
  {
   "title": "Depletion-mode PN phase shifter",
   "short": "PN phase shifter",
-  "blurb": "The lateral junction of Worked Example 19.1 in a 500 × 220 nm rib with a 90 nm slab: p and n halves doped 5 × 10¹⁷ cm⁻³ meet in the middle of the rib, where a depletion region 69 nm wide at 0 V (pale) widens to 123 nm at 2 V reverse bias and changes the index the light sees. Heavily doped strips from 1.2 µm carry the current to rows of tungsten plugs and two metal electrodes, kept away from the mode to add little loss.",
+  "blurb": "The lateral junction of Worked Example 20.1 in a 500 × 220 nm rib with a 90 nm slab: p and n halves doped 5 × 10¹⁷ cm⁻³ meet in the middle of the rib, where a depletion region 69 nm wide at 0 V (pale) widens to 123 nm at 2 V reverse bias and changes the index the light sees. Heavily doped strips from 1.2 µm carry the current to rows of tungsten plugs and two metal electrodes, kept away from the mode to add little loss.",
   "orbit": "-58deg 62deg 80%",
   "slug": "pn",
   "file": "stack-pn.glb",
@@ -670,7 +670,7 @@
  {
   "title": "Vertical germanium photodiode",
   "short": "Ge photodiode",
-  "blurb": "The PIN of Worked Example 21.1: a strip waveguide tapers onto a p-doped silicon pad, and on it sits germanium 3.8 µm wide, 0.5 µm thick and 15 µm long, undoped except for an n++ cap. The light leaks up into the germanium along its length and is absorbed (89.5 % in 15 µm, Figure 21.1c); the field across its thickness sweeps the carriers to the n++ cap above and to the p++ silicon strips at the sides, which tungsten plugs connect to metal 1.",
+  "blurb": "The PIN of Worked Example 22.1: a strip waveguide tapers onto a p-doped silicon pad, and on it sits germanium 3.8 µm wide, 0.5 µm thick and 15 µm long, undoped except for an n++ cap. The light leaks up into the germanium along its length and is absorbed (89.5 % in 15 µm, Figure 22.1c); the field across its thickness sweeps the carriers to the n++ cap above and to the p++ silicon strips at the sides, which tungsten plugs connect to metal 1.",
   "orbit": "-50deg 62deg 80%",
   "slug": "ge",
   "file": "stack-ge.glb",
@@ -962,7 +962,7 @@
    {
     "key": "tin18",
     "label": "TiN heater",
-    "role": "a resistive film 2 µm wide, 1.7 µm above the waveguide (Table 18.1)",
+    "role": "a resistive film 2 µm wide, 1.7 µm above the waveguide (Table 19.1)",
     "colour": "#e0893a"
    },
    {
@@ -989,7 +989,7 @@
   "slug": "ring",
   "title": "Add-drop ring resonator with a heater",
   "short": "add-drop ring",
-  "blurb": "A 10 µm radius ring between two bus waveguides, each 200 nm away. Light at a resonance builds up in the ring and leaves through the drop port; the rest passes the through port (Chapter 12). A TiN heater follows the ring 1.7 µm above it and tunes the resonance at about 0.1 nm per mW; its leads run to pads on the right.",
+  "blurb": "A 10 µm radius ring between two bus waveguides, each 200 nm away. Light at a resonance builds up in the ring and leaves through the drop port; the rest passes the through port (Chapter 13). A TiN heater follows the ring 1.7 µm above it and tunes the resonance at about 0.1 nm per mW; its leads run to pads on the right.",
   "orbit": "-20deg 58deg 85%",
   "file": "stack-ring.glb",
   "kb": 132,
@@ -1023,7 +1023,7 @@
    {
     "key": "tin18",
     "label": "TiN heater",
-    "role": "a resistive film 2 µm wide, 1.7 µm above the waveguide (Table 18.1)",
+    "role": "a resistive film 2 µm wide, 1.7 µm above the waveguide (Table 19.1)",
     "colour": "#e0893a"
    },
    {
@@ -1050,7 +1050,7 @@
   "slug": "bragg",
   "title": "Quarter-wave-shifted Bragg grating",
   "short": "Bragg grating",
-  "blurb": "A 500 nm strip whose width alternates by 50 nm every half period of 317 nm, which reflects a band around 1550 nm (Chapter 13). In the middle one wide tooth is half a period long instead of a quarter: the quarter-wave shift that opens a single transmission peak in the stop band. Only 48 periods are drawn; real gratings have hundreds. Zoom in to see the teeth.",
+  "blurb": "A 500 nm strip whose width alternates by 50 nm every half period of 317 nm, which reflects a band around 1550 nm (Chapter 14). In the middle one wide tooth is half a period long instead of a quarter: the quarter-wave shift that opens a single transmission peak in the stop band. Only 48 periods are drawn; real gratings have hundreds. Zoom in to see the teeth.",
   "orbit": "-25deg 60deg 80%",
   "file": "stack-bragg.glb",
   "kb": 59,
@@ -1093,7 +1093,7 @@
   "slug": "gc",
   "title": "Focusing grating coupler",
   "short": "grating coupler",
-  "blurb": "A 500 nm waveguide opens into a fan whose curved teeth, etched 70 nm into the silicon with a 607 nm period, focus as well as diffract: the compact focusing coupler of Chapter 15. The light leaves upwards about 8° from the vertical into a beam the size of a fibre mode (10.4 µm, red), where a fibre would sit.",
+  "blurb": "A 500 nm waveguide opens into a fan whose curved teeth, etched 70 nm into the silicon with a 607 nm period, focus as well as diffract: the compact focusing coupler of Chapter 16. The light leaves upwards about 8° from the vertical into a beam the size of a fibre mode (10.4 µm, red), where a fibre would sit.",
   "orbit": "-30deg 62deg 90%",
   "file": "stack-gc.glb",
   "kb": 170,
@@ -1142,7 +1142,7 @@
   "slug": "edge",
   "title": "Inverse-taper edge coupler",
   "short": "edge coupler",
-  "blurb": "The silicon strip narrows from 500 to 180 nm towards the polished facet. Too narrow to hold the light, it lets the mode spread into the oxide around it, until at the facet it is a few micrometres across and matches a lensed fibre or a fibre array; the beam (red) leaves the facet and spreads (Chapter 16). The taper, a few hundred micrometres long in practice, is cut short.",
+  "blurb": "The silicon strip narrows from 500 to 180 nm towards the polished facet. Too narrow to hold the light, it lets the mode spread into the oxide around it, until at the facet it is a few micrometres across and matches a lensed fibre or a fibre array; the beam (red) leaves the facet and spreads (Chapter 17). The taper, a few hundred micrometres long in practice, is cut short.",
   "orbit": "-55deg 65deg 85%",
   "file": "stack-edge.glb",
   "kb": 8,
@@ -1191,7 +1191,7 @@
   "slug": "faml",
   "title": "Facet-attached microlenses",
   "short": "FaML",
-  "blurb": "A lens printed on the chip's facet expands the edge coupler's few-micrometre mode into a beam about 25 µm wide; a second lens printed on the end of the fibre (or on each fibre of an array) catches it and focuses it into the 8.2 µm core. The wide beam between them makes the alignment far more tolerant than butt coupling (Section 17.5). Lens shapes and the 120 µm gap are illustrative; the fibre is cut short.",
+  "blurb": "A lens printed on the chip's facet expands the edge coupler's few-micrometre mode into a beam about 25 µm wide; a second lens printed on the end of the fibre (or on each fibre of an array) catches it and focuses it into the 8.2 µm core. The wide beam between them makes the alignment far more tolerant than butt coupling (Section 18.5). Lens shapes and the 120 µm gap are illustrative; the fibre is cut short.",
   "orbit": "-40deg 70deg 100%",
   "file": "stack-faml.glb",
   "kb": 95,
@@ -1258,7 +1258,7 @@
   "slug": "tfln",
   "title": "Thin-film lithium niobate phase shifter",
   "short": "TFLN phase shifter",
-  "blurb": "A ridge etched 300 nm into a 600 nm x-cut lithium-niobate film on oxide, with gold electrodes on the slab 2.75 µm either side. The voltage between them puts a field across the ridge, and the Pockels effect changes its index in proportion: a pure phase shift, with no loss added and no carriers to slow it down (Sections 19.3 and 20.5).",
+  "blurb": "A ridge etched 300 nm into a 600 nm x-cut lithium-niobate film on oxide, with gold electrodes on the slab 2.75 µm either side. The voltage between them puts a field across the ridge, and the Pockels effect changes its index in proportion: a pure phase shift, with no loss added and no carriers to slow it down (Sections 20.3 and 21.5).",
   "orbit": "-30deg 62deg 80%",
   "file": "stack-tfln.glb",
   "kb": 4,
@@ -1301,7 +1301,7 @@
   "slug": "mzm",
   "title": "Silicon travelling-wave Mach–Zehnder modulator",
   "short": "travelling-wave MZM",
-  "blurb": "A 40 µm piece of the two arms of a depletion-mode MZM (Chapter 20). Each arm is the PN rib of Figure 19.2, its p side towards a ground electrode and its n side towards the signal electrode in the middle, which drives both arms at once in push-pull. The ground–signal–ground lines on metal 2 form a transmission line that carries the drive along with the light. Hide the cladding and the metal to see the junctions.",
+  "blurb": "A 40 µm piece of the two arms of a depletion-mode MZM (Chapter 21). Each arm is the PN rib of Figure 20.2, its p side towards a ground electrode and its n side towards the signal electrode in the middle, which drives both arms at once in push-pull. The ground–signal–ground lines on metal 2 form a transmission line that carries the drive along with the light. Hide the cladding and the metal to see the junctions.",
   "orbit": "-30deg 60deg 85%",
   "file": "stack-mzm.glb",
   "kb": 41,
@@ -1380,7 +1380,7 @@
   "slug": "ringmod",
   "title": "Depletion ring modulator",
   "short": "ring modulator",
-  "blurb": "The 7.2 µm ring of Worked Example 20.2, 200 nm from its bus. Over 80 % of its circumference a lateral junction runs along the ring: p on the inside, n on the outside, with heavily doped strips and rows of plugs further out. Reverse bias widens the depletion region, shifts the resonance and switches the light at the through port. Near the bus the ring is left undoped. The p contact rises through a via to metal 2.",
+  "blurb": "The 7.2 µm ring of Worked Example 21.2, 200 nm from its bus. Over 80 % of its circumference a lateral junction runs along the ring: p on the inside, n on the outside, with heavily doped strips and rows of plugs further out. Reverse bias widens the depletion region, shifts the resonance and switches the light at the through port. Near the bus the ring is left undoped. The p contact rises through a via to metal 2.",
   "orbit": "-25deg 58deg 85%",
   "file": "stack-ringmod.glb",
   "kb": 186,
@@ -1465,7 +1465,7 @@
   "slug": "ecl",
   "title": "III–V/silicon external-cavity laser",
   "short": "external-cavity laser",
-  "blurb": "The laser of Figure 26.4. A reflective SOA (left, cut short; its angled facet is drawn straight) is butt-coupled to an inverse-taper edge coupler. On the silicon, the light passes a phase heater, drops through ring 1 (R = 10 µm) into a guide that leads to ring 2 (R = 11 µm), and reaches a loop mirror that sends it back. The two rings pass light only where their resonances coincide, the Vernier effect of Section 26.5; heaters on the rings, each with its leads and pads, choose the wavelength.",
+  "blurb": "The laser of Figure 27.4. A reflective SOA (left, cut short; its angled facet is drawn straight) is butt-coupled to an inverse-taper edge coupler. On the silicon, the light passes a phase heater, drops through ring 1 (R = 10 µm) into a guide that leads to ring 2 (R = 11 µm), and reaches a loop mirror that sends it back. The two rings pass light only where their resonances coincide, the Vernier effect of Section 27.5; heaters on the rings, each with its leads and pads, choose the wavelength.",
   "orbit": "-15deg 55deg 95%",
   "file": "stack-ecl.glb",
   "kb": 326,
@@ -1523,7 +1523,7 @@
    {
     "key": "tin18",
     "label": "TiN heater",
-    "role": "a resistive film 2 µm wide, 1.7 µm above the waveguide (Table 18.1)",
+    "role": "a resistive film 2 µm wide, 1.7 µm above the waveguide (Table 19.1)",
     "colour": "#e0893a"
    },
    {
@@ -1556,7 +1556,7 @@
   "slug": "flipchip",
   "title": "Flip-chip laser in a silicon pocket",
   "short": "flip-chip laser",
-  "blurb": "A pocket is etched through the cladding and the buried oxide into the substrate, and a laser chip is bonded into it upside down on AuSn solder, its active stripe at the height of the silicon waveguide, whose end faces the laser's facet across a gap of half a micrometre (Section 27.2). The pocket depth and the solder thickness set the vertical alignment; the bonder sets the lateral one. The laser, really a few hundred micrometres long, is cut short.",
+  "blurb": "A pocket is etched through the cladding and the buried oxide into the substrate, and a laser chip is bonded into it upside down on AuSn solder, its active stripe at the height of the silicon waveguide, whose end faces the laser's facet across a gap of half a micrometre (Section 28.2). The pocket depth and the solder thickness set the vertical alignment; the bonder sets the lateral one. The laser, really a few hundred micrometres long, is cut short.",
   "orbit": "-40deg 62deg 90%",
   "file": "stack-flipchip.glb",
   "kb": 14,
@@ -1731,7 +1731,7 @@
  {
   "title": "Reflective SOA (InP): HR rear facet, angled front",
   "short": "reflective SOA",
-  "blurb": "The gain chip of the external-cavity laser of Figure 26.4, with the ridge stack of the SOA of Figure 28.1. Light enters and leaves through the front facet, which the ridge meets at 7° under an AR coating, so the coating's residual reflection is thrown out of the waveguide. It is amplified on the way in, reflected by the HR coating on the rear facet, which the ridge meets square, and amplified again on the way out. A bend of 200 µm radius joins the two ends. The coatings are quarter-wave layers for 1550 nm; a real chip is about 1 mm long.",
+  "blurb": "The gain chip of the external-cavity laser of Figure 27.4, with the ridge stack of the SOA of Figure 29.1. Light enters and leaves through the front facet, which the ridge meets at 7° under an AR coating, so the coating's residual reflection is thrown out of the waveguide. It is amplified on the way in, reflected by the HR coating on the rear facet, which the ridge meets square, and amplified again on the way out. A bend of 200 µm radius joins the two ends. The coatings are quarter-wave layers for 1550 nm; a real chip is about 1 mm long.",
   "orbit": "-24deg 58deg 100%",
   "slug": "rsoa",
   "file": "stack-rsoa.glb",
@@ -1834,7 +1834,7 @@
  {
   "title": "Lateral germanium photodiode, butt-coupled",
   "short": "lateral Ge photodiode",
-  "blurb": "The lateral PIN of Figure 21.1b, of the kind Vivien et al. (2012) built. The strip waveguide ends against a block of germanium 10 µm long, grown selectively in a recess, so the light enters its end face (butt coupling) and is absorbed within a few micrometres. Strips along the two sides of the germanium are implanted p⁺⁺ and n⁺⁺, leaving 1 µm of undoped germanium between them: the field is horizontal and its width is set by lithography, not by the layer thickness. Tungsten plugs land on the doped germanium.",
+  "blurb": "The lateral PIN of Figure 22.1b, of the kind Vivien et al. (2012) built. The strip waveguide ends against a block of germanium 10 µm long, grown selectively in a recess, so the light enters its end face (butt coupling) and is absorbed within a few micrometres. Strips along the two sides of the germanium are implanted p⁺⁺ and n⁺⁺, leaving 1 µm of undoped germanium between them: the field is horizontal and its width is set by lithography, not by the layer thickness. Tungsten plugs land on the doped germanium.",
   "orbit": "-50deg 62deg 80%",
   "credit": "Generic, illustrative device drawn for this tutorial after open-access papers; not a device from any foundry's PDK. Thicknesses to scale, lengths cut short, doping and spacings illustrative.",
   "slug": "gelat",
@@ -1992,7 +1992,7 @@
  {
   "title": "Germanium-on-silicon avalanche photodiode",
   "short": "Ge/Si APD",
-  "blurb": "A waveguide SACM APD with lateral multiplication regions, the type Martinez et al. (2016) built, and Section 21.5's way of combining the two materials. The light is absorbed in undoped germanium on a silicon charge layer, which keeps the field in the germanium low. The holes leave through the p⁺⁺ germanium cap; the electrons drop into the silicon and cross a 0.4 µm undoped gap to the n⁺⁺ strips on either side, where the high field multiplies them. Silicon's small ionisation ratio, k ≈ 0.1, keeps the excess noise low.",
+  "blurb": "A waveguide SACM APD with lateral multiplication regions, the type Martinez et al. (2016) built, and Section 22.5's way of combining the two materials. The light is absorbed in undoped germanium on a silicon charge layer, which keeps the field in the germanium low. The holes leave through the p⁺⁺ germanium cap; the electrons drop into the silicon and cross a 0.4 µm undoped gap to the n⁺⁺ strips on either side, where the high field multiplies them. Silicon's small ionisation ratio, k ≈ 0.1, keeps the excess noise low.",
   "orbit": "-50deg 62deg 80%",
   "credit": "Generic, illustrative device drawn for this tutorial after open-access papers; not a device from any foundry's PDK. Thicknesses to scale, lengths cut short, doping and spacings illustrative.",
   "slug": "geapd",

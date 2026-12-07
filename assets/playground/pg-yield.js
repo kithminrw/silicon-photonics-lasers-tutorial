@@ -35,7 +35,7 @@ export function extremum(nt, k, m, lc, half, sgn, n) {
   const a = y[bf - 1], b = y[bf], c = y[bf + 1], den = a - 2 * b + c, d = den ? 0.5 * (a - c) / den : 0;
   return { lam: r.lam[bf] + d * (r.lam[1] - r.lam[0]), edge: false };
 }
-// What one output's spectrum shows (Chapter 12): fringes or resonances. Notches and peaks at least 0.3 dB proud of their
+// What one output's spectrum shows (Chapter 13): fringes or resonances. Notches and peaks at least 0.3 dB proud of their
 // surroundings (an over-coupled ring dips by only a decibel; a narrow dip between two samples shows less than its
 // depth); the free spectral range from the median spacing of each kind, and for a resonance from its neighbour found
 // finely; a kind is a resonance when narrower than

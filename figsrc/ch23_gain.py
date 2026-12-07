@@ -1,4 +1,4 @@
-"""Bulk semiconductor gain from parabolic bands (Chapter 23): an InGaAsP-like material with a 1550 nm band gap.
+"""Bulk semiconductor gain from parabolic bands (Chapter 24): an InGaAsP-like material with a 1550 nm band gap.
 k-conserving transitions, Fermi-Dirac occupation with quasi-Fermi levels set by the carrier density (N = P),
 one conduction and one valence band, Kane matrix element, Lorentzian intraband broadening.
 Run: .venv/bin/python figsrc/ch23_gain.py

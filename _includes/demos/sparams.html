@@ -34,7 +34,7 @@
   <div class="bd-read" aria-live="polite" data-only="u"><span>|S<sub>11</sub>| = |S<sub>22</sub>| <b data-o="u11">–</b></span><span>|S<sub>12</sub>| <b data-o="u12">–</b></span><span>phase of S<sub>22</sub> <b data-o="u22">–</b></span><span>power out, in at 1 / at 2 <b data-o="upw">–</b></span><span>S<sup>†</sup>S − I <b data-o="ures">–</b></span><span class="bd-pill" data-o="upill" hidden></span></div>
   <p class="bd-caption" data-o="cap"></p>
   <div class="bd-try"><p class="bd-try-h">Three things to try</p><ol>
-    <li><b>Worked Example 45.1.</b> The optical preset is its chain: modulator and routing, two −15 dB grating couplers joined by 2 m of fibre and two connectors, and the demultiplexer. Pick 2 pm: the couplers ripple the transmission by 0.44 dB every 0.41 pm. Pick block 2 and shorten its spacing to 5 mm: the depth stays, the period grows to 0.16 nm on the 200 pm span (on a chip, with n<sub>g</sub> 4.18, 57 pm).</li>
+    <li><b>Worked Example 12.1.</b> The optical preset is its chain: modulator and routing, two −15 dB grating couplers joined by 2 m of fibre and two connectors, and the demultiplexer. Pick 2 pm: the couplers ripple the transmission by 0.44 dB every 0.41 pm. Pick block 2 and shorten its spacing to 5 mm: the depth stays, the period grows to 0.16 nm on the 200 pm span (on a chip, with n<sub>g</sub> 4.18, 57 pm).</li>
     <li><b>Protect the laser.</b> Back to the preset: the source sees about −22 dB, almost all from the transmit coupler (block 2). Lower its S<sub>11</sub> to −33 dB and the feedback falls to about −30 dB, the top of a DFB's tolerance.</li>
     <li><b>Try to build an isolator.</b> In the lossless 2 × 2 mode press non-reciprocal: only the phase of S<sub>12</sub> can change, never its size. Press isolator?: S<sub>12</sub> = 0 is possible only if the backward light is absorbed.</li>
   </ol></div>
@@ -180,7 +180,7 @@
     BD.pill(q('[data-o="pill"]'), opt ? (bad ? 'laser needs isolator' : db(rm) > -40 ? 'marginal feedback' : 'feedback ok') : (bad ? 'poor match' : 'matched'), bad ? 'bad' : (opt && db(rm) > -40) ? 'warn' : 'ok');
     var c = 'Each block is a symmetric, reciprocal two-port with a flat S<sub>21</sub> and S<sub>11</sub>; the spacings are delay lines' + (opt ? ' (strip n<sub>g</sub> 4.18 at 2 dB/cm; fibre n<sub>g</sub> 1.468 with 1.0 dB of connectors)' : ' (package n 2.2, bond wire n 1.0, electrode n 3.6 with 3.9 dB/(cm·√GHz))') + '. The chain is the star product of them all, for a monochromatic source. ';
     c += 'Decibels add only on average: facing reflections ripple the total by about 17.4ρ dB every λ²/(2n<sub>g</sub>L), and a ripple finer than the span shows as a band. ';
-    c += opt ? 'The power back to the source is the feedback a laser sees; a DFB tolerates about −40 to −30 dB (Chapter 25), and a laser\'s coherence washes out fringes from spacings beyond about 15 m.' : 'Blocks keep their 25 GHz values; the electrode\'s loss grows as √f.';
+    c += opt ? 'The power back to the source is the feedback a laser sees; a DFB tolerates about −40 to −30 dB (Chapter 26), and a laser\'s coherence washes out fringes from spacings beyond about 15 m.' : 'Blocks keep their 25 GHz values; the electrode\'s loss grows as √f.';
     q('[data-o="cap"]').innerHTML = c;
   }
   function fmtW(m) { return m >= 1e-9 ? +(m * 1e9).toPrecision(3) + ' nm' : m >= 1e-13 ? +(m * 1e12).toPrecision(3) + ' pm' : +(m * 1e15).toPrecision(3) + ' fm'; }

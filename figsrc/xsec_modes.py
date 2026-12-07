@@ -1,4 +1,4 @@
-"""Modes of the dimensioned cross-sections of Section 24.9, Figure 27.2 and Figure 28.3
+"""Modes of the dimensioned cross-sections of Section 25.9, Figure 28.2 and Figure 29.3
 -> figsrc/xsec_modes.json.
 
 Run where NumPy and SciPy (sparse eigensolver) work, from the repository root, for example in the EDA container:

@@ -38,7 +38,7 @@ Commercial foundry PDKs (AMF, AIM, imec, GlobalFoundries, Tower and OpenLight, a
 - Mode solvers: [femwell](https://github.com/HelgeGehring/femwell) (finite elements), [MPB](https://github.com/NanoComp/mpb) (band structures and modes), [meow](https://github.com/gdsfactory/meow) (eigenmode expansion).
 - FDTD: [MEEP](https://github.com/NanoComp/meep) {% include cite.html keys="meep" %}.
 - Circuits: [SAX](https://github.com/flaport/sax) {% include cite.html keys="sax" %}, [opics](https://github.com/SiEPIC/opics).
-- Heat: [scikit-fem](https://github.com/kinnala/scikit-fem) for the heater cross-sections of Chapter 18, and [SciPy](https://scipy.org)'s sparse solvers for the laser heat model of Chapter 29.
+- Heat: [scikit-fem](https://github.com/kinnala/scikit-fem) for the heater cross-sections of Chapter 19, and [SciPy](https://scipy.org)'s sparse solvers for the laser heat model of Chapter 30.
 - Gratings and filters: [contraDC](https://github.com/SiEPIC/contraDC) (contra-directional couplers), [legume](https://github.com/fancompute/legume) (photonic-crystal slabs).
 
 ## Test and data

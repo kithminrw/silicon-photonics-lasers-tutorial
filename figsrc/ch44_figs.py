@@ -1,4 +1,4 @@
-"""Figures for Chapter 44 (quantum photonics on a chip).
+"""Figures for Chapter 45 (quantum photonics on a chip).
 
 Run from the repository root:   python -I -X utf8 figsrc/ch44_figs.py
 Writes assets/figs/ch44_stats.svg, ch44_sfwm.svg, ch44_purity.svg, ch44_hom.svg, ch44_mesh.svg, ch44_snspd.svg,

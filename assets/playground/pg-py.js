@@ -110,8 +110,8 @@ plt.show()
   { name: 'Active devices: detector length against bandwidth', code: `import numpy as np, matplotlib.pyplot as plt
 import playground as pg
 
-# Chapter 21's germanium photodiode, as the Active devices tab solves it: the mode of the germanium-loaded guide gives
-# the share of its absorption in the germanium (Γ); Section 21.3 then gives responsivity and bandwidth for any length
+# Chapter 22's germanium photodiode, as the Active devices tab solves it: the mode of the germanium-loaded guide gives
+# the share of its absorption in the germanium (Γ); Section 22.3 then gives responsivity and bandwidth for any length
 L = np.linspace(2, 60, 59)
 fig, (a, b) = plt.subplots(2, 1, sharex=True, figsize=(6, 5.5))
 for d in (0.3, 0.5, 0.8):                      # the intrinsic germanium's thickness, µm

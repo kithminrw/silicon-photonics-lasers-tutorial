@@ -7,7 +7,7 @@ Indices are the chapter's values at 1550 nm (Table 2.1): Si 3.476, SiO2 1.444 (a
 The angled-facet panel uses the tilted-Gaussian overlap: a facet tilted by theta sends the reflected beam back at
 2 theta to the waveguide axis, and a Gaussian mode of 1/e^2 radius w in a medium of index n takes back
     R(theta) = R_F(theta) exp[-(2 pi n w theta / lambda)^2]
-of the power (Section 3.5's tilt factor with two equal modes and a tilt of 2 theta; Chapter 16, Worked Example 16.2).
+of the power (Section 3.5's tilt factor with two equal modes and a tilt of 2 theta; Chapter 17, Worked Example 17.2).
 A waveguide tilted in the plane of the chip meets the facet with its TE (in-plane) field in the plane of incidence,
 so the chip facets use R_p; the fibre's LP01 mode has no preferred axis, so the APC end uses (R_s + R_p)/2.
 """
@@ -18,7 +18,7 @@ from geomstyle import *     # noqa: F401,E402
 
 LAM = 1.55
 N_SI, N_OX, N_AIR = 3.476, 1.444, 1.0
-N_INP = 3.2                  # effective index of an InP SOA's ridge mode (Chapter 28)
+N_INP = 3.2                  # effective index of an InP SOA's ridge mode (Chapter 29)
 N_SMF, W_SMF = 1.4462, 5.10  # LP01 of the chapter-3 model fibre at 1550 nm: n_eff and Marcuse radius (Worked Example 3.3)
 
 

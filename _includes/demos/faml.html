@@ -14,7 +14,7 @@
   <div class="bd-read" aria-live="polite"><span>coupling <b data-o="eta">–</b></span><span>1 dB offset <b data-o="td">–</b></span><span>1 dB tilt <b data-o="tt">–</b></span><span>1 dB gap <b data-o="tz">–</b></span><span>lens lengths <b data-o="ll">–</b></span><span class="bd-pill" data-o="pill" hidden></span></div>
   <p class="bd-caption" data-o="cap"></p>
   <div class="bd-try"><p class="bd-try-h">Three things to try</p><ol>
-    <li><b>Offset both interfaces.</b> With the FaML pair, slide the offset to 6 µm: the coupling falls by about 1 dB, as Worked Example 17.2 predicts. Switch to the lensed fibre: the same 6 µm sends it far off the bottom of the plot, which already reached −1 dB at 0.6 µm.</li>
+    <li><b>Offset both interfaces.</b> With the FaML pair, slide the offset to 6 µm: the coupling falls by about 1 dB, as Worked Example 18.2 predicts. Switch to the lensed fibre: the same 6 µm sends it far off the bottom of the plot, which already reached −1 dB at 0.6 µm.</li>
     <li><b>Find the price.</b> Back at zero offset, tilt the FaML pair by 1.1°: about −1 dB. The lensed fibre loses only 0.01 dB at that angle. A wide beam has a narrow far field, so the parts must be held parallel, which flat reference faces and mechanical stops do well.</li>
     <li><b>Grow the beam.</b> Set the expanded beam to 50 µm: the 1 dB offset doubles to ±12 µm and the tilt tolerance halves to 0.54°, but the lens on the fibre grows to 394 µm. Push past 79 µm and the lens bodies no longer fit side by side on a 127 µm array.</li>
   </ol></div>
@@ -38,7 +38,7 @@
     g: { fmt: function (x) { return x.toFixed(0) + ' µm'; } }
   }, function () { draw(); });
   BD.seg(root, 'ifc', function (v) { ifc = v; q('[data-o="gl"]').firstChild.textContent = v === 'faml' ? 'gap, lens to lens ' : 'axial error from the working distance '; draw(); });
-  // ---- Gaussian overlap (as in the Chapter 17 alignment demo): waist w1 at the reference plane against a beam of
+  // ---- Gaussian overlap (as in the Chapter 18 alignment demo): waist w1 at the reference plane against a beam of
   // waist w2 whose waist is a distance z away, offset d and tilted th (radians), in air
   function cm(a, b) { return [a[0] * b[0] - a[1] * b[1], a[0] * b[1] + a[1] * b[0]]; }
   function cd(a, b) { var s = b[0] * b[0] + b[1] * b[1]; return [(a[0] * b[0] + a[1] * b[1]) / s, (a[1] * b[0] - a[0] * b[1]) / s]; }

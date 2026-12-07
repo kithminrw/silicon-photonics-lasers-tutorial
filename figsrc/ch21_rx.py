@@ -1,4 +1,4 @@
-"""Figures and numbers for the receiver design walkthrough of Chapter 21 (Sections 21.8-21.9).
+"""Figures and numbers for the receiver design walkthrough of Chapter 22 (Sections 22.8-21.9).
 
 Run from the repository root:  python -I -X utf8 figsrc/ch21_rx.py
 NumPy and matplotlib only. Prints every number the chapter quotes, then writes
@@ -211,7 +211,7 @@ def sens_dbm(sig_th, bwn, extra_db=0.0, M=1.0, F=1.0):
 
 JIT = NS // 10                               # 0.1 UI of sampling-phase error, in samples
 LATCH_NOISE, LATCH_OFFSET = 1e-3, 1e-3       # decision latch: rms input noise and residual offset (V)
-F_TIA2 = 20e9                                # the narrow TIA of Section 21.9
+F_TIA2 = 20e9                                # the narrow TIA of Section 22.9
 EQ = (16e9, 35e9)                            # its CTLE: zero and pole
 NTAP = 1                                     # its DFE taps
 F_TX = 35e9                                  # an assumed transmitter bandwidth, for one comparison only
@@ -244,7 +244,7 @@ def numbers():
     Ps = 1e-3 * 10 ** (-11.6 / 10)
     print(f"Q(1e-12) = {Q12:.3f}, Q(KP4 2.4e-4) = {QKP4:.3f}; OMA/Pavg at 4 dB ER = {om:.3f}")
     print(f"at -11.6 dBm: Pavg {Ps*1e6:.1f} uW, OMA {om*Ps*1e6:.1f} uW, photocurrent swing {SWING*1e6:.1f} uA, noise allowance swing/2Q = {SWING/(2*Q12)*1e6:.2f} uA rms")
-    print(f"Example 21.2: 20 pA/rtHz x sqrt(35 GHz) = {20e-12*math.sqrt(35e9)*1e6:.2f} uA")
+    print(f"Example 22.2: 20 pA/rtHz x sqrt(35 GHz) = {20e-12*math.sqrt(35e9)*1e6:.2f} uA")
     Prx = 1e-3 * 10 ** (-2.7 / 10); i1, i0 = levels(Prx)
     print(f"received -2.7 dBm: avg photocurrent {RESP*Prx*1e6:.0f} uA, swing {(i1-i0)*1e6:.0f} uA pp; dynamic range {-2.7+11.6:.1f} dB optical = {2*(-2.7+11.6):.1f} dB electrical")
 
@@ -314,7 +314,7 @@ def numbers():
     rj = 0.3e-12
     print(f"random clock jitter {rj*1e12:.1f} ps rms uses 2Q x RJ = {2*Q12*rj*1e12:.1f} ps of the {TB*1e12:.0f} ps unit interval")
     print(f"sensitivity: thermal+shot {d['sens_noise']:.2f} dBm; + latch noise {d['sens_latch']:.2f}; + ISI and {LATCH_OFFSET*1e3:.0f} mV offset ({d['off_pen']:.2f} dB) {d['sens']:.2f} dBm; with 0.1 UI timing error {d['sens_j']:.2f} dBm")
-    print(f"(Example 21.2's 3.74 uA receiver: {sens_dbm(20e-12*math.sqrt(35e9), 35e9):.2f} dBm)")
+    print(f"(Example 22.2's 3.74 uA receiver: {sens_dbm(20e-12*math.sqrt(35e9), 35e9):.2f} dBm)")
 
     print("\n== Step 8: power")
     i_tia = GM / (2 * GM_ID); p_tia = i_tia * VDD
@@ -322,9 +322,9 @@ def numbers():
     p_fe = p_tia + p_la + p_dc
     print(f"TIA inverter: g_m {GM*1e3:.0f} mS from NMOS + PMOS at g_m/I_D = {GM_ID:.0f}/V each -> {i_tia*1e3:.2f} mA, {p_tia*1e3:.2f} mW at {VDD} V")
     print(f"post-amp: {i_la*1e3:.1f} mA per stage -> {p_la*1e3:.2f} mW; DC loop and bias {p_dc*1e3:.1f} mW; front end {p_fe*1e3:.2f} mW = {p_fe/BR*1e12:.2f} pJ/bit")
-    print(f"Table 41.1 allows 1.0 pJ/bit = {1.0e-12*BR*1e3:.0f} mW per lane; left for decision, clock recovery, deserialiser: {(1.0e-12*BR-p_fe)*1e3:.0f} mW")
+    print(f"Table 42.1 allows 1.0 pJ/bit = {1.0e-12*BR*1e3:.0f} mW per lane; left for decision, clock recovery, deserialiser: {(1.0e-12*BR-p_fe)*1e3:.0f} mW")
 
-    print("\n== Section 21.9: noise against TIA bandwidth")
+    print("\n== Section 22.9: noise against TIA bandwidth")
     sweep = []
     for ft in (20e9, 25e9, 30e9, 35e9, 45e9, 55e9):
         dd = design(ft, F_LA); sweep.append((ft, dd))
@@ -332,14 +332,14 @@ def numbers():
     a30 = [x for x in sweep if x[0] == 30e9][0][1]
     expo = math.log(d['tot'] / a30['tot']) / math.log(d['f3'] / a30['f3'])
     print(f"  30 -> 45 GHz TIA: overall bandwidth x{d['f3']/a30['f3']:.2f}, noise x{d['tot']/a30['tot']:.2f}: i_rms grows as bandwidth^{expo:.1f}")
-    print("\n== Section 21.9: narrow TIA with equalisers")
+    print("\n== Section 22.9: narrow TIA with equalisers")
     d3 = design(F_TIA2, F_LA); d2 = design(F_TIA2, F_LA, eq=EQ); d4 = design(F_TIA2, F_LA, ntap=NTAP); d5 = design(F_TIA2, F_LA, ntap=2)
     print(f"TIA {F_TIA2/1e9:.0f} GHz: A {d3['A']:.2f}, R_F {d3['RF']:.0f}, R_T {d3['RT']:.0f}; output at sensitivity {d3['v_tia']*1e3:.0f} mV pp")
     for lab, dd in (("alone", d3), (f"+ CTLE (zero {EQ[0]/1e9:.0f}, pole {EQ[1]/1e9:.0f} GHz, boost {20*math.log10(EQ[1]/EQ[0]):.1f} dB)", d2), ("+ 1-tap DFE", d4), ("+ 2-tap DFE", d5)):
-        print(f"  {lab}: overall {dd['f3']/1e9:.1f} GHz, opening {dd['open']:.3f} (0.1 UI off {dd['open_j']:.3f}), rms {dd['tot']*1e6:.2f} uA, sensitivity {dd['sens']:.2f} dBm (0.1 UI off {dd['sens_j']:.2f}), better than Example 21.3 by {d['sens']-dd['sens']:.2f} dB")
+        print(f"  {lab}: overall {dd['f3']/1e9:.1f} GHz, opening {dd['open']:.3f} (0.1 UI off {dd['open_j']:.3f}), rms {dd['tot']*1e6:.2f} uA, sensitivity {dd['sens']:.2f} dBm (0.1 UI off {dd['sens_j']:.2f}), better than Example 22.3 by {d['sens']-dd['sens']:.2f} dB")
     print(f"  DFE first tap h1 = {d4['pr'][(NS + d4['ph']) % NPTS]:.3f} of the step, main cursor h0 = {d4['pr'][d4['ph'] % NPTS]:.3f}")
     a, b = design(F_TIA, F_LA, ftx=F_TX), design(F_TIA2, F_LA, ntap=NTAP, ftx=F_TX)
-    print(f"with a {F_TX/1e9:.0f} GHz transmitter pole: Example 21.3 {a['sens']:.2f} dBm (loses {a['sens']-d['sens']:.2f} dB), narrow TIA + 1-tap DFE {b['sens']:.2f} dBm (loses {b['sens']-d4['sens']:.2f} dB)")
+    print(f"with a {F_TX/1e9:.0f} GHz transmitter pole: Example 22.3 {a['sens']:.2f} dBm (loses {a['sens']-d['sens']:.2f} dB), narrow TIA + 1-tap DFE {b['sens']:.2f} dBm (loses {b['sens']-d4['sens']:.2f} dB)")
     i_avg = RESP * 1e-3 * 10 ** (-2.7 / 10); i1, i0 = levels(1e-3 * 10 ** (-2.7 / 10))
     print(f"narrow TIA at -2.7 dBm: swing {(i1-i0)*d3['RT']*1e3:.0f} mV pp, DC {i_avg*d3['RF']*1e3:.0f} mV across R_F")
     print(f"BER test: no errors in {math.log(20)/1e-12:.2e} bits gives 95 % confidence of BER < 1e-12: {math.log(20)/1e-12/BR:.0f} s at 50 Gb/s; for 1e-9: {math.log(20)/1e-9/BR*1e3:.0f} ms")
@@ -352,7 +352,7 @@ def _tri(ax, x, y, w, h, **kw):
 
 
 def fig_chain(d):
-    """Block diagram of the front end with the capacitances, bandwidths and signal levels of Worked Example 21.3."""
+    """Block diagram of the front end with the capacitances, bandwidths and signal levels of Worked Example 22.3."""
     fig, ax = plt.subplots(figsize=(6.6, 2.9))
     ax.set_xlim(-1.6, 13.4); ax.set_ylim(0, 5.4); ax.axis("off")
     y = 3.35; lw = 1.2
@@ -478,7 +478,7 @@ def fig_eyes():
 
 def fig_bwopt(sweep_f):
     """Sensitivity against overall receiver bandwidth: a receiver whose noise density stays at 20 pA/rtHz
-    (second-order Butterworth response), and the TIA-limited front end of Section 21.8 (TIA bandwidth swept)."""
+    (second-order Butterworth response), and the TIA-limited front end of Section 22.8 (TIA bandwidth swept)."""
     fig, ax = plt.subplots(figsize=(4.8, 3.0))
     rs = np.round(np.arange(0.3, 1.31, 0.025), 3); s_n, s_i, s_j = [], [], []
     for rr in rs:
@@ -498,7 +498,7 @@ def fig_bwopt(sweep_f):
     print(f"  bwopt: TIA-limited: best {ys[j]:.2f} dBm at {xs[j]:.3f} B (TIA {sweep_f[j]['ftia']/1e9:.0f} GHz); clock off best {np.nanmin(yj):.2f} at {xs[int(np.nanargmin(yj))]:.3f} B")
     dx = [dd for dd in sweep_f if abs(dd["ftia"] - F_TIA) < 1][0]
     ax.plot(dx["f3"] / BR, dx["sens"], "s", color=C2, ms=5)
-    ax.annotate("Example 21.3", (dx["f3"] / BR, dx["sens"]), xytext=(8, -12), textcoords="offset points", fontsize=7, color=C2)
+    ax.annotate("Example 22.3", (dx["f3"] / BR, dx["sens"]), xytext=(8, -12), textcoords="offset points", fontsize=7, color=C2)
     ax.set_xlim(0.3, 1.3); ax.set_ylim(-15.5, -8)
     finish(ax, "Receiver bandwidth / bit rate", "Sensitivity at $10^{-12}$ (dBm)")
     ax.legend(loc="lower right", fontsize=6.4)                # the empty corner; at upper right the curve crossed it
@@ -523,7 +523,7 @@ def p_at(P, b, target=1e-12):
 def fig_ber(d, d2, d3, d4):
     fig, ax = plt.subplots(figsize=(4.8, 3.0))
     P = np.linspace(-18, -8, 41)
-    cases = [(f"Example 21.3 ({F_TIA/1e9:.0f} GHz TIA)", d, C1, "-"), (f"{F_TIA2/1e9:.0f} GHz TIA alone", d3, C4, "--"),
+    cases = [(f"Example 22.3 ({F_TIA/1e9:.0f} GHz TIA)", d, C1, "-"), (f"{F_TIA2/1e9:.0f} GHz TIA alone", d3, C4, "--"),
              (f"{F_TIA2/1e9:.0f} GHz TIA + CTLE", d2, C2, "-"), (f"{F_TIA2/1e9:.0f} GHz TIA + 1-tap DFE", d4, C3, "-")]
     for lab, dd, col, ls in cases:
         b = ber_curve(dd, P)

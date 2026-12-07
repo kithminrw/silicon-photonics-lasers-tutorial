@@ -1,15 +1,15 @@
-"""Heat flow in a III-V-on-silicon laser (Chapter 29) -> figsrc/ch29_thermal.json.
+"""Heat flow in a III-V-on-silicon laser (Chapter 30) -> figsrc/ch29_thermal.json.
 
 Run where SciPy's sparse solvers work, from the repository root, for example:
   docker run --rm --entrypoint /bin/bash -v "$PWD":/w -w /w hpretl/iic-osic-tools:2026.10 -lc "python3 figsrc/ch29_thermal.py"
 
-A 2D finite-volume model of the cross-section of the laser of Table 27.1 (y = 0 at the top of the buried oxide), per
+A 2D finite-volume model of the cross-section of the laser of Table 28.1 (y = 0 at the top of the buried oxide), per
 unit length: steady conduction k grad^2 T + q = 0 with T = 0 at the bottom of a 100 um silicon substrate (the heat
 sink), insulated sides and top; and the transient rho c dT/dt = div(k grad T) + q after the heat is switched on
-(implicit Euler, geometric time steps). Heat: the 130 mW of Worked Example 27.1 over a 500 um laser, split as that
+(implicit Euler, geometric time steps). Heat: the 130 mW of Worked Example 28.1 over a 500 um laser, split as that
 example's diode model splits it: 70 mW (0.9 V x 100 mA - 20 mW of light) in the MQW region (non-radiative and
 spontaneous recombination, absorbed light) and 60 mW (6 ohm x (100 mA)^2) of Joule heat in the p-InP mesa. Five cases:
-on a 500 nm silicon strip surrounded by oxide, on the plain 2 um BOX ("box", the stack of Table 27.1); with the
+on a 500 nm silicon strip surrounded by oxide, on the plain 2 um BOX ("box", the stack of Table 28.1); with the
 silicon layer left under the whole laser ("slab", a rib waveguide or planarised silicon); the same with a copper
 thermal shunt through the BOX under each n contact ("shunt"); the same on a 1 um BOX ("thin"); and the same laser on
 its own InP substrate for comparison ("native"). Conductivities (W/m/K) and heat

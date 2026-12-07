@@ -17,7 +17,7 @@ Tuning, modulating and detecting light: thermo-optic phase shifters, electro-opt
 
 ## Chapters in this part
 
-- [18. Thermo-Optic Phase Shifters]({% link chapters/18_thermal.md %})
-- [19. Electro-Optic Effects Across Platforms]({% link chapters/19_eo.md %})
-- [20. Modulators]({% link chapters/20_modulators.md %})
-- [21. Photodetectors and Receivers]({% link chapters/21_pd.md %})
+- [19. Thermo-Optic Phase Shifters]({% link chapters/19_thermal.md %})
+- [20. Electro-Optic Effects Across Platforms]({% link chapters/20_eo.md %})
+- [21. Modulators]({% link chapters/21_modulators.md %})
+- [22. Photodetectors and Receivers]({% link chapters/22_pd.md %})

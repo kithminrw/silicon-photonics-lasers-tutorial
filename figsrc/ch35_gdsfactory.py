@@ -1,11 +1,11 @@
-"""gdsfactory experiments for Chapter 35 (run in Docker: gdsfactory 9.51, sax 0.18; writes figsrc/ch35_gdsfactory.json).
+"""gdsfactory experiments for Chapter 36 (run in Docker: gdsfactory 9.51, sax 0.18; writes figsrc/ch35_gdsfactory.json).
 
     MSYS_NO_PATHCONV=1 docker exec -w /repo photonics-labs /opt/conda/envs/labs/bin/python figsrc/ch35_gdsfactory.py
 
 1. the chapter's listing: a cross-section, an MZI between two grating couplers on the 127 um pitch, routed;
 2. its netlist, extracted from the layout, simulated with SAX to check the free spectral range;
-3. a small chip floorplan (Figure 35.6) and a bundle route from the fibre-array pitch to a dense device
-   (Figure 35.7), whose outlines, ports and route lengths go to the JSON file for ch35_figs.py.
+3. a small chip floorplan (Figure 36.6) and a bundle route from the fibre-array pitch to a dense device
+   (Figure 36.7), whose outlines, ports and route lengths go to the JSON file for ch35_figs.py.
 Uses gdsfactory's generic PDK (layer 1/0 for the waveguide core); GDS files go to a temporary folder.
 """
 import json
@@ -22,7 +22,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 TMP = tempfile.mkdtemp(prefix="ch33gf_")
 OUT = {}
 
-# ---- listing starts (Section 35.4; keep in step with the chapter)
+# ---- listing starts (Section 36.4; keep in step with the chapter)
 import gdsfactory as gf
 
 gf.gpdk.PDK.activate()  # generic PDK: waveguide core on layer 1/0

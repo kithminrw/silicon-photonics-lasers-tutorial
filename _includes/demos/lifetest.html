@@ -18,9 +18,9 @@
   <div class="bd-read" aria-live="polite"><span>failures <b data-o="r">–</b></span><span>t₅₀ at the stress (90 % low) <b data-o="t50">–</b></span><span>σ <b data-o="sig">–</b></span><span>t₅₀ at 40 °C <b data-o="t40">–</b></span><span>at 10 years, 40 °C <b data-o="fit">–</b></span><span class="bd-pill" data-o="pill" hidden></span></div>
   <p class="bd-caption" data-o="cap"></p>
   <div class="bd-try"><p class="bd-try-h">Four things to try</p><ol>
-    <li><b>Leave out the survivors.</b> At the defaults (Worked Example 30.4), compare the solid fit, which uses all 30 lasers, with the dashed one, which uses only the 14 failures. Without the survivors the median comes out at 1,910 h instead of 3,190 h, and the spread too narrow (0.39 instead of 0.61), so the early failures at 40 °C look nine times rarer than they are.</li>
+    <li><b>Leave out the survivors.</b> At the defaults (Worked Example 31.4), compare the solid fit, which uses all 30 lasers, with the dashed one, which uses only the 14 failures. Without the survivors the median comes out at 1,910 h instead of 3,190 h, and the spread too narrow (0.39 instead of 0.61), so the early failures at 40 °C look nine times rarer than they are.</li>
     <li><b>Stop the test early.</b> Set the test time to 1500 h: only three lasers fail, and the 90 % lower bound on the median falls far below the estimate. A test with few failures says little about the spread, and the spread decides the early failures.</li>
-    <li><b>Test gently.</b> Set 85 °C and 1.0 × the current: no laser fails in 3000 h, and there is nothing to fit. Only drift extrapolation (Worked Example 30.3) or a harsher test gives a life.</li>
+    <li><b>Test gently.</b> Set 85 °C and 1.0 × the current: no laser fails in 3000 h, and there is nothing to fit. Only drift extrapolation (Worked Example 31.3) or a harsher test gives a life.</li>
     <li><b>Guess the activation energy.</b> Back at the defaults, set the assumed activation energy to 0.45 eV: the fit at the stress is unchanged, but the life at 40 °C shrinks three and a half times. The test cannot tell you which is right; tests at several temperatures can (Lab 19).</li>
   </ol></div>
   <div class="bd-check"><p class="bd-check-q"><span class="bd-check-h">Check yourself</span>A test ends with 14 of 30 lasers failed. Fitting the 14 failure times alone gives a median of 1,910 h. Why is that too short?</p>
@@ -36,7 +36,7 @@
 (function () {
   var root = document.getElementById('bdLife'); if (!root || !window.BD) return;
   var q = function (s) { return root.querySelector(s); };
-  // the population of Worked Example 30.3 (lognormal wear-out) and the 30 standard-normal draws of Worked Example 30.4
+  // the population of Worked Example 31.3 (lognormal wear-out) and the 30 standard-normal draws of Worked Example 31.4
   var KB = 8.617e-5, T50_40 = 1.064e6, EA_TRUE = 0.61, HYR = 8766;
   var ZEX = [0.00123, 0.29875, -0.27414, -0.89059, -0.45467, -0.99165, 0.06014, 1.34022, -0.49221, -0.62047, 0.48984, 0.35689, 0.10541, -0.93047, -0.02925,
              0.6953, -1.34421, -0.45762, -1.90122, -1.28954, -1.84174, -0.23509, -1.26745, 0.27126, 0.15675, -0.18693, -2.51676, -0.53869, -0.0485, 0.11331];
@@ -148,11 +148,11 @@
       else if (ratio > 0.5 && ratio < 2) BD.pill(pill, 'estimate within ×2 of the truth', 'ok');
       else BD.pill(pill, 'estimate off by ×' + (ratio > 1 ? ratio : 1 / ratio).toFixed(1), 'warn');
     }
-    var c = n + ' lasers drawn from the population of Worked Example 30.3 run at a ' + S.T.toFixed(0) + ' °C junction and ' + S.I.toFixed(2) + ' times the use current for ' + tt.toFixed(0) + ' h: ';
+    var c = n + ' lasers drawn from the population of Worked Example 31.3 run at a ' + S.T.toFixed(0) + ' °C junction and ' + S.I.toFixed(2) + ' times the use current for ' + tt.toFixed(0) + ' h: ';
     c += 'the true acceleration over use at 40 °C is ' + af.toFixed(0) + ' (0.61 eV and a current exponent of 2), so the true median life at the stress is ' + fmtH(t50s) + '. ';
     c += r + ' fail during the test and ' + nc + ' are still running. ';
     if (fit) c += 'The maximum-likelihood fit counts each survivor as working at ' + tt.toFixed(0) + ' h; its 90 % lower bound on the median comes from the profile likelihood. Extrapolating with ' + S.ea.toFixed(2) + ' eV gives an acceleration of ' + afA.toFixed(0) + '. ';
-    c += '<i>Lognormal lives, one failure mode, end of life read without error; real tests also check that the failure mode is the same at every stress (Section 30.7).</i>';
+    c += '<i>Lognormal lives, one failure mode, end of life read without error; real tests also check that the failure mode is the same at every stress (Section 31.7).</i>';
     q('[data-o="cap"]').innerHTML = c;
   }
   sample(); BD.observe(root, draw);

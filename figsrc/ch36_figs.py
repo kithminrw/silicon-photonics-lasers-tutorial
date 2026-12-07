@@ -1,4 +1,4 @@
-"""Figures of Chapter 36 (verification and tape-out).
+"""Figures of Chapter 37 (verification and tape-out).
 
     python -I -X utf8 figsrc/ch36_figs.py [name ...]
 
@@ -103,7 +103,7 @@ def draw_clipped(ax, hull, holes, win, **kw):
     draw_poly(ax, h, [x for x in hs if len(x) >= 3], **kw)
 
 
-# ------------------------------------------------------------------ Figure 36.1
+# ------------------------------------------------------------------ Figure 37.1
 def fig_flow():
     fig, ax = geom_axes(figsize=(6.3, 3.15), xlim=(0, 10.5), ylim=(-0.05, 5.2), equal=False)
     # the layout
@@ -158,7 +158,7 @@ def fig_flow():
     save(fig, "ch36_flow")
 
 
-# ------------------------------------------------------------------ Figure 36.2
+# ------------------------------------------------------------------ Figure 37.2
 def fig_rules():
     fig = plt.figure(figsize=(6.3, 4.6))
     names = ["(a) width", "(b) space", "(c) notch", "(d) enclosure", "(e) overlap", "(f) extension",
@@ -269,7 +269,7 @@ def fig_rules():
     save(fig, "ch36_rules")
 
 
-# ------------------------------------------------------------------ Figure 36.3
+# ------------------------------------------------------------------ Figure 37.3
 def edge_pair_poly(ep):
     (a, b) = ep
     return [(a[0], a[1]), (a[2], a[3]), (b[0], b[1]), (b[2], b[3])]
@@ -316,7 +316,7 @@ def fig_engine():
     save(fig, "ch36_engine")
 
 
-# ------------------------------------------------------------------ Figure 36.4
+# ------------------------------------------------------------------ Figure 37.4
 def draw_layout(ax, g, lw_fp=0.7, win=None):
     if win is None:
         for p in g["fp"]:
@@ -402,7 +402,7 @@ def fig_markers():
     save(fig, "ch36_markers")
 
 
-# ------------------------------------------------------------------ Figure 36.5
+# ------------------------------------------------------------------ Figure 37.5
 def ring_pts(cx, cy, r, step, a0=0.0, a1=360.0):
     n = int(round((a1 - a0) / step))
     full = abs((a1 - a0) - 360.0) < 1e-9
@@ -506,7 +506,7 @@ def fig_curved():
     save(fig, "ch36_curved")
 
 
-# ------------------------------------------------------------------ Figure 36.6
+# ------------------------------------------------------------------ Figure 37.6
 def pin_poly(pin):
     (x0, y0), (x1, y1) = pin["pts"][0], pin["pts"][-1]
     dx, dy = x1 - x0, y1 - y0
@@ -584,7 +584,7 @@ def fig_connect():
     save(fig, "ch36_connect")
 
 
-# ------------------------------------------------------------------ Figure 36.7
+# ------------------------------------------------------------------ Figure 37.7
 def fig_derive():
     d = load("ch36_derive.json")
     fig = plt.figure(figsize=(6.3, 3.3))
@@ -648,7 +648,7 @@ def fig_derive():
     save(fig, "ch36_derive")
 
 
-# ------------------------------------------------------------------ Figure 36.8
+# ------------------------------------------------------------------ Figure 37.8
 def fig_density():
     d = load("ch36_density.json")
     fig = plt.figure(figsize=(6.3, 3.0))

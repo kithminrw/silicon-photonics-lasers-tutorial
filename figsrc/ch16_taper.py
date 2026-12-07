@@ -1,4 +1,4 @@
-"""Mode size of a silicon inverse-taper tip against tip width, and its overlap with fibre modes (Chapter 16).
+"""Mode size of a silicon inverse-taper tip against tip width, and its overlap with fibre modes (Chapter 17).
 Full-vectorial femwell modes of a 220 nm silicon strip in oxide (no substrate, so substrate leakage is ignored).
 Run: .venv/bin/python figsrc/ch16_taper.py   ->  figsrc/ch16_taper.json
 """

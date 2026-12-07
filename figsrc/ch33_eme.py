@@ -1,4 +1,4 @@
-"""Eigenmode expansion (EME) of a linear taper, for Chapter 33 (Figure 33.3, Section 33.3).
+"""Eigenmode expansion (EME) of a linear taper, for Chapter 34 (Figure 34.3, Section 34.3).
 
 The taper of Chapter 8's adiabatic-taper demo: a 220 nm silicon strip widening linearly from 0.5 to 3 um at 1550 nm,
 reduced to 2D by the effective-index method (lateral slab: core 2.8482, the 220 nm film's TE0 index, against oxide

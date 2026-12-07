@@ -1,4 +1,4 @@
-"""Chapter 34, Worked Example: a 2 um-radius 90-degree bend of a 500 x 220 nm silicon strip in 3D MEEP.
+"""Chapter 35, Worked Example: a 2 um-radius 90-degree bend of a 500 x 220 nm silicon strip in 3D MEEP.
 
 The same set-up as the Tidy3D and Lumerical versions of the chapter: strip in oxide (constant indices 3.476 and
 1.444, as in Lab 6), TE-like mode launched by an eigenmode source 1 um before the bend, mode monitors 0.5 um before

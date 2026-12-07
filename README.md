@@ -48,19 +48,19 @@ across the **Si, SiN, thin-film LiNbO₃ (TFLN), BaTiO₃ (BTO) and InP** platfo
   photodiodes: a QPSK or 16-QAM coherent link shows its constellation; examples show an isolator keeping a reflection
   out of a laser, an SOA rippling between two reflections and patterning a 10 Gb/s signal, a polarisation-diverse
   ring filter, crosstalk adding up over ten crossings and a second-order coupled-ring filter), reads each output's
-  fringes or resonance (FSR, extinction, width and loaded Q, Table 12.1's ring to 1 %), shows the group delay, and
+  fringes or resonance (FSR, extinction, width and loaded Q, Table 13.1's ring to 1 %), shows the group delay, and
   sweeps any number of any part into a map of the spectrum. An active-devices
   tab solves a waveguide cross-section with a heater (heat equation, steady and in time), a PN junction (Poisson's
   equation and Soref–Bennett) or Pockels electrodes on thin-film LiNbO₃, weighted by a full-vector mode solver
   (femwell's 500 × 220 nm strip to 0.02 %), or a germanium photodiode on the waveguide (its mode's absorption, then its
-  responsivity, capacitance and bandwidth, as in Chapter 21), and turns it into a circuit part: drag heaters, PN and Pockels phase
+  responsivity, capacitance and bandwidth, as in Chapter 22), and turns it into a circuit part: drag heaters, PN and Pockels phase
   shifters, gain sections and mirrors from a palette, tune them with sliders, run a modulator's eye diagram in the
   time domain, or build a laser (Fabry–Pérot, or a reflective SOA butt-coupled to a Bragg or Vernier-ring external
   cavity, its die drawn against the edge coupler in the layout) and get its lasing mode,
-  threshold, L–I curve and side-mode suppression from the rate equations of Chapter 24, with its modulation response,
-  RIN, linewidth and chirp from Chapter 25. Add fibre and a photodiode to make a link and read its BER, sensitivity
-  and margin (the reference lane of Chapter 41 and a directly modulated laser over 25 km are presets), and run the
-  circuit over hundreds of dies with Chapter 31's process spread for its yield.
+  threshold, L–I curve and side-mode suppression from the rate equations of Chapter 25, with its modulation response,
+  RIN, linewidth and chirp from Chapter 26. Add fibre and a photodiode to make a link and read its BER, sensitivity
+  and margin (the reference lane of Chapter 42 and a directly modulated laser over 25 km are presets), and run the
+  circuit over hundreds of dies with Chapter 32's process spread for its yield.
 - **Real devices in 3D.** Devices from open process design kits (SiEPIC EBeam, CORNERSTONE, Luxtelligence
   TFLN) extruded from their layouts with their PDK layer stacks, which you can rotate, slice by layer
   and stretch vertically, with credit to the people who designed them. Generic concept models of the
@@ -95,7 +95,7 @@ across the **Si, SiN, thin-film LiNbO₃ (TFLN), BaTiO₃ (BTO) and InP** platfo
 | X. Systems | 40 Links and transceivers · 41 Sensing, LiDAR, quantum, computing | **written** |
 | Hands-on labs | 19 labs: simulate, make (openEBL), lasers and links, Fabry–Pérot fringes, coupling, laser heating, ring-modulator drive, SOAs, a STOP analysis, a life test | **written** |
 | PDK devices in 3D | 15 devices from three open PDKs | **complete** |
-| Device concepts in 3D | 29 generic models at the ends of the device chapters and in Sections 24.9 and 37.4 | **complete** |
+| Device concepts in 3D | 29 generic models at the ends of the device chapters and in Sections 25.9 and 38.4 | **complete** |
 | Appendices | A formulas · B materials · C glossary · D open tools, PDKs, data · E reading and free simulations | **complete** |
 
 ## Run it locally
@@ -156,7 +156,7 @@ assets/models/*.glb                   3D models: open-PDK devices and the generi
 _data/stacks3d.json                   legends and captions of the concept models (written by the exporters)
 _data/quizzes.json                    the end-of-chapter quizzes (written by tools/make_quizzes.py)
 figsrc/                               Python scripts that draw the figures (style: figstyle.py)
-figsrc/bench/                         Section 34.7's benchmark: the layouts, the paper's numbers, every solver's results,
+figsrc/bench/                         Section 35.7's benchmark: the layouts, the paper's numbers, every solver's results,
                                       the playground harness and the Tidy3D runner (ch34_bench_*.py collect and draw them)
 tools/export_3d.py                    exports PDK devices to glTF with gdsfactory
 tools/export_stacks.py, export_devices.py   generic device and layer-stack models (numpy, trimesh, shapely)
@@ -202,12 +202,12 @@ python3 -I tools/export_devices.py               # generic passive and active de
 python3 -I tools/make_quizzes.py                 # end-of-chapter quizzes -> _data/quizzes.json
 python3 -I tools/make_demos_page.py              # the demos page -> demos.md
 python3 -I tools/a11y_audit.py _site             # after a build: accessibility check of every page
-python3 -I figsrc/ch34_bench_collect.py          # Section 34.7: gather figsrc/bench/*/ into results.json (needs NumPy, SciPy)
-python3 -I figsrc/ch34_bench_figs.py             # ... and draw Figure 34.9
+python3 -I figsrc/ch34_bench_collect.py          # Section 35.7: gather figsrc/bench/*/ into results.json (needs NumPy, SciPy)
+python3 -I figsrc/ch34_bench_figs.py             # ... and draw Figure 35.9
 ```
 
 Each figure script prints the numbers its figure and caption use. A few solves need SciPy (the facet
-cross-section modes and the laser heat model of Chapter 29, `figsrc/ch29_thermal.py`); the rest need only
+cross-section modes and the laser heat model of Chapter 30, `figsrc/ch29_thermal.py`); the rest need only
 NumPy and Matplotlib 3.11 or newer (older versions write an SVG font declaration that browsers draw in Times).
 
 The Luxtelligence TFLN models need that PDK in its own environment, because it pins its own gdsfactory

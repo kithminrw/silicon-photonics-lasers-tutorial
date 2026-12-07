@@ -13,23 +13,23 @@ Find the reference ring's operating point, see how detuning trades extinction fo
 <div class="tbox tbox-objectives" markdown="1">
 <div class="tbox-title">In this lab you will</div>
 
-- place the laser on the ring's slope for a given insertion loss and compute the extinction (Worked Example 20.2);
-- compute the small-signal bandwidth against detuning and find the peaking of a detuned ring (Section 20.8);
+- place the laser on the ring's slope for a given insertion loss and compute the extinction (Worked Example 21.2);
+- compute the small-signal bandwidth against detuning and find the peaking of a detuned ring (Section 21.8);
 - integrate the coupled-mode equation for a PRBS7 pattern and measure NRZ eyes at 25 and 50 Gb/s;
-- measure the unequal PAM4 eyes of a Lorentzian and find the drive levels that equalise them (Section 20.9).
+- measure the unequal PAM4 eyes of a Lorentzian and find the drive levels that equalise them (Section 21.9).
 
 </div>
 
 ## What you need
 
-- [Chapter 12]({% link chapters/12_rings.md %}) and [Chapter 20]({% link chapters/20_modulators.md %}) (Sections 20.3, 20.8 and 20.9).
+- [Chapter 13]({% link chapters/13_rings.md %}) and [Chapter 21]({% link chapters/21_modulators.md %}) (Sections 21.3, 21.8 and 21.9).
 - Python 3.11 or newer with NumPy and Matplotlib.
 - The script <a href="{{ '/labs/lab16_ringmod.py' | relative_url }}" download><code>lab16_ringmod.py</code></a>.
 - About an hour.
 
 {% include lab-playground.html n=16 %}
 
-Run `python lab16_ringmod.py`. The ring is the reference-link ring of Worked Example 20.2: radius 7.2 µm, $$n_g$$ = 3.89, $$Q_i$$ = 15 000, $$Q_L$$ = 8000, a junction that moves the resonance by 50 pm/V, and a 2 Vpp drive.
+Run `python lab16_ringmod.py`. The ring is the reference-link ring of Worked Example 21.2: radius 7.2 µm, $$n_g$$ = 3.89, $$Q_i$$ = 15 000, $$Q_L$$ = 8000, a junction that moves the resonance by 50 pm/V, and a 2 Vpp drive.
 
 ## <span class="secnum">L16.1</span>The operating point
 
@@ -43,7 +43,7 @@ def T_of_V(V, det_mid):
 <div class="tbox tbox-specnote" markdown="1">
 <div class="tbox-title">Checkpoint A</div>
 
-$$Q_c$$ = 17 143, a 23.5 dB dip, a 193.8 pm (24.2 GHz) linewidth and a 6.58 ps photon lifetime. For 3.0 dB of insertion loss the laser sits 109 pm, 0.56 linewidths, blue of the resonance, and the extinction is 4.28 dB: the 4.3 dB at 3.0 dB of Worked Example 20.2.
+$$Q_c$$ = 17 143, a 23.5 dB dip, a 193.8 pm (24.2 GHz) linewidth and a 6.58 ps photon lifetime. For 3.0 dB of insertion loss the laser sits 109 pm, 0.56 linewidths, blue of the resonance, and the extinction is 4.28 dB: the 4.3 dB at 3.0 dB of Worked Example 21.2.
 
 </div>
 
@@ -54,7 +54,7 @@ A small sinusoidal shift of the resonance modulates the output. On resonance the
 <div class="tbox tbox-specnote" markdown="1">
 <div class="tbox-title">Checkpoint B</div>
 
-At 0.05 linewidths the 3 dB bandwidth is 11.6 GHz (the 12 GHz of Worked Example 20.2), at 0.30 linewidths 19.7 GHz, at the 0.56-linewidth operating point 38.3 GHz with 2.6 dB of peaking at 14.8 GHz (Section 20.8: 38 GHz), and at one linewidth 85.9 GHz, but with only 0.98 dB of extinction.
+At 0.05 linewidths the 3 dB bandwidth is 11.6 GHz (the 12 GHz of Worked Example 21.2), at 0.30 linewidths 19.7 GHz, at the 0.56-linewidth operating point 38.3 GHz with 2.6 dB of peaking at 14.8 GHz (Section 21.8: 38 GHz), and at one linewidth 85.9 GHz, but with only 0.98 dB of extinction.
 
 </div>
 
@@ -65,7 +65,7 @@ At 0.05 linewidths the 3 dB bandwidth is 11.6 GHz (the 12 GHz of Worked Example 
 <div class="tbox tbox-specnote" markdown="1">
 <div class="tbox-title">Checkpoint C</div>
 
-With ideal 2 V steps at the operating point, the inner eye is 100 % of the static swing at 25 Gb/s and 95 % at 50 Gb/s. Closer to resonance, at 0.30 linewidths, it is 98 % and 90 % of a much larger swing (16.9 dB of extinction, but 5.5 dB of loss). A driver with a 12 ps rise time closes the 50 Gb/s eye at the operating point to 82 %. The rising edge, when the resonance steps away from the laser, takes about 7 ps: the stored light's phase starts turning at once (Figure 20.7).
+With ideal 2 V steps at the operating point, the inner eye is 100 % of the static swing at 25 Gb/s and 95 % at 50 Gb/s. Closer to resonance, at 0.30 linewidths, it is 98 % and 90 % of a much larger swing (16.9 dB of extinction, but 5.5 dB of loss). A driver with a 12 ps rise time closes the 50 Gb/s eye at the operating point to 82 %. The rising edge, when the resonance steps away from the laser, takes about 7 ps: the stored light's phase starts turning at once (Figure 21.7).
 
 </div>
 
@@ -74,7 +74,7 @@ With ideal 2 V steps at the operating point, the inner eye is 100 % of the stati
 <div class="tbox tbox-specnote" markdown="1">
 <div class="tbox-title">Checkpoint D</div>
 
-Equally spaced drive voltages give eyes in the ratio 1.34 : 0.99 : 0.67 from bottom to top, a penalty of 1.8 dB for the smallest on top of PAM4's 4.8 dB. Drive levels of 0, 0.48, 1.08 and 2.00 V make the three eyes equal (Figure 20.9).
+Equally spaced drive voltages give eyes in the ratio 1.34 : 0.99 : 0.67 from bottom to top, a penalty of 1.8 dB for the smallest on top of PAM4's 4.8 dB. Drive levels of 0, 0.48, 1.08 and 2.00 V make the three eyes equal (Figure 21.9).
 
 </div>
 
@@ -87,7 +87,7 @@ Equally spaced drive voltages give eyes in the ratio 1.34 : 0.99 : 0.67 from bot
 
 1. **A more efficient junction.** Raise `EFF` to 70 pm/V and find the detuning for 3.0 dB of loss again. What extinction and bandwidth do you get?
 2. **A lower Q.** Set $$Q_L$$ = 5000 (more coupling). What happens to the extinction at 3.0 dB loss and to the 50 Gb/s eye?
-3. **Red side.** Put the laser 109 pm on the red side instead. Which edge is now fast, and why does the locking loop of Section 20.9 avoid this side?
+3. **Red side.** Put the laser 109 pm on the red side instead. Which edge is now fast, and why does the locking loop of Section 21.9 avoid this side?
 
 <details markdown="1">
 <summary>Answers</summary>
@@ -101,4 +101,4 @@ Equally spaced drive voltages give eyes in the ratio 1.34 : 0.99 : 0.67 from bot
 ## Going further
 
 - [Lab 12]({% link labs/lab12_link.md %}) puts this modulator into the reference link's budget.
-- The ring-modulator demo of [Section 20.3]({% link chapters/20_modulators.md %}) shows the same trade interactively.
+- The ring-modulator demo of [Section 21.3]({% link chapters/21_modulators.md %}) shows the same trade interactively.

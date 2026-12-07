@@ -1,4 +1,4 @@
-"""Chapter 34, Section 34.7 benchmark: what a mode solver alone (femwell) predicts for three of Liu & Poon's devices.
+"""Chapter 35, Section 35.7 benchmark: what a mode solver alone (femwell) predicts for three of Liu & Poon's devices.
 
 femwell solves cross-sections, not propagation, so each device gets the standard mode-based model, built from
 femwell's modes of its own cross-sections (220 nm silicon, n 3.4729, in oxide, 1.4425; 1550 nm):

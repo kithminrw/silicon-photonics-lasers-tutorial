@@ -1,9 +1,9 @@
-"""Numbers of the pitfall box of Section 41.7 (an extinction penalty counted twice, or not at all).
+"""Numbers of the pitfall box of Section 42.7 (an extinction penalty counted twice, or not at all).
 
     python -I -X utf8 figsrc/ch41_pitfall.py
 
-Uses the receiver model of figsrc/ch41_links.py (Chapter 21's receiver: 0.9 A/W, 20 pA/sqrt(Hz), shot noise) and the
-budget of Table 41.1 (+10 dBm per lane, 12.7 dB of loss, 3.0 dB of allowances, lasers at 15 % wall plug).
+Uses the receiver model of figsrc/ch41_links.py (Chapter 22's receiver: 0.9 A/W, 20 pA/sqrt(Hz), shot noise) and the
+budget of Table 42.1 (+10 dBm per lane, 12.7 dB of loss, 3.0 dB of allowances, lasers at 15 % wall plug).
 """
 import math
 import os

@@ -1,4 +1,4 @@
-// Photonics Playground: a layout from a circuit (Chapters 35 and 36). Pure geometry, no page: every part of the Circuits
+// Photonics Playground: a layout from a circuit (Chapters 36 and 37). Pure geometry, no page: every part of the Circuits
 // tab drawn as a cell on the SiEPIC EBeam layers, rings found in the netlist drawn as racetracks of the circuit's length,
 // waveguides drawn as Manhattan routes with Euler bends (lengthened by a meander to the netlist's length), then the design-
 // rule check and the comparison of layout and schematic (LVS). Lengths in µm, angles in degrees, y up.
@@ -19,7 +19,7 @@ export const LAYERS = {
 };
 export const DEFAULTS = { w: 0.5, R: 10, p: 0.5, gap: 0.2, pitch: 4, scale: 1, rules: { width: 0.15, space: 0.2, bend: 5 } };
 const RAD = Math.PI / 180, TAU = 2 * Math.PI;
-const LX200 = 37.8;   // µm: the cross-over length of two 500 × 220 nm strips 200 nm apart (Chapter 9); ln L_x rises 0.89 %/nm of gap (Chapter 31)
+const LX200 = 37.8;   // µm: the cross-over length of two 500 × 220 nm strips 200 nm apart (Chapter 9); ln L_x rises 0.89 %/nm of gap (Chapter 32)
 export const couplerLength = (k2, gap) => { const Lx = LX200 * Math.exp(0.0089 * (gap * 1000 - 200)); return 2 * Lx / Math.PI * Math.asin(Math.sqrt(Math.min(1, Math.max(0, k2)))); };
 
 // ---------------------------------------------------------------- small geometry
@@ -44,10 +44,10 @@ function band(line, d0, d1) {
 }
 const arc = (cx, cy, r, a0, a1, n) => { const out = [], k = n || Math.max(8, Math.ceil(Math.abs(a1 - a0) / 3)); for (let i = 0; i <= k; i++) { const a = (a0 + (a1 - a0) * i / k) * RAD; out.push([cx + r * Math.cos(a), cy + r * Math.sin(a)]); } return out; };
 
-// ---------------------------------------------------------------- Euler bends (Chapters 8 and 35)
+// ---------------------------------------------------------------- Euler bends (Chapters 8 and 36)
 // gdsfactory's partial Euler bend: curvature rising linearly over a fraction p of the turn, a circular arc between,
 // then falling again; scaled so that its footprint (the corner-to-end distance of a 90° turn) is R. With R = 10 µm and
-// p = 0.5 it is 16.637 µm long and its tightest radius is 7.061 µm (Chapter 35).
+// p = 0.5 it is 16.637 µm long and its tightest radius is 7.061 µm (Chapter 36).
 const EU = new Map();
 export function eulerUnit(p) {
   if (EU.has(p)) return EU.get(p);
@@ -634,7 +634,7 @@ function lvs(L) {
   return { nets: nets.length, comps, openPins, widthBad, missing, lengths, rings, arms: armsU, wanted: want.length, overlaps };
 }
 
-// ---------------------------------------------------------------- design rules (Chapter 36's example deck, and a bend rule)
+// ---------------------------------------------------------------- design rules (Chapter 37's example deck, and a bend rule)
 function segDist(p, q, r, s) {   // distance between segments pq and rs
   const d = (a, b, c) => { const abx = b[0] - a[0], aby = b[1] - a[1], t = Math.max(0, Math.min(1, ((c[0] - a[0]) * abx + (c[1] - a[1]) * aby) / (abx * abx + aby * aby || 1))); return Math.hypot(a[0] + t * abx - c[0], a[1] + t * aby - c[1]); };
   const cr = (a, b, c) => (b[0] - a[0]) * (c[1] - a[1]) - (b[1] - a[1]) * (c[0] - a[0]);
@@ -681,13 +681,13 @@ function gapAt(e, f) {
 function inShape(s, x, y) { return inPoly(s.pts, x, y) && !(s.hole && inPoly(s.hole, x, y)); }
 function edges(s) { const e = [], add2 = pts => { for (let i = 0; i < pts.length; i++) e.push([pts[i], pts[(i + 1) % pts.length]]); }; add2(s.pts); if (s.hole) add2(s.hole); return e; }
 
-// ---------------------------------------------------------------- fabrication variation on the drawn arms (Chapter 38)
+// ---------------------------------------------------------------- fabrication variation on the drawn arms (Chapter 39)
 // The phase error between two arms from the width errors along their drawn paths: the die's own offset (common to
 // both, so it counts through their length difference), a smooth within-die field with a Gaussian correlation, and edge
 // roughness, short-correlated along each arm:
 //   var(dphi) = kW^2 [ sd^2 (L1 - L2)^2 + sl^2 (G11 + G22 - 2 G12) + ss^2 (I(L1, ls) + I(L2, ls)) ],
 // Gab the double integral of exp(-r^2 / 2 l^2) over arm a and arm b, sampled along the drawn centre lines, and
-// I(L, l) its value for one straight arm. For two straight parallel arms d apart it is Section 38.4's formula.
+// I(L, l) its value for one straight arm. For two straight parallel arms d apart it is Section 39.4's formula.
 export const VAR38 = { sd: 1.5, sl: 0.5, l: 1000, ss: 2.8, ls: 0.05, kW: 2 * Math.PI / 1.55 * 1.58e-3, ng: 4.18, lam: 1.55 };
 function erf(x) { const t = 1 / (1 + 0.5 * Math.abs(x)), y = 1 - t * Math.exp(-x * x - 1.26551223 + t * (1.00002368 + t * (0.37409196 + t * (0.09678418 + t * (-0.18628806 + t * (0.27886807 + t * (-1.13520398 + t * (1.48851587 + t * (-0.82215223 + t * 0.17087277))))))))); return x >= 0 ? y : -y; }
 export const Ipair = (L, l) => L * Math.sqrt(2 * Math.PI) * l * erf(L / (Math.SQRT2 * l)) - 2 * l * l * (1 - Math.exp(-L * L / (2 * l * l)));

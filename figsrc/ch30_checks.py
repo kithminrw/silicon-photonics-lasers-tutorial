@@ -1,8 +1,8 @@
-"""Checks for the numbers added to Chapter 30 in Dec 2026 (answer box).
+"""Checks for the numbers added to Chapter 31 in Dec 2026 (answer box).
 
 Run from the repository root:   python -I -X utf8 figsrc/ch30_checks.py
-The lognormal wear-out of Worked Example 30.3 (Ea 0.61 eV, t50 1.064e6 h at 40 C, sigma 0.618) at the junction
-temperatures of Worked Example 30.9 (case 40 C plus the MQW rise of Table 29.1 at 130 mW, figsrc/ch29_thermal.json),
+The lognormal wear-out of Worked Example 31.3 (Ea 0.61 eV, t50 1.064e6 h at 40 C, sigma 0.618) at the junction
+temperatures of Worked Example 31.9 (case 40 C plus the MQW rise of Table 30.1 at 130 mW, figsrc/ch29_thermal.json),
 with 10 FIT of random failures per laser and 70 FIT for the rest of the module, as in figsrc/ch30_figs.py.
 """
 import json

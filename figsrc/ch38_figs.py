@@ -1,11 +1,11 @@
-"""Figures of Chapter 38 (fabrication variation).
+"""Figures of Chapter 39 (fabrication variation).
 
     python -I -X utf8 figsrc/ch38_figs.py [scales sens sensbars mismatch tolerant]
 
 ch38_scales    the scales of variation: a synthetic 200 mm wafer, one die of it, and how far apart two devices can be
                before their widths differ by how much (wafer bowl, die to die, within the die, sidewall roughness)
 ch38_sens      resonance shift over the width-thickness plane; sensitivity against width (femwell, Chapter 6 sweep),
-               slab limit for thickness (Figure 37.6 before Chapter 38 was split out of 37)
+               slab limit for thickness (Figure 38.6 before Chapter 39 was split out of 37)
 ch38_sensbars  how much a resonance moves per nanometre for four guides, and the sidewall angle (femwell,
                figsrc/ch38_sims.py)
 ch38_mismatch  the phase error between the arms of an MZI against their length and separation, and the mismatch of
@@ -23,17 +23,17 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 SIMS = os.path.join(HERE, "ch38_sims.json")
 LAM = 1.55                                   # µm
 
-# ------------------------------------------------------------------ the variation model of Section 38.2 (illustrative)
-R_W, PITCH = 100.0, 15.0                     # 200 mm wafer, 15 mm dies (as Worked Example 38.1 and Figure 40.6)
+# ------------------------------------------------------------------ the variation model of Section 39.2 (illustrative)
+R_W, PITCH = 100.0, 15.0                     # 200 mm wafer, 15 mm dies (as Worked Example 39.1 and Figure 41.6)
 SIG_DIE = 1.5                                # nm, die to die (random, one value per die)
 SIG_LOC, ELL = 0.5, 1.0                      # nm and mm: smooth variation within a die, Gaussian correlation length
 SIG_EDGE, ELL_S = 2.0, 0.05                  # nm and µm: sidewall roughness of each edge (Chapter 7's few nm, tens of nm)
 SIG_S = math.sqrt(2) * SIG_EDGE              # the width is the difference of two independent edges
-S_W = 1.58e-3                                # dn_eff/dW per nm, 500 x 220 nm strip (Chapter 31)
+S_W = 1.58e-3                                # dn_eff/dW per nm, 500 x 220 nm strip (Chapter 32)
 
 
 def bowl(x, y):
-    """Wafer-scale width error (nm) of Worked Example 38.1's wafers: a dose bowl of 6 nm centre to edge and a tilt."""
+    """Wafer-scale width error (nm) of Worked Example 39.1's wafers: a dose bowl of 6 nm centre to edge and a tilt."""
     r = np.hypot(x, y) / R_W
     return -3.0 + 6.0 * r ** 2 + 0.6 * y / R_W
 
@@ -68,7 +68,7 @@ def sig_phase(L, d, s=S_W, lam=LAM):
     return math.sqrt(v_short), math.sqrt(v_smooth), math.sqrt(v_short + v_smooth)
 
 
-# ------------------------------------------------------------------ Figure 38.1: the scales of variation
+# ------------------------------------------------------------------ Figure 39.1: the scales of variation
 def fig_scales():
     rng = np.random.default_rng(38)
     h = 0.25                                                 # mm
@@ -154,7 +154,7 @@ def fig_scales():
     return dict(s_avg=s_avg)
 
 
-# ------------------------------------------------------------------ Figure 38.2 (Figure 37.6 before Chapter 38 was split out)
+# ------------------------------------------------------------------ Figure 39.2 (Figure 38.6 before Chapter 39 was split out)
 def n_si(l):        # silicon, wavelength in um (same Sellmeier as femwell_modes.py)
     l1 = 1.1071
     return np.sqrt(11.6858 + 0.939816 / l ** 2 + 0.00810461 * l1 ** 2 / (l ** 2 - l1 ** 2))
@@ -228,9 +228,9 @@ def fig_sens():
     save(fig, "ch38_sens")
 
 
-# ------------------------------------------------------------------ Figure 38.3: sensitivities of four guides
+# ------------------------------------------------------------------ Figure 39.3: sensitivities of four guides
 def gc_numbers():
-    """Centre wavelength of the Chapter 15 grating coupler (220 nm film, 70 nm etch, 50 % fill, 8° in air) and how
+    """Centre wavelength of the Chapter 16 grating coupler (220 nm film, 70 nm etch, 50 % fill, 8° in air) and how
     it moves with the film thickness and the etch depth: λ/Λ = n_avg(λ) - sin θ, so dλ/dx = λ ∂n_avg/∂x / (n_g,avg - sin θ)."""
     lam, s8 = 1.55, math.sin(math.radians(8))
     def navg(t, e, l): return 0.5 * (slab_te0(t, l) + slab_te0(t - e, l))
@@ -287,7 +287,7 @@ def fig_sensbars():
     return gc
 
 
-# ------------------------------------------------------------------ Figure 38.4: mismatch between neighbours
+# ------------------------------------------------------------------ Figure 39.4: mismatch between neighbours
 def mc_phase(L, d, trials, rng):
     """Monte Carlo of the two terms of sig_phase: the roughness along each arm (1D Gaussian-correlated noise, 10 nm
     steps) and the smooth within-die field (2D, generated on a grid around both arms)."""
@@ -365,7 +365,7 @@ def fig_mismatch():
     save(fig, "ch38_mismatch")
 
 
-# ------------------------------------------------------------------ Figure 38.5: a width-tolerant MZI
+# ------------------------------------------------------------------ Figure 39.5: a width-tolerant MZI
 def fig_tolerant():
     S = json.load(open(SIMS))["guides"]; A, B = S["strip500"], S["strip1000"]
     FSR = 10.0; D = (LAM * 1000) ** 2 / FSR / 1000          # µm of group-delay difference (λ²/FSR)

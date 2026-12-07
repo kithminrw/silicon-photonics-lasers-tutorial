@@ -1,4 +1,4 @@
-"""Chapter 34: femwell reference for Worked Example 34.1 and Section 34.5 (run in the photonics-labs container).
+"""Chapter 35: femwell reference for Worked Example 35.1 and Section 35.5 (run in the photonics-labs container).
 
     MSYS_NO_PATHCONV=1 docker exec -e OMP_NUM_THREADS=1 -w /repo/figsrc photonics-labs /opt/conda/envs/labs/bin/python ch34_femwell.py
 
@@ -6,7 +6,7 @@ Writes ch34_femwell.json:
   conv     TE0 and TM0 n_eff of the 500 x 220 nm strip at 1550 nm against the element size in the core (femwell's
            triangular mesh follows the core's faces, so it converges smoothly)
   ng       TE0 group index with material dispersion (Li silicon, Malitson silica) and with both indices frozen at their
-           1550 nm values (Section 34.5, step 2)
+           1550 nm values (Section 35.5, step 2)
 """
 import json, time
 import numpy as np

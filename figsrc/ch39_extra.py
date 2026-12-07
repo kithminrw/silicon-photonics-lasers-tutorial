@@ -1,14 +1,14 @@
-"""Numbers and Figures 39.7 and 39.8 for the new sections of Chapter 39 (sweeps you can trust, what moves a measured
+"""Numbers and Figures 40.7 and 40.8 for the new sections of Chapter 40 (sweeps you can trust, what moves a measured
 spectrum, the uncertainty budget, electrical measurements, RF calibration, pulsed L-I-V, delayed self-heterodyne).
 Every value printed here is quoted in the chapter.
 
     python -I -X utf8 figsrc/ch39_extra.py      (prints; draws assets/figs/ch39_sweep.svg and ch39_dsh.svg)
 
-Book values used: the rings of Table 12.1 and Lab 9 (300 nm gap: FWHM 7.35 pm, 16.70 dB, Q_L 210 900; 250 nm gap:
-11.76 pm, 10.98 dB), 74 pm/K for the strip (Section 18.1), the grating-coupler tolerance of Table 39.1 (1 dB at
-2.35 um), Lab 9's coupler scatter (0.25 dB rms per pair) and ripple (0.27 dB peak to peak), the laser of Figure 39.4
-(19 mA, 0.21 W/A per facet, 0.85 V + 5 ohm), Z_th = 80 K/W and T0 = 60 K (Worked Example 27.1), the 2.1 MHz laser
-and 154 ns coherence time of Section 25.4, the Applied Nanotools heater layer (TiW, 3.03 ohm/sq, at most 50 mA/um^2).
+Book values used: the rings of Table 13.1 and Lab 9 (300 nm gap: FWHM 7.35 pm, 16.70 dB, Q_L 210 900; 250 nm gap:
+11.76 pm, 10.98 dB), 74 pm/K for the strip (Section 19.1), the grating-coupler tolerance of Table 40.1 (1 dB at
+2.35 um), Lab 9's coupler scatter (0.25 dB rms per pair) and ripple (0.27 dB peak to peak), the laser of Figure 40.4
+(19 mA, 0.21 W/A per facet, 0.85 V + 5 ohm), Z_th = 80 K/W and T0 = 60 K (Worked Example 28.1), the 2.1 MHz laser
+and 154 ns coherence time of Section 26.4, the Applied Nanotools heater layer (TiW, 3.03 ohm/sq, at most 50 mA/um^2).
 Values called illustrative are round numbers of the size the text explains, not instrument specifications.
 """
 import os, sys
@@ -37,7 +37,7 @@ def lor(x, x0, w, D):
     return 1 - D / (1 + (2 * (x - x0) / w) ** 2)
 
 
-R300 = dict(w=7.35e-3, D=1 - 10 ** (-1.670))      # nm; Lab 9 truth for the 300 nm-gap ring of Table 12.1
+R300 = dict(w=7.35e-3, D=1 - 10 ** (-1.670))      # nm; Lab 9 truth for the 300 nm-gap ring of Table 13.1
 R250 = dict(w=11.76e-3, D=1 - 10 ** (-1.098))
 
 
@@ -125,7 +125,7 @@ def strip_G(hmin=0.01):
 
 
 ETA = 0.3          # share of the ring's loss that turns into heat (illustrative; scattering does not heat)
-DLDT = 74.0        # pm/K, strip (Section 18.1)
+DLDT = 74.0        # pm/K, strip (Section 19.1)
 
 
 def thermal_sweep(x, P_mw, Rth, r, up=True):
@@ -192,7 +192,7 @@ def thermal_study():
 
 # ------------------------------------------------------------------ D. placement, budget, electrical
 def budget():
-    hdr("D. fibre placement (Table 39.1: 1 dB at 2.35 um, 2.8 deg, gap 50 um) and the uncertainty budget")
+    hdr("D. fibre placement (Table 40.1: 1 dB at 2.35 um, 2.8 deg, gap 50 um) and the uncertainty budget")
     for d in (0.1, 0.25, 0.5, 1.0):
         print(f"  lateral {d:.2f} um: {(d/2.35)**2:.3f} dB")
     for a in (0.2, 0.5):
@@ -239,14 +239,14 @@ def electrical():
     Imax = 50 * W * 0.2
     print(f"  maximum current {Imax:.0f} mA ({Imax**2*R/1e3:.0f} mW); 25.6 mW needs {np.sqrt(25.6e-3/R)*1e3:.1f} mA ({100*np.sqrt(25.6e-3/R)*1e3/Imax:.0f} % of it)")
     E = 1.0                                                # mW/mm^2 of microscope light at the chip, illustrative
-    A = 15 * 4                                             # um^2, Worked Example 21.1
+    A = 15 * 4                                             # um^2, Worked Example 22.1
     P = E * A * 1e-6                                       # mW
     print(f"  {E:.0f} mW/mm^2 of lamp light on a {A} um^2 detector: {P*1e6:.0f} nW -> {P*1e6*0.5:.0f} nA at an assumed 0.5 A/W "
-          f"(dark current of Worked Example 21.2: 100 nA)")
+          f"(dark current of Worked Example 22.2: 100 nA)")
 
 
 def rf():
-    hdr("F. an RF path left in the measurement: true single pole at 24 GHz (Chapter 41's ring transmitter)")
+    hdr("F. an RF path left in the measurement: true single pole at 24 GHz (Chapter 42's ring transmitter)")
     f = np.linspace(0.1, 80, 80000)
     true = 10 * np.log10(1 + (f / 24) ** 2)
     for Lp in (1.0, 2.0, 3.0):
@@ -256,7 +256,7 @@ def rf():
 
 
 def liv():
-    hdr("G. CW against pulsed L-I (Figure 39.4's laser; Z_th 80 K/W, T0 60 K, Worked Example 27.1)")
+    hdr("G. CW against pulsed L-I (Figure 40.4's laser; Z_th 80 K/W, T0 60 K, Worked Example 28.1)")
     Ith0, eta, Z, T0 = 19.0, 0.21, 80.0, 60.0
     V = lambda I: 0.85 + 5 * I / 1000
     def cw(I):
@@ -289,7 +289,7 @@ def dsh_spectrum(f, dnu, td):
 
 def dsh_study():
     hdr("H. delayed self-heterodyne")
-    dnu = 2.1e6; tc = 154e-9                                # Section 25.4
+    dnu = 2.1e6; tc = 154e-9                                # Section 26.4
     ng = 1.468; c = 299792458.0
     for k in (1, 3, 6):
         print(f"  delay {k} x tau_c = {k*tc*1e9:.0f} ns: {k*tc*c/ng:.0f} m of fibre")
@@ -373,7 +373,7 @@ def fig_dsh(f, res, dnu):
     dn = np.logspace(3, 7.3, 200)
     L = 6 / (np.pi * dn) * 299792458.0 / 1.468
     b.loglog(dn / 1e3, L / 1e3, color=C1)
-    for v, lab in ((2.1e6, "Chapter 24 laser,\n2.1 MHz"), (100e3, "100 kHz")):
+    for v, lab in ((2.1e6, "Chapter 25 laser,\n2.1 MHz"), (100e3, "100 kHz")):
         Lv = 6 / (np.pi * v) * 299792458.0 / 1.468
         b.plot([v / 1e3], [Lv / 1e3], "o", ms=4, mfc="white", mec=INK)
         b.annotate(f"{lab}: {Lv/1e3:.2g} km" if Lv > 1e3 else f"{lab}: {Lv:.0f} m", (v / 1e3, Lv / 1e3), textcoords="offset points",

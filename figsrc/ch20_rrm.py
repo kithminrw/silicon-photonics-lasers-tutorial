@@ -1,14 +1,14 @@
-"""Figures and numbers for Chapter 20, Sections 20.8-20.9 (ring-modulator dynamics, drivers and locking).
+"""Figures and numbers for Chapter 21, Sections 21.8-20.9 (ring-modulator dynamics, drivers and locking).
 
 Run from the repository root:   python -I -X utf8 figsrc/ch20_rrm.py
 Writes assets/figs/ch20_*.svg and prints every number the chapter quotes from these models.
 
-The ring is the reference-link ring of Worked Example 20.2 and the ring-modulator demo
+The ring is the reference-link ring of Worked Example 21.2 and the ring-modulator demo
 (_includes/demos/ringmod.html): 7.2 µm radius, n_g = 3.89, Q_i = 15 000, Q_L = 8000, 50 pm/V, 2 Vpp,
 a static Lorentzian dip. Dynamics use coupled-mode theory (one mode, energy amplitude a):
     da/dt = (j(w_r - w_L) - 1/tau) a - j mu s_in,   s_out = s_in - j mu a,
 with 1/tau = w/(2 Q_L) and mu^2 = 2/tau_e = w/Q_c. The carrier-injection ring uses the Soref-Bennett
-relations of Chapter 19 and its femwell mode weights (figsrc/ch19_pn.json).
+relations of Chapter 20 and its femwell mode weights (figsrc/ch19_pn.json).
 """
 import json
 import math
@@ -121,7 +121,7 @@ def edge_times(p, dt, t0):
     return (t90 - t10) * dt, over
 
 
-# ------------------------------------------------------------------ Figure 20.1: small-signal response against detuning
+# ------------------------------------------------------------------ Figure 21.1: small-signal response against detuning
 def fig_response():
     fig, (a, b) = plt.subplots(1, 2, figsize=FULL)
     f = np.linspace(0.1e9, 60e9, 600)
@@ -149,7 +149,7 @@ def fig_response():
     b2.set_ylim(0, 12); b2.set_ylabel("Extinction at 2 Vpp (dB)", color=C2)
     b2.tick_params(axis="y", colors=C2); b2.spines["right"].set_visible(True); b2.spines["right"].set_color(C2); b2.grid(False)
     b.plot([abs(DET) / FWHM_M], [bw3db(DET)[0] / 1e9], "o", color=INK, ms=3.5)
-    b.annotate("Worked Example 20.2", (abs(DET) / FWHM_M, bw3db(DET)[0] / 1e9), xytext=(8, -14), textcoords="offset points", fontsize=6.4)
+    b.annotate("Worked Example 21.2", (abs(DET) / FWHM_M, bw3db(DET)[0] / 1e9), xytext=(8, -14), textcoords="offset points", fontsize=6.4)
     b.text(0.05, 55, "bandwidth (solid)", fontsize=6.4, color=C1)
     b.text(0.05, 50.5, "extinction (dashed)", fontsize=6.4, color=C2)
     tag(b, "b")
@@ -165,7 +165,7 @@ def fig_response():
     print("   half-linewidth pole: %.2f GHz" % (FWHM_HZ / 2 / 1e9))
 
 
-# ------------------------------------------------------------------ Figure 20.2: large-signal edges
+# ------------------------------------------------------------------ Figure 21.2: large-signal edges
 def fig_edges():
     dt = 0.05e-12
     n = 2400
@@ -190,7 +190,7 @@ def fig_edges():
     print("   single-pole reference: 10-90 %% of a pole at the half linewidth %.1f ps" % (2.197 / (2 * math.pi * FWHM_HZ / 2) * 1e12))
 
 
-# ------------------------------------------------------------------ Figure 20.3: carrier injection and pre-emphasis
+# ------------------------------------------------------------------ Figure 21.3: carrier injection and pre-emphasis
 def injection_ring_numbers():
     d = json.load(open(os.path.join(HERE, "ch19_pn.json")))
     x, w = np.array(d["x"]), np.array(d["w"])
@@ -288,7 +288,7 @@ def fig_injection():
     print("   cold dip %.3f; '1' level for steady charge %.3f" % (transmission(0.0), transmission(1.0)))
 
 
-# ------------------------------------------------------------------ Figure 20.4: PAM4 levels on the ring
+# ------------------------------------------------------------------ Figure 21.4: PAM4 levels on the ring
 def fig_pam4():
     V = np.linspace(0, VPP, 400)
     def T_of_V(v):     # 0 V = low bias end of the 2 Vpp swing

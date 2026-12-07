@@ -1,14 +1,14 @@
-"""Numbers of Worked Example 32.1 (a budget for the first chip) and of the pitfall box of Section 32.7.
+"""Numbers of Worked Example 33.1 (a budget for the first chip) and of the pitfall box of Section 33.7.
 
     python -I -X utf8 figsrc/ch32_budget.py
 
 Inputs, all from elsewhere in the book:
-  openEBL design area 605 x 410 um, couplers on a 127 um pitch, >= 60 um between circuits (Ch 36, Lab 7);
-  PDK grating coupler 4.1 dB at its peak, 30.6 nm 1 dB bandwidth (Ch 15, Fig 32.5); PDK Y-branch 0.28 dB (Ch 10);
+  openEBL design area 605 x 410 um, couplers on a 127 um pitch, >= 60 um between circuits (Ch 37, Lab 7);
+  PDK grating coupler 4.1 dB at its peak, 30.6 nm 1 dB bandwidth (Ch 16, Fig 32.5); PDK Y-branch 0.28 dB (Ch 10);
   strip waveguide n_g 4.18, 2 dB/cm (Ch 6); routed lengths of Lab 7's devices (Lab 7, Checkpoint D);
-  10 um rings, FSR 9.15 nm, extinction 4.1 / 11.0 / 16.7 dB at gaps 200 / 250 / 300 nm (Table 12.1, Lab 7);
-  detector dynamic range 60 dB (Ch 39); gdsfactory's default 90-degree Euler bend, p = 0.5, 10 um footprint
-  (Ch 35: 16.637 um long, 7.061 um minimum radius), recomputed here.
+  10 um rings, FSR 9.15 nm, extinction 4.1 / 11.0 / 16.7 dB at gaps 200 / 250 / 300 nm (Table 13.1, Lab 7);
+  detector dynamic range 60 dB (Ch 40); gdsfactory's default 90-degree Euler bend, p = 0.5, 10 um footprint
+  (Ch 36: 16.637 um long, 7.061 um minimum radius), recomputed here.
 """
 import numpy as np
 from scipy.integrate import quad
@@ -78,7 +78,7 @@ def pitfall():
     L_e, R_min = euler_bend()
     L_c = np.pi / 2 * 10.0
     print("Pitfall: Euler bends drawn, circular arcs in the sketch")
-    print(f"  Euler 90-degree bend, 10 um footprint: length {L_e:.3f} um, minimum radius {R_min:.3f} um (Ch 35: 16.637, 7.061)")
+    print(f"  Euler 90-degree bend, 10 um footprint: length {L_e:.3f} um, minimum radius {R_min:.3f} um (Ch 36: 16.637, 7.061)")
     print(f"  circular: {L_c:.3f} um; difference per bend {L_e - L_c:.3f} um")
     dL0 = 100.0
     extra = 4 * (L_e - L_c)

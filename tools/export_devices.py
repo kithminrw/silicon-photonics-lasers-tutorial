@@ -11,16 +11,16 @@ straight pieces, bends, tapers and couplers always join.
   dc          Ch 9   directional coupler: S-bends, a 200 nm gap, 10 um of coupling
   mmi         Ch 10  1 x 2 MMI, 6 um wide and 32.8 um long, with tapered access guides
   mzi         Ch 11  unbalanced MZI: Y-branches, a delay loop, a TiN heater on the other arm
-  ring        Ch 12  add-drop ring, R = 10 um, 200 nm gaps, a TiN heater with pads
-  bragg       Ch 13  sidewall Bragg grating, period 317 nm, quarter-wave shifted
-  gc          Ch 15  focusing grating coupler, 70 nm shallow etch, period 607 nm, with the beam at 8 degrees
-  edge        Ch 16  inverse-taper edge coupler at a facet, with the expanding beam
-  faml        Ch 17  facet-attached microlenses on a chip facet and on a fibre end, with the collimated beam between
-  tfln        Ch 19, 20  thin-film lithium niobate ridge between gold electrodes
-  mzm         Ch 20  silicon travelling-wave MZM segment: two PN arms under ground-signal-ground electrodes
-  ringmod     Ch 20  depletion ring modulator, R = 7.2 um, junction on 80 % of the ring
-  ecl         Ch 26  III-V/Si external-cavity laser: RSOA, edge coupler, phase heater, two Vernier rings, loop mirror
-  flipchip    Ch 27  a laser flip-chip bonded into an etched pocket, butt-coupled to a silicon waveguide
+  ring        Ch 13  add-drop ring, R = 10 um, 200 nm gaps, a TiN heater with pads
+  bragg       Ch 14  sidewall Bragg grating, period 317 nm, quarter-wave shifted
+  gc          Ch 16  focusing grating coupler, 70 nm shallow etch, period 607 nm, with the beam at 8 degrees
+  edge        Ch 17  inverse-taper edge coupler at a facet, with the expanding beam
+  faml        Ch 18  facet-attached microlenses on a chip facet and on a fibre end, with the collimated beam between
+  tfln        Ch 20, 21  thin-film lithium niobate ridge between gold electrodes
+  mzm         Ch 21  silicon travelling-wave MZM segment: two PN arms under ground-signal-ground electrodes
+  ringmod     Ch 21  depletion ring modulator, R = 7.2 um, junction on 80 % of the ring
+  ecl         Ch 27  III-V/Si external-cavity laser: RSOA, edge coupler, phase heater, two Vernier rings, loop mirror
+  flipchip    Ch 28  a laser flip-chip bonded into an etched pocket, butt-coupled to a silicon waveguide
 
 Run from the repository root (numpy, trimesh and shapely):  python3 -I tools/export_devices.py [names]
 Names export only those models; the manifest _data/stacks3d.json keeps every other entry.
@@ -233,7 +233,7 @@ def ring():
           path([(R * math.cos(math.radians(338)), -R * math.sin(math.radians(22))), (16, -3.8)], 1.5))
     heater(m, h, [(17.0, 3.8, 1.2), (17.0, -3.8, 1.2)])
     return entry(m, slug="ring", title="Add-drop ring resonator with a heater", short="add-drop ring",
-                 blurb="A 10 µm radius ring between two bus waveguides, each 200 nm away. Light at a resonance builds up in the ring and leaves through the drop port; the rest passes the through port (Chapter 12). A TiN heater follows the ring 1.7 µm above it and tunes the resonance at about 0.1 nm per mW; its leads run to pads on the right.",
+                 blurb="A 10 µm radius ring between two bus waveguides, each 200 nm away. Light at a resonance builds up in the ring and leaves through the drop port; the rest passes the through port (Chapter 13). A TiN heater follows the ring 1.7 µm above it and tunes the resonance at about 0.1 nm per mW; its leads run to pads on the right.",
                  orbit="-20deg 58deg 85%")
 
 
@@ -249,7 +249,7 @@ def bragg():
     pieces.append(path([(x, 0), (x + 6, 0)], w))
     core = U(*pieces); area = sbox(-6, -3, x + 6, 3); soi_base(m, area); strip_layer(m, area, core)
     return entry(m, slug="bragg", title="Quarter-wave-shifted Bragg grating", short="Bragg grating",
-                 blurb="A 500 nm strip whose width alternates by 50 nm every half period of 317 nm, which reflects a band around 1550 nm (Chapter 13). In the middle one wide tooth is half a period long instead of a quarter: the quarter-wave shift that opens a single transmission peak in the stop band. Only 48 periods are drawn; real gratings have hundreds. Zoom in to see the teeth.",
+                 blurb="A 500 nm strip whose width alternates by 50 nm every half period of 317 nm, which reflects a band around 1550 nm (Chapter 14). In the middle one wide tooth is half a period long instead of a quarter: the quarter-wave shift that opens a single transmission peak in the stop band. Only 48 periods are drawn; real gratings have hundreds. Zoom in to see the teeth.",
                  orbit="-25deg 60deg 80%")
 
 
@@ -267,7 +267,7 @@ def gc():
     b.apply_translation([0, 0, 13]); b.apply_transform(trimesh.transformations.rotation_matrix(math.radians(8), [0, 1, 0]))
     b.apply_translation([20.5, 0, T]); m.add(b, "beam", 5)
     return entry(m, slug="gc", title="Focusing grating coupler", short="grating coupler",
-                 blurb="A 500 nm waveguide opens into a fan whose curved teeth, etched 70 nm into the silicon with a 607 nm period, focus as well as diffract: the compact focusing coupler of Chapter 15. The light leaves upwards about 8° from the vertical into a beam the size of a fibre mode (10.4 µm, red), where a fibre would sit.",
+                 blurb="A 500 nm waveguide opens into a fan whose curved teeth, etched 70 nm into the silicon with a 607 nm period, focus as well as diffract: the compact focusing coupler of Chapter 16. The light leaves upwards about 8° from the vertical into a beam the size of a fibre mode (10.4 µm, red), where a fibre would sit.",
                  orbit="-30deg 62deg 90%")
 
 
@@ -278,7 +278,7 @@ def edge():
     m.prism(core, 0, T, "siwg", 2); m.prism(area.difference(core), 0, T, "cladd", 3); m.prism(area, T, 3.0, "cladd", 3)
     b = along_x(frustum(1.3, 4.5, 16)); b.apply_translation([0, 0, 0.11]); m.add(b, "beam", 5)
     return entry(m, slug="edge", title="Inverse-taper edge coupler", short="edge coupler",
-                 blurb="The silicon strip narrows from 500 to 180 nm towards the polished facet. Too narrow to hold the light, it lets the mode spread into the oxide around it, until at the facet it is a few micrometres across and matches a lensed fibre or a fibre array; the beam (red) leaves the facet and spreads (Chapter 16). The taper, a few hundred micrometres long in practice, is cut short.",
+                 blurb="The silicon strip narrows from 500 to 180 nm towards the polished facet. Too narrow to hold the light, it lets the mode spread into the oxide around it, until at the facet it is a few micrometres across and matches a lensed fibre or a fibre array; the beam (red) leaves the facet and spreads (Chapter 17). The taper, a few hundred micrometres long in practice, is cut short.",
                  orbit="-55deg 65deg 85%")
 
 
@@ -296,7 +296,7 @@ def faml():
     co = along_x(trimesh.creation.cylinder(radius=4.1, height=100.4, sections=32)); co.apply_translation([gapx + 50, 0, 0.11]); m.add(co, "fcore", 6)
     bm = along_x(frustum(12.0, 13.0, gapx - hc - hf)); bm.apply_translation([hc, 0, 0.11]); m.add(bm, "beam", 5)
     return entry(m, slug="faml", title="Facet-attached microlenses", short="FaML",
-                 blurb="A lens printed on the chip's facet expands the edge coupler's few-micrometre mode into a beam about 25 µm wide; a second lens printed on the end of the fibre (or on each fibre of an array) catches it and focuses it into the 8.2 µm core. The wide beam between them makes the alignment far more tolerant than butt coupling (Section 17.5). Lens shapes and the 120 µm gap are illustrative; the fibre is cut short.",
+                 blurb="A lens printed on the chip's facet expands the edge coupler's few-micrometre mode into a beam about 25 µm wide; a second lens printed on the end of the fibre (or on each fibre of an array) catches it and focuses it into the 8.2 µm core. The wide beam between them makes the alignment far more tolerant than butt coupling (Section 18.5). Lens shapes and the 120 µm gap are illustrative; the fibre is cut short.",
                  orbit="-40deg 70deg 100%", dz=8.0)
 
 
@@ -309,7 +309,7 @@ def tfln():
     for s in (-1, 1):
         x0, x1 = sorted((s * 2.75, s * 11.0)); m.box(x0, x1, 0, 30, 0.3, 1.1, "gold", 3)
     return entry(m, slug="tfln", title="Thin-film lithium niobate phase shifter", short="TFLN phase shifter",
-                 blurb="A ridge etched 300 nm into a 600 nm x-cut lithium-niobate film on oxide, with gold electrodes on the slab 2.75 µm either side. The voltage between them puts a field across the ridge, and the Pockels effect changes its index in proportion: a pure phase shift, with no loss added and no carriers to slow it down (Sections 19.3 and 20.5).",
+                 blurb="A ridge etched 300 nm into a 600 nm x-cut lithium-niobate film on oxide, with gold electrodes on the slab 2.75 µm either side. The voltage between them puts a field across the ridge, and the Pockels effect changes its index in proportion: a pure phase shift, with no loss added and no carriers to slow it down (Sections 20.3 and 21.5).",
                  orbit="-30deg 62deg 80%")
 
 
@@ -336,7 +336,7 @@ def mzm():
     for xa, xb in ((-14.0, -6.1), (-2.5, 2.5), (6.1, 14.0)):          # ground-signal-ground on metal 2
         m.box(xa, xb, 0, L, 4.0, 5.2, "metal2", 7)
     return entry(m, slug="mzm", title="Silicon travelling-wave Mach–Zehnder modulator", short="travelling-wave MZM",
-                 blurb="A 40 µm piece of the two arms of a depletion-mode MZM (Chapter 20). Each arm is the PN rib of Figure 19.2, its p side towards a ground electrode and its n side towards the signal electrode in the middle, which drives both arms at once in push-pull. The ground–signal–ground lines on metal 2 form a transmission line that carries the drive along with the light. Hide the cladding and the metal to see the junctions.",
+                 blurb="A 40 µm piece of the two arms of a depletion-mode MZM (Chapter 21). Each arm is the PN rib of Figure 20.2, its p side towards a ground electrode and its n side towards the signal electrode in the middle, which drives both arms at once in push-pull. The ground–signal–ground lines on metal 2 form a transmission line that carries the drive along with the light. Hide the cladding and the metal to see the junctions.",
                  orbit="-30deg 60deg 85%", dz=0.7)
 
 
@@ -367,7 +367,7 @@ def ringmod():
     m.box(-(R - 1.7) * math.cos(math.radians(30)) - 0.2, -(R - 1.7) * math.cos(math.radians(30)) + 0.2,
           (R - 1.7) * math.sin(math.radians(30)) - 0.2, (R - 1.7) * math.sin(math.radians(30)) + 0.2, 3.2, 3.4, "wplug", 6)
     return entry(m, slug="ringmod", title="Depletion ring modulator", short="ring modulator",
-                 blurb="The 7.2 µm ring of Worked Example 20.2, 200 nm from its bus. Over 80 % of its circumference a lateral junction runs along the ring: p on the inside, n on the outside, with heavily doped strips and rows of plugs further out. Reverse bias widens the depletion region, shifts the resonance and switches the light at the through port. Near the bus the ring is left undoped. The p contact rises through a via to metal 2.",
+                 blurb="The 7.2 µm ring of Worked Example 21.2, 200 nm from its bus. Over 80 % of its circumference a lateral junction runs along the ring: p on the inside, n on the outside, with heavily doped strips and rows of plugs further out. Reverse bias widens the depletion region, shifts the resonance and switches the light at the through port. Near the bus the ring is left undoped. The p contact rises through a via to metal 2.",
                  orbit="-25deg 58deg 85%", dz=0.7)
 
 
@@ -394,7 +394,7 @@ def ecl():
     heater(m, U(sector(52, c2, R2 - 0.75, R2 + 0.75, -45, 45, 64), path([f1, (68, f1[1])], 1.0), path([f2, (68, f2[1])], 1.0)),
            [(68, f1[1], 1.0), (68, f2[1], 1.0)], grp=10)
     return entry(m, slug="ecl", title="III–V/silicon external-cavity laser", short="external-cavity laser",
-                 blurb="The laser of Figure 26.4. A reflective SOA (left, cut short; its angled facet is drawn straight) is butt-coupled to an inverse-taper edge coupler. On the silicon, the light passes a phase heater, drops through ring 1 (R = 10 µm) into a guide that leads to ring 2 (R = 11 µm), and reaches a loop mirror that sends it back. The two rings pass light only where their resonances coincide, the Vernier effect of Section 26.5; heaters on the rings, each with its leads and pads, choose the wavelength.",
+                 blurb="The laser of Figure 27.4. A reflective SOA (left, cut short; its angled facet is drawn straight) is butt-coupled to an inverse-taper edge coupler. On the silicon, the light passes a phase heater, drops through ring 1 (R = 10 µm) into a guide that leads to ring 2 (R = 11 µm), and reaches a loop mirror that sends it back. The two rings pass light only where their resonances coincide, the Vernier effect of Section 27.5; heaters on the rings, each with its leads and pads, choose the wavelength.",
                  orbit="-15deg 55deg 95%", dz=1.0)
 
 
@@ -414,7 +414,7 @@ def flipchip():
         a, b = sorted((s * 1.0, s * 10.0)); m.box(-7.5, 20, a, b, 0.02, 0.20, "pinp", 6)
     m.box(-7.5, 20, -10, 10, 0.20, 8.0, "inp", 7); m.box(-6, 18.5, -8, 8, 8.0, 8.3, "nmetal", 8)
     return entry(m, slug="flipchip", title="Flip-chip laser in a silicon pocket", short="flip-chip laser",
-                 blurb="A pocket is etched through the cladding and the buried oxide into the substrate, and a laser chip is bonded into it upside down on AuSn solder, its active stripe at the height of the silicon waveguide, whose end faces the laser's facet across a gap of half a micrometre (Section 27.2). The pocket depth and the solder thickness set the vertical alignment; the bonder sets the lateral one. The laser, really a few hundred micrometres long, is cut short.",
+                 blurb="A pocket is etched through the cladding and the buried oxide into the substrate, and a laser chip is bonded into it upside down on AuSn solder, its active stripe at the height of the silicon waveguide, whose end faces the laser's facet across a gap of half a micrometre (Section 28.2). The pocket depth and the solder thickness set the vertical alignment; the bonder sets the lateral one. The laser, really a few hundred micrometres long, is cut short.",
                  orbit="-40deg 62deg 90%", dz=1.5)
 
 

@@ -1,6 +1,6 @@
 # SPDX-License-Identifier: MIT
 # Copyright (c) 2026 the Open-Photonics authors
-"""Lab 5: Bragg gratings with transfer matrices (Open-Photonics, Chapter 13).
+"""Lab 5: Bragg gratings with transfer matrices (Open-Photonics, Chapter 14).
 
 Run it from a terminal:
     python lab05_bragg.py              # prints every checkpoint and saves lab05_bragg.png
@@ -13,7 +13,7 @@ import sys
 
 import numpy as np
 
-# The grating of Worked Examples 13.1 and 13.2, also the defaults of the chapter's demo
+# The grating of Worked Examples 14.1 and 14.2, also the defaults of the chapter's demo
 NEFF, NG = 2.446, 4.18      # effective and group index of a 500 x 220 nm silicon strip at 1550 nm (Chapter 6)
 LAM0 = 1.55                 # design wavelength
 PERIOD = LAM0 / (2 * NEFF)  # first-order Bragg period, 0.3168 um
@@ -38,7 +38,7 @@ def dn_for_kappa(kappa, lam=LAM0):
 
 
 # ---------------------------------------------------------------------------------------------------------
-# Part A. Transfer matrices from index steps (Chapter 13, Section 13.3)
+# Part A. Transfer matrices from index steps (Chapter 14, Section 14.3)
 # ---------------------------------------------------------------------------------------------------------
 # A matrix is a nested list [[a, b], [c, d]] whose entries are arrays over wavelength, so that one product
 # handles a whole spectrum at once. It maps the forward and backward amplitudes (A, B) at the right-hand
@@ -117,7 +117,7 @@ def grating(lam, dns, shift=False, periods=None):
 
 
 # ---------------------------------------------------------------------------------------------------------
-# Part B. Bandwidth, coupled-mode theory and the band gap (Chapter 13, Section 13.2)
+# Part B. Bandwidth, coupled-mode theory and the band gap (Chapter 14, Section 14.2)
 # ---------------------------------------------------------------------------------------------------------
 def cmt_reflectivity(lam, kappa=KAPPA, length=N_PER * PERIOD):
     """Coupled-mode theory for a uniform grating: r = -j kappa sinh(sL) / (s cosh(sL) + j delta sinh(sL)).
@@ -181,7 +181,7 @@ def band_gap(kappa, lo=1.45, hi=1.65):
 
 
 # ---------------------------------------------------------------------------------------------------------
-# Part C. Apodisation (Chapter 13, Section 13.4)
+# Part C. Apodisation (Chapter 14, Section 14.4)
 # ---------------------------------------------------------------------------------------------------------
 def gaussian(n_per):
     """Gaussian apodisation profile of the chapter's demo, exp(-(z/0.22)^2), z from -0.5 to 0.5 along the grating."""
@@ -221,7 +221,7 @@ def fwhm(lam, R):
 
 
 # ---------------------------------------------------------------------------------------------------------
-# Part D. A quarter-wave-shifted cavity (Chapter 13, Section 13.6)
+# Part D. A quarter-wave-shifted cavity (Chapter 14, Section 14.6)
 # ---------------------------------------------------------------------------------------------------------
 def shifted(lam, n_per, kappa=KAPPA):
     """R and T of a uniform grating whose second half is shifted by half a period (a lambda/4 phase shift)."""
@@ -259,13 +259,13 @@ def main(plot=True):
     R, T = uniform(lam)
     i = np.argmax(R)
     print("A. A uniform grating built from index steps")
-    print(f"   period {1000 * PERIOD:.1f} nm   (Chapter 13: 316.8 nm); index step {dn:.5f} for kappa = 12.6 /mm")
-    print(f"   {N_PER} periods: L = {L:.1f} um, kappa L = {KAPPA * L:.3f}   (Chapter 13: 95 um, 1.2)")
+    print(f"   period {1000 * PERIOD:.1f} nm   (Chapter 14: 316.8 nm); index step {dn:.5f} for kappa = 12.6 /mm")
+    print(f"   {N_PER} periods: L = {L:.1f} um, kappa L = {KAPPA * L:.3f}   (Chapter 14: 95 um, 1.2)")
     Rfun = lambda l: uniform(np.array([l]))[0][0]
     peak = golden_min(lambda l: -Rfun(l), lam[i - 1], lam[i + 1])
     print(f"   peak reflectivity {100 * Rfun(peak):.2f} % at {1000 * peak:.2f} nm; tanh^2(kappa L) = "
-          f"{100 * np.tanh(KAPPA * L) ** 2:.2f} %   (Chapter 13: 69 %)")
-    print(f"   Bragg wavelength 2 n_eff Lambda = {2000 * NEFF * PERIOD:.2f} nm   (Chapter 13: 1550 nm)")
+          f"{100 * np.tanh(KAPPA * L) ** 2:.2f} %   (Chapter 14: 69 %)")
+    print(f"   Bragg wavelength 2 n_eff Lambda = {2000 * NEFF * PERIOD:.2f} nm   (Chapter 14: 1550 nm)")
     print(f"   energy conservation: largest |R + T - 1| = {np.max(np.abs(R + T - 1)):.0e}\n")
 
     # ---- Part B
@@ -273,15 +273,15 @@ def main(plot=True):
     bw = LAM0**2 / (NG * L) * np.sqrt((KAPPA * L / np.pi) ** 2 + 1)
     print("B. Bandwidth, coupled-mode theory and the band gap")
     print(f"   first nulls at {1000 * nulls[0]:.2f} and {1000 * nulls[1]:.2f} nm: bandwidth {1000 * (nulls[1] - nulls[0]):.2f} nm;"
-          f" formula {1000 * bw:.2f} nm   (Chapter 13: 6.5 nm)")
+          f" formula {1000 * bw:.2f} nm   (Chapter 14: 6.5 nm)")
     print(f"   largest difference from coupled-mode theory over 1535-1565 nm: "
           f"{np.max(np.abs(R - cmt_reflectivity(lam))):.4f} in R")
     P = period_matrix(np.array([LAM0]), dn)
     M, n99 = P, 1
     while spectrum(M)[0][0] < 0.99:
         M, n99 = mul(M, P), n99 + 1
-    print(f"   99 % reflection needs {n99} periods, {n99 * PERIOD:.0f} um   (Chapter 13: 750 periods, 238 um)")
-    for kap, chap in ((KAPPA, ""), (0.14, "   (Chapter 13: about 25 nm)")):
+    print(f"   99 % reflection needs {n99} periods, {n99 * PERIOD:.0f} um   (Chapter 14: 750 periods, 238 um)")
+    for kap, chap in ((KAPPA, ""), (0.14, "   (Chapter 14: about 25 nm)")):
         lo, hi = band_gap(kap)
         print(f"   band gap for kappa = {1000 * kap:.1f} /mm: {1000 * (hi - lo):.2f} nm; lambda^2 kappa / (pi n_g) = "
               f"{1e3 * LAM0**2 * kap / (np.pi * NG):.2f} nm{chap}")
@@ -305,7 +305,7 @@ def main(plot=True):
     Rs, Rsa = uniform(lam_s, kappa=0.1)[0], grating(lam_s, dn_for_kappa(0.1) * prof)[0]
     print(f"   a strong grating, kappa = 100 /mm: uniform peak {100 * Rs.max():.2f} %, FWHM {1000 * fwhm(lam_s, Rs):.1f} nm;"
           f" apodised {100 * Rsa.max():.2f} %, {1000 * fwhm(lam_s, Rsa):.1f} nm")
-    print("   (Chapter 13: Example 13.2's grating drops from 69 % to 19 % and widens from 3.9 to 5.6 nm; a strong grating's"
+    print("   (Chapter 14: Example 14.2's grating drops from 69 % to 19 % and widens from 3.9 to 5.6 nm; a strong grating's"
           " peak is only slightly lower and a little narrower)\n")
 
     # ---- Part D
@@ -320,7 +320,7 @@ def main(plot=True):
         else:
             print(f"   {n:4d} periods (kappa L = {KAPPA * n * PERIOD:.1f}): T = {100 * Tp:.1f} % at {1000 * lam_r:.3f} nm, "
                   f"FWHM {1000 * width:.3f} nm, Q = {Q:.0f}")
-    print("   (Chapter 13: a narrow transmission peak opens in the middle of the stop-band)\n")
+    print("   (Chapter 14: a narrow transmission peak opens in the middle of the stop-band)\n")
 
     if plot:
         make_figure(lam, R, T, lam_w, Ru, Ra, Rb, scale, n99)

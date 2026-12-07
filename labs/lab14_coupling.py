@@ -1,6 +1,6 @@
 # SPDX-License-Identifier: MIT
 # Copyright (c) 2026 the Open-Photonics authors
-"""Lab 14: coupling light into chips (Open-Photonics, Chapters 3, 17 and 38).
+"""Lab 14: coupling light into chips (Open-Photonics, Chapters 3, 18 and 39).
 
 Run it from a terminal:
     python lab14_coupling.py              # prints every checkpoint and saves lab14_coupling.png
@@ -20,7 +20,7 @@ PITCH = 127.0       # fibre-array pitch (um)
 
 
 # ---------------------------------------------------------------------------------------------------------
-# Part A. Overlap integrals on a grid against the closed forms (Section 17.2)
+# Part A. Overlap integrals on a grid against the closed forms (Section 18.2)
 # ---------------------------------------------------------------------------------------------------------
 def gauss_field(X, Y, w, z=0.0, n=1.0, x0=0.0, tilt=0.0):
     """Complex field of a Gaussian beam of waist w, a distance z from its waist, centred at x0 and tilted by
@@ -37,14 +37,14 @@ def overlap(E1, E2, dA):
 
 
 def eta_closed(w1, w2, d=0.0, th=0.0, n=1.0):
-    """Closed form of Section 17.2 (waists in one plane): size mismatch, offset and tilt."""
+    """Closed form of Section 18.2 (waists in one plane): size mismatch, offset and tilt."""
     s = w1 * w1 + w2 * w2
     return (2 * w1 * w2 / s) ** 2 * math.exp(-2 * d * d / s) * math.exp(-2 * (math.pi * n * th / LAM) ** 2 * w1 * w1 * w2 * w2 / s)
 
 
 def part_a():
     print("Part A. Overlap integrals on a grid")
-    w1, w2 = 5.2, 4.6                                         # SMF-28 over a grating coupler (Worked Example 17.1)
+    w1, w2 = 5.2, 4.6                                         # SMF-28 over a grating coupler (Worked Example 18.1)
     x = np.linspace(-30, 30, 601); X, Y = np.meshgrid(x, x); dA = (x[1] - x[0]) ** 2
     E1 = gauss_field(X, Y, w1)
     for d, th in ((0.0, 0.0), (2.35, 0.0), (0.0, math.radians(2.0))):
@@ -53,11 +53,11 @@ def part_a():
               f" ({10 * math.log10(e_num):.3f} dB)")
     e_gap = overlap(E1, gauss_field(X, Y, w2, z=10.0), dA)
     print(f"  the same pair with a 10 um air gap: {10 * math.log10(e_gap / eta_closed(w1, w2)):.3f} dB below no gap"
-          "  (Worked Example 17.1: 0.05 dB)")
+          "  (Worked Example 18.1: 0.05 dB)")
 
 
 # ---------------------------------------------------------------------------------------------------------
-# Part B. Four test interfaces (Table 39.1)
+# Part B. Four test interfaces (Table 40.1)
 # ---------------------------------------------------------------------------------------------------------
 def tol(f, hi):
     lo = 0.0
@@ -85,12 +85,12 @@ def part_b():
         g = tol(lambda v: eta_gap(v, w1, w2) / eta_gap(0, w1, w2), 1e5)
         print(f"  {name:45s} offset +-{d:5.2f} um, tilt +-{t:5.2f} deg, gap {g:6.1f} um, rotation over 889 um {math.degrees(d / 889):.3f} deg")
         out.append((name, d, t, g))
-    print("  Table 39.1: +-2.35, 2.8 deg, 50 um; +-0.91, 7.2 deg, 7.5 um; +-0.60, 10.9 deg, 3.2 um; +-6.0, 1.1 deg, 322 um")
+    print("  Table 40.1: +-2.35, 2.8 deg, 50 um; +-0.91, 7.2 deg, 7.5 um; +-0.60, 10.9 deg, 3.2 um; +-6.0, 1.1 deg, 322 um")
     return out
 
 
 # ---------------------------------------------------------------------------------------------------------
-# Part C. A printed lens: length, the collimating ellipse, and a ray check (Section 17.5)
+# Part C. A printed lens: length, the collimating ellipse, and a ray check (Section 18.5)
 # ---------------------------------------------------------------------------------------------------------
 def lens_design(w0, W, n=N_LENS):
     zr = math.pi * n * w0 * w0 / LAM
@@ -130,7 +130,7 @@ def part_c():
     e = 1 / N_LENS; a = R / (1 + e); b = a * math.sqrt(1 - e * e); c = a * e
     rs = (N_LENS - 1) / N_LENS * R
     print(f"  Rayleigh range in the resist {zr:.2f} um, lens length {L:.1f} um, wavefront radius {R:.1f} um, apex radius {rs:.1f} um,"
-          f" ellipse a {a:.1f} b {b:.1f} um  (Section 17.5: 48 um, apex radius 17 um)")
+          f" ellipse a {a:.1f} b {b:.1f} um  (Section 18.5: 48 um, apex radius 17 um)")
     ell = lambda y: (c + a * math.sqrt(max(0.0, 1 - (y / b) ** 2)), -a * y / (b * b) / math.sqrt(max(1e-15, 1 - (y / b) ** 2)))
     sph = lambda y: (R - rs + math.sqrt(max(0.0, rs * rs - y * y)), -y / math.sqrt(max(1e-15, rs * rs - y * y)))
     theta = LAM / (math.pi * N_LENS * w0)                    # 1/e^2 half-angle of the beam in the resist
@@ -144,7 +144,7 @@ def part_c():
 
 
 # ---------------------------------------------------------------------------------------------------------
-# Part D. Every channel at once: a Monte Carlo of an 8-fibre array (Section 39.8)
+# Part D. Every channel at once: a Monte Carlo of an 8-fibre array (Section 40.8)
 # ---------------------------------------------------------------------------------------------------------
 def part_d(trials=20000, seed=3):
     print("Part D. Worst channel of an 8-fibre array (Monte Carlo, illustrative errors)")

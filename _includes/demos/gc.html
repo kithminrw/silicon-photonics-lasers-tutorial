@@ -24,7 +24,7 @@
     <div class="bd-check-opts" role="group" aria-label="Answers">
       <button type="button" data-correct data-why="λ = Λ(n_eff − sin θ) grows with the period: about 10 nm more period moves the peak 20 nm up.">A slightly longer period</button>
       <button type="button" data-why="A larger angle makes sin θ larger, so λ = Λ(n_eff − sin θ) falls: the peak moves further down.">Tilting the fibre further from vertical</button>
-      <button type="button" data-why="The BOX thickness sets how much of the light goes up (Section 15.2), not the wavelength at which the beam meets the fibre.">A thinner BOX</button>
+      <button type="button" data-why="The BOX thickness sets how much of the light goes up (Section 16.2), not the wavelength at which the beam meets the fibre.">A thinner BOX</button>
     </div>
     <p class="bd-check-fb" aria-live="polite"></p>
   </div>
@@ -174,7 +174,7 @@
     if (Math.abs(S.th) < 1) c += '<b>Near-vertical coupling</b> also satisfies the condition for the backward direction, so the second-order Bragg reflection sends light back into the waveguide; that is why fibres are tilted by about 8–12°. ';
     c += 'The bandwidth comes from the fibre\'s angular acceptance: as the wavelength changes, the diffracted beam swings away from the fibre axis. ';
     c += 'Part of the light always goes down into the BOX; the reflection from the silicon substrate decides whether it returns in phase, which is why the BOX thickness matters.';
-    c += ' <i>Averaged-index model: the grating index is taken as the fill-factor average of the 220 nm and 150 nm slab indices, for the chosen top cladding. A converged 2D FDTD simulation of the oxide-clad 607 nm grating (Lab 6) puts its peak within a nanometre of 1550 nm. Peak efficiency is not modelled here; see the efficiency-budget demo (Section 15.3).</i>';
+    c += ' <i>Averaged-index model: the grating index is taken as the fill-factor average of the 220 nm and 150 nm slab indices, for the chosen top cladding. A converged 2D FDTD simulation of the oxide-clad 607 nm grating (Lab 6) puts its peak within a nanometre of 1550 nm. Peak efficiency is not modelled here; see the efficiency-budget demo (Section 16.3).</i>';
     q('[data-o="cap"]').innerHTML = c;
   }
   BD.observe(root, draw);

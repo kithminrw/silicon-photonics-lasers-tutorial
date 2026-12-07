@@ -1,17 +1,17 @@
-"""Figures 30.6 (failure analysis), 30.7 (package reliability and a transceiver's failure-rate budget) and 30.8 (the rest
+"""Figures 31.6 (failure analysis), 30.7 (package reliability and a transceiver's failure-rate budget) and 30.8 (the rest
 of the PIC: electromigration in a heater's leads).
 
     ~/opt/anaconda3/envs/gmid/bin/python3 figsrc/ch30_figs.py
 
 Closed-form models only: the Norris-Landzberg acceleration of temperature cycling (constants of the original tin-lead
-flip-chip fits), Peck's humidity model (n = 2.7, Ea = 0.79 eV), and the lognormal wear-out of Worked Example 30.3
-(Ea = 0.61 eV, t50 = 1.064e6 h at 40 degC, sigma = 0.618) at the junction temperatures of Chapter 29's heat model
+flip-chip fits), Peck's humidity model (n = 2.7, Ea = 0.79 eV), and the lognormal wear-out of Worked Example 31.3
+(Ea = 0.61 eV, t50 = 1.064e6 h at 40 degC, sigma = 0.618) at the junction temperatures of Chapter 30's heat model
 (figsrc/ch29_thermal.json). The non-laser failure rates are illustrative assumptions.
 
-Figure 30.6 uses the laser of Figure 27.6 and Lab 18 (threshold 20 mA, T0 = 60 K, V = 0.9 V + 6 ohm x I, 0.262 W/A,
-80 K/W) and a two-diode junction model; the four kinds of damage and their sizes are illustrative. Figure 30.8 uses
+Figure 31.6 uses the laser of Figure 28.6 and Lab 18 (threshold 20 mA, T0 = 60 K, V = 0.9 V + 6 ohm x I, 0.262 W/A,
+80 K/W) and a two-diode junction model; the four kinds of damage and their sizes are illustrative. Figure 31.8 uses
 Black's equation (current exponent 2, an illustrative 0.7 eV) normalised to an illustrative design rule of 1 MA/cm2 at
-105 degC, and the TiN heater of Table 18.1 (P_pi = 26 mW; resistivity 75 uOhm cm and length 100 um illustrative).
+105 degC, and the TiN heater of Table 19.1 (P_pi = 26 mW; resistivity 75 uOhm cm and length 100 um illustrative).
 """
 from matplotlib.patches import FancyBboxPatch
 import os, json, math
@@ -88,7 +88,7 @@ def fig_package():
     save(fig, "ch30_package")
 
 
-# ====================================================================== Figure 30.6: failure analysis
+# ====================================================================== Figure 31.6: failure analysis
 ITH0, T0, V0, RS0, ZTH = 0.020, 60.0, 0.9, 6.0, 80.0
 ETA = 0.020 / (0.100 - ITH0 * math.exp(80.0 * (0.100 * 1.5 - 0.020) / T0))     # 0.262 W/A, as in Lab 18
 VT = 0.02585
@@ -164,10 +164,10 @@ def fig_fa():
     save(fig, "ch30_fa")
 
 
-# ====================================================================== Figure 30.8: electromigration in a heater's leads
+# ====================================================================== Figure 31.8: electromigration in a heater's leads
 EA_EM, J_RULE, T_RULE = 0.7, 1.0, 105.0             # eV; MA/cm2 at degC (illustrative rule)
 R_HEAT = 75e-6 * 1e-2 / (2e-4 * 1.2e-5)            # ohm: TiN 75 uOhm cm, 100 um long, 2 um x 120 nm
-P_PI, DT_PI, T_CHIP, T_M1 = 0.026, 41.0, 70.0, 0.6e-4   # W; K of the waveguide per pi (Ch 18, 100 um heater); degC; cm
+P_PI, DT_PI, T_CHIP, T_M1 = 0.026, 41.0, 70.0, 0.6e-4   # W; K of the waveguide per pi (Ch 19, 100 um heater); degC; cm
 
 
 def life_rel(J, T):

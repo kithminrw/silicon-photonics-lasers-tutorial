@@ -1,5 +1,5 @@
 """Effective index of the 500 x 220 nm strip (TE0) from 1480 to 1620 nm with femwell, for the synthetic spectra of
-the Chapter 40 figures (MZI fringes, n_g from the FSR, Bragg grating); the group index follows from a polynomial fit,
+the Chapter 41 figures (MZI fringes, n_g from the FSR, Bragg grating); the group index follows from a polynomial fit,
 n_g = n_eff - lambda dn_eff/dlambda. Parallel worker processes, one BLAS thread each. Runs in the photonics-labs
 container beside femwell_modes.py:
     docker exec -e OMP_NUM_THREADS=1 photonics-labs /opt/conda/envs/labs/bin/python /tmp/<dir>/ch40_disp.py

@@ -43,7 +43,7 @@
   BD.seg(root, 'fm', function (v) { fm = v; draw(); });
   var fld = 'lo';   // drive level drawn in the field view: 'lo' = -Vpp/2, 'hi' = +Vpp/2
   BD.seg(root, 'lv', function (v) { fld = v; draw(); });
-  // index used only for the drawn crest spacing: the Si rib of Chapter 19 (femwell); for TFLN the material n_e (its mode index is a little lower)
+  // index used only for the drawn crest spacing: the Si rib of Chapter 20 (femwell); for TFLN the material n_e (its mode index is a little lower)
   var NE = { si: 2.57, ln: 2.14 };
   var FV = BD.field(q('[data-c="g"]'), { button: q('.bd-status'), hz: 1.1 }), nfr = 0;
   function draw() {
@@ -145,7 +145,7 @@
     if (Math.abs(S.b - 90) > 25) c += 'Away from quadrature (90°) the swing sits on a curved part of the response, and the levels bunch up. ';
     if (bw < baud * 0.5) c += '<b>The bandwidth is too low</b> for ' + baud + ' GBd: each symbol has no time to settle, and the eye closes. ';
     if (!nrz) c += 'PAM4 carries two bits per symbol at half the symbol rate, but its three eyes share the swing, each a third as tall, and the cosine response squeezes the outer ones. ';
-    c += ' <i>Model: push-pull MZM, V<sub>π</sub>L of 1.4 V·cm (silicon, Chapter 19) or 2.6 V·cm (TFLN), bandwidth falling as 1/L² from RF loss, a first-order electrical response; no driver or receiver noise.</i>';
+    c += ' <i>Model: push-pull MZM, V<sub>π</sub>L of 1.4 V·cm (silicon, Chapter 20) or 2.6 V·cm (TFLN), bandwidth falling as 1/L² from RF loss, a first-order electrical response; no driver or receiver noise.</i>';
     q('[data-o="cap"]').innerHTML = c;
   }
   BD.observe(root, draw);

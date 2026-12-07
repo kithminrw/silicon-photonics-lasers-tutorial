@@ -1,4 +1,4 @@
-"""Mode solves for Chapter 43 (nonlinear integrated photonics): NumPy and SciPy only, no femwell needed.
+"""Mode solves for Chapter 44 (nonlinear integrated photonics): NumPy and SciPy only, no femwell needed.
 
 The solver is the full-vectorial Yee-grid finite-difference formulation of figsrc/ch33_fde.py and ch40_fde.py (E_x and
 E_y unknowns, tangential E zero on the window's edges, permittivity averaged over each field point's cell from M x M

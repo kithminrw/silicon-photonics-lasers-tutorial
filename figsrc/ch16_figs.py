@@ -1,11 +1,11 @@
-"""Figures for Chapter 16 (edge couplers and spot-size converters).
+"""Figures for Chapter 17 (edge couplers and spot-size converters).
 
 Run from the repository root:   python -I -X utf8 figsrc/ch16_figs.py [name ...]
 Writes assets/figs/ch16_*.svg and prints every number the figures and captions use.
 
-Mode sizes and overlaps come from the femwell sweep of figsrc/ch16_taper.py (ch16_taper.json, Table 16.1); the mode
-maps of Figure 16.3 from figsrc/ch16_fields.py (ch16_fields.json, run in the femwell container). Gaussian butt coupling
-and the angled-facet suppression use the chapter's formulas (Section 16.1, Worked Example 16.2).
+Mode sizes and overlaps come from the femwell sweep of figsrc/ch16_taper.py (ch16_taper.json, Table 17.1); the mode
+maps of Figure 17.3 from figsrc/ch16_fields.py (ch16_fields.json, run in the femwell container). Gaussian butt coupling
+and the angled-facet suppression use the chapter's formulas (Section 17.1, Worked Example 17.2).
 """
 import json
 import math
@@ -40,7 +40,7 @@ def butt(mc, mf):
 
 
 # =====================================================================================================
-# Figure 16.1: the size mismatch, to scale, and Gaussian butt coupling against mode size
+# Figure 17.1: the size mismatch, to scale, and Gaussian butt coupling against mode size
 # =====================================================================================================
 def fig_butt():
     rows = sweep("TE")
@@ -67,7 +67,7 @@ def fig_butt():
         m = np.array([math.sqrt(r["mfd_x"] * r["mfd_y"]) for r in rows])
         e = np.array([r["overlap"][k] for r in rows])
         a2.plot(m, 10 * np.log10(e), "o", ms=3.2, color=col, mfc="white", mew=1.0, zorder=5)
-    a2.plot([], [], "o", ms=3.2, color=MUTED, mfc="white", mew=1.0, label="femwell, Si tips (Table 16.1)")
+    a2.plot([], [], "o", ms=3.2, color=MUTED, mfc="white", mew=1.0, label="femwell, Si tips (Table 17.1)")
     a2.set_xscale("log")
     a2.set_xlim(0.25, 25); a2.set_ylim(-25, 0.5)
     a2.set_xticks([0.3, 1, 3, 10]); a2.set_xticklabels(["0.3", "1", "3", "10"])
@@ -90,7 +90,7 @@ def fig_butt():
 
 
 # =====================================================================================================
-# Figure 16.2: an inverse taper in top and side view with the local mode size (adiabatic)
+# Figure 17.2: an inverse taper in top and side view with the local mode size (adiabatic)
 # =====================================================================================================
 def fig_taper():
     rows = sweep("TE")
@@ -155,7 +155,7 @@ def fig_taper():
 
 
 # =====================================================================================================
-# Figure 16.6: an angled facet (Worked Example 16.2)
+# Figure 17.6: an angled facet (Worked Example 17.2)
 # =====================================================================================================
 def fig_angled():
     TH = 8.0
@@ -224,7 +224,7 @@ def fig_angled():
 
 
 # =====================================================================================================
-# Figure 16.5: making the facet: dicing and polishing, or a deep-etched trench
+# Figure 17.5: making the facet: dicing and polishing, or a deep-etched trench
 # =====================================================================================================
 def _stack(ax, x0, x1, ytop, ex):
     """Chip layers seen from the side between x0 and x1; top surface at ytop; thin layers drawn ex times thicker."""
@@ -292,7 +292,7 @@ def fig_facets():
 
 
 # =====================================================================================================
-# Figure 16.4: multi-stage, overlay, suspended and SWG couplers (schematic side and top views)
+# Figure 17.4: multi-stage, overlay, suspended and SWG couplers (schematic side and top views)
 # =====================================================================================================
 def _smooth(z, z0, z1, a, b):
     t = np.clip((z - z0) / (z1 - z0), 0, 1)
@@ -368,7 +368,7 @@ def fig_multistage():
 
 
 # =====================================================================================================
-# Figure 16.3: femwell intensity maps of the tip mode, to scale (ch16_fields.json)
+# Figure 17.3: femwell intensity maps of the tip mode, to scale (ch16_fields.json)
 # =====================================================================================================
 def fig_modes():
     d = json.load(open(os.path.join(HERE, "ch16_fields.json")))
@@ -430,7 +430,7 @@ FIGS = {"butt": fig_butt, "taper": fig_taper, "modes": fig_modes, "multistage": 
         "angled": fig_angled}
 
 
-# ====================================================================== Figure 16.7: elliptical and astigmatic beams
+# ====================================================================== Figure 17.7: elliptical and astigmatic beams
 def gw(z, w0, z0, lam=1.55):
     zr = math.pi * w0 ** 2 / lam
     return w0 * np.sqrt(1 + ((z - z0) / zr) ** 2)

@@ -1,4 +1,4 @@
-"""Figures for Chapter 26 (single-frequency and tunable lasers).
+"""Figures for Chapter 27 (single-frequency and tunable lasers).
 
 Run from the repository root:  python -I -X utf8 figsrc/ch26_figs.py
 NumPy and Matplotlib only. Prints every number the captions quote, then writes assets/figs/ch26_*.svg.
@@ -13,8 +13,8 @@ NumPy and Matplotlib only. Prints every number the captions quote, then writes a
   ch26_sil          self-injection locking to a high-Q ring (schematic)
   ch26_multi        multi-wavelength sources: DFB array with multiplexer, and comb source with demultiplexer
 
-The DFB and DBR lasers are illustrative (L = 400 um, n_g = 3.6, kappa*L = 1-3, as for the Chapter 24 laser); the
-Vernier numbers are those of Worked Example 26.1 (n_g = 4.18, R = 10 and 11 um, 0.18 nm/mW heaters); the ring
+The DFB and DBR lasers are illustrative (L = 400 um, n_g = 3.6, kappa*L = 1-3, as for the Chapter 25 laser); the
+Vernier numbers are those of Worked Example 27.1 (n_g = 4.18, R = 10 and 11 um, 0.18 nm/mW heaters); the ring
 filter model (n_eff 2.446, kappa^2 = 0.15, 3 dB/cm, gain window centred on 1550 nm) is the one of the vernier demo.
 """
 import os, sys
@@ -24,7 +24,7 @@ from figstyle import *
 from geomstyle import *
 
 LAM0 = 1550.0          # nm
-NG_III = 3.6           # group index of the III-V lasers (as in Chapter 24)
+NG_III = 3.6           # group index of the III-V lasers (as in Chapter 25)
 
 
 # ====================================================================== DFB coupled-mode theory
@@ -260,10 +260,10 @@ def fig_dbr():
     save(fig, "ch26_dbr")
 
 
-# ====================================================================== Vernier rings (Worked Example 26.1 / vernier demo)
+# ====================================================================== Vernier rings (Worked Example 27.1 / vernier demo)
 NG_SI, NEFF_SI, LAM_UM = 4.18, 2.446, 1.55
 K2, LOSS_DBCM = 0.15, 3.0
-HEATER = 0.18                                         # nm/mW (Chapter 18, ring with a 9.15 nm FSR)
+HEATER = 0.18                                         # nm/mW (Chapter 19, ring with a 9.15 nm FSR)
 
 
 def fsr(R):
@@ -528,7 +528,7 @@ def fig_multi():
     save(fig, "ch26_multi")
 
 
-# ====================================================================== mode-locked laser (Section 26.8)
+# ====================================================================== mode-locked laser (Section 27.8)
 C_LIGHT = 2.998e8
 MLL_LAM, MLL_NG, MLL_F, MLL_BW = 1310.0, 3.5, 20e9, 4.0    # nm, group index, repetition rate (Hz), locked bandwidth (nm FWHM)
 

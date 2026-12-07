@@ -1,5 +1,5 @@
-"""Section 13.7 (the three regimes of a periodic waveguide, Bloch bands, effective-medium theory): numbers, Figures
-13.8 and 13.9, Worked Example 13.4 and a check of the bands demo.
+"""Section 14.7 (the three regimes of a periodic waveguide, Bloch bands, effective-medium theory): numbers, Figures
+14.8 and 14.9, Worked Example 14.4 and a check of the bands demo.
 
 Run from the repository root:   python -I -X utf8 figsrc/ch13_regimes.py [--no2d]
 Writes assets/figs/ch13_regimes.svg and ch13_emt.svg and prints every number the section quotes.
@@ -12,7 +12,7 @@ Constant indices (no dispersion). The light cone of a cladding n_c is Lambda/lam
 reduced zone.
 
 Effective medium: Rytov's zeroth order n_par^2 = f n_a^2 + (1 - f) n_b^2, 1/n_perp^2 = f/n_a^2 + (1 - f)/n_b^2,
-checked against the exact Bloch index of a layer stack and, for Worked Example 13.4, against a 2D finite-difference
+checked against the exact Bloch index of a layer stack and, for Worked Example 14.4, against a 2D finite-difference
 Bloch-mode solution of a segmented 220 nm silicon film (TE, E_y along the segments' faces).
 """
 import os, sys
@@ -22,11 +22,11 @@ from geomstyle import MAT, save, arrow, label
 from part2_figs import slab_modes
 
 NSI, NOX, LAM = 3.476, 1.444, 1.55
-NEFF, NG = 2.446, 4.18                      # Chapter 13's 500 x 220 nm strip
+NEFF, NG = 2.446, 4.18                      # Chapter 14's 500 x 220 nm strip
 DN = 0.14 * LAM / 2                         # kappa = 140 /mm = 2 dn / lambda for a 50 % square wave -> dn = 0.1085
 NA, NB = round(NEFF + DN / 2, 3), round(NEFF - DN / 2, 3)    # 2.500 / 2.392: the demo's default sections
 PER = 1550 / (2 * NEFF)                     # 316.8 nm
-NGC = (2.848, 2.539, 607.0)                 # Chapter 15's grating coupler: slab indices of 220 and 150 nm, period
+NGC = (2.848, 2.539, 607.0)                 # Chapter 16's grating coupler: slab indices of 220 and 150 nm, period
 
 
 def half_trace(u, na, nb, f):
@@ -146,7 +146,7 @@ def fig_regimes():
     fig = plt.figure(figsize=(6.3, 4.3))
     # ---- (a) three side views, periods to scale (same scale in all three)
     Lshow = 1.9
-    specs = ((0.607, 0.5, "Diffraction", r"$\Lambda > \lambda/(n_\mathrm{eff} + n_c)$", "607 nm (Ch. 15)"),
+    specs = ((0.607, 0.5, "Diffraction", r"$\Lambda > \lambda/(n_\mathrm{eff} + n_c)$", "607 nm (Ch. 16)"),
              (PER / 1000, 0.5, "Bragg reflection", r"$\Lambda = \lambda/2n_\mathrm{eff}$", f"{PER:.1f} nm"),
              (0.200, 0.5, "Subwavelength", r"$\Lambda < \lambda/2n_\mathrm{eff}$", "200 nm"))
     for k, (P, f, title, cond, ptxt) in enumerate(specs):
@@ -196,9 +196,9 @@ def fig_regimes():
     ax.annotate("", xy=(1 / (3.3 + nc), 3.3), xytext=(0.303, 3.38), arrowprops=dict(arrowstyle="-", color=BLUE, lw=0.6))
     ax.text(1 / 2.15 + 0.012, 2.15, "second-order Bragg,\nvertical emission", fontsize=6.4, color=AMBER, va="center", ha="left")
     ax.text(0.79, 1.22, f"not guided: $n_\\mathrm{{eff}} < n_c$ = {nc}", fontsize=6.6, color=MUTED, va="center", ha="right")
-    pts = ((PER / 1550, NEFF, "Bragg grating\n(Section 13.1)", (-0.012, -0.16), "right"),
-           (NGC[2] / 1550, (NGC[0] + NGC[1]) / 2, "grating coupler\n(Ch. 15)", (0.012, 0.16), "left"),
-           (200 / 1550, 2.085, "SWG film\n(Example 13.4)", (0.012, -0.2), "left"))
+    pts = ((PER / 1550, NEFF, "Bragg grating\n(Section 14.1)", (-0.012, -0.16), "right"),
+           (NGC[2] / 1550, (NGC[0] + NGC[1]) / 2, "grating coupler\n(Ch. 16)", (0.012, 0.16), "left"),
+           (200 / 1550, 2.085, "SWG film\n(Example 14.4)", (0.012, -0.2), "left"))
     for xp, yp, txt, off, ha in pts:
         ax.plot(xp, yp, "o", color=INK, ms=4.5, zorder=5)
         ax.text(xp + off[0], yp + off[1], txt, fontsize=6.4, color=INK, ha=ha, va="center")

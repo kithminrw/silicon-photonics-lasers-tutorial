@@ -1,4 +1,4 @@
-"""Figures of Chapter 39 (testing photonic chips).
+"""Figures of Chapter 40 (testing photonic chips).
 
     python -I -X utf8 figsrc/ch39_figs.py
 
@@ -39,7 +39,7 @@ def ewire(ax, pts, arrow_end=True, ls="-"):
     wire(ax, pts, col=ELEC, lw=0.9, arrow_end=arrow_end, ms=6, ls=ls)
 
 
-# ------------------------------------------------------------------ Figure 39.1
+# ------------------------------------------------------------------ Figure 40.1
 def fig_setup():
     fig, ax = geom_axes(figsize=(6.3, 3.1), xlim=(0, 10.6), ylim=(0, 5.2), equal=False)
     yo = 4.15
@@ -88,10 +88,10 @@ def fig_setup():
     save(fig, "ch39_setup")
 
 
-# ------------------------------------------------------------------ Figure 39.2
+# ------------------------------------------------------------------ Figure 40.2
 def fig_dft():
     P, CLAD, MFD = 127.0, 125.0, 10.4          # array pitch, fibre cladding diameter, SMF-28 mode field diameter at 1550 nm (um)
-    R_RING, GAP, ENL = 10.0, 0.25, 3.0          # ring of Table 12.1, drawn enlarged ENL times
+    R_RING, GAP, ENL = 10.0, 0.25, 3.0          # ring of Table 13.1, drawn enlarged ENL times
     fig, ax = geom_axes(figsize=(6.3, 3.25), xlim=(-95, 705), ylim=(-150, 262))
     xs = [k * P for k in range(6)]
     wl = dict(color=MAT["si"], lw=1.3, zorder=3, solid_capstyle="butt")
@@ -141,7 +141,7 @@ def fig_dft():
     save(fig, "ch39_dft")
 
 
-# ------------------------------------------------------------------ Figure 39.3
+# ------------------------------------------------------------------ Figure 40.3
 def fig_probe():
     fig, ax = geom_axes(figsize=(6.3, 3.0), xlim=(0, 10.6), ylim=(0, 5.0), equal=False)
     # chip
@@ -209,12 +209,12 @@ def fig_probe():
     save(fig, "ch39_probe")
 
 
-# ------------------------------------------------------------------ Figure 39.4
-ITH25, ETA, V0, RS, T0 = 19.0, 0.21, 0.85, 5.0, 60.0     # Chapter 24 FP laser: mA, W/A per facet, V, ohm, K
+# ------------------------------------------------------------------ Figure 40.4
+ITH25, ETA, V0, RS, T0 = 19.0, 0.21, 0.85, 5.0, 60.0     # Chapter 25 FP laser: mA, W/A per facet, V, ohm, K
 
 
 def laser_liv(I, T, rng):
-    """Synthetic L-I-V of the Chapter 24 laser at heat-sink temperature T (no self-heating). I in mA."""
+    """Synthetic L-I-V of the Chapter 25 laser at heat-sink temperature T (no self-heating). I in mA."""
     ith = ITH25 * np.exp((T - 25) / T0)
     s = 0.35
     P = ETA * s * np.log1p(np.exp((I - ith) / s)) + 2e-4 * I                     # mW (W/A x mA), soft knee + spontaneous emission
@@ -293,7 +293,7 @@ def fig_liv():
     save(fig, "ch39_liv")
 
 
-# ------------------------------------------------------------------ Figure 39.5
+# ------------------------------------------------------------------ Figure 40.5
 def fig_rf():
     fig, ax = geom_axes(figsize=(6.3, 3.6), xlim=(0, 10.6), ylim=(0, 6.2), equal=False)
     # (a) frequency domain
@@ -345,10 +345,10 @@ def fig_rf():
     save(fig, "ch39_rf")
 
 
-# ==================================================================== Figure 39.6: a lensed fibre array at edge couplers
+# ==================================================================== Figure 40.6: a lensed fibre array at edge couplers
 def fig_lensedfa():
     """Top view, to scale, of four lensed fibres on a 127 um pitch facing four edge couplers at a facet, and a zoom on
-    one channel's spot against the 1 dB tolerance circle of 2.5 um modes (Table 39.1)."""
+    one channel's spot against the 1 dB tolerance circle of 2.5 um modes (Table 40.1)."""
     import math
     P, WD, RT, LC = 127.0, 12.0, 7.0, 90.0          # pitch, working distance, tip radius, cone length (um)
     fig = plt.figure(figsize=(6.3, 2.9))

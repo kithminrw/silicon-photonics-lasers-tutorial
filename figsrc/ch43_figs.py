@@ -1,4 +1,4 @@
-"""Numbers and figures for Chapter 43 (nonlinear integrated photonics).
+"""Numbers and figures for Chapter 44 (nonlinear integrated photonics).
 
 Run from the repository root:   python -I -X utf8 figsrc/ch43_figs.py
 Reads figsrc/ch43_modes.json (figsrc/ch43_modes.py), prints every number the chapter quotes, and writes
@@ -40,7 +40,7 @@ b2s = si["beta2_ps2_per_km"] * 1e-27
 Om_s = np.sqrt(2 * g_si * 0.1 / -b2s)
 print(f"Si, 0.1 W: peak gain {g_si*0.1:.1f} /m at {LAM**2*Om_s/(2*np.pi*C0)*1e9:.1f} nm")
 
-# ---- ring build-up, bistability: the 10 um Si ring (Table 12.1, 250 nm gap) and its thermal shift
+# ---- ring build-up, bistability: the 10 um Si ring (Table 13.1, 250 nm gap) and its thermal shift
 L10, ng_si, QL, Qi = 2 * np.pi * 10e-6, 4.18, 1.32e5, 3.7e5
 Qc = 1 / (1 / QL - 1 / Qi)
 B = 2 * LAM * QL ** 2 / (np.pi * ng_si * L10 * Qc)

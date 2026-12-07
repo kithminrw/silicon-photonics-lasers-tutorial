@@ -1,6 +1,6 @@
-"""Simulations behind Chapter 31. Supermodes of the demultiplexer ring's coupler (femwell): mesh and window
+"""Simulations behind Chapter 32. Supermodes of the demultiplexer ring's coupler (femwell): mesh and window
 convergence, sensitivities to width, gap, thickness and wavelength, the bias-tolerant width, and a small grid for the
-Monte Carlo model; single strips for the width/thickness separation of Section 31.8; and the cost of each solver
+Monte Carlo model; single strips for the width/thickness separation of Section 32.8; and the cost of each solver
 (femwell solve times, MEEP's FDTD speed and memory per cell). Two 220 nm silicon strips of width W, gap g, in oxide,
 TE, meshed as in Chapter 9 (figsrc/ch09_supermodes.py). Writes figsrc/ch31_sims.json, read by figsrc/ch31_figs.py.
 
@@ -187,7 +187,7 @@ def _strip(args):
 
 
 def part_strip():
-    """Single strips of 500 nm and 1 um: n_eff, n_g and the sensitivities to width and thickness (for Section 31.8)."""
+    """Single strips of 500 nm and 1 um: n_eff, n_g and the sensitivities to width and thickness (for Section 32.8)."""
     from multiprocessing import Pool
     rows = []
     jobs = []
@@ -208,7 +208,7 @@ def part_strip():
 
 
 def part_bench():
-    """Speed and memory of MEEP's FDTD on one CPU core, for the cost estimates of Section 31.3: a silicon strip in
+    """Speed and memory of MEEP's FDTD on one CPU core, for the cost estimates of Section 32.3: a silicon strip in
     oxide with a dipole source, 3D (4 x 3 x 2 um) and 2D (20 x 10 um), 25 nm cells (resolution 40 per um). Times are
     CPU times of the process (the workstation was shared), memory the rise of the peak resident size (3D only)."""
     import resource

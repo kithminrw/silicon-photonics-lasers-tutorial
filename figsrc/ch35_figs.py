@@ -1,4 +1,4 @@
-"""Figures of Chapter 35 (layout with KLayout and GDSII).
+"""Figures of Chapter 36 (layout with KLayout and GDSII).
 
     python -I -X utf8 figsrc/ch35_figs.py
 
@@ -52,7 +52,7 @@ def draw_poly(ax, rings, fc, ec="none", lw=0.0, alpha=1.0, z=2, ls="-", hatch=No
     return p
 
 
-# ------------------------------------------------------------------ Figure 35.1: a cell and its layers
+# ------------------------------------------------------------------ Figure 36.1: a cell and its layers
 def fig_layers():
     H = KL["heater"]["layers"]
     fig = plt.figure(figsize=(6.6, 3.5))
@@ -135,7 +135,7 @@ def fig_layers():
     save(fig, "ch35_layers")
 
 
-# ------------------------------------------------------------------ Figure 35.2: GDSII records
+# ------------------------------------------------------------------ Figure 36.2: GDSII records
 KIND = {"HEADER": "lib", "BGNLIB": "lib", "LIBNAME": "lib", "UNITS": "lib", "ENDLIB": "lib",
         "BGNSTR": "str", "STRNAME": "str", "ENDSTR": "str",
         "BOUNDARY": "el", "PATH": "el", "SREF": "el", "AREF": "el", "TEXT": "el", "ENDEL": "el"}
@@ -258,7 +258,7 @@ def fig_records():
     save(fig, "ch35_records")
 
 
-# ------------------------------------------------------------------ Figure 35.3: hierarchy and file size
+# ------------------------------------------------------------------ Figure 36.3: hierarchy and file size
 def fig_hierarchy():
     Hh = KL["hierarchy"]
     S = Hh["sizes_bytes"]
@@ -313,7 +313,7 @@ def fig_hierarchy():
     save(fig, "ch35_hierarchy")
 
 
-# ------------------------------------------------------------------ Figure 35.4: the KLayout example
+# ------------------------------------------------------------------ Figure 36.4: the KLayout example
 def fig_klayout():
     E = KL["example"]
     fig = plt.figure(figsize=(6.6, 2.9))
@@ -375,7 +375,7 @@ def fig_klayout():
     save(fig, "ch35_klayout")
 
 
-# ------------------------------------------------------------------ grid-snapping analysis (Section 35.5)
+# ------------------------------------------------------------------ grid-snapping analysis (Section 36.5)
 def nvert(R, e):
     """Vertices per full circle that keep the chord sagitta of a circle of radius R within e."""
     return math.ceil(math.pi / math.acos(1 - e / R))
@@ -457,7 +457,7 @@ def calloutb(ax, xy, xytext, text, col=INK, fs=FS_SMALL, ha="left", va="center",
                 arrowprops=dict(arrowstyle="-", color=lc, lw=0.6, shrinkA=1, shrinkB=0))
 
 
-# ------------------------------------------------------------------ Figure 35.6: grid-snapped arc
+# ------------------------------------------------------------------ Figure 36.6: grid-snapped arc
 def fig_gridarc():
     fig = plt.figure(figsize=(6.6, 4.4))
     R, w, N = 10000.0, 500.0, 256
@@ -554,7 +554,7 @@ def fig_gridarc():
     save(fig, "ch35_gridarc")
 
 
-# ------------------------------------------------------------------ gdsfactory figures (Figures 35.5, 35.7, 35.8)
+# ------------------------------------------------------------------ gdsfactory figures (Figures 36.5, 36.7, 36.8)
 GLAYER = {"1/0": ("si", 1.0, 3), "2/0": ("#DCE6F2", 1.0, 2), "47/0": ("tin", 0.8, 5), "49/0": ("metal", 0.55, 6),
           "45/0": ("metal", 0.4, 6), "41/0": ("metal", 0.4, 6), "43/0": (INK, 0.6, 7), "44/0": (INK, 0.6, 7)}
 

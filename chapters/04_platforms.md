@@ -2,7 +2,7 @@
 title: "4. Materials and Platforms: Si, SiN, TFLN, BTO and InP"
 parent: "Part I · Foundations"
 nav_order: 4
-permalink: /part-1/ch04/
+permalink: /part-1/ch4/
 chapter: 4
 ---
 
@@ -92,7 +92,7 @@ Silicon photonics is available through many foundries and MPW services, among th
 
 Silicon nitride (Si₃N₄) deposited by low-pressure chemical vapour deposition (LPCVD) has an index of about 2.0 and a bandgap of about 5 eV, so it is transparent from the visible to the mid-infrared and has neither two-photon absorption nor free-carrier absorption at telecom wavelengths {% include cite.html keys="blumenthal2018" %}. Its moderate index contrast with silica brings two benefits: sidewall roughness scatters less light, so propagation losses can be orders of magnitude below silicon's, and the modes are larger and less sensitive to fabrication. Very thin, weakly confining films (under 100 nm) reach losses below 0.1 dB/m at the cost of millimetre bends; thick films (around 800 nm) give tight confinement and the anomalous dispersion needed for frequency combs.
 
-Silicon nitride also handles high optical powers and has a thermo-optic coefficient about seven times smaller than silicon's ([Section 18.1]({% link chapters/18_thermal.md %}#181the-thermo-optic-effect)), which makes passive filters more stable. What it lacks is any fast modulation, detection or gain of its own. It is therefore used for low-loss routing, filters, delay lines, high-Q resonators for narrow-linewidth lasers ([Chapter 26]({% link chapters/26_tunable.md %})), visible-light photonics for biophotonics and quantum technologies, and as a second layer in silicon platforms. Dedicated SiN foundries include LioniX and Ligentec; CORNERSTONE and several silicon foundries offer SiN layers, and Applied Nanotools runs SiN multi-project wafers.
+Silicon nitride also handles high optical powers and has a thermo-optic coefficient about seven times smaller than silicon's ([Section 19.1]({% link chapters/19_thermal.md %}#191the-thermo-optic-effect)), which makes passive filters more stable. What it lacks is any fast modulation, detection or gain of its own. It is therefore used for low-loss routing, filters, delay lines, high-Q resonators for narrow-linewidth lasers ([Chapter 27]({% link chapters/27_tunable.md %})), visible-light photonics for biophotonics and quantum technologies, and as a second layer in silicon platforms. Dedicated SiN foundries include LioniX and Ligentec; CORNERSTONE and several silicon foundries offer SiN layers, and Applied Nanotools runs SiN multi-project wafers.
 
 ## <span class="secnum">4.5</span>Thin-film lithium niobate
 
@@ -110,7 +110,7 @@ The integration is demanding: the film must be grown on a template layer and bon
 
 Indium phosphide and the alloys lattice-matched to it, InGaAsP and InGaAlAs, have direct bandgaps that can be tuned across the telecom bands. A single InP wafer can therefore carry lasers, semiconductor optical amplifiers, electro-absorption and Mach–Zehnder modulators, photodetectors and passive waveguides, all monolithically integrated {% include cite.html keys="coldren" %}. Generic InP foundry platforms, such as those at Fraunhofer HHI and SMART Photonics, offer these through MPW runs.
 
-The price is in the passive parts. The vertical index contrast between an InGaAsP core and InP cladding is small, so waveguides are wide and deeply etched, bends are tens to hundreds of micrometres, propagation losses are a few dB/cm, and the substrates are small (75–100 mm) and expensive. This is why the dominant approach for high-volume products combines InP gain with silicon or silicon nitride circuits, by attaching, bonding or growing III–V material on silicon ([Chapter 27]({% link chapters/27_lasersonsi.md %})). Gallium arsenide plays the same role for quantum-dot lasers near 1310 nm and for shorter wavelengths, and germanium is the detector material of silicon photonics.
+The price is in the passive parts. The vertical index contrast between an InGaAsP core and InP cladding is small, so waveguides are wide and deeply etched, bends are tens to hundreds of micrometres, propagation losses are a few dB/cm, and the substrates are small (75–100 mm) and expensive. This is why the dominant approach for high-volume products combines InP gain with silicon or silicon nitride circuits, by attaching, bonding or growing III–V material on silicon ([Chapter 28]({% link chapters/28_lasersonsi.md %})). Gallium arsenide plays the same role for quantum-dot lasers near 1310 nm and for shorter wavelengths, and germanium is the detector material of silicon photonics.
 
 ## <span class="secnum">4.8</span>Choosing and combining platforms
 
@@ -139,11 +139,11 @@ When no single platform does everything, the chip combines them. The vocabulary 
 - **Heterogeneous** integration bonds unprocessed material, such as an InP die or wafer, onto a patterned silicon wafer and then processes it there with wafer-scale lithography, so that the III–V devices are aligned to the silicon circuits lithographically {% include cite.html keys="komljenovic2016" %}.
 - **Micro-transfer printing** sits between the two: finished micro-devices are picked from their source wafer and printed onto the target wafer in parallel.
 
-[Chapter 27]({% link chapters/27_lasersonsi.md %}) compares these for lasers. Silicon nitride layers in silicon processes, TFLN bonded onto silicon, and BTO grown on silicon are all heterogeneous combinations of the same kind ([Figure 4.4](#fig-4-4)).
+[Chapter 28]({% link chapters/28_lasersonsi.md %}) compares these for lasers. Silicon nitride layers in silicon processes, TFLN bonded onto silicon, and BTO grown on silicon are all heterogeneous combinations of the same kind ([Figure 4.4](#fig-4-4)).
 
 <figure id="fig-4-4">
   <img src="{{ '/assets/figs/ch04_combined.svg' | relative_url }}" style="width:640px" alt="Cross-section of one silicon-on-insulator wafer carrying four materials, to scale: a silicon nitride waveguide 200 nm above a narrow silicon tip, a silicon nitride waveguide alone, a lithium niobate film bonded over a silicon nitride waveguide with two metal electrodes 5 µm apart, and an InP stack with quantum wells bonded over a silicon waveguide in an opening of the oxide, with n and p contacts">
-  <figcaption><span class="capnum">Figure 4.4.</span> <strong>Several materials on one silicon wafer.</strong> A representative heterogeneous stack, to scale: a silicon nitride layer 200 nm above the 220 nm silicon, coupled to it where a narrow silicon tip runs under a SiN waveguide; a SiN waveguide on its own; a lithium niobate film bonded onto the planarised oxide over a SiN waveguide, with electrodes 5 µm apart for a Pockels phase shifter; and an InP stack with quantum wells bonded onto a silicon waveguide through a thin layer, in an opening of the oxide (Chapter 27). Dimensions are representative, not those of a particular process, and the devices sit far apart on a real chip. Drawn by <code>figsrc/ch04_figs.py</code>.</figcaption>
+  <figcaption><span class="capnum">Figure 4.4.</span> <strong>Several materials on one silicon wafer.</strong> A representative heterogeneous stack, to scale: a silicon nitride layer 200 nm above the 220 nm silicon, coupled to it where a narrow silicon tip runs under a SiN waveguide; a SiN waveguide on its own; a lithium niobate film bonded onto the planarised oxide over a SiN waveguide, with electrodes 5 µm apart for a Pockels phase shifter; and an InP stack with quantum wells bonded onto a silicon waveguide through a thin layer, in an opening of the oxide (Chapter 28). Dimensions are representative, not those of a particular process, and the devices sit far apart on a real chip. Drawn by <code>figsrc/ch04_figs.py</code>.</figcaption>
 </figure>
 
 <div class="tbox tbox-example" markdown="1">
@@ -151,10 +151,10 @@ When no single platform does everything, the chip combines them. The vocabulary 
 
 A programmable mesh of interferometers at 1550 nm needs 100 phase shifters. Each must reach π within 5 mm with a 2 V drive and hold its setting without static power. Size one on each platform from Table 4.2, with electrodes 5 µm apart and, for the Pockels materials, half the mode overlapping the field ($$\Gamma = 0.5$$).
 
-- **Heater on silicon.** A π shift needs $$\Delta T\,L = \lambda/(2\,\mathrm{d}n/\mathrm{d}T) = 1.55\ \mu\mathrm{m}/(2\times1.8\times10^{-4}\ \mathrm{K^{-1}}) = 4.3$$ K·mm, so 43 K over 100 µm: short, but a TiN heater burns 25.6 mW for each π it holds ([Chapter 18]({% link chapters/18_thermal.md %})). Phases spread evenly over 0–2π average one $$P_\pi$$ each, 2.6 W for the mesh. On silicon nitride, whose $$\mathrm{d}n/\mathrm{d}T$$ is seven times smaller, it is 31 K·mm. Fails on static power.
-- **Pockels in TFLN.** $$V_\pi L = \lambda g/(n_e^3r_{33}\Gamma) = 1.55\ \mu\mathrm{m}\times5\ \mu\mathrm{m}/(9.80\times30\ \mathrm{pm/V}\times0.5) = 5.3$$ V·cm ([Chapter 19]({% link chapters/19_eo.md %})), so 2.6 cm at 2 V. No static power, but five times too long.
+- **Heater on silicon.** A π shift needs $$\Delta T\,L = \lambda/(2\,\mathrm{d}n/\mathrm{d}T) = 1.55\ \mu\mathrm{m}/(2\times1.8\times10^{-4}\ \mathrm{K^{-1}}) = 4.3$$ K·mm, so 43 K over 100 µm: short, but a TiN heater burns 25.6 mW for each π it holds ([Chapter 19]({% link chapters/19_thermal.md %})). Phases spread evenly over 0–2π average one $$P_\pi$$ each, 2.6 W for the mesh. On silicon nitride, whose $$\mathrm{d}n/\mathrm{d}T$$ is seven times smaller, it is 31 K·mm. Fails on static power.
+- **Pockels in TFLN.** $$V_\pi L = \lambda g/(n_e^3r_{33}\Gamma) = 1.55\ \mu\mathrm{m}\times5\ \mu\mathrm{m}/(9.80\times30\ \mathrm{pm/V}\times0.5) = 5.3$$ V·cm ([Chapter 20]({% link chapters/20_eo.md %})), so 2.6 cm at 2 V. No static power, but five times too long.
 - **Pockels in BTO.** With $$n^3 = 12.2$$ and 200 pm/V, within Table 4.2's "hundreds", $$V_\pi L = 0.64$$ V·cm: 3.2 mm at 2 V. Passes.
-- **Carrier depletion in silicon.** About 1.4 V·cm at 2 V ([Chapter 19]({% link chapters/19_eo.md %})): 7 mm, with 9 dB of free-carrier loss at 13 dB/cm. Fails on length and loss.
+- **Carrier depletion in silicon.** About 1.4 V·cm at 2 V ([Chapter 20]({% link chapters/20_eo.md %})): 7 mm, with 9 dB of free-carrier loss at 13 dB/cm. Fails on length and loss.
 
 Only BTO meets the specification, and BTO is a film grown on silicon, so the mesh becomes a heterogeneous chip: silicon or silicon nitride waveguides with BTO phase shifters. Where BTO is not available, the choice is between heaters on silicon, at 2.6 W, and a TFLN mesh with phase shifters centimetres long.
 
@@ -162,7 +162,7 @@ Only BTO meets the specification, and BTO is a film grown on silicon, so the mes
 
 ### Open PDKs used in this tutorial
 
-Process design kits ([Chapter 32]({% link chapters/32_flow.md %})) are usually under non-disclosure agreements. A few are open source, and this tutorial uses only those for its layouts, labs and 3D models.
+Process design kits ([Chapter 33]({% link chapters/33_flow.md %})) are usually under non-disclosure agreements. A few are open source, and this tutorial uses only those for its layouts, labs and 3D models.
 
 **Table 4.3. Open photonic PDKs used in this tutorial.** All MIT-licensed; see [Appendix D]({% link appendices/d_tools.md %}) for links.
 {: .tabcaption #tab-4-3 }
@@ -177,7 +177,7 @@ Process design kits ([Chapter 32]({% link chapters/32_flow.md %})) are usually u
 <div class="tbox tbox-insight" markdown="1">
 <div class="tbox-title">What this means for your design</div>
 
-Choose the platform from the function that is hardest to get. If you need density and volume, start in silicon and bring in the laser. If you need the lowest loss or visible wavelengths, SiN. If you need the fastest, most linear modulator, TFLN, or BTO where it is available. If you need gain everywhere, InP. For the reference link, silicon carries the modulators, filters and detectors, and the laser comes from III–V material ([Chapter 27]({% link chapters/27_lasersonsi.md %})).
+Choose the platform from the function that is hardest to get. If you need density and volume, start in silicon and bring in the laser. If you need the lowest loss or visible wavelengths, SiN. If you need the fastest, most linear modulator, TFLN, or BTO where it is available. If you need gain everywhere, InP. For the reference link, silicon carries the modulators, filters and detectors, and the laser comes from III–V material ([Chapter 28]({% link chapters/28_lasersonsi.md %})).
 
 </div>
 

@@ -1,4 +1,4 @@
-"""Chapter 34: numbers from the Tidy3D Python package (local only: no account, nothing sent to the cloud).
+"""Chapter 35: numbers from the Tidy3D Python package (local only: no account, nothing sent to the cloud).
 
     MSYS_NO_PATHCONV=1 docker exec -w /repo photonics-labs /opt/t3d/bin/python figsrc/ch34_tidy3d.py
 
@@ -6,13 +6,13 @@ Tidy3D 2.12.2, installed with pip in a virtual environment inside the photonics-
 --system-site-packages from /opt/conda/envs/labs, which has 2.11.2). Writes figsrc/ch34_tidy3d.json with
 
   fit    the Li (1980) silicon index between 1.2 and 2.0 um fitted with 1 and 2 poles (FastDispersionFitter), and
-         the error of each fit across the band (Section 34.5, Figure 34.5);
+         the error of each fit across the band (Section 35.5, Figure 35.5);
   modes  n_eff of the TE0 and TM0 modes of the 500 x 220 nm strip from the LOCAL mode solver against the auto-grid
-         density (minimum steps per wavelength), the convergence check of Worked Example 34.1. The local solver has no
+         density (minimum steps per wavelength), the convergence check of Worked Example 35.1. The local solver has no
          sub-pixel averaging (its documentation says so and it warns), and the auto-grid puts grid lines on the core's
          faces, where the tangential E samples sit exactly on the interface: the answer then jumps with the grid;
   bend   cells, time steps and time step of the 3D bend set-up of figsrc/ch34_tidy3d_bend.py against the grid
-         density, with and without the mirror plane (Worked Example 34.2). Only built and validated, never run.
+         density, with and without the mirror plane (Worked Example 35.2). Only built and validated, never run.
 """
 import json, os, time
 import numpy as np

@@ -1,10 +1,10 @@
-"""Figures for Chapter 29 (self-heating, stress and STOP analysis).
+"""Figures for Chapter 30 (self-heating, stress and STOP analysis).
 
     ~/opt/anaconda3/envs/gmid/bin/python3 figsrc/ch29_figs.py
 
 Reads figsrc/ch29_thermal.json, written by figsrc/ch29_thermal.py (the 2D finite-volume heat model of the laser of
-Table 27.1, run in a container with SciPy). Everything else is closed-form: the lumped self-heating model of
-Section 27.6, Gaussian mode overlaps and thin-layer thermal expansion. Material values are typical room-temperature
+Table 28.1, run in a container with SciPy). Everything else is closed-form: the lumped self-heating model of
+Section 28.6, Gaussian mode overlaps and thin-layer thermal expansion. Material values are typical room-temperature
 handbook values; they vary with grade, filler, doping and temperature, so treat them as illustrative.
 """
 import os, json
@@ -19,13 +19,13 @@ HEAT = "#E08A3A"
 CASES = [("box", "Si strip,\n2 µm BOX"), ("slab", "Si slab,\n2 µm BOX"), ("shunt", "slab +\nCu shunts"),
          ("thin", "shunts,\n1 µm BOX"), ("native", "InP\nsubstrate")]
 CCOL = {"box": RED, "slab": AMBER, "shunt": TEAL, "thin": BLUE, "native": MUTED}
-P_DISS = 0.130                                   # W (Worked Example 27.1)
-RING_PM_K, HEATER_NM_MW = 75.0, 0.27             # Chapter 18: ring drift and heater efficiency
-# (a 1550 nm ring; Worked Example 29.2 uses a 1310 nm ring, 63 pm/K and about 0.23 nm/mW, in its text)
-LASER_NM_K = 0.10                                # DFB / Bragg-mirror laser line, Worked Example 27.1
+P_DISS = 0.130                                   # W (Worked Example 28.1)
+RING_PM_K, HEATER_NM_MW = 75.0, 0.27             # Chapter 19: ring drift and heater efficiency
+# (a 1550 nm ring; Worked Example 30.2 uses a 1310 nm ring, 63 pm/K and about 0.23 nm/mW, in its text)
+LASER_NM_K = 0.10                                # DFB / Bragg-mirror laser line, Worked Example 28.1
 
 
-# ====================================================================== Figure 29.1: where the heat comes from
+# ====================================================================== Figure 30.1: where the heat comes from
 def fig_heat():
     fig = plt.figure(figsize=(6.3, 2.5))
     a = fig.add_axes([0.07, 0.30, 0.36, 0.56])
@@ -59,7 +59,7 @@ def fig_heat():
     save(fig, "ch29_heat")
 
 
-# ====================================================================== Figure 29.2: lumped models and measuring Z_th
+# ====================================================================== Figure 30.2: lumped models and measuring Z_th
 def resistor(ax, p0, p1, n=6, amp=0.09, lw=0.9, col=INK):
     """Zig-zag resistor from p0 to p1 with straight leads (a single continuous line)."""
     p0, p1 = np.array(p0, float), np.array(p1, float); v = p1 - p0; L = np.hypot(*v); u = v / L; nrm = np.array([-u[1], u[0]])
@@ -163,7 +163,7 @@ def fig_lumped():
     save(fig, "ch29_lumped")
 
 
-# ====================================================================== Figure 29.3: thermal transients
+# ====================================================================== Figure 30.3: thermal transients
 def fig_transient():
     fig = plt.figure(figsize=(6.3, 2.5))
     a = fig.add_axes([0.08, 0.18, 0.38, 0.74]); b = fig.add_axes([0.6, 0.18, 0.38, 0.74])
@@ -194,7 +194,7 @@ def fig_transient():
     save(fig, "ch29_transient")
 
 
-# ====================================================================== Figure 29.4: temperature maps
+# ====================================================================== Figure 30.4: temperature maps
 def outline(ax, x, y, w, h, lw=0.45, col=INK, ls="-"):
     ax.add_patch(Rectangle((x, y), w, h, fill=False, ec=col, lw=lw, ls=ls, zorder=4))
 
@@ -251,7 +251,7 @@ def fig_maps():
     save(fig, "ch29_maps")
 
 
-# ====================================================================== Figure 29.5: the five cases and the heat around the laser
+# ====================================================================== Figure 30.5: the five cases and the heat around the laser
 def fig_cases():
     fig = plt.figure(figsize=(6.3, 2.6))
     a = fig.add_axes([0.08, 0.26, 0.38, 0.66])
@@ -260,7 +260,7 @@ def fig_cases():
         z = D[c]["Zth"]; a.bar([i], [z], color=CCOL[c], width=0.62, edgecolor=INK, lw=0.4, alpha=0.9)
         a.text(i, max(z, 84) + 8, f"{z:.0f}\n+{D[c]['dT_mqw']:.0f} K", ha="center", va="bottom", fontsize=6.0, color=INK)
     a.axhline(80, color=INK, lw=0.8, ls="--")
-    a.annotate("80 K/W assumed in\nWorked Example 27.1", xy=(3.5, 82), xytext=(3.5, 215), ha="center", fontsize=6.0, color=INK,
+    a.annotate("80 K/W assumed in\nWorked Example 28.1", xy=(3.5, 82), xytext=(3.5, 215), ha="center", fontsize=6.0, color=INK,
                arrowprops=dict(arrowstyle="-|>", color=INK, lw=0.6, mutation_scale=6))
     a.set_xticks(xs); a.set_xticklabels([l for _, l in CASES], fontsize=6.2); a.set_ylim(0, 480); a.set_xlim(-0.5, 4.5)
     a.grid(axis="x", visible=False)
@@ -279,8 +279,8 @@ def fig_cases():
     save(fig, "ch29_cases")
 
 
-# ====================================================================== Figure 29.6: self-consistent L-I-V-T
-ITH0, V0, RS, T0, I0, POUT0 = 0.020, 0.9, 6.0, 60.0, 0.100, 0.020          # the diode of Figure 27.6
+# ====================================================================== Figure 30.6: self-consistent L-I-V-T
+ITH0, V0, RS, T0, I0, POUT0 = 0.020, 0.9, 6.0, 60.0, 0.100, 0.020          # the diode of Figure 28.6
 
 
 def lasing(I, Z, eta):
@@ -311,11 +311,11 @@ def fig_livt():
     b.set_xlim(0, 400); b.set_ylim(0, 120)
     finish(b, "Current (mA)", "Active-region temperature rise (K)")
     tag(b, "b")
-    print(f"slope efficiency {eta:.3f} W/A (calibrated as in Figure 27.6)")
+    print(f"slope efficiency {eta:.3f} W/A (calibrated as in Figure 28.6)")
     save(fig, "ch29_livt")
 
 
-# ====================================================================== Figure 29.7: stress from heat
+# ====================================================================== Figure 30.7: stress from heat
 CTE = [("epoxy (unfilled)", 55.0), ("copper", 17.0), ("AuSn solder", 16.0), ("gold", 14.2), ("GaAs", 5.7), ("InP", 4.6),
        ("AlN", 4.5), ("silicon", 2.6), ("fused silica", 0.55)]
 
@@ -349,7 +349,7 @@ def fig_stress():
     save(fig, "ch29_stress")
 
 
-# ====================================================================== Figure 29.8: STOP analysis
+# ====================================================================== Figure 30.8: STOP analysis
 # Worked example: a laser on an AlN submount and a lensed fibre on a common base, aligned at 25 °C.
 H_LASER = [("AlN", 250.0, 4.5), ("AuSn", 5.0, 16.0), ("InP", 100.0, 4.6)]        # (layer, thickness um, CTE ppm/K)
 FIBRE_R = 62.5
@@ -367,8 +367,8 @@ def fig_stop():
     fig = plt.figure(figsize=(6.3, 4.1))
     # (a) the chain
     a = fig.add_axes([0.0, 0.62, 1.0, 0.38]); frameless(a, (0, 10), (0, 2.6), equal=False)
-    bx = [(1.05, "Loads", "drive current, ambient,\ncase temperature"), (3.4, "Thermal model", "temperature field T(x, y, z)\n(Sections 29.2–29.5)"),
-          (5.95, "Structural model", "displacements u, stresses σ\n(Section 29.6)"), (8.5, "Optical model", "misalignment, Δn, λ shift,\nthen coupling and wavelength")]
+    bx = [(1.05, "Loads", "drive current, ambient,\ncase temperature"), (3.4, "Thermal model", "temperature field T(x, y, z)\n(Sections 30.2–30.5)"),
+          (5.95, "Structural model", "displacements u, stresses σ\n(Section 30.6)"), (8.5, "Optical model", "misalignment, Δn, λ shift,\nthen coupling and wavelength")]
     for x, t, s in bx:
         block(a, x, 1.45, 2.0, 1.25, "", fc="#F3F6FB")
         a.text(x, 1.82, t, ha="center", va="center", fontsize=7.0, color=INK, fontweight="bold")

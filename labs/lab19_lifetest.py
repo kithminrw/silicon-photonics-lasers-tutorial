@@ -1,7 +1,7 @@
-"""Lab 19: turning a life test into a lifetime (Section 30.5).
+"""Lab 19: turning a life test into a lifetime (Section 31.5).
 
 A synthetic accelerated life test: 30 lasers at each of three junction temperatures (105, 125 and 145 degC) and 1.5
-times the use current, for 6000 h, drawn from the wear-out population of Worked Example 30.3 (lognormal, median
+times the use current, for 6000 h, drawn from the wear-out population of Worked Example 31.3 (lognormal, median
 1.064e6 h at 40 degC, sigma = 0.618, Ea = 0.61 eV; current exponent 2). Lasers that reach end of life are failures,
 the rest are censored at 6000 h. The script
 
@@ -18,7 +18,7 @@ import numpy as np
 import matplotlib.pyplot as plt
 
 KB, C2K, HYR = 8.617e-5, 273.15, 8766.0
-T50_40, SIG, EA = 1.064e6, 0.618, 0.61            # the population (Worked Example 30.3)
+T50_40, SIG, EA = 1.064e6, 0.618, 0.61            # the population (Worked Example 31.3)
 I_RATIO, N_CUR = 1.5, 2.0                         # stress current over use current, current exponent
 TEMPS, N_EACH, T_TEST, SEED = (105.0, 125.0, 145.0), 30, 6000.0, 6
 CL1 = 1.642                                       # chi-square(0.80; 1): one-sided 90 % bound

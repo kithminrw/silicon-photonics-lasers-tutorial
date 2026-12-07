@@ -1,8 +1,8 @@
-"""Numbers and figure for Section 21.10 (noise regimes): which noise limits the receiver at each received power.
+"""Numbers and figure for Section 22.10 (noise regimes): which noise limits the receiver at each received power.
 
 Run from the repository root:   python -I -X utf8 figsrc/ch21_noise.py
 Writes assets/figs/ch21_regimes.svg (and a PNG preview if $FIGPREVIEW is set) and prints every number that
-Section 21.10 and Figure 21.10 use.
+Section 22.10 and Figure 22.10 use.
 
 Model (the same as _includes/demos/noise.html), all noises as one-sided current densities at the photodiode, in A^2/Hz,
 for a photocurrent I = R G P (P the optical power at the receiver's input, G the gain of an optional optical
@@ -12,13 +12,13 @@ pre-amplifier, G = 1 without one):
     laser RIN                       RIN I^2                     (RIN as a plain number per hertz)
     signal-ASE beat                 4 R^2 G P S_ASE             (the ASE in the signal's polarisation)
     ASE-ASE beat                    4 R^2 S_ASE^2 (dnu_o - B/2) (both polarisations)
-with S_ASE = h nu (F G - 1)/2 per polarisation, the ASE density of an amplifier of noise figure F (Chapter 28's
+with S_ASE = h nu (F G - 1)/2 per polarisation, the ASE density of an amplifier of noise figure F (Chapter 29's
 F = 2 S_ASE/(G h nu), with the amplified signal's own shot noise, 1/G, added back). Each noise is integrated over the
-noise bandwidth B. NRZ levels as in Worked Example 21.2: I_1, I_0 from the average power and the extinction ratio
+noise bandwidth B. NRZ levels as in Worked Example 22.2: I_1, I_0 from the average power and the extinction ratio
 r, each level with its own noise; Q = (I_1 - I_0)/(sigma_1 + sigma_0), BER = erfc(Q/sqrt 2)/2. The "SNR" is that of
 the average photocurrent, SNR = I^2/(S B). The book's receiver: R = 0.9 A/W, i_n = 20 pA/sqrt(Hz), B = 35 GHz,
-ER 4 dB, I_d = 100 nA; laser RIN -140 dB/Hz (Chapter 25's requirement); optical filter: the drop ring of Worked
-Example 14.1 (0.64 nm FWHM at 1550 nm), a Lorentzian whose noise bandwidth is pi/2 times its FWHM.
+ER 4 dB, I_d = 100 nA; laser RIN -140 dB/Hz (Chapter 26's requirement); optical filter: the drop ring of Worked
+Example 15.1 (0.64 nm FWHM at 1550 nm), a Lorentzian whose noise bandwidth is pi/2 times its FWHM.
 """
 import math
 import os
@@ -35,8 +35,8 @@ RESP, IN, B, ER_DB, ID = 0.9, 20e-12, 35e9, 4.0, 1e-7
 RIN_DB = -140.0
 FWHM = C0 * 0.64e-9 / LAM ** 2                 # drop ring passband (Hz)
 DNU = math.pi / 2 * FWHM                       # its noise-equivalent optical bandwidth
-SOA = (13.0, 6.5)                              # gain, noise figure (dB): the 1 mm SOA of Chapter 28
-EDFA = (20.0, 4.5)                             # an EDFA pre-amplifier (noise figure 4-5 dB in Chapter 28)
+SOA = (13.0, 6.5)                              # gain, noise figure (dB): the 1 mm SOA of Chapter 29
+EDFA = (20.0, 4.5)                             # an EDFA pre-amplifier (noise figure 4-5 dB in Chapter 29)
 QT = 7.034                                     # BER 1e-12
 
 

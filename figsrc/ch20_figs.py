@@ -1,5 +1,5 @@
-"""Figures and numbers for Chapter 20 (modulators), Sections 20.1-20.6. The ring-dynamics figures of Sections 20.8-20.9
-are drawn by figsrc/ch20_rrm.py; this script imports its static ring model (reference ring of Worked Example 20.2:
+"""Figures and numbers for Chapter 21 (modulators), Sections 21.1-20.6. The ring-dynamics figures of Sections 21.8-20.9
+are drawn by figsrc/ch20_rrm.py; this script imports its static ring model (reference ring of Worked Example 21.2:
 R = 7.2 um, n_g = 3.89, Q_i = 15 000, Q_L = 8000, 50 pm/V, 2 Vpp, laser at the 3.0 dB insertion-loss point).
 
 Run from the worktree root:   python -I -X utf8 figsrc/ch20_figs.py
@@ -28,9 +28,9 @@ def smooth_wave(levels, sym_ps, os_=80, rise_ps=6.0):
     return np.arange(len(y)) * dt, ys
 
 
-# ------------------------------------------------------------------ Figure 20.1: modulator metrics
+# ------------------------------------------------------------------ Figure 21.1: modulator metrics
 def fig_metrics():
-    # levels of the reference-link target (Worked Example 20.2): 4 dB extinction at 3 dB insertion loss
+    # levels of the reference-link target (Worked Example 21.2): 4 dB extinction at 3 dB insertion loss
     ER = 10 ** 0.4; Pav = 10 ** -0.3
     P1, P0 = 2 * Pav * ER / (ER + 1), 2 * Pav / (ER + 1); OMA = P1 - P0
     t_lo, t_hi = rrm.levels(rrm.DET)
@@ -62,7 +62,7 @@ def fig_metrics():
           f"ER {10*math.log10(ER):.2f} dB, OMA {OMA:.3f} P_in = {OMA/Pav:.3f} P_avg")
 
 
-# ------------------------------------------------------------------ Figure 20.2: travelling-wave MZM
+# ------------------------------------------------------------------ Figure 21.2: travelling-wave MZM
 def _rib_doped(ax, xc, left, right, z=2):
     """Rib (500 x 220 nm, 90 nm slab) centred at xc with the left and right halves doped."""
     box(ax, xc - 0.25, 0.09, 0.25, 0.13, left, z=z); box(ax, xc, 0.09, 0.25, 0.13, right, z=z)
@@ -142,7 +142,7 @@ def fig_mzm():
     print(f"[20.2] velocity-mismatch limit 1.4c/(pi L |n_RF-n_g|) = {1.4*2.998e8/(math.pi*L*abs(nrf-ng))/1e9:.0f} GHz for L = 3 mm")
 
 
-# ------------------------------------------------------------------ Figure 20.3: ring modulator
+# ------------------------------------------------------------------ Figure 21.3: ring modulator
 def fig_ring():
     R, w, gap = 7.2, 0.5, 0.2
     fig = plt.figure(figsize=(6.3, 3.3))
@@ -174,7 +174,7 @@ def fig_ring():
     scalebar(ax, -4.0, -10.0, 5.0, "5 µm")
     panel(ax, "a", x=0.0, y=1.0)
     # (b)-(d) junction shapes in the rib, schematic
-    shapes = (("lateral (Table 19.1)", "lat"), ("offset towards n", "off"), ("L-shaped", "L"))
+    shapes = (("lateral (Table 20.1)", "lat"), ("offset towards n", "off"), ("L-shaped", "L"))
     for k, (title, kind) in enumerate(shapes):
         bx = fig.add_axes([0.56, 0.69 - k * 0.32, 0.43, 0.26]); frameless(bx, (-1.05, 1.05), (-0.16, 0.36))
         box(bx, -1.05, -0.16, 2.1, 0.16, "ox", z=0); box(bx, -1.05, 0, 2.1, 0.36, "oxtop", z=0)
@@ -199,7 +199,7 @@ def fig_ring():
     print(f"[20.3] R {R} um, FSR {fsr:.1f} nm, junction on {span:.0f} deg (80 %), circumference {2*math.pi*R:.1f} um")
 
 
-# ------------------------------------------------------------------ Figure 20.4: GeSi electro-absorption modulator
+# ------------------------------------------------------------------ Figure 21.4: GeSi electro-absorption modulator
 def fig_eam():
     Lg, wg_ge, w = 40.0, 0.8, 0.5
     fig = plt.figure(figsize=(6.3, 2.6))
@@ -239,7 +239,7 @@ def fig_eam():
     print(f"[20.4] EAM drawn {Lg:.0f} um long, absorber {wg_ge} um wide (illustrative)")
 
 
-# ------------------------------------------------------------------ Figure 20.5: modulation formats
+# ------------------------------------------------------------------ Figure 21.5: modulation formats
 def fig_formats():
     fig = plt.figure(figsize=(6.3, 3.9))
     T = len(BITS) * UI

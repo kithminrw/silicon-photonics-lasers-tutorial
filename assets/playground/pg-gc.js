@@ -1,4 +1,4 @@
-// Photonics Playground: what a grating coupler's side-view run means for a fibre (Chapter 15, Lab 6).
+// Photonics Playground: what a grating coupler's side-view run means for a fibre (Chapter 16, Lab 6).
 //
 // The run launches the slab's TE mode from the waveguide; by reciprocity, the light the grating sends up, overlapped
 // with the fibre's mode, is the fibre-to-chip coupling. On the line above the grating the run gives E_z and H_x at every
