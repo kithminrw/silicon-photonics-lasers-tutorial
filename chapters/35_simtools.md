@@ -340,7 +340,7 @@ The bend of Section 35.6 ran in one tool. A stronger test runs the same devices 
 
 Everything else is held fixed. The layouts are the GDS files their scripts write, with 10 µm of straight guide added at every port. The silicon is 220 nm thick with index 3.4729 at 1550 nm, in oxide of index 1.4425; Lumerical and Tidy3D follow the paper's dispersive data for both, while the playground, MEEP and femwell hold them constant. The number compared is the paper's: the fraction of the input power that leaves in the cross port's TE₀ mode at 1550 nm. For the mode converter it is the wide guide's TE₁; for the crossing, the through port; for the splitter-rotator, which is fed TM₀, the upper port; and for the ring, its lowest resonance in the band. A grid of $$N$$ cells per wavelength has cells of 446 nm / $$N$$ in the silicon (the wavelength there is 1550 / 3.4729 = 446 nm): 74 nm at 6, 18 nm at 25. [Table 35.2](#tab-35-2) lists how each solver met these conditions and what it ran on.
 
-**Table 35.2. The solvers of the benchmark.** Lumerical and Tidy3D 2.7.7 from Liu and Poon {% include cite.html keys="liu2025" %}; the rest run for this section on one laptop (AMD Ryzen AI 5 340, six cores, Radeon 840M integrated graphics) and Flexcompute's servers. The last column is the directional coupler at 10 cells per wavelength (10.1 for the playground): its cross-port TE₀ power and run time.
+**Table 35.2. The solvers of the benchmark.** Lumerical and Tidy3D 2.7.7 from Liu and Poon {% include cite.html keys="liu2025" %}; the rest run for this section on one laptop (six CPU cores and integrated graphics) and Flexcompute's servers. The last column is the directional coupler at 10 cells per wavelength (10.1 for the playground): its cross-port TE₀ power and run time.
 {: .tabcaption #tab-35-2 }
 
 | Solver | Run by | Grid | Interfaces | Ran on | Coupler at 10 cells/λ |
@@ -386,6 +386,20 @@ The ring's resonance asks the most of the grid: it moves by $$\lambda\,\delta n_
 
 **What it costs.** Tidy3D 2.13 ran at 4.7–5.0 × 10⁹ cell updates a second on five of the devices and 8.2–8.8 × 10⁹ on the splitter-rotator, whatever the size of the case. Its largest case, the ring at 25 cells per wavelength (468 million cells, 192 000 steps), took 5.2 hours of solver time, estimated beforehand at no more than 38 FlexCredits. The playground on the laptop's integrated GPU managed 0.21–0.47 × 10⁹, ten to thirty times slower, inside a web page with nothing installed; its 26 runs of the six devices took about 50 hours in all. The coupler, the MMI and the crossing at 24.3 cells per wavelength took 1.2–1.9 hours each, and the splitter-rotator at 14.2, its largest grid without a mirror plane (63.1 million cells), 1.8 hours. The two largest ran overnight under the mirror plane: the mode converter at 20.3 cells per wavelength, 93.5 million cells and 138 700 steps, in 10.1 hours, and the ring at 20.3, 100.9 million cells stepped to the 6.4 ps cap (174 400 steps), in 12.8 hours. MEEP on the laptop's six cores managed 0.03–0.09 × 10⁹ for the cells it computed (the mirror plane halves them; the higher figure with the laptop otherwise idle), 50–150 times slower than Tidy3D; at 10 cells per wavelength its coupler took 3.2 hours and its MMI 1.5 hours, so it was not run finer, and the mode converter was run at 6 only. In the paper, Lumerical on 24 CPU cores took typically 8 to 20 times as long as Tidy3D 2.7.7 (from 3 to over 300 times across the cases), from 98 s for the MMI at 6 cells per wavelength to 25 hours for the mode converter at 25. Doubling the resolution, from 10 to 20 cells per wavelength, multiplied Tidy3D 2.13's solver time by 6.6–9.2. The fourth-power rule of Section 35.6 says 16, but this non-uniform grid gained only 4.1–4.7 times the cells, not 8.
 
+[Table 35.3](#tab-35-3) gives the wall-clock time of every playground point, WebGPU in a browser on the laptop’s integrated graphics: 26 runs and 49.7 hours in all, from 25 s for the crossing at 6.1 cells per wavelength to 12.8 hours for the ring at 20.3. The ring always runs to the 6.4 ps cap; the other devices stop when their energy has fallen 50 dB.
+
+**Table 35.3. How long each playground point took.** Wall-clock time of each run, by device and cells per wavelength in silicon; a dash marks a grid that was not run.
+{: .tabcaption #tab-35-3 }
+
+| Device | 6.1 | 10.1 | 14.2 | 20.3 | 24.3 |
+|---|---|---|---|---|---|
+| Directional coupler | 3 min | 14 min | 61 min | 82 min | 1.7 h |
+| 2 × 2 MMI | 2 min | 13 min | 45 min | 49 min | 1.9 h |
+| Crossing | 25 s | 3 min | 11 min | 42 min | 71 min |
+| Mode converter | 21 min | 2.7 h | 4.0 h | 10.1 h | – |
+| Splitter-rotator | 6 min | 21 min | 1.8 h | – | – |
+| Ring | 39 min | 75 min | 5.3 h | 12.8 h | – |
+
 <div class="tbox tbox-insight" markdown="1">
 <div class="tbox-title">What the benchmark teaches</div>
 
@@ -399,10 +413,10 @@ The ring's resonance asks the most of the grid: it moves by $$\lambda\,\delta n_
 
 ## <span class="secnum">35.8</span>Choosing a tool
 
-[Table 35.3](#tab-35-3) sets the tools side by side. It is not a ranking: each is the right choice for some teams and problems, and many designers use several, checking one against another.
+[Table 35.4](#tab-35-4) sets the tools side by side. It is not a ranking: each is the right choice for some teams and problems, and many designers use several, checking one against another.
 
-**Table 35.3. Photonic simulation tools at a glance.** From public documentation, November 2026 {% include cite.html keys="lumericalproducts,pylumerical,tidy3ddocs,meepdocs,mpb,femwell,sax,gplugins" %}. Licensing in general terms only.
-{: .tabcaption #tab-35-3 }
+**Table 35.4. Photonic simulation tools at a glance.** From public documentation, November 2026 {% include cite.html keys="lumericalproducts,pylumerical,tidy3ddocs,meepdocs,mpb,femwell,sax,gplugins" %}. Licensing in general terms only.
+{: .tabcaption #tab-35-4 }
 
 | Tool | Licensing model | Solvers | Interface | Runs on | Typical uses |
 |---|---|---|---|---|---|
