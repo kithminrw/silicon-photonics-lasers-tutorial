@@ -8,6 +8,12 @@
 > passes the link check (anchors included) and `tools/a11y_audit.py`. The notes below record how it was built; their
 > chapter numbers are those of the day each note was written. Further work, if any, is corrections.
 
+> **Ring check, 7 Dec 2026.** GitHub issue 3 of JPPhotonics/fdtd-pipeline says the paper's 6.4 ps leaves the ring a few % of
+> its energy. Run long (Tidy3D 2.13 for 64 ps with `bench/run_tidy3d.py ring N 20 --runx=10 --wstep=0.02`; the playground for
+> 40 ps with `&maxps=40&decaydb=50&lmin=1.542&lmax=1.550&nf=401&tag=long`), the width falls from ~0.9 nm to 0.28 nm (Tidy3D, 6
+> cells/λ, Q 5 520) and 0.16 nm (Tidy3D and playground at 10, Q 9 660 both); resonances unchanged. Table 35.3 and the text
+> of Section 35.7 say so; the run files are in `figsrc/bench/checks/`. Tidy3D billed 0.000 credits (estimates 3.9 and 14.2).
+
 > **Renumbering of 6 Dec 2026 (version 1.2).** At the user's request S-Parameters and Network Analysis moved from
 > Chapter 45 (Part X) to Chapter 12 (Part III, after the MZI), and the old Chapters 12–44 became 13–45: every chapter,
 > section, figure, table and worked-example number, heading anchor, file name, page address and quiz key from 12 on moved

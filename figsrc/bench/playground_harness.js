@@ -108,7 +108,10 @@ export async function runQueue(list, opts) {
   for (const item of list) {
     const [dev, k, flag] = item.split(':');
     // the ring as the paper ran it: 0.2 nm steps across the band, 6.40 ps whatever the decay
-    const o = Object.assign(dev === 'ring' ? { nf: 101, maxPs: 6.4, decayDb: 300 } : {}, opts || {}, flag === 'm' ? { mirror: true } : {});
+    // &maxps=, &decaydb=, &lmin=, &lmax= (µm) and &nf= override a run's length, shut-off and spectrum, e.g. a ring run to full
+    // ring-down (issue 3 of JPPhotonics/fdtd-pipeline: the paper's 6.4 ps leaves a few % of the ring's energy)
+    const QO = {}; [['maxps', 'maxPs'], ['decaydb', 'decayDb'], ['lmin', 'lmin'], ['lmax', 'lmax'], ['nf', 'nf']].forEach(([q, k]) => { if (QS.get(q) != null) QO[k] = +QS.get(q); });
+    const o = Object.assign(dev === 'ring' ? { nf: 101, maxPs: 6.4, decayDb: 300 } : {}, opts || {}, flag === 'm' ? { mirror: true } : {}, QO);
     try { await runCase(dev, +k, o); } catch (e) { log(`${item} failed: ${e.message}`); await fetch(`/__save/${dev}_k${k}.error.json`, { method: 'POST', body: JSON.stringify({ error: String(e && e.message || e) }) }); }
   }
   log('queue finished');
