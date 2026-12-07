@@ -172,7 +172,7 @@ Four flip-chipped DFB lasers, tested before assembly and butt-coupled to edge co
 
 ## <span class="secnum">28.10</span>Isolators and non-reciprocity
 
-Section 26.5 of [Chapter 26]({% link chapters/26_dynamics.md %}) showed that −40 to −30 dB of feedback can destabilise a laser, and that a grating coupler on the same chip reflects −20 to −15 dB. A fibre-pigtailed laser is protected by a bulk isolator in its package: a Faraday rotator between polarisers. On a chip, isolation is much harder.
+Section 26.5 of [Chapter 26]({% link chapters/26_dynamics.md %}) showed that −40 to −30 dB of feedback can destabilise a laser, and that a grating coupler on the same chip reflects −20 to −15 dB. A fibre-pigtailed laser is protected by a bulk isolator in its package: a Faraday rotator between polarisers. On a chip, isolation is much harder. Why an isolator has to break reciprocity, and what that means for its S-matrix, is shown in [Section 12.2]({% link chapters/12_sparams.md %}#122reciprocity-and-losslessness).
 
 **Why a silicon circuit cannot isolate.** By **Lorentz reciprocity**, any linear, time-invariant structure of ordinary materials, with no magnetic bias, transmits from port A to port B exactly what it transmits from B to A: its scattering matrix is symmetric. Rings, gratings and tapers are all reciprocal. So are structures that seem one-way because they lose more light in one direction: once every port and mode is counted, the asymmetry disappears {% include cite.html keys="jalas2013" %}. Breaking reciprocity takes one of three things:
 

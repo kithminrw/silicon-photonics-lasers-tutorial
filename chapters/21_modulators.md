@@ -69,7 +69,7 @@ It is biased at **quadrature**, $$\phi_b = \pi/2$$, where the response is steepe
 A 3 mm phase shifter is as long as the wavelength of a 25 GHz signal on its electrodes (about 3 mm), so it cannot be treated as a lumped capacitor. **Travelling-wave electrodes** carry the drive signal along the arms as a transmission line terminated in its characteristic impedance, usually 50 Ω ([Figure 21.2](#fig-21-2)). Three conditions set the bandwidth:
 
 - **Velocity matching.** The electrical wave must keep pace with the light: its index $$n_\mathrm{RF}$$ must be close to the optical group index $$n_g$$. Otherwise the light slips out of phase with the drive, and the response falls off at $$f \approx 1.4c/(\pi L\,\lvert n_\mathrm{RF} - n_g\rvert)$$.
-- **Impedance matching.** The line must match the driver and the termination, or reflections ripple the response.
+- **Impedance matching.** The line must match the driver and the termination, or reflections ripple the response. [Section 12.5]({% link chapters/12_sparams.md %}#125s-parameters-on-the-rf-side) puts this in S-parameters: a 40 Ω line ending in 50 Ω cuts the electro-optic bandwidth from 27.8 to 12.1 GHz.
 - **RF loss.** The electrodes, loaded by the doped junction, attenuate the drive increasingly with frequency, roughly as $$\sqrt{f}$$, so a longer modulator is slower.
 
 <div class="tbox tbox-example" markdown="1">
