@@ -257,6 +257,25 @@ ol.references li::before { color: $graphite; font-weight: 700; }
   code span.fu { color: #5fc8ea; } code span.op { color: #a0acaf; } code span.pp { color: #e0a040; }
   code span.ss { color: #e08fb0; } code span.va { color: #c3a6ff; }
 
+  // Rouge, kramdown's highlighter, for fenced code blocks. The theme compiles its light palette into this stylesheet
+  // too, which left names, operators and punctuation #383942 on the dark code background (1.7:1). These reuse the
+  // colours above; every one is at least 7:1 on $code-background-color.
+  .highlight, pre.highlight { background: $code-background-color; color: #d4dbe6; }
+  .highlight {
+    .n, .nn, .nx, .ni, .nl, .nv, .vi, .vg, .vc, .py, .o, .p, .w { color: #d4dbe6; }
+    .k, .kc, .kd, .kn, .kp, .kr, .kt, .ow { color: #8fb4ff; }
+    .nf, .fm { color: #5fc8ea; }
+    .nb, .bp { color: #6cc28a; }
+    .nc, .ne, .nd, .nt { color: #e88a5c; }
+    .na { color: #b5c76a; }
+    .s, .s1, .s2, .sa, .sb, .sc, .sd, .se, .sh, .si, .sx, .sr, .ss, .dl { color: $d-amber; }
+    .m, .mi, .mf, .mh, .mo, .mb, .il { color: #7fcf9f; }
+    .c, .c1, .cm, .cs, .cp, .ch, .cd, .cpf { color: #8d9bb0; font-style: italic; }
+    .gd { color: #ff8a8a; } .gi { color: #7fcf9f; } .gh, .gu { color: #8fb4ff; }
+    .err { color: #ff6b6b; background: none; }
+    .hll { background: #1d2535; }
+  }
+
   .prev-next {
     border-top-color: $border-color;
     .pn-link { border-color: $border-color; color: $body-heading-color;
