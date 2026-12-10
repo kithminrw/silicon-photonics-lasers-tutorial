@@ -41,12 +41,22 @@
 > with a top index of 1.0 within ±60 nm; the demo file keeps E_x, E_y every 50 nm across; `demo` slims the JSON to the
 > figure's field maps (the full sweep, 48 MB, is not kept; `sweep` takes about 2.5 h on two workers when memory is short).
 > **Dispersion went to §7.5, not a new §6.8** (Ch 7 already had a short Dispersion section): D and β2, the material and
-> waveguide parts, Fig 7.5 `ch06_dispersion.svg` (old 7.5 → 7.6, 7.6 → 7.7), the demo `dispersion`. Numbers from
+> waveguide parts, Fig 7.6 `ch06_dispersion.svg`, the demo `dispersion`. Numbers from
 > `figsrc/ch06_disp.py` (TE0, 13 wavelengths 1.25–1.85 µm, degree-6 fit; widths Si 0.30–1.20 by 0.05, thicknesses Si 150/220/
 > 300/400 nm and SiN 400/800 nm only, to keep the sweep near 3 h): bulk Si −794 ps/(nm·km), SiO2 +22, SiN −7; 500 × 220 nm
 > strip n_eff 2.4454, n_g 4.184, D +568, β2 −0.724 ps²/m, zeros 1342 and 1711 nm, peak +593 at 1508 nm, 1310 nm about −310;
 > 220 nm silicon anomalous at 1550 for 421–654 nm wide; SiN 800 nm anomalous from about 1 µm (1.6 µm: +108, β2 −0.14);
 > L_D of a 1 ps pulse 0.50 m. 69 demos (index, README, demos page).
+> **§7.3 absorption spectra** (10 Dec): band edges (Si fades from 12 dB/cm at 1.11 µm to 1e-4 dB/cm at 1.31 µm; Ge
+> 8000 /cm at 1310 nm, direct edge 1.55 µm; tensile Ge-on-Si 0.77 eV, to about 1.6 µm; InGaAs about 6000 /cm at 1550 nm,
+> calculated), hydrogen overtones in deposited films (N–H and Si–H near 1.51–1.52 µm, Si–OH 1.39–1.40 µm; Henry 1987: 1.2 and
+> 2.2 dB/cm as deposited, removed at 1100–1200 °C; deuteration moves them to about 2 µm), free-carrier absorption against
+> wavelength (Nedeljković 2011 Table 1: holes at 1e18 5.4 /cm at 1.55 µm, 50 at 5 µm) and the mid-infrared limits (BOX
+> 2.6–2.9 and beyond 3.6 µm; Si to 7–8 µm; SiN to 6.7 µm). New Fig 7.4 `ch07_absorption.svg` from `figsrc/ch07_absorption.py`,
+> data tables inside it with their sources (Green 2008; Nunley 2016, whose Ge tail beyond 1.57 µm is model output; Adachi
+> 1989, calculated); figures after it renumbered, so 7.4 → 7.5 (leakage), 7.5 → 7.6 (dispersion), 7.6 → 7.7, 7.7 → 7.8.
+> Not found in an open source: a measured absorption spectrum of tensile Ge-on-Si, measured InGaAs values (Humphreys 1985),
+> the Si–H first overtone, and the numbers in Soref 2010 and Bauters 2011 (paywalled). Nine new references.
 > **Feedback page** (`feedback.md`, nav_order 14, below References): pre-filled GitHub issue links for errors, demo bugs and
 > suggestions (title and body in the URL; parentheses and asterisks percent-encoded so kramdown keeps the links whole).
 > Like every top-level page it needs its own `layout: default` entry in `_config.yml` defaults, or it renders unstyled.
