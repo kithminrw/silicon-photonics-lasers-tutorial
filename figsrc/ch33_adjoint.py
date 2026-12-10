@@ -405,7 +405,7 @@ def fig():
     # (c) gradient check
     c = fig.add_axes([0.095, 0.09, 0.36, 0.33])
     ck = res["check"]
-    ad = np.array([q["adj"] for q in ck["cells"]]); fd = np.array([q["fd"] for q in ck["cells"]])
+    ad = 1e5 * np.array([q["adj"] for q in ck["cells"]]); fd = 1e5 * np.array([q["fd"] for q in ck["cells"]])   # in units of 1e-5
     lim = 1.15 * max(np.abs(ad).max(), np.abs(fd).max())
     c.plot([-lim, lim], [-lim, lim], color=MUTED, lw=0.7, ls=(0, (3, 2)), zorder=1)
     c.plot(fd, ad, "o", color=C1, ms=3.6, mfc="white", mew=1.0, zorder=3, label="d$T$/d$\\varepsilon$, 12 cells")
@@ -417,8 +417,7 @@ def fig():
     c.text(0.04, 0.96, f"largest difference\n{rel:.0e} of the value".replace("e-0", "e−"), transform=c.transAxes,
            fontsize=6.0, va="top", color=INK)
     c.set_xlim(-lim, lim); c.set_ylim(-lim, lim); c.set_aspect("equal")
-    c.ticklabel_format(style="sci", scilimits=(-2, 2))
-    finish(c, xlabel="central finite difference", ylabel="adjoint")
+    finish(c, xlabel="central finite difference (×10⁻⁵)", ylabel="adjoint (×10⁻⁵)")
     c.legend(loc="lower right", fontsize=5.6, handlelength=1.0)
     tag(c, "c")
     # (d) robustness and verification

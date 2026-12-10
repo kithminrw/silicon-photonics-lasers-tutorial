@@ -87,7 +87,8 @@
   BD.seg(root, 'rc', function (v) { rc = v; draw(); });
   var U = BD.bind(root, { m: { fmt: function (x) { return x.toFixed(2); } }, p21: { fmt: function (x) { return x.toFixed(0) + '°'; } },
     p11: { fmt: function (x) { return x.toFixed(0) + '°'; } }, dp: { fmt: function (x) { return x.toFixed(0) + '°'; } } }, function () { draw(); });
-  function showMode() { root.querySelectorAll('[data-only]').forEach(function (e) { e.style.display = e.getAttribute('data-only') === mode ? '' : 'none'; }); }
+  function showMode() { root.querySelectorAll('[data-only]').forEach(function (e) { var on = e.getAttribute('data-only') === mode; e.style.display = on ? '' : 'none';
+    if (!on) e.querySelectorAll('canvas').forEach(function (cv) { BD.setup(cv); }); }); }   // a hidden panel is cleared, not left with old labels
   // ---- complex 2-port algebra: S = [s11, s12, s21, s22], each [re, im]
   function cm(a, b) { return [a[0] * b[0] - a[1] * b[1], a[0] * b[1] + a[1] * b[0]]; }
   function cd(a, b) { var d = b[0] * b[0] + b[1] * b[1]; return [(a[0] * b[0] + a[1] * b[1]) / d, (a[1] * b[0] - a[0] * b[1]) / d]; }
@@ -145,16 +146,16 @@
     BD.label(g, opt ? 'laser →' : 'source →', 10, H - 8, BD.C.dim, 'left'); BD.label(g, opt ? '→ photodiode' : '→ matched load', W - 10, H - 8, BD.C.dim, 'right');
     // ---- budget: through losses and reflections referred to the source
     var db2 = BD.setup(q('[data-c="b"]')), g2 = db2.g, w2 = db2.w, h2 = db2.h, fmid = opt ? 0 : 25e9;
-    var parts = [], cum = 0, refl = [];
+    var parts = [], cum = 0, refl = [];   // a reflection crosses the loss in front of it twice: S11 - 2 x (loss so far)
     for (i = 0; i < NB; i++) {
-      refl.push([i + 1, B[i][3] + 2 * cum]); parts.push(['' + (i + 1), -B[i][2]]); cum += -B[i][2];
+      refl.push([i + 1, B[i][3] - 2 * cum]); parts.push(['' + (i + 1), -B[i][2]]); cum += -B[i][2];
       if (i < NB - 1) { var gl = gapLoss(i, fmid); parts.push(['', gl]); cum += gl; }
     }
     var tot = cum, sc = Math.max(5, Math.ceil(tot / 5) * 5), x0b = 46, x1b = w2 - 14, Xb = function (v) { return x0b + (x1b - x0b) * v / sc; };
     BD.label(g2, 'loss', 8, 52, BD.C.axis); var acc = 0;
     parts.forEach(function (p, j) { var xa2 = Xb(acc), xb2 = Xb(acc + p[1]); g2.fillStyle = p[0] ? (j % 4 === 0 ? 'rgba(127,184,240,.75)' : 'rgba(127,184,240,.5)') : 'rgba(240,138,106,.55)';
       g2.fillRect(xa2, 40, Math.max(0.5, xb2 - xa2 - 1), 18); if (p[0] && xb2 - xa2 > 10) BD.label(g2, p[0], (xa2 + xb2) / 2, 53, '#06142a', 'center'); acc += p[1]; });
-    BD.label(g2, tot.toFixed(1) + ' dB' + (opt ? '' : ' at 25 GHz'), Math.min(Xb(tot) + 4, w2 - 70), 74, BD.C.white, 'left');
+    var tl = tot.toFixed(1) + ' dB' + (opt ? '' : ' at 25 GHz'); BD.label(g2, tl, Math.max(4, Math.min(Xb(tot) + 4, w2 - g2.measureText(tl).width - 4)), 74, BD.C.white, 'left');
     BD.label(g2, '0', x0b, 74, BD.C.dim, 'center');
     // reflections: dB scale -70 ... 0 dB
     var yr0 = 96, rowh = Math.max(14, (h2 - yr0 - 30) / (NB + 1)), Xr = function (v) { return x0b + (x1b - x0b) * (v + 70) / 70; };

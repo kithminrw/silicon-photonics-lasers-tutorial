@@ -1861,22 +1861,22 @@
  ],
  "34": [
   {
-   "q": "When is 3D FDTD stable?",
+   "q": "How many simulations does the adjoint method need for the gradient of a figure of merit with respect to all 10 000 pixels of a design region?",
    "options": [
     {
-     "t": "For a Courant number S ≤ 1/√3",
+     "t": "Two, one forward and one adjoint, whatever the number of pixels",
      "ok": true,
-     "why": "The time step must be short enough for the grid."
+     "why": "The adjoint field, launched from where the figure of merit is measured, gives dF/dε for every cell as a product of the two stored fields. In Worked Example 34.4 all 10 000 gradients took 1.2 s; central differences would take about 6 hours."
     },
     {
-     "t": "Always",
+     "t": "10 001, one per pixel plus the unperturbed design",
      "ok": false,
-     "why": "Too large a time step diverges."
+     "why": "That is forward finite differences (central ones need 20 000); the adjoint method groups the product so that one extra solve serves every parameter."
     },
     {
-     "t": "Only in 2D",
+     "t": "One, because the gradient of a mode overlap is known in closed form",
      "ok": false,
-     "why": "3D has its own limit."
+     "why": "The figure of merit depends on the field, and the field on every pixel through Maxwell's equations; finding how takes the second, adjoint, solve."
     }
    ]
   },
@@ -2531,7 +2531,7 @@
     {
      "t": "The deterministic displacement adds linearly; independent random errors add in quadrature",
      "ok": true,
-     "why": "In Worked Example 30.3, 0.87 µm of thermal motion plus 0.34 µm of random terms (RSS) gives a 1.21 µm worst case, 2.8 dB."
+     "why": "In Worked Example 30.3, 0.94 µm of thermal motion at −40 °C plus 0.34 µm of random terms (RSS) gives a 1.28 µm worst case, 3.2 dB."
     },
     {
      "t": "Everything adds in quadrature",

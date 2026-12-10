@@ -6,7 +6,7 @@ permalink: /demos/
 
 # Interactive Demos
 
-All 66 demos of the tutorial on one page. Each runs in your browser with no installation, computes its pictures and numbers from a small model of the device, and reproduces the chapter's own numbers at its default settings. The link takes you to the demo inside its chapter, where the text explains what it shows.
+All 69 demos of the tutorial on one page. Each runs in your browser with no installation, computes its pictures and numbers from a small model of the device, and reproduces the chapter's own numbers at its default settings. The link takes you to the demo inside its chapter, where the text explains what it shows.
 {: .chapterlead }
 
 To go beyond a demo, open the [Photonics Playground]({{ '/playground/' | relative_url }}): a full-screen 2D FDTD solver on your graphics card, with bends, couplers, rings, MMIs, crossings, Bragg gratings, tapers and scenes of your own, spectra from one pulse, and a link that shares the set-up.
@@ -19,7 +19,7 @@ To go beyond a demo, open the [Photonics Playground]({{ '/playground/' | relativ
 
 ### [2. Electromagnetic Theory for Photonics]({{ '/part-1/ch2/' | relative_url }})
 
-- [Polarisation ellipse]({{ '/part-1/ch2/' | relative_url }}#bdPolar): Combine two field components with any amplitude and phase, and watch linear, circular and elliptical polarisation appear.
+- [Polarisation ellipse and Poincaré sphere]({{ '/part-1/ch2/' | relative_url }}#bdPolar): Combine two field components with any amplitude and phase, and watch linear, circular and elliptical polarisation appear, as an ellipse and as a point on the Poincaré sphere.
 - [Snell, Fresnel and total internal reflection]({{ '/part-1/ch2/' | relative_url }}#bdFresnel): Reflection and transmission at an interface for both polarisations, with Brewster's angle and the critical angle.
 - [Wave packet]({{ '/part-1/ch2/' | relative_url }}#bdPacket): Phase and group velocity of a pulse travelling through a dispersive medium.
 
@@ -44,10 +44,12 @@ To go beyond a demo, open the [Photonics Playground]({{ '/playground/' | relativ
 
 - [Effective-index explorer]({{ '/part-2/ch6/' | relative_url }}#bdEim): Reduce a strip or rib waveguide to two slab problems and find where it turns multimode.
 - [Full-vectorial 2D mode solver]({{ '/part-2/ch6/' | relative_url }}#bdModeSolver): A finite-difference eigenmode solver running in your browser: effective and group index, field components and mode area of strips and ribs.
+- [TE and TM modes: crossing or mixing]({{ '/part-2/ch6/' | relative_url }}#bdHybMd): Widen a 220 nm silicon strip under oxide or under air and watch TE1 and TM0 cross or anticross, see a mode’s E_x and E_y trade places, and find the taper length that turns TM0 into TE1.
 
 ### [7. Loss, Dispersion and Nonlinearity]({{ '/part-2/ch7/' | relative_url }})
 
 - [Sidewall-roughness scattering]({{ '/part-2/ch7/' | relative_url }}#bdRough): How the field at the sidewalls sets the scattering loss, and why wider waveguides lose less.
+- [Dispersion of a strip waveguide]({{ '/part-2/ch7/' | relative_url }}#bdDisp): Change the width and thickness of a silicon or silicon-nitride strip and see its dispersion D against wavelength, where it turns anomalous, and what that means for a pulse.
 - [Cutback simulator]({{ '/part-2/ch7/' | relative_url }}#bdCut): Extract propagation loss from noisy measurements of waveguides of different lengths.
 
 ### [8. Bends, Tapers and Transitions]({{ '/part-2/ch8/' | relative_url }})
@@ -101,7 +103,7 @@ To go beyond a demo, open the [Photonics Playground]({{ '/playground/' | relativ
 ### [18. Fibre Arrays, Photonic Wire Bonds and Packaging]({{ '/part-4/ch18/' | relative_url }})
 
 - [Alignment tolerance]({{ '/part-4/ch18/' | relative_url }}#bdCouple): Coupling between two Gaussian modes against lateral offset, tilt and gap.
-- [Fibre-array alignment]({{ '/part-4/ch18/' | relative_url }}#bdAlign): Align a fibre array to two grating couplers by hand, as on a probe station.
+- [Fibre-array alignment]({{ '/part-4/ch18/' | relative_url }}#bdAlign): Align a fibre array to two grating couplers by hand, as on a probe station, then align a whole eight-fibre array on its loopback and see what pitch and core errors leave behind.
 - [Facet-attached microlenses]({{ '/part-4/ch18/' | relative_url }}#bdFaml): Expand an edge coupler's mode with printed lenses and compare the alignment tolerances with a lensed fibre.
 - [Wire bonds and flip-chip bumps]({{ '/part-4/ch18/' | relative_url }}#bdWb): Lengthen a bond wire or switch to a flip-chip bump and see what its inductance does to the transmission, the reflection and the bandwidth of the link it carries.
 
@@ -214,6 +216,7 @@ To go beyond a demo, open the [Photonics Playground]({{ '/playground/' | relativ
 ### [44. Nonlinear Integrated Photonics]({{ '/part-10/ch44/' | relative_url }})
 
 - [A bistable ring]({{ '/part-10/ch44/' | relative_url }}#bdBistable): Sweep a laser up and down across a ring that heats itself, and watch the resonance drag into a triangle and jump back, with hysteresis above a threshold power.
+- [A periodically poled frequency doubler]({{ '/part-10/ch44/' | relative_url }}#bdQpm): Pole a thin-film lithium-niobate guide, pump it near 1550 nm and watch the second harmonic grow step by step; trade its power against its bandwidth with the length, the poling period and the duty cycle.
 
 ### [45. Quantum Photonics on a Chip]({{ '/part-10/ch45/' | relative_url }})
 

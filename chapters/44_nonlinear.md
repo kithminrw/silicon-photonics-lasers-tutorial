@@ -240,9 +240,13 @@ against 19.0 µm in bulk lithium niobate: the waveguide adds five times the mate
 
 $$\eta = \frac{8\pi^2(15.9\times10^{-12})^2}{8.854\times10^{-12}\times3\times10^8\times1.906^2\times2.101\times(1.55\times10^{-6})^2\times0.844\times10^{-12}} = 4.9\times10^5\ \mathrm{W^{-1}m^{-2}},$$
 
-or 4870 %/(W·cm²), close to the 4500 %/(W·cm²) calculated for the published device, which measured 2600 %/(W·cm²) {% include cite.html keys="wang2018ppln" %}. A 10 mW pump in 5 mm then gives $$48.7\times0.01^2\times0.5^2$$ W = 1.2 mW of 775 nm light, or 0.65 mW at the measured efficiency. The group indices, 2.284 and 2.328, give a phase-matching bandwidth of 4.9 nm; a 5 mm guide is four times narrower than a 1.25 mm one, and twice as long gives four times the power in half the bandwidth.
+or 4870 %/(W·cm²), close to the 4500 %/(W·cm²) calculated for the published device, which measured 2600 %/(W·cm²) {% include cite.html keys="wang2018ppln" %}. A 10 mW pump in 5 mm then gives $$48.7\times0.01^2\times0.5^2$$ W = 1.2 mW of 775 nm light, or 0.65 mW at the measured efficiency. At 12 % conversion the pump is already being used up, and the full solution for a phase-matched guide, $$P_{2\omega} = P_\omega\tanh^2\!\left(\sqrt{\eta P_\omega}\,L\right)$$ {% include cite.html keys="boyd" %}, gives 1.13 mW: the simple $$L^2$$ law is 8 % high here, and further off as the conversion grows. The group indices, 2.284 and 2.328, give a phase-matching bandwidth of 4.9 nm; a 5 mm guide is four times narrower than a 1.25 mm one, and twice as long gives four times the power in half the bandwidth.
 
 </div>
+
+**Try it.** Pole a thin-film lithium-niobate guide and pump it near 1550 nm. Watch the harmonic grow, step by step, over the first few coherence lengths, then trade its power against its bandwidth with the length, and see how far a few nanometres of poling period move the peak.
+
+{% include demos/qpm.html %}
 
 The same guide, pumped at 775 nm, runs the process backwards: difference-frequency generation and optical parametric amplification and oscillation make tunable light at 1550 nm and beyond. Second-harmonic and sum-frequency stages also convert telecom lasers to the visible and near-infrared wavelengths of atomic clocks and quantum memories ([Chapter 43]({% link chapters/43_apps.md %})).
 

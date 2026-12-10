@@ -8,6 +8,52 @@
 > passes the link check (anchors included) and `tools/a11y_audit.py`. The notes below record how it was built; their
 > chapter numbers are those of the day each note was written. Further work, if any, is corrections.
 
+> **Revision of 8–9 Dec 2026 (version 1.3, not yet committed).** Chapter 30 gained the self-heating notes that the
+> ThermoMech session left in `_notes/ch30_self_heating_notes.md` (kept there, untracked): in 30.2 fitting a model to the
+> wavelength method (fit the voltage too, since the rises fix only Z_th·V_j and Z_th·R_s; dλ/dT sets the scale) and a pitfall
+> box on a warm reference (60 mA zero: 13.1 K read for 18.8 K, 30 % low; 1.8 K even at threshold), and the facet versus the
+> wavelength; in 30.4 superposed unit solutions (two heat solves per sweep), calibrating the mount as one equivalent layer,
+> and a five-step checklist; in 30.5 the loop gain Z_th η I_th/T_0 (below 0.3 for every laser of Fig 30.6, so the iteration
+> converges past roll-over; the notes' "stops converging at roll-over" was wrong) and T_1 (illustrative 200 K: slab peak
+> 26.1 mW near 204 mA instead of 40.0 near 245). New refs barnes1976, joyce1975, piprek2003 (the book chapter; piprek2002 is
+> a different paper), patankar1980; all checked on Crossref. Numbers recomputed with the Fig 28.6 model (η = 0.2624 W/A).
+> Ch 30 quiz: the STOP answer said 1.21 µm / 2.8 dB, now 1.28 µm / 3.2 dB as WE 30.3. The scheduled task
+> `ch30-self-heating-notes` (one-off, 8 Dec 23:10) was paused because the work was done in the session.
+> Also: §2.4 Stokes parameters and the Poincaré sphere, with a sphere panel in the `polar` demo; the `align` demo's
+> whole-array mode (eight fibres, loopback on 1 and 8, pitch error and core scatter; 0.3 µm/gap leaves 0.20 dB on the outer
+> fibres) and a sentence in §18.1; a new `qpm` demo in §44.9 (field over the first 8 coherence lengths, whole-guide growth,
+> spectrum; tanh² depletion, so 1.13 mW at the WE 44.3 point, which WE 44.3 now says too); the `sparams` budget panel's
+> reflections had the wrong sign (S11 + 2 × loss; "from 2" read −7.4 dB, now −22.6 as WE 12.1), its RF label stays inside
+> narrow panels, and hidden panels are cleared on a mode switch (also in `align`), which was the "labels on a hidden panel"
+> note. Fig 34.12 (`figsrc/ch33_adjoint.py run` then `fig`, venv with SciPy) is in §34.14: best binary design 99.5 %, 10 nm
+> grid 99.6 %, ±10 nm edges 93.9/93.5 %, ±20 nm 78.8/83.1 %; WE 34.4 now quotes this run (1.0 s factorisation, 1.2 s for
+> T and its gradient, about 6 h for central differences, ratio 0.999999985). The MEEP check of the design
+> (`ch33_adjoint_meep.py`, Docker `photonics-labs`) is still to run: Docker could not start (the machine had under 1 GB
+> free). The Ch 34 quiz's Courant question became one on the adjoint's cost (three questions per chapter is enforced by
+> `tools/make_quizzes.py`). Demos checked with `tools/demo_audit.js` at 360–1280 px (a scratch page that loads each demo
+> include with its Liquid stripped, served by the scratch dev server, works when Jekyll cannot run).
+> **Chapter 6, mode hybridisation** (§6.5, new Fig 6.5 `ch06_hybrid.svg`, old Fig 6.5 → 6.6; demo `hybridmodes` with its field
+> maps in `assets/js/demo-hybrid-modes.js`, 0.4 MB, loaded with `defer`): oxide top, TE1/TM0 cross at 662 nm (n_eff 1.860);
+> air top, anticrossing at 660 nm, closest approach 0.1035 (fit 0.105, S = 3.13/µm), upper mode 12 → 93 % TE from 600 to
+> 750 nm; splitting 0.055 / 0.031 / 0.013 / 0.005 for top index 1.2 / 1.3 / 1.38 / 1.42; Landau–Zener for a 0.6 → 0.8 µm taper:
+> 67 % in 10 µm, 89 % in 20, 99 % in 41. Refs zener1932, dai2011psr. `figsrc/ch06_hybrid.py` fixes: guided modes only in the
+> labels; the anticrossing is sought within 0.45–0.95 µm (it had picked 310 nm, near cut-off) and fitted to the 5 nm sweep
+> with a top index of 1.0 within ±60 nm; the demo file keeps E_x, E_y every 50 nm across; `demo` slims the JSON to the
+> figure's field maps (the full sweep, 48 MB, is not kept; `sweep` takes about 2.5 h on two workers when memory is short).
+> **Dispersion went to §7.5, not a new §6.8** (Ch 7 already had a short Dispersion section): D and β2, the material and
+> waveguide parts, Fig 7.5 `ch06_dispersion.svg` (old 7.5 → 7.6, 7.6 → 7.7), the demo `dispersion`. Numbers from
+> `figsrc/ch06_disp.py` (TE0, 13 wavelengths 1.25–1.85 µm, degree-6 fit; widths Si 0.30–1.20 by 0.05, thicknesses Si 150/220/
+> 300/400 nm and SiN 400/800 nm only, to keep the sweep near 3 h): bulk Si −794 ps/(nm·km), SiO2 +22, SiN −7; 500 × 220 nm
+> strip n_eff 2.4454, n_g 4.184, D +568, β2 −0.724 ps²/m, zeros 1342 and 1711 nm, peak +593 at 1508 nm, 1310 nm about −310;
+> 220 nm silicon anomalous at 1550 for 421–654 nm wide; SiN 800 nm anomalous from about 1 µm (1.6 µm: +108, β2 −0.14);
+> L_D of a 1 ps pulse 0.50 m. 69 demos (index, README, demos page).
+> **Feedback page** (`feedback.md`, nav_order 14, below References): pre-filled GitHub issue links for errors, demo bugs and
+> suggestions (title and body in the URL; parentheses and asterisks percent-encoded so kramdown keeps the links whole).
+> Like every top-level page it needs its own `layout: default` entry in `_config.yml` defaults, or it renders unstyled.
+> Built with Jekyll in Docker on 9 Dec: 104 pages, 14 155 internal links, 0 broken links or anchors, `tools/a11y_audit.py`
+> clean, KaTeX renders on every changed page with no errors. The v1.1 "still open" items are all done, except the MEEP
+> check of the Fig 34.12 design (`ch33_adjoint_meep.py` in the `photonics-labs` container), which has not been run.
+
 > **Ring check, 7 Dec 2026.** GitHub issue 3 of JPPhotonics/fdtd-pipeline says the paper's 6.4 ps leaves the ring a few % of
 > its energy. Run long (Tidy3D 2.13 for 64 ps with `bench/run_tidy3d.py ring N 20 --runx=10 --wstep=0.02`; the playground for
 > 40 ps with `&maxps=40&decaydb=50&lmin=1.542&lmax=1.550&nf=401&tag=long`), the width falls from ~0.9 nm to 0.28 nm (Tidy3D, 6

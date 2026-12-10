@@ -1,5 +1,5 @@
 {% include demos/assets.html %}
-<div class="bd" id="bdPolar" role="group" aria-label="Interactive demo: polarisation ellipse from two field components">
+<div class="bd" id="bdPolar" role="group" aria-label="Interactive demo: polarisation ellipse from two field components, and the state on the Poincaré sphere">
   <div class="bd-head"><span>// try it · polarisation: add E<sub>x</sub> and E<sub>y</sub></span>
     <span class="bd-seg" role="group" aria-label="Preset"><button type="button" data-pre="lin" aria-pressed="true">linear 45°</button><button type="button" data-pre="rc" aria-pressed="false">circular</button><button type="button" data-pre="ell" aria-pressed="false">elliptical</button></span></div>
   <div class="bd-sliders">
@@ -9,14 +9,16 @@
   </div>
   <div class="bd-row">
     <div class="bd-scope tall"><canvas data-c="e" aria-hidden="true"></canvas><span class="bd-tag">tip of E in the x–y plane (wave towards you)</span></div>
-    <div class="bd-scope tall"><canvas data-c="t" aria-hidden="true"></canvas><span class="bd-tag">E<sub>x</sub>(t) and E<sub>y</sub>(t) over one period</span></div>
+    <div class="bd-scope tall"><canvas data-c="p" aria-hidden="true"></canvas><span class="bd-tag">the same state on the Poincaré sphere</span></div>
   </div>
-  <div class="bd-read" aria-live="polite"><span>state <b data-o="st">–</b></span><span>Jones vector <b data-o="j">–</b></span><span>orientation ψ <b data-o="psi">–</b></span><span>axial ratio <b data-o="ar">–</b></span><span class="bd-pill" data-o="pill" hidden></span></div>
+  <div class="bd-scope short"><canvas data-c="t" aria-hidden="true"></canvas><span class="bd-tag">E<sub>x</sub>(t) and E<sub>y</sub>(t) over one period</span></div>
+  <div class="bd-read" aria-live="polite"><span>state <b data-o="st">–</b></span><span>Jones vector <b data-o="j">–</b></span><span>orientation ψ <b data-o="psi">–</b></span><span>axial ratio <b data-o="ar">–</b></span><span>Stokes (S<sub>1</sub>, S<sub>2</sub>, S<sub>3</sub>) <b data-o="sk">–</b></span><span class="bd-pill" data-o="pill" hidden></span></div>
   <p class="bd-caption" data-o="cap"></p>
-  <div class="bd-try"><p class="bd-try-h">Three things to try</p><ol>
+  <div class="bd-try"><p class="bd-try-h">Four things to try</p><ol>
     <li><b>Open the line into a circle.</b> From linear 45°, slide δ from 0 to 0.50π: the line opens into an ellipse and then a circle, and the axial ratio climbs from 0 to 1.00.</li>
     <li><b>Flip the line.</b> Back at δ = 0, set δ = 1.00π: the two components are now half a period apart, and the line turns from ψ = 45° to −45°.</li>
     <li><b>Reverse the rotation.</b> Press circular, then set δ = −0.50π: the circle is the same, but the field now turns counter-clockwise and the pill changes with it.</li>
+    <li><b>Walk the sphere.</b> From linear 45°, on the equator at +S<sub>2</sub>, slide δ to 0.50π: the point climbs to the top pole, circular light. Carry on to 1.00π and it comes down the far side to −S<sub>2</sub>, the line at −45°. A wave plate does the same: it turns the sphere about an axis on the equator.</li>
   </ol></div>
   <div class="bd-check"><p class="bd-check-q"><span class="bd-check-h">Check yourself</span>Equal components a quarter-period apart give circular light. What do E<sub>x</sub> = 0.9, E<sub>y</sub> = 0.45 and δ = 0.5π give?</p>
     <div class="bd-check-opts" role="group" aria-label="Answers">
@@ -47,6 +49,34 @@
     var ex = ax * Math.cos(ph), ey = ay * Math.cos(ph + d);
     g.strokeStyle = BD.C.blue; g.lineWidth = 2; g.beginPath(); g.moveTo(cx, cy); g.lineTo(cx + R * ex, cy - R * ey); g.stroke(); g.lineWidth = 1;
     g.fillStyle = BD.C.white; g.beginPath(); g.arc(cx + R * ex, cy - R * ey, 3.5, 0, 7); g.fill();
+    // Poincaré sphere: S1 = (ax² − ay²)/S0, S2 = 2 ax ay cos δ/S0, S3 = 2 ax ay sin δ/S0 (+S3: turns clockwise, as in the pill)
+    var s0 = ax * ax + ay * ay || 1, S1 = (ax * ax - ay * ay) / s0, S2 = 2 * ax * ay * Math.cos(d) / s0, S3 = 2 * ax * ay * Math.sin(d) / s0;
+    var dp = BD.setup(q('[data-c="p"]')), gp = dp.g, pcx = dp.w / 2, pcy = dp.h / 2 + 10, pr = Math.max(20, Math.min(dp.w * 0.34, (dp.h - 56) / 2));
+    var az = 35 * Math.PI / 180, el = 18 * Math.PI / 180, ca = Math.cos(az), sa = Math.sin(az), ce = Math.cos(el), se = Math.sin(el);
+    var P = function (p) { return { x: pcx + pr * (-sa * p[0] + ca * p[1]), y: pcy - pr * (-se * ca * p[0] - se * sa * p[1] + ce * p[2]), z: ce * ca * p[0] + ce * sa * p[1] + se * p[2] }; };
+    gp.fillStyle = 'rgba(127,184,240,.06)'; gp.beginPath(); gp.arc(pcx, pcy, pr, 0, 7); gp.fill();
+    gp.strokeStyle = BD.C.axis; gp.lineWidth = 1; gp.beginPath(); gp.arc(pcx, pcy, pr, 0, 7); gp.stroke();
+    function circ(fn, col) {   // a great circle, front half solid, back half dashed
+      for (var pass = 0; pass < 2; pass++) { gp.strokeStyle = col; gp.setLineDash(pass ? [2, 3] : []); gp.beginPath(); var on = false;
+        for (var k = 0; k <= 120; k++) { var a = 2 * Math.PI * k / 120, pt = P(fn(a)), front = pt.z >= 0;
+          if (front === !pass) { if (on) gp.lineTo(pt.x, pt.y); else gp.moveTo(pt.x, pt.y); on = true; } else on = false; }
+        gp.stroke(); }
+      gp.setLineDash([]);
+    }
+    circ(function (a) { return [Math.cos(a), Math.sin(a), 0]; }, BD.C.grid.replace('.14', '.45'));
+    circ(function (a) { return [Math.cos(a), 0, Math.sin(a)]; }, BD.C.grid.replace('.14', '.3'));
+    circ(function (a) { return [0, Math.cos(a), Math.sin(a)]; }, BD.C.grid.replace('.14', '.3'));
+    [[[1, 0, 0], 'S₁  x'], [[0, 1, 0], 'S₂  +45°'], [[0, 0, 1], 'S₃  ↻']].forEach(function (ax3) {
+      var a = P(ax3[0].map(function (v) { return -1.18 * v; })), bq = P(ax3[0].map(function (v) { return 1.18 * v; }));
+      gp.strokeStyle = BD.C.dim; gp.beginPath(); gp.moveTo(a.x, a.y); gp.lineTo(bq.x, bq.y); gp.stroke();
+      var lx = bq.x + (ax3[0][2] ? 6 : ax3[0][1] ? 4 : -4), ly = bq.y + (ax3[0][2] ? 4 : ax3[0][1] ? -4 : 11);
+      BD.label(gp, ax3[1], lx, ly, BD.C.axis, ax3[0][0] ? 'right' : 'left');
+    });
+    var Pn = P([S1, S2, S3]), Pe = P([S1, S2, 0]), O = P([0, 0, 0]);
+    gp.strokeStyle = BD.C.dim; gp.setLineDash([3, 3]); gp.beginPath(); gp.moveTo(O.x, O.y); gp.lineTo(Pe.x, Pe.y); gp.lineTo(Pn.x, Pn.y); gp.stroke(); gp.setLineDash([]);
+    gp.strokeStyle = BD.C.blue; gp.lineWidth = 2; gp.beginPath(); gp.moveTo(O.x, O.y); gp.lineTo(Pn.x, Pn.y); gp.stroke(); gp.lineWidth = 1;
+    gp.fillStyle = Pn.z >= 0 ? BD.C.gold : 'rgba(224,184,90,.55)'; gp.beginPath(); gp.arc(Pn.x, Pn.y, 4.5, 0, 7); gp.fill();
+    BD.label(gp, 'longitude 2ψ ' + (Math.atan2(S2, S1) * 180 / Math.PI).toFixed(0) + '°, latitude 2χ ' + (Math.asin(Math.max(-1, Math.min(1, S3))) * 180 / Math.PI).toFixed(0) + '°', pcx, dp.h - 7, BD.C.dim, 'center');
     // time traces
     var d2 = BD.setup(q('[data-c="t"]')), f = BD.frame(d2, { x: [0, 1], y: [-1.1, 1.1], pad: { l: 26, b: 22 }, xt: [[0, '0'], [0.5, 'T/2'], [1, 'T']], yt: [[0, '0']] });
     var ts = [], xs = [], ys = [];
@@ -66,9 +96,12 @@
     q('[data-o="j"]').textContent = '[' + (ax / nrm).toFixed(2) + ', ' + (ay / nrm).toFixed(2) + ' e^{j' + S.d.toFixed(2) + 'π}]';
     q('[data-o="psi"]').textContent = (psi * 180 / Math.PI).toFixed(1) + '°';
     q('[data-o="ar"]').textContent = st === 'linear' ? '0 (a line)' : arat.toFixed(2);
+    var f2 = function (v) { return (v < -0.005 ? '−' : '') + Math.abs(v).toFixed(2); };
+    q('[data-o="sk"]').textContent = '(' + f2(S1) + ', ' + f2(S2) + ', ' + f2(S3) + ')';
     BD.pill(q('[data-o="pill"]'), st === 'linear' ? '' : 'turns ' + hand, '');
     var c = 'Any polarisation is the sum of two orthogonal components with some amplitude ratio and relative phase δ. In phase (δ = 0 or π) they give a line; a quarter-period apart with equal amplitudes, a circle; anything else, an ellipse. ';
     if (st !== 'linear') c += 'Seen by a receiver looking back at the source, this field turns ' + hand + '. Whether that is called left- or right-handed differs between optics and engineering texts, so always say which convention you use. ';
+    c += 'On the Poincaré sphere the state sits at longitude 2ψ and latitude 2χ, with |tan χ| the axial ratio: linear states on the equator, circular ones at the poles. ';
     c += 'A single-mode fibre changes δ and the amplitude ratio as it bends and warms, which is why a chip with polarisation-dependent couplers needs the devices of Chapter 15.';
     q('[data-o="cap"]').innerHTML = c;
   }

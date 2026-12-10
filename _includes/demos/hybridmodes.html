@@ -1,0 +1,120 @@
+{% include demos/assets.html %}
+<script defer src="{{ '/assets/js/demo-hybrid-modes.js' | relative_url }}"></script>
+<div class="bd" id="bdHybMd" role="group" aria-label="Interactive demo: TE and TM modes of a 220 nm silicon strip, crossing under oxide and mixing under air">
+  <div class="bd-head"><span>// try it · TE and TM modes of a 220 <span class="nc">nm</span> strip: cross or mix (full-vector, 1550 <span class="nc">nm</span>)</span>
+    <span class="bd-seg" role="group" aria-label="Top cladding"><button type="button" data-top="ox" aria-pressed="true">oxide on top</button><button type="button" data-top="air" aria-pressed="false">air on top</button></span></div>
+  <div class="bd-head" style="margin-top:-4px"><span>mode, by index</span>
+    <span class="bd-seg" role="group" aria-label="Mode"><button type="button" data-mi="0" aria-pressed="true">1</button><button type="button" data-mi="1" aria-pressed="false">2</button><button type="button" data-mi="2" aria-pressed="false">3</button><button type="button" data-mi="3" aria-pressed="false">4</button></span></div>
+  <div class="bd-sliders">
+    <label class="bd-sl"><span>strip width <b data-v="w"></b></span><input type="range" data-k="w" min="0.3" max="1.2" step="0.01" value="0.6" aria-label="strip width in micrometres"></label>
+    <label class="bd-sl"><span>taper length, 0.6 → 0.8 µm <b data-v="tl"></b></span><input type="range" data-k="tl" min="0" max="2.3" step="0.01" value="1.3" aria-label="taper length, logarithmic"></label>
+  </div>
+  <div class="bd-row">
+    <div class="bd-scope tall"><canvas data-c="n" aria-hidden="true" style="height:320px"></canvas><span class="bd-tag">n<sub>eff</sub> against width; blue TE-like, gold TM-like</span></div>
+    <div class="bd-scope tall"><canvas data-c="f" aria-hidden="true" style="height:320px"></canvas><span class="bd-tag" data-o="ftag">the selected mode's E<sub>x</sub> and E<sub>y</sub></span></div>
+  </div>
+  <div class="bd-read" aria-live="polite"><span>mode <b data-o="nm">–</b></span><span>n<sub>eff</sub> <b data-o="ne">–</b></span><span>TE fraction <b data-o="te">–</b></span><span>TM0 → TE1 in the taper <b data-o="lz">–</b></span><span class="bd-pill" data-o="pill" hidden></span></div>
+  <p class="bd-caption" data-o="cap"></p>
+  <div class="bd-try"><p class="bd-try-h">Three things to try</p><ol>
+    <li><b>Cross under oxide.</b> With oxide on top, slide the width from 600 to 720 nm: TE<sub>1</sub> (blue) passes straight through TM<sub>0</sub> (gold) at 662 nm, and each keeps its colour and its field.</li>
+    <li><b>Mix under air.</b> Switch to air, pick mode 2 (the upper of the coupled pair; mode 1 is TE<sub>0</sub>) and step from 620 to 700 nm: its E<sub>y</sub> fades and its two-lobed E<sub>x</sub> grows as it turns from TM<sub>0</sub> into TE<sub>1</sub>, half and half at 660 nm.</li>
+    <li><b>Taper through it.</b> Still under air, set the taper to 10, 20 and 41 µm: 67, 89 and 99 % of TM<sub>0</sub> leaves as TE<sub>1</sub>. Under oxide no length converts anything.</li>
+  </ol></div>
+  <div class="bd-check"><p class="bd-check-q"><span class="bd-check-h">Check yourself</span>Under oxide, TE<sub>1</sub> and TM<sub>0</sub> of a 220 nm strip have equal indices at one width and pass straight through each other. Why do they not mix there?</p>
+    <div class="bd-check-opts" role="group" aria-label="Answers">
+      <button type="button" data-correct data-why="With oxide above and below, the guide is mirror-symmetric up and down. TE1's main field is even about the mid-plane and TM0's odd, so their overlap through any perturbation that keeps the symmetry is zero: equal indices are not enough.">The guide is mirror-symmetric up and down, and the two modes have opposite symmetry, so nothing couples them</button>
+      <button type="button" data-why="Their indices are exactly equal at the crossing; what keeps them apart is symmetry. Put air on top and the same two modes, at the same index, mix strongly.">Their effective indices are never quite equal</button>
+      <button type="button" data-why="Under air the TM mode is even more confined to the oxide side, yet that is where they mix. Mixing needs broken up–down symmetry, not a particular confinement.">The TM mode lives in the oxide, the TE mode in the silicon, so they do not overlap</button>
+    </div>
+    <p class="bd-check-fb" aria-live="polite"></p>
+  </div>
+</div>
+<script>
+(function () {
+  var root = document.getElementById('bdHybMd'); if (!root || !window.BD) return;
+  var q = function (s) { return root.querySelector(s); };
+  // from figsrc/ch06_hybrid.py (full-vector finite differences, 220 nm Si, 1550 nm): the branch curves (n_eff x 1e4 and TE
+  // fraction x 1000, 0 where not guided) and the air-top anticrossing fit; field maps in assets/js/demo-hybrid-modes.js
+  var CT = {"w0":0.25,"dw":0.01,"n":96,"nox":1.444,"ox":{"TE0":[[16023,16416,16848,17309,17788,18275,18758,19231,19687,20123,20537,20929,21298,21644,21969,22274,22559,22827,23077,23313,23533,23741,23935,24119,24292,24454,24608,24753,24890,25020,25143,25259,25370,25475,25575,25669,25760,25846,25928,26006,26080,26152,26220,26285,26347,26407,26465,26519,26572,26623,26671,26718,26763,26806,26848,26888,26927,26964,27000,27034,27068,27100,27131,27161,27190,27218,27246,27272,27297,27322,27346,27369,27392,27414,27435,27455,27475,27494,27513,27532,27549,27567,27583,27600,27615,27631,27646,27661,27675,27689,27702,27715,27728,27741,27753,27765],[949,945,942,940,939,940,941,943,946,949,952,955,958,961,963,966,968,971,973,975,976,978,980,981,982,983,984,985,986,987,988,989,989,990,991,991,992,992,992,993,993,994,994,994,994,995,995,995,995,996,996,996,996,996,996,997,997,997,997,997,997,997,997,998,998,998,998,998,998,998,998,998,998,998,998,998,998,998,999,999,999,999,999,999,999,999,999,999,999,999,999,999,999,999,999,999]],"TE1":[[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,14455,14505,14566,14639,14723,14820,14931,15056,15197,15354,15528,15720,15928,16152,16391,16642,16904,17173,17448,17725,18003,18279,18553,18821,19084,19341,19591,19833,20069,20296,20517,20729,20934,21132,21324,21508,21685,21857,22022,22181,22335,22484,22627,22765,22899,23028,23152,23272,23389,23501,23610,23715,23817,23916,24012,24104,24194,24281,24365,24447,24527,24604,24678,24751,24822,24890,24957,25022,25085,25146,25205,25263,25320,25375,25428,25481,25531],[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,598,617,635,651,666,680,695,709,724,740,755,771,787,802,817,832,845,858,870,881,891,901,909,916,923,929,935,940,944,948,952,956,959,961,964,966,968,970,972,974,975,977,978,979,980,981,982,983,984,985,985,986,987,987,988,988,989,989,990,990,991,991,991,992,992,992,993,993,993,993,994,994,994,994,994,995,995]],"TE2":[[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,14437,14480,14536,14606,14690,14790,14904,15034,15177,15333,15501,15681,15869,16065,16268,16475,16686,16899,17113,17327,17540,17752,17960,18166,18369,18568,18762,18953,19140,19322,19500,19674,19843,20009,20170,20327,20479,20628,20773,20914,21051,21185,21316,21443],[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,947,933,920,907,895,886,879,873,870,869,869,871,873,877,881,886,891,896,901,906,911,916,921,925,930,934,938,941,945,948,951,953,956,958,960,963,964,966,968,970,971,972,974,975]],"TE3":[[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,14424,14453,14488,14531,14582,14643,14713,14793,14884,14984,15095,15215,15344,15481,15626],[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,537,569,599,628,654,679,701,721,739,756,772,787,801,814,826]],"TM0":[[15419,15519,15621,15724,15828,15932,16035,16139,16241,16342,16443,16541,16638,16733,16827,16918,17007,17094,17179,17262,17343,17421,17498,17572,17644,17714,17782,17848,17912,17974,18034,18093,18149,18204,18258,18309,18360,18408,18456,18502,18546,18589,18631,18672,18711,18750,18787,18823,18858,18893,18926,18958,18989,19020,19049,19078,19106,19134,19160,19186,19211,19236,19259,19283,19305,19327,19349,19370,19390,19410,19429,19448,19467,19485,19502,19519,19536,19553,19569,19584,19599,19614,19629,19643,19657,19670,19684,19697,19709,19722,19734,19746,19757,19769,19780,19791],[39,40,42,43,44,45,45,46,46,47,47,47,47,47,47,47,47,47,47,46,46,46,45,45,45,44,44,44,43,43,43,42,42,42,41,41,40,40,40,39,39,39,38,38,37,37,37,36,36,36,35,35,35,34,34,34,33,33,33,32,32,32,32,31,31,31,30,30,30,30,29,29,29,29,28,28,28,28,27,27,27,27,26,26,26,26,25,25,25,25,25,24,24,24,24,23]],"TM1":[[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,14446,14496,14550,14608,14669,14733,14798,14865,14933,15003,15072,15143,15213,15284,15354,15424,15494,15564,15633,15702,15770,15837,15904,15970,16035,16099,16163,16225,16287,16348,16408,16467,16526,16583,16639,16695,16749,16803,16856,16908,16959,17009,17059,17107,17155,17202,17248,17293,17337,17381,17424,17466,17507,17548],[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,114,123,130,135,139,142,144,145,146,146,147,147,146,146,145,144,144,143,142,140,139,138,137,136,134,133,132,130,129,128,126,125,124,122,121,120,118,117,116,115,113,112,111,110,109,107,106,105,104,103,102,101,100,99]]},"air":{"pec0":[[0,0,0,14428,14883,15480,16143,16825,17493,18130,18728,19283,19797,20272,20710,21114,21487,21832,22151,22448,22723,22979,23218,23441,23649,23844,24027,24199,24360,24512,24655,24790,24918,25039,25153,25262,25364,25462,25555,25643,25727,25807,25884,25957,26026,26093,26156,26217,26276,26332,26385,26437,26486,26533,26579,26623,26665,26706,26745,26783,26819,26854,26888,26920,26952,26982,27012,27040,27068,27094,27120,27145,27169,27193,27215,27237,27259,27279,27299,27319,27338,27356,27374,27392,27408,27425,27441,27456,27472,27486,27501,27515,27528,27542,27554,27567],[0,0,0,949,930,922,919,920,923,927,931,936,941,945,950,954,957,961,964,967,969,972,974,976,977,979,981,982,983,984,985,986,987,988,989,989,990,990,991,991,992,992,993,993,993,994,994,994,995,995,995,995,996,996,996,996,996,996,997,997,997,997,997,997,997,997,997,998,998,998,998,998,998,998,998,998,998,998,998,998,998,998,998,999,999,999,999,999,999,999,999,999,999,999,999,999]],"pec1":[[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,14452,14605,14780,14977,15195,15429,15674,15928,16185,16443,16699,16953,17202,17446,17684,17916,18142,18361,18574,18781,18981,19176,19364,19547,19725,19897,20063,20225,20382,20535,20683,20827],[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,440,486,538,594,648,698,740,777,806,831,851,868,881,893,903,912,919,926,932,937,941,945,949,952,955,958,960,963,965,967,968,970]],"pec2":[[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,14447,14513,14579,14643,14706,14767,14828,14887,14945,15002,15057,15112,15165,15218,15269,15320,15370,15418,15466,15513,15559],[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,180,172,165,160,156,153,150,147,145,143,141,139,137,136,134,133,131,130,128,127,126]],"pmc0":[[0,0,0,0,0,0,0,14427,14481,14543,14614,14689,14767,14848,14931,15014,15097,15181,15263,15346,15427,15507,15587,15665,15742,15818,15893,15966,16039,16111,16182,16252,16323,16394,16466,16540,16620,16707,16807,16929,17085,17287,17533,17810,18101,18397,18689,18974,19251,19518,19775,20022,20259,20487,20705,20915,21116,21309,21495,21673,21844,22008,22166,22319,22465,22606,22742,22873,22999,23121,23239,23353,23462,23568,23671,23770,23866,23959,24049,24136,24220,24302,24381,24458,24533,24605,24676,24744,24810,24875,24937,24998,25058,25115,25172,25226],[0,0,0,0,0,0,0,46,55,62,67,70,73,75,76,77,77,78,78,78,78,78,78,79,79,79,80,81,82,84,86,89,92,98,105,116,132,157,197,264,367,501,633,735,804,848,878,898,913,924,933,940,946,951,955,958,962,964,967,969,971,973,974,976,977,979,980,981,982,983,984,984,985,986,986,987,988,988,989,989,990,990,990,991,991,991,992,992,992,993,993,993,993,994,994,994]],"pmc1":[[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,14692,15052,15405,15734,16021,16252,16426,16556,16655,16736,16804,16865,16919,16970,17017,17061,17103,17143,17181,17218,17253,17287,17320,17352,17383,17413,17442,17470,17497,17524,17550,17575,17599,17623,17646,17668,17690,17712,17733,17753,17773,17792,17811,17829,17847,17864,17882,17898,17915,17930,17946,17961,17976,17991,18005,18019,18033,18046,18059,18072],[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,680,646,591,505,391,273,181,125,93,75,64,58,53,50,48,47,46,45,44,43,43,42,42,41,41,40,40,40,39,39,39,38,38,38,37,37,37,36,36,36,36,35,35,35,35,34,34,34,33,33,33,33,33,32,32,32,32,32,31,31]]}};
+  var FIT = {"W0": 0.6597, "dn": 0.105, "S": 3.135};
+  var B64 = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/', top = 'ox', mi = 0;
+  var S = BD.bind(root, { w: { fmt: function (v) { return (1000 * v).toFixed(0) + ' nm'; } }, tl: { fmt: function (v) { return Math.pow(10, v).toFixed(Math.pow(10, v) < 10 ? 1 : 0) + ' µm'; } } }, function () { draw(); });
+  BD.seg(root, 'top', function (v) { top = v; draw(); });
+  BD.seg(root, 'mi', function (v) { mi = +v; draw(); });
+  function dec(s) {   // 64 levels cannot hold zero exactly: the two levels next to it read as zero
+    var a = new Float32Array(s.length); for (var i = 0; i < s.length; i++) { var v = B64.indexOf(s.charAt(i)) / 31.5 - 1; a[i] = Math.abs(v) < 0.02 ? 0 : v; } return a; }
+  function teCol(te) { var a = [127, 184, 240], b = [224, 184, 90], t = Math.max(0, Math.min(1, 1 - te));   // TE blue, TM gold
+    return 'rgb(' + [0, 1, 2].map(function (k) { return Math.round(a[k] + (b[k] - a[k]) * t); }).join(',') + ')'; }
+  // Landau-Zener: a linear taper sweeping 200 nm of width through the anticrossing in L um converts 1 - exp(-2 pi kappa^2 / |d(dbeta)/dz|)
+  function lz(L) { if (!FIT || top !== 'air') return 0; var k0 = 2 * Math.PI / 1.55, kap = k0 * FIT.dn / 2; return 1 - Math.exp(-2 * Math.PI * kap * kap * L / (k0 * FIT.S * 0.2)); }
+  var FH = BD.field(q('[data-c="f"]'), { button: false }); FH.play(false);
+  function draw() {
+    if (!CT || !window.BD_HYBRID_FIELDS) { q('[data-o="cap"]').textContent = 'Loading the mode data…'; return; }
+    var D = CT[top], w0 = CT.w0, dw = CT.dw, nW = CT.n, ws = [], i, w = S.w;
+    for (i = 0; i < nW; i++) ws.push(w0 + i * dw);
+    // ---- curves
+    var d = BD.setup(q('[data-c="n"]')), f = BD.frame(d, { x: [0.3, 1.2], y: [1.40, 2.85], pad: { l: 40, b: 22 },
+      xt: [[0.4, '0.4'], [0.6, '0.6'], [0.8, '0.8'], [1.0, '1.0'], [1.2, '1.2 µm']], yt: [[1.5, '1.5'], [2.0, '2.0'], [2.5, '2.5']] }), g = d.g;
+    BD.hline(f, CT.nox / 1e0, BD.C.dim, [3, 3], 'oxide');
+    f.clipIn();
+    Object.keys(D).forEach(function (name) {
+      var n = D[name][0], te = D[name][1];
+      for (var k = 1; k < nW; k++) { if (!n[k] || !n[k - 1]) continue;
+        g.strokeStyle = teCol((te[k] + te[k - 1]) / 2000); g.lineWidth = 1.8; g.beginPath(); g.moveTo(f.X(ws[k - 1]), f.Y(n[k - 1] / 1e4)); g.lineTo(f.X(ws[k]), f.Y(n[k] / 1e4)); g.stroke(); }
+    });
+    f.clipOut();
+    BD.vline(f, w, BD.C.white, [2, 3]);
+    // ---- the modes at the nearest stored width
+    var F = window.BD_HYBRID_FIELDS, fw = F.w, k = 0; for (i = 1; i < fw.length; i++) if (Math.abs(fw[i] - w) < Math.abs(fw[k] - w)) k = i;
+    var ms = F[top][k] || [], m = ms[Math.min(mi, ms.length - 1)];
+    ms.forEach(function (mm, j) { BD.dot(f, fw[k], mm[1], j === mi ? BD.C.white : BD.C.axis, j === mi ? 4.5 : 3); });
+    // ---- field maps: E_x (left) and E_y (right), one colour scale, mirrored from the stored half (x >= 0) by the mode's symmetry
+    var cv = q('[data-c="f"]'), W = cv.clientWidth, H = cv.clientHeight, px = F.px, py = F.py, nx = px[2], ny = py[2];
+    var xr = px[1], xv = 0.8, y0 = py[0], y1 = py[1], gap = 18, sc = Math.min((W - 20) / (2 * xv), (H - 44 - gap) / (2 * (y1 - y0))), mw = 2 * xv * sc, mh = (y1 - y0) * sc;
+    var gx = (W - mw) / 2, gy = 40, tot = 2 * mh + gap;   // E_x on top, E_y below
+    FH.grid(gx, gy, mw, tot);
+    if (m) {
+      var ex = m.ex || (m.ex = dec(m[3])), ey = m.ey || (m.ey = dec(m[4])), odd = m[0] === 'pmc';   // pmc: E_x odd, E_y even in x
+      for (var jj = 0; jj < FH.ny; jj++) {
+        var yy, fy, j0, ty;
+        var ypx = jj + 0.5, side = ypx < mh ? 0 : ypx >= mh + gap ? 1 : -1; if (side < 0) continue;
+        yy = y1 - (ypx - (side ? mh + gap : 0)) / sc; fy = (yy - y0) / (y1 - y0) * (ny - 1); j0 = Math.max(0, Math.min(ny - 2, Math.floor(fy))); ty = Math.max(0, Math.min(1, fy - j0));
+        for (var ii = 0; ii < FH.nx; ii++) {
+          var xx = (ii + 0.5) / sc - xv, ax = Math.abs(xx), fx = ax / xr * (nx - 1); if (fx > nx - 1) continue;
+          var i0 = Math.min(nx - 2, Math.floor(fx)), tx = fx - i0, A = side ? ey : ex, b0 = i0 * ny + j0, b1 = b0 + ny;
+          var v = (1 - tx) * ((1 - ty) * A[b0] + ty * A[b0 + 1]) + tx * ((1 - ty) * A[b1] + ty * A[b1 + 1]);
+          var sgn = xx < 0 && (side ? !odd : odd) ? -1 : 1;
+          FH.re[jj * FH.nx + ii] = sgn * v;
+        }
+      }
+    }
+    FH.overlay = function (gg) {
+      [0, 1].forEach(function (s) {
+        var oy = gy + s * (mh + gap), X = function (x) { return gx + (x + xv) * sc; }, Y = function (y) { return oy + (y1 - y) * sc; };
+        gg.strokeStyle = 'rgba(215,230,247,.75)'; gg.lineWidth = 1; gg.strokeRect(X(-fw[k] / 2), Y(0.22), fw[k] * sc, 0.22 * sc);
+        gg.strokeStyle = 'rgba(170,205,240,.35)'; gg.beginPath(); gg.moveTo(X(-xv), Y(0)); gg.lineTo(X(xv), Y(0)); gg.stroke();
+        gg.strokeStyle = 'rgba(170,205,240,.25)'; gg.strokeRect(X(-xv) + 0.5, Y(y1) + 0.5, mw - 1, mh - 1);
+        BD.label(gg, s ? 'E_y (TM part)' : 'E_x (TE part)', X(-xv) + 4, Y(y1) + 11, s ? BD.C.gold : BD.C.blue, 'left');
+        BD.label(gg, 'oxide', X(xv) - 4, Y(y0) - 4, BD.C.dim, 'right');
+        BD.label(gg, top === 'air' ? 'air' : 'oxide', X(xv) - 4, Y(y1) + 11, BD.C.dim, 'right');
+      });
+    };
+    FH.render();
+    // ---- readouts and text
+    var L = Math.pow(10, S.tl), conv = lz(L);
+    q('[data-o="nm"]').textContent = m ? (m[2] > 0.8 ? 'TE-like' : m[2] < 0.2 ? 'TM-like' : 'mixed') + ' (' + (m[0] === 'pmc' ? 'E_x odd' : 'E_x even') + ')' : 'not guided';
+    q('[data-o="ne"]').textContent = m ? m[1].toFixed(4) + ' at ' + (1000 * fw[k]).toFixed(0) + ' nm' : '–';
+    q('[data-o="te"]').textContent = m ? (100 * m[2]).toFixed(0) + ' %' : '–';
+    q('[data-o="lz"]').textContent = top === 'air' ? (100 * conv).toFixed(conv > 0.995 ? 1 : 0) + ' % in ' + L.toFixed(L < 10 ? 1 : 0) + ' µm' : 'none: they cannot couple';
+    var mixed = m && m[2] > 0.2 && m[2] < 0.8;
+    BD.pill(q('[data-o="pill"]'), mixed ? 'hybrid mode' : '', 'warn');
+    q('[data-o="ftag"]').innerHTML = 'mode ' + (Math.min(mi, ms.length - 1) + 1) + ' at ' + (1000 * fw[k]).toFixed(0) + ' nm: E<sub>x</sub> and E<sub>y</sub>, one scale';
+    var c = top === 'ox' ? 'With oxide above and below, the strip is mirror-symmetric up and down: TE modes have E_x even about the mid-plane, TM modes odd, and a TE and a TM curve simply cross. '
+      : 'With air on top the up–down symmetry is gone, so TE1 and TM0, which share their left–right symmetry, couple: their curves anticross' + (FIT ? ' near ' + (1000 * FIT.W0).toFixed(0) + ' nm, ' + FIT.dn.toFixed(4) + ' apart at the closest' : '') + ', and there each mode is part TE, part TM. ';
+    c += 'A taper that sweeps the width slowly through the anticrossing lets the light follow its mode, turning TM0 into TE1, the first half of a polarisation splitter-rotator (Chapter 15); too fast, and it jumps across and stays TM.';
+    q('[data-o="cap"]').innerHTML = c;
+  }
+  BD.observe(root, draw);
+  if (!window.BD_HYBRID_FIELDS) window.addEventListener('load', draw);
+})();
+</script>

@@ -7,7 +7,9 @@ import os, re, sys
 
 DESC = {
     'budget': ('Power budget', 'Follow one wavelength of the reference link from laser to receiver and see where the decibels go.'),
-    'polar': ('Polarisation ellipse', 'Combine two field components with any amplitude and phase, and watch linear, circular and elliptical polarisation appear.'),
+    'hybridmodes': ('TE and TM modes: crossing or mixing', 'Widen a 220 nm silicon strip under oxide or under air and watch TE1 and TM0 cross or anticross, see a mode’s E_x and E_y trade places, and find the taper length that turns TM0 into TE1.'),
+    'dispersion': ('Dispersion of a strip waveguide', 'Change the width and thickness of a silicon or silicon-nitride strip and see its dispersion D against wavelength, where it turns anomalous, and what that means for a pulse.'),
+    'polar': ('Polarisation ellipse and Poincaré sphere', 'Combine two field components with any amplitude and phase, and watch linear, circular and elliptical polarisation appear, as an ellipse and as a point on the Poincaré sphere.'),
     'fresnel': ('Snell, Fresnel and total internal reflection', 'Reflection and transmission at an interface for both polarisations, with Brewster\'s angle and the critical angle.'),
     'packet': ('Wave packet', 'Phase and group velocity of a pulse travelling through a dispersive medium.'),
     'gaussian': ('Gaussian beam and lens', 'Focus a Gaussian beam into a fibre and see how waist, distance and wavefront curvature set the coupling.'),
@@ -18,6 +20,7 @@ DESC = {
     'bands': ('Bands of a periodic waveguide', 'Change the period and duty cycle of a grating waveguide and watch its Bloch bands move through the subwavelength, Bragg and radiating regimes.'),
     'wirebond': ('Wire bonds and flip-chip bumps', 'Lengthen a bond wire or switch to a flip-chip bump and see what its inductance does to the transmission, the reflection and the bandwidth of the link it carries.'),
     'noise': ('Which noise limits a receiver', 'Move the received power and the receiver, laser and amplifier settings, and see shot, thermal, RIN and ASE noise trade places, with the SNR, Q and bit-error ratio they give.'),
+    'qpm': ('A periodically poled frequency doubler', 'Pole a thin-film lithium-niobate guide, pump it near 1550 nm and watch the second harmonic grow step by step; trade its power against its bandwidth with the length, the poling period and the duty cycle.'),
     'bistable': ('A bistable ring', 'Sweep a laser up and down across a ring that heats itself, and watch the resonance drag into a triangle and jump back, with hysteresis above a threshold power.'),
     'hom': ('Two photons on a beam splitter', 'Change a coupler’s split, the photons’ delay and how alike they are, and watch the Hong–Ou–Mandel dip open and close.'),
     'sfwm': ('A photon-pair source', 'Pump a silicon ring and see the pair rate, the heralded rate and the coincidence-to-accidental ratio, and how many photons survive a circuit.'),
@@ -41,7 +44,7 @@ DESC = {
     'gceff': ('Grating-coupler efficiency budget', 'Directionality, mode overlap and apodisation: where the light of a grating coupler goes.'),
     'taper': ('Inverse-taper edge coupler', 'Narrow a silicon tip to expand the mode and match it to lensed, high-NA or standard fibre.'),
     'couple': ('Alignment tolerance', 'Coupling between two Gaussian modes against lateral offset, tilt and gap.'),
-    'align': ('Fibre-array alignment', 'Align a fibre array to two grating couplers by hand, as on a probe station.'),
+    'align': ('Fibre-array alignment', 'Align a fibre array to two grating couplers by hand, as on a probe station, then align a whole eight-fibre array on its loopback and see what pitch and core errors leave behind.'),
     'faml': ('Facet-attached microlenses', 'Expand an edge coupler\'s mode with printed lenses and compare the alignment tolerances with a lensed fibre.'),
     'heater': ('Thermo-optic phase shifter', 'Heater power, temperature rise, phase and response time of a heated waveguide.'),
     'lock': ('Ring locking', 'Keep a ring on its laser line with a heater and a feedback loop while the room temperature drifts.'),

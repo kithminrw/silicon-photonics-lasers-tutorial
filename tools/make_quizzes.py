@@ -430,10 +430,10 @@ Q = {
    ("They cannot be simulated", F, "Circuit simulation is routine.")]),
 ],
 34: [
- ("When is 3D FDTD stable?", [
-   ("For a Courant number S ≤ 1/√3", T, "The time step must be short enough for the grid."),
-   ("Always", F, "Too large a time step diverges."),
-   ("Only in 2D", F, "3D has its own limit.")]),
+ ("How many simulations does the adjoint method need for the gradient of a figure of merit with respect to all 10 000 pixels of a design region?", [
+   ("Two, one forward and one adjoint, whatever the number of pixels", T, "The adjoint field, launched from where the figure of merit is measured, gives dF/dε for every cell as a product of the two stored fields. In Worked Example 34.4 all 10 000 gradients took 1.2 s; central differences would take about 6 hours."),
+   ("10 001, one per pixel plus the unperturbed design", F, "That is forward finite differences (central ones need 20 000); the adjoint method groups the product so that one extra solve serves every parameter."),
+   ("One, because the gradient of a mode overlap is known in closed form", F, "The figure of merit depends on the field, and the field on every pixel through Maxwell's equations; finding how takes the second, adjoint, solve.")]),
  ("How does 3D FDTD cost grow as the grid is refined?", [
    ("Memory ∝ Δx⁻³, time ∝ Δx⁻⁴", T, "More cells and smaller time steps."),
    ("Linearly", F, "Far faster than linear."),
@@ -579,7 +579,7 @@ Q = {
    ("It divides the output power by the current", F, "That is a slope efficiency, not a thermal impedance."),
    ("It reads a thermocouple on the package", F, "No thermometer reaches the active region; the laser's own wavelength (or junction voltage) is the thermometer.")]),
  ("In a STOP tolerance budget, how do a thermal displacement at the extreme temperature and random alignment errors combine?", [
-   ("The deterministic displacement adds linearly; independent random errors add in quadrature", T, "In Worked Example 30.3, 0.87 µm of thermal motion plus 0.34 µm of random terms (RSS) gives a 1.21 µm worst case, 2.8 dB."),
+   ("The deterministic displacement adds linearly; independent random errors add in quadrature", T, "In Worked Example 30.3, 0.94 µm of thermal motion at −40 °C plus 0.34 µm of random terms (RSS) gives a 1.28 µm worst case, 3.2 dB."),
    ("Everything adds in quadrature", F, "A displacement that certainly occurs at the hottest case temperature is not a random error and must not be averaged away."),
    ("Only the largest term matters", F, "Smaller terms still add; the budget combines all of them.")]),
 ],

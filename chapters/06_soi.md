@@ -18,6 +18,7 @@ Real waveguides confine light in two dimensions, and their cross-section is the 
 - apply the effective-index method, and know where it fails;
 - run a numerical mode solver and read its output;
 - quote the effective index, group index and single-mode width of standard SOI waveguides at 1310 and 1550 nm;
+- explain when TE and TM modes cross and when they hybridise, and how long a taper must be to turn one into the other;
 - compare waveguide cross-sections on SiN, TFLN, thick SOI and InP, and estimate how fabrication errors shift them.
 
 </div>
@@ -126,6 +127,23 @@ The TE and TM modes have very different effective indices (2.45 and 1.77 at 500 
   <figcaption><span class="capnum">Figure 6.4.</span> <strong>Full-vectorial mode fields at 1550 nm</strong> (femwell), \(|E|^2\) on one colour scale, silicon outlined, to scale. (a) The 500 × 220 nm strip's TE0 (\(n_\mathrm{eff} = 2.446\)) fills the core; its main field \(E_x\) is normal to the sidewalls and jumps up just outside them. (b) Its TM0 (1.771): the main field \(E_y\) is normal to the top and bottom faces, jumps there by \((n_\mathrm{Si}/n_\mathrm{ox})^2\), and much of the mode lies in the oxide just above and below the core. (c) The rib of Table 6.1 (2.568): the mode spreads sideways into the 90 nm slab. (d) The slot of Figure 6.2 (1.844): \(E_x\) in the 100 nm gap is three times its largest value inside the rails. In the strip, \(|E_z|\) reaches about half of the peak field: neither mode is purely transverse. Drawn by <code>figsrc/ch06_figs.py</code> from <code>figsrc/ch06_fields.py</code> (a coarse mesh; the strip and rib indices agree with Table 6.1).</figcaption>
 </figure>
 
+**Crossing or mixing.** [Figure 6.5](#fig-6-5) shows both cases, from a full-vector finite-difference mode solver. Under oxide, TE<sub>1</sub> and TM<sub>0</sub> cross at a width of 662 nm, at $$n_\mathrm{eff} = 1.860$$, and each keeps its polarisation on either side. With air on top the two curves never meet: they come no closer than 0.104 in index, near 660 nm, and between 600 and 750 nm the upper mode turns from TM-like, with 12 % of its transverse field energy in $$E_x$$, through an even mixture to TE-like, with 93 %. How strongly the two couple depends on how unequal the claddings are. With a top cladding of index 1.2 the closest approach is 0.055, with 1.38 it is 0.013, and at the oxide's own 1.444 it vanishes.
+
+**Following the mode.** A taper that widens the guide through the anticrossing slowly enough lets the light stay in its mode: TM<sub>0</sub> enters as the upper mode and leaves as TE<sub>1</sub>, the conversion at the heart of the polarisation splitter-rotator of [Chapter 15]({% link chapters/15_wdm.md %}) {% include cite.html keys="dai2011psr" %}. How slowly is set by the **Landau–Zener formula**. Near the anticrossing the two modes behave like two uncoupled modes, coupled with a strength $$\kappa = k_0\Delta n_\mathrm{min}/2$$, whose index difference changes with width at a rate $$S$$. A linear taper that sweeps a width $$\Delta W$$ in a length $$L$$ leaves a fraction
+
+$$P_\mathrm{jump} = \exp\!\left(-\frac{2\pi\kappa^2 L}{k_0 S\,\Delta W}\right)$$
+
+of the light in the wrong mode {% include cite.html keys="zener1932" %}. Fitted to the air-clad curves, $$S = 3.1$$ per µm and $$\kappa = 0.21$$ rad/µm, so a taper from 0.6 to 0.8 µm converts 67 % of TM<sub>0</sub> in 10 µm, 89 % in 20 µm and 99 % in 41 µm. The length grows as $$1/\Delta n_\mathrm{min}^2$$, so under a 1.38 cladding, with a splitting eight times smaller, the same conversion takes tens of times as long.
+
+<figure id="fig-6-5">
+  <img src="{{ '/assets/figs/ch06_hybrid.svg' | relative_url }}" style="width:640px" alt="Four panels. a: effective index against strip width from 0.3 to 1.2 micrometres with oxide on top, curves coloured from blue for TE-like to amber for TM-like; the TE1 and TM0 curves cross near 662 nanometres. b: the same with air on top; the TM0 and TE1 curves bend away from each other near 660 nanometres and swap colour, an anticrossing. c: the TE fraction of the two coupled modes under air against width: the upper mode rises from about 0.1 to above 0.9 between 0.6 and 0.75 micrometres, the lower falls. d: E x and E y maps of the two coupled modes at the anticrossing, both with large E x and E y parts, the strip outlined.">
+  <figcaption><span class="capnum">Figure 6.5.</span> <strong>TE<sub>1</sub> and TM<sub>0</sub> of a 220 nm strip, crossing and mixing</strong> (full-vector finite differences, 1550 nm; colour: the share of the transverse field energy in \(E_x\), blue TE-like to amber TM-like). (a) Under oxide the guide is mirror-symmetric up and down, TE<sub>1</sub> and TM<sub>0</sub> have opposite symmetry, and their curves cross at 662 nm. (b) Under air they couple, and the curves anticross near 660 nm, at least 0.104 apart. (c) Under air, the upper mode turns from TM<sub>0</sub> into TE<sub>1</sub> as the width grows, and the lower the other way: an adiabatic taper converts one into the other. (d) The two coupled modes at the anticrossing, \(E_x\) and \(E_y\) on one colour scale per component: both are part TE, part TM. Drawn by <code>figsrc/ch06_hybrid.py</code>.</figcaption>
+</figure>
+
+**Try it.** Switch between oxide and air on top, move the width through 660 nm, and watch the two curves cross or swap; then pick a mode and see its $$E_x$$ and $$E_y$$ change places, and set the taper length that converts TM<sub>0</sub> into TE<sub>1</sub>.
+
+{% include demos/hybridmodes.html %}
+
 <div class="tbox tbox-specnote" markdown="1">
 <div class="tbox-title">Your first chip</div>
 
@@ -144,11 +162,11 @@ The same tools apply to every platform; only the numbers change ([Chapter 4]({% 
 
 ## <span class="secnum">6.7</span>Sensitivity to fabrication
 
-Strong confinement makes silicon waveguides sensitive to their dimensions. For the 500 × 220 nm strip at 1550 nm, femwell gives $$\mathrm{d}n_\mathrm{eff}/\mathrm{d}W = 1.6\times10^{-3}$$ per nanometre of width and $$\mathrm{d}n_\mathrm{eff}/\mathrm{d}t = 3.7\times10^{-3}$$ per nanometre of film thickness ([Figure 6.5](#fig-6-5)). A resonator's wavelength shifts as $$\Delta\lambda/\lambda = \Delta n_\mathrm{eff}/n_g$$, so a 1 nm width error moves a ring resonance at 1550 nm by $$1550 \times 1.6\times10^{-3}/4.18 = 0.6$$ nm, and a 1 nm thickness error by 1.4 nm. Wafers vary by several nanometres in thickness and lithography by several in width, which is why identical rings across a die land at different wavelengths and why every resonator needs tuning ([Chapters 19 and 39]({% link chapters/39_variation.md %})).
+Strong confinement makes silicon waveguides sensitive to their dimensions. For the 500 × 220 nm strip at 1550 nm, femwell gives $$\mathrm{d}n_\mathrm{eff}/\mathrm{d}W = 1.6\times10^{-3}$$ per nanometre of width and $$\mathrm{d}n_\mathrm{eff}/\mathrm{d}t = 3.7\times10^{-3}$$ per nanometre of film thickness ([Figure 6.6](#fig-6-6)). A resonator's wavelength shifts as $$\Delta\lambda/\lambda = \Delta n_\mathrm{eff}/n_g$$, so a 1 nm width error moves a ring resonance at 1550 nm by $$1550 \times 1.6\times10^{-3}/4.18 = 0.6$$ nm, and a 1 nm thickness error by 1.4 nm. Wafers vary by several nanometres in thickness and lithography by several in width, which is why identical rings across a die land at different wavelengths and why every resonator needs tuning ([Chapters 19 and 39]({% link chapters/39_variation.md %})).
 
-<figure id="fig-6-5">
+<figure id="fig-6-6">
   <img src="{{ '/assets/figs/ch06_sensitivity.svg' | relative_url }}" style="width:600px" alt="Two plots against strip width from 0.25 to 1 micrometre: the change of effective index per nanometre of width falls steeply for TE and slowly for TM while the change per nanometre of thickness, by the effective-index method, rises from about 2.6 times 10 to the minus 3 at 0.3 micrometres to about 3.4 beyond 0.45 micrometres, with femwell's 3.7 marked at 500 nm; and the corresponding ring resonance shift per nanometre, 0.60 nm for width and 1.37 nm for thickness at 500 nm">
-  <figcaption><span class="capnum">Figure 6.5.</span> <strong>Fabrication sensitivity of 220 nm silicon strips at 1550 nm.</strong> (a) Change of effective index per nanometre of width, from the femwell sweep of Figure 6.1 (TE0 \(1.6\times10^{-3}\) at 500 nm, TM0 \(0.7\times10^{-3}\)), and per nanometre of film thickness (TE0: femwell \(3.7\times10^{-3}\) at 500 nm; dashed, the trend from the effective-index method, which reads about 7 % lower). (b) The resulting shift of a ring resonance, \(\lambda\,\Delta n_\mathrm{eff}/n_g\), for TE0: 0.60 nm per nm of width and 1.37 nm per nm of thickness at 500 nm. Wider strips hardly notice width errors (0.09 nm per nm at 1 µm), but their thickness sensitivity stays. Drawn by <code>figsrc/ch06_figs.py</code>.</figcaption>
+  <figcaption><span class="capnum">Figure 6.6.</span> <strong>Fabrication sensitivity of 220 nm silicon strips at 1550 nm.</strong> (a) Change of effective index per nanometre of width, from the femwell sweep of Figure 6.1 (TE0 \(1.6\times10^{-3}\) at 500 nm, TM0 \(0.7\times10^{-3}\)), and per nanometre of film thickness (TE0: femwell \(3.7\times10^{-3}\) at 500 nm; dashed, the trend from the effective-index method, which reads about 7 % lower). (b) The resulting shift of a ring resonance, \(\lambda\,\Delta n_\mathrm{eff}/n_g\), for TE0: 0.60 nm per nm of width and 1.37 nm per nm of thickness at 500 nm. Wider strips hardly notice width errors (0.09 nm per nm at 1 µm), but their thickness sensitivity stays. Drawn by <code>figsrc/ch06_figs.py</code>.</figcaption>
 </figure>
 
 <div class="tbox tbox-insight" markdown="1">
@@ -195,6 +213,7 @@ The three channel waveguides of this chapter side by side, to scale: the silicon
 - The effective-index method solves two slabs (with swapped polarisation in the second); it overestimates n_eff for small high-contrast strips but captures the trends.
 - 500 × 220 nm silicon at 1550 nm: TE0 n_eff = 2.446, n_g = 4.18; TM0 n_eff = 1.771; TE1 appears near 450 nm width.
 - Use the group index, not the effective index, for free spectral ranges and delays.
+- Under oxide, TE<sub>1</sub> and TM<sub>0</sub> of a 220 nm strip cross at 662 nm; under air they anticross (at least 0.104 apart near 660 nm), and a taper from 0.6 to 0.8 µm turns 99 % of TM<sub>0</sub> into TE<sub>1</sub> in 41 µm.
 - A 1 nm width error shifts a silicon resonance by about 0.6 nm; a 1 nm thickness error by about 1.4 nm.
 
 </div>

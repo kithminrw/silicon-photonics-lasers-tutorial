@@ -15,7 +15,7 @@ How hot a laser on silicon runs, how to model its heat from one resistance to a 
 <div class="tbox-title">In this chapter you will learn to</div>
 
 - trace where a laser's electrical power goes, and find the layers that block its heat;
-- build lumped thermal models, and measure a laser's thermal impedance from its own wavelength;
+- build lumped thermal models, measure a laser's thermal impedance from its own wavelength, and fit a model to the measurement;
 - describe thermal transients with Foster and Cauer networks, and estimate their time constants;
 - model heat flow in a laser's cross-section, and see why the layers under it matter most;
 - solve a laser's light, voltage and temperature together, and estimate its thermal crosstalk to rings;
@@ -91,6 +91,17 @@ Pulsed measurements give $$\mathrm{d}\lambda/\mathrm{d}T = 0.10$$ nm/K. Driven c
 
 </div>
 
+**From two points to a model.** Worked Example 30.1 needs only two currents. A measurement at several currents is worth more when the self-consistent model of Section 30.5 is fitted to it, because the model then gives the temperature at any current and heat-sink temperature. Three things decide whether the fitted $$Z_\mathrm{th}$$ means anything. First, fit the voltage too. Above threshold the junction voltage is clamped and the forward voltage rises linearly, $$V = V_j + R_sI$$, with $$V_j$$ near the photon energy in electronvolts {% include cite.html keys="barnes1976" %}. If the voltage enters the model in this form, the temperature rises alone fix only the products $$Z_\mathrm{th}V_j$$ and $$Z_\mathrm{th}R_s$$, so a fit to them trades the three against each other. Fitted at the same time to the measured $$V(I)$$, the voltage fixes $$V_j$$ and $$R_s$$, and the wavelength fixes $$Z_\mathrm{th}$$. The threshold and the slope efficiency, and how they change with temperature, come from light–current curves taken with pulses at two or three heat-sink temperatures. Second, $$\mathrm{d}\lambda/\mathrm{d}T$$ sets the scale. Every temperature rise, and $$Z_\mathrm{th}$$ itself, is proportional to its inverse, so a 10 % error in it, 0.097 against 0.107 nm/K say, is a 10 % error in $$Z_\mathrm{th}$$. Measure it over the heat-sink range the laser will see, and quote it with the result. Third, know where the zero of the shift is, the subject of the box below.
+
+<div class="tbox tbox-pitfall" markdown="1">
+<div class="tbox-title">A shift measured from a warm reference</div>
+
+The wavelength shift is read from a reference line. If that line is recorded with the laser running continuously above threshold, the laser is already warm, and the shift reports a difference, $$\Delta T(I) - \Delta T(I_\mathrm{ref})$$, not a rise. For the laser of Worked Example 30.1, a reference taken at 60 mA, where it already runs 5.7 K hot, reads the rise at 140 mA as 13.1 K instead of 18.8 K, 30 % low. A quadratic fitted to such readings gives itself away by going negative at zero current, here by about 5 K. The slope of Worked Example 30.1 does not suffer, because it uses only differences, but a shift read directly as a temperature does. Fit the model to the difference and report the true rise. Even a reference at threshold leaves out the rise there, 1.8 K for this laser and more for one with a high threshold, so say which zero was used: two reports of the same laser that differ only in this can disagree by that much.
+
+</div>
+
+The wavelength is a thermometer with limits. It reports the temperature of the active region averaged along the cavity, weighted by the mode. When the heat is uniform along the cavity and the chip ends flush with the edge of its submount, the output facet runs close to that average. A submount that extends beyond the facet cools the ends, and a chip that overhangs its submount heats them. Heating at the facet itself, from surface recombination and absorption there, the start of catastrophic optical damage ([Section 31.1]({% link chapters/31_reliability.md %}#311how-lasers-fail)), is confined to a few micrometres and hardly moves the line. Neither the wavelength nor the models of this chapter see it.
+
 ## <span class="secnum">30.3</span>Thermal transients
 
 Every layer stores heat as well as conducting it, with a heat capacity $$\rho c V$$ per unit of temperature. When the current is switched on, the active region heats first and the substrate last, and the temperature follows a sum of exponentials. In the **Foster** form,
@@ -124,7 +135,7 @@ $$\nabla\cdot\left(k\,\nabla T\right) + q = 0, \qquad \rho c\,\frac{\partial T}{
 
 </div>
 
-with $$q$$ the heat generated per unit volume, and the second form for transients. The model behind this chapter's figures (<code>figsrc/ch29_thermal.py</code>, NumPy and SciPy) solves it in two dimensions on the cross-section of the laser of Table 28.1 ([Section 28.3]({% link chapters/28_lasersonsi.md %})). It uses finite volumes on a grid that is fine in the laser and coarse far away, with the conductance between cells taken as a harmonic mean, so that the hundredfold jump from silicon to oxide is handled correctly. The bottom of a 100 µm silicon substrate is held at the heat-sink temperature; the top and sides are insulated. Insulated sides 100 µm from the laser make it one of an array of lasers at a 200 µm pitch. The 70 mW is spread through the MQW region and the 60 mW through the p-InP mesa, per unit length, so a 500 µm laser's thermal impedance is the per-length value divided by its length.
+with $$q$$ the heat generated per unit volume, and the second form for transients. The model behind this chapter's figures (<code>figsrc/ch29_thermal.py</code>, NumPy and SciPy) solves it in two dimensions on the cross-section of the laser of Table 28.1 ([Section 28.3]({% link chapters/28_lasersonsi.md %})). It uses finite volumes on a grid that is fine in the laser and coarse far away, with the conductance between cells taken as a harmonic mean {% include cite.html keys="patankar1980" %}, so that the hundredfold jump from silicon to oxide is handled correctly. The bottom of a 100 µm silicon substrate is held at the heat-sink temperature; the top and sides are insulated. Insulated sides 100 µm from the laser make it one of an array of lasers at a 200 µm pitch. The 70 mW is spread through the MQW region and the 60 mW through the p-InP mesa, per unit length, so a 500 µm laser's thermal impedance is the per-length value divided by its length.
 
 Five stacks, all with the same laser on top, show what the layers below it do ([Table 30.1](#tab-30-1), Figures [30.4](#fig-30-4) and [30.5](#fig-30-5)a):
 
@@ -155,6 +166,27 @@ The model leaves out effects that pull in both directions. Heat also spreads bey
   <figcaption><span class="capnum">Figure 30.5.</span> <strong>Five stacks and the heat around the laser.</strong> (a) Thermal impedance of a 500 µm laser and the MQW temperature rise at 130 mW, from Table 30.1; the dashed line is the 80 K/W of Worked Example 28.1. (b) Temperature rise at the height of the silicon layer (250 nm above the BOX) against distance from the laser's centre, with the drift of a silicon ring at 75 pm/K (1550 nm; a 1310 nm ring drifts by 63 pm/K) on the right axis; the band marks the ring of Worked Example 30.2. 2D model: a finite laser heats distant neighbours less. Drawn by <code>figsrc/ch29_figs.py</code> from <code>figsrc/ch29_thermal.json</code>.</figcaption>
 </figure>
 
+**The field at any current.** The model prescribes the heat rather than solving for the current that makes it: the active-region heat, $$IV_j - P_\mathrm{out}$$, spread through the active layer under the ridge, and the Joule heat, $$I^2R_s$$, through the p-cladding, both uniform along the cavity, as in the classic analysis of stripe lasers {% include cite.html keys="joyce1975,piprek2003" %}. For temperatures that is enough: the path of the current changes the shape of the heat a little, not its total. And because the heat equation is linear while the conductivities stay fixed, the field at any current is the sum of two unit solutions, $$\hat T_\mathrm{a}$$ and $$\hat T_\mathrm{J}$$, the fields for 1 W of each source:
+
+<div class="tbox tbox-keyeq" markdown="1">
+<div class="tbox-title">Superposing unit solutions</div>
+
+$$T(\mathbf r) = T_\mathrm{sink} + P_\mathrm{a}\,\hat T_\mathrm{a}(\mathbf r) + P_\mathrm{J}\,\hat T_\mathrm{J}(\mathbf r)$$
+
+</div>
+
+with $$P_\mathrm{a}$$ the active-region heat and $$P_\mathrm{J}$$ the Joule heat. A whole current sweep costs two heat solves, and the self-consistent loop of Section 30.5 can run on the two unit fields without solving again. The superposition holds only as far as the conductivities stay fixed. Silicon, GaAs and InP conduct about 4–5 % less for every 10 K near room temperature {% include cite.html keys="glassbrenner1964" %}, so at large rises it reads slightly low.
+
+**The chip and its mount.** A model of the chip on its submount gives only the chip's share of the thermal impedance. A measured impedance also includes the rest of the path: the die attach, the joints from submount to carrier and from carrier to cooler, and the distance from the heat sink to wherever its temperature sensor sits {% include cite.html keys="joyce1975" %}. Rather than guess each of these, lump them. Put one equivalent layer under the submount and set its conductance so that the model reproduces the measured $$Z_\mathrm{th}$$. The temperatures inside the chip, at the facet included, then come from the model rather than from a guess, and calibrating at the operating point also absorbs most of the conductivities' fall with temperature. A 2D cross-section such as this one is right for trends and for comparing stacks. For absolute numbers it reads high, because it leaves out the spreading along the cavity and past the chip's ends noted above; a 3D model, or a correction factor taken from one 3D run, gives the chip's share. When the calibrated mount layer carries a large part of the rise, a better attach or cooler interface gains more than a better chip.
+
+**A checklist for a laser's thermal model.**
+
+1. Measure $$\mathrm{d}\lambda/\mathrm{d}T$$ with pulses, over the heat-sink range the laser will see, and quote it.
+2. Record which current is the zero of the wavelength shift, and correct the readings to absolute rises.
+3. Fit $$Z_\mathrm{th}$$, $$R_s$$ and $$V_j$$ together to the rises and the measured voltage, with the output power and its temperature dependence from pulsed light–current curves.
+4. Compare with a model of the chip on its submount, and lump the difference into an equivalent mount layer.
+5. Report the true rise at the operating and the maximum current, the temperature at the emission point, and the shares of $$Z_\mathrm{th}$$ in the chip and in the mount.
+
 ## <span class="secnum">30.5</span>Light, voltage and temperature together
 
 The heat depends on the light, and the light on the heat: a hotter laser has a higher threshold and a lower efficiency, so it emits less and dissipates more. The operating point is the self-consistent solution of
@@ -166,9 +198,9 @@ $$T = T_\mathrm{sink} + Z_\mathrm{th}\left[IV(I, T) - P_\mathrm{out}(I, T)\right
 
 </div>
 
-with $$\eta$$ the slope efficiency, found by iterating: guess the temperature, compute the threshold, efficiency and voltage, then the output and the dissipated power, then a new temperature, and repeat with some damping until nothing changes. With a temperature map instead of a single impedance, each iteration is a heat solve. With a Foster network the same loop runs in time, which is how circuit simulators treat self-heating transistors.
+with $$\eta$$ the slope efficiency, found by iterating: guess the temperature, compute the threshold, efficiency and voltage, then the output and the dissipated power, then a new temperature, and repeat with some damping until nothing changes. With a temperature map instead of a single impedance, each iteration is a heat solve. With a Foster network the same loop runs in time, which is how circuit simulators treat self-heating transistors. The loop’s gain, how many kelvin one extra kelvin returns, is $$Z_\mathrm{th}\,\eta\,I_\mathrm{th}(T)/T_0$$ in this model. For the lasers of [Figure 30.6](#fig-30-6) it stays below 0.3 at every current, so the iteration converges even beyond the roll-over: the roll-over is where the output peaks, not where the solution fails. Only a gain of 1 or more, thermal runaway, would leave the laser no stable operating point.
 
-[Figure 30.6](#fig-30-6) applies the model of Figure 28.6, in which the threshold rises as $$e^{\Delta T/T_0}$$ with $$T_0 = 60$$ K, to the impedances of Table 30.1. At 100 mA the laser on InP emits 20.1 mW and runs 9.0 K hot. The shunted laser on silicon is almost as good, at 19.9 mW and 11.1 K. On the slab it gives 18.6 mW at 22.3 K. On the strip it gives 13.5 mW at 53.3 K, and it rolls over at only 14.6 mW near 120 mA. The slab laser peaks at 40.0 mW near 245 mA, while the shunted ones are still rising at 400 mA. The model lets temperature act only through the threshold. Real lasers also lose slope efficiency as carriers leak over their barriers when hot, so they roll over sooner. The heat also moves the wavelength: at 0.10 nm/K, the strip laser's line sits 5.3 nm away from where it would be unheated, the shunted laser's 1.1 nm.
+[Figure 30.6](#fig-30-6) applies the model of Figure 28.6, in which the threshold rises as $$e^{\Delta T/T_0}$$ with $$T_0 = 60$$ K, to the impedances of Table 30.1. At 100 mA the laser on InP emits 20.1 mW and runs 9.0 K hot. The shunted laser on silicon is almost as good, at 19.9 mW and 11.1 K. On the slab it gives 18.6 mW at 22.3 K. On the strip it gives 13.5 mW at 53.3 K, and it rolls over at only 14.6 mW near 120 mA. The slab laser peaks at 40.0 mW near 245 mA, while the shunted ones are still rising at 400 mA. The model lets temperature act only through the threshold. Real lasers also lose slope efficiency as carriers leak over their barriers when hot, so they roll over sooner. A second characteristic temperature, $$T_1$$, often describes that loss, $$\eta(T) = \eta_0\,e^{-\Delta T/T_1}$$. With an illustrative $$T_1$$ of 200 K, the slab laser peaks at 26.1 mW near 204 mA instead of 40.0 mW near 245 mA, and the strip laser gives 10.0 mW at 100 mA, about its peak, instead of 13.5 mW. The heat also moves the wavelength: at 0.10 nm/K, the strip laser's line sits 5.3 nm away from where it would be unheated, the shunted laser's 1.1 nm.
 
 <figure id="fig-30-6">
   <img src="{{ '/assets/figs/ch29_livt.svg' | relative_url }}" style="width:600px" alt="Left: output power against current from 0 to 400 milliamps for four thermal impedances. InP substrate, 69 kelvin per watt, and shunts on a 1 micrometre BOX, 85 kelvin per watt, rise almost together to 83 and 74 milliwatts. Silicon slab, 170 kelvin per watt, peaks at 40 milliwatts near 245 milliamps and falls to zero at 340. Silicon strip, 390 kelvin per watt, peaks at 15 milliwatts near 120 milliamps and falls to zero at 170. Dots mark 100 milliamps. Right: active-region temperature rise against current for the same four, curving upwards; at 100 milliamps 9, 11, 22 and 53 kelvin.">
@@ -266,14 +298,14 @@ The heterogeneous laser of [Chapter 28]({% link chapters/28_lasersonsi.md %}), w
 
 ## Reading
 
-{% include reflist.html keys="doyle2012,glassbrenner1964,adachi1983,paoli1975,szekely1988,sysak2011,timoshenko1925,selvidge2020,carroll2016" %}
+{% include reflist.html keys="doyle2012,glassbrenner1964,adachi1983,paoli1975,barnes1976,szekely1988,patankar1980,sysak2011,joyce1975,piprek2003,timoshenko1925,selvidge2020,carroll2016" %}
 
 <div class="tbox tbox-takeaways" markdown="1">
 <div class="tbox-title">Key takeaways</div>
 
 - A laser's heat is its electrical power minus its light, $$P_\mathrm{diss} = I^2R_s + IV_j - P_\mathrm{out}$$: 130 mW of the 150 mW in Worked Example 28.1, split between the active region and the series resistance.
 - The quaternary active region (about 4.4 W/m/K) and the buried oxide (1.4 W/m/K) are the bottlenecks. What lies over the BOX sets how far the heat spreads before crossing it: $$L_s = \sqrt{k_st_st_b/k_b}$$, 3.7 µm for the n-InP layer and 10.3 µm for a silicon layer.
-- The thermal impedance is measured with the laser as its own thermometer: $$Z_\mathrm{th} = (\mathrm{d}\lambda/\mathrm{d}P_\mathrm{diss})/(\mathrm{d}\lambda/\mathrm{d}T)$$, with short pulses for the calibration and the light subtracted from the power.
+- The thermal impedance is measured with the laser as its own thermometer: $$Z_\mathrm{th} = (\mathrm{d}\lambda/\mathrm{d}P_\mathrm{diss})/(\mathrm{d}\lambda/\mathrm{d}T)$$, with short pulses for the calibration and the light subtracted from the power. A shift read as a temperature counts from its reference line, which may already be warm; fit the voltage with it, and lump the mount into one calibrated layer.
 - A laser on SOI heats in microseconds (half its rise in 1.6–2.8 µs, set by the BOX's diffusion time) and cannot follow heat modulated above a few tens of kilohertz. Foster networks fit the transient, Cauer networks and structure functions map it onto the layers.
 - In a 2D model the laser of Table 28.1 has 390 K/W on a silicon strip, 170 K/W with silicon under it and 88 K/W with shunts through the BOX, against 69 K/W on InP.
 - The light, voltage and temperature must be solved together. Heat raises the threshold, rolls the laser over, moves its line by about 0.1 nm/K and detunes rings tens of micrometres away.

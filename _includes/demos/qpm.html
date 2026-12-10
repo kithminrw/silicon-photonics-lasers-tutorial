@@ -1,0 +1,111 @@
+{% include demos/assets.html %}
+<div class="bd" id="bdQpm" role="group" aria-label="Interactive demo: a periodically poled thin-film lithium-niobate frequency doubler">
+  <div class="bd-head"><span>// try it · quasi-phase-matched doubling, 1550 → 775 <span class="nc">nm</span></span>
+    <span class="bd-seg" role="group" aria-label="View along the guide"><button type="button" data-vw="c" aria-pressed="true">first 8 coherence lengths</button><button type="button" data-vw="g" aria-pressed="false">whole guide</button></span></div>
+  <div class="bd-row">
+    <div class="bd-scope tall"><canvas data-c="z" aria-hidden="true"></canvas><span class="bd-tag" data-o="ztag">second harmonic along the guide</span></div>
+    <div class="bd-scope tall"><canvas data-c="s" aria-hidden="true"></canvas><span class="bd-tag">second harmonic against pump wavelength</span></div>
+  </div>
+  <div class="bd-sliders">
+    <label class="bd-sl"><span>pump power <b data-v="p"></b></span><input type="range" data-k="p" min="1" max="100" step="1" value="10" aria-label="pump power in milliwatts"></label>
+    <label class="bd-sl"><span>poled length L <b data-v="l"></b></span><input type="range" data-k="l" min="0.5" max="10" step="0.1" value="5" aria-label="poled length in millimetres"></label>
+    <label class="bd-sl"><span>pump wavelength <b data-v="w"></b></span><input type="range" data-k="w" min="1535" max="1565" step="0.1" value="1550" aria-label="pump wavelength in nanometres"></label>
+    <label class="bd-sl"><span>poling period error <b data-v="e"></b></span><input type="range" data-k="e" min="-10" max="10" step="0.5" value="0" aria-label="error of the poling period in nanometres"></label>
+    <label class="bd-sl"><span>poling duty cycle <b data-v="d"></b></span><input type="range" data-k="d" min="20" max="80" step="1" value="50" aria-label="poling duty cycle in percent"></label>
+  </div>
+  <div class="bd-read" aria-live="polite"><span>poling period <b data-o="per">–</b></span><span>second harmonic at the pump <b data-o="p2">–</b></span><span>peak at <b data-o="pk">–</b></span><span>bandwidth (FWHM) <b data-o="bw">–</b></span><span class="bd-pill" data-o="pill" hidden></span></div>
+  <p class="bd-caption" data-o="cap"></p>
+  <div class="bd-try"><p class="bd-try-h">Three things to try</p><ol>
+    <li><b>See why poling works.</b> In the first 8 coherence lengths, the unpoled guide builds a little harmonic over one coherence length, 2 µm, and gives it back over the next. Flipping the crystal every coherence length lets it grow in steps, its field at 2/π of the rate of perfect phase matching, its power at 41 %: the price of quasi-phase-matching.</li>
+    <li><b>Trade power for bandwidth.</b> Halve the length to 2.5 mm: the harmonic falls from 1.13 to 0.30 mW, nearly a quarter (exactly a quarter while the pump is undepleted), and the band widens from 4.9 to 9.8 nm.</li>
+    <li><b>Mis-pole by 5 nm.</b> Set the period error to +5.0 nm: the peak moves 8.7 nm to the red, further than its own width, and at 1550 nm only 4 % of the peak comes out. Retune the pump to find it again, or, in practice, warm the chip.</li>
+  </ol></div>
+  <div class="bd-check"><p class="bd-check-q"><span class="bd-check-h">Check yourself</span>A 5 mm doubler gives 12 µW of second harmonic from a 1 mW pump. What does a perfectly poled 10 mm one give from the same pump, and over what bandwidth?</p>
+    <div class="bd-check-opts" role="group" aria-label="Answers">
+      <button type="button" data-correct data-why="At 1 % conversion the pump is hardly depleted, so the harmonic grows almost as L²: twice the length gives nearly four times the power, about 47 µW, while the sinc² band narrows as 1/L, from 4.9 to about 2.4 nm.">About 47 µW, over about 2.4 nm</button>
+      <button type="button" data-why="The harmonic adds coherently along a phase-matched guide, so its field, not its power, grows with length: the power grows as L², four times, not two.">About 24 µW, over the same 4.9 nm</button>
+      <button type="button" data-why="The power does grow four times, but the bandwidth falls: a longer guide accumulates more phase mismatch for the same detuning, so its band narrows as 1/L.">About 47 µW, over the same 4.9 nm</button>
+    </div>
+    <p class="bd-check-fb" aria-live="polite"></p>
+  </div>
+</div>
+<script>
+(function () {
+  var root = document.getElementById('bdQpm'); if (!root || !window.BD) return;
+  var q = function (s) { return root.querySelector(s); };
+  // Worked Example 44.3: x-cut ridge, n_eff 1.9062 at 1550 nm and 2.1009 at 775 nm, 4870 %/(W cm^2) for d_eff = (2/pi) d33,
+  // group-index difference 0.0435 (2.284 and 2.328 to three decimals; 4.9 nm in 5 mm)
+  var LAM0 = 1550e-9, N1 = 1.9062, N2 = 2.1009, ETA = 48.7 /* W^-1 cm^-2 */, DNG = 0.0435, PER0 = LAM0 / (2 * (N2 - N1)), LC = PER0 / 2;
+  var view = 'c';
+  var S = BD.bind(root, {
+    p: { fmt: function (v) { return v.toFixed(0) + ' mW'; } }, l: { fmt: function (v) { return v.toFixed(1) + ' mm'; } },
+    w: { fmt: function (v) { return v.toFixed(1) + ' nm'; } }, e: { fmt: function (v) { return (v > 0 ? '+' : v < 0 ? '−' : '') + Math.abs(v).toFixed(1) + ' nm'; } },
+    d: { fmt: function (v) { return v.toFixed(0) + ' %'; } } }, function () { draw(); });
+  BD.seg(root, 'vw', function (v) { view = v; draw(); });
+  function dk(lamNm) {   // residual mismatch (1/m) at pump wavelength lamNm, for the current period error
+    return -4 * Math.PI * DNG * (lamNm * 1e-9 - LAM0) / (LAM0 * LAM0) + 2 * Math.PI * S.e * 1e-9 / (PER0 * PER0);
+  }
+  function sinc(x) { return Math.abs(x) < 1e-9 ? 1 : Math.sin(x) / x; }
+  function shg(P, Lcm, dkv) {   // second-harmonic power (W): undepleted sinc^2 law, then tanh^2 for pump depletion
+    var duty = Math.pow(Math.sin(Math.PI * S.d / 100), 2), U = ETA * duty * P * P * Lcm * Lcm * Math.pow(sinc(dkv * Lcm * 1e-2 / 2), 2);
+    var t = Math.tanh(Math.sqrt(U / P)); return P * t * t;
+  }
+  function fmtP(w) { return w >= 1e-3 ? (w * 1e3).toFixed(2) + ' mW' : w >= 1e-6 ? (w * 1e6).toFixed(1) + ' µW' : w >= 1e-9 ? (w * 1e9).toFixed(1) + ' nW' : '< 1 nW'; }
+  function draw() {
+    var P = S.p * 1e-3, Lcm = S.l / 10, peak = LAM0 * 1e9 + LAM0 * LAM0 * S.e * 1e-9 / (2 * PER0 * PER0 * DNG) * 1e9, fw = 0.443 * LAM0 * LAM0 / (Lcm * 1e-2 * DNG) * 1e9;
+    // ---- along the guide
+    var d = BD.setup(q('[data-c="z"]')), f, i, n = 600, zs = [], a = [], b = [], c = [];
+    if (view === 'c') {
+      // field of the harmonic, dA/dz = d(z) exp(-j dk z), in units of the coherence length (dk Lc = pi), as a fraction of perfect matching at 8 Lc
+      var Z = 8, D = S.d / 100, re = 0, im = 0, dz = Z / n;
+      for (i = 0; i <= n; i++) {
+        var z = i * dz; zs.push(z);
+        a.push(z / Z);
+        b.push(Math.abs(Math.sin(Math.PI * z / 2)) / (Math.PI / 2) / Z);
+        c.push(Math.sqrt(re * re + im * im) / Z);
+        var zm = z + dz / 2, sg = ((zm / 2) % 1) < D ? 1 : -1;   // the crystal flips every coherence length (period 2 Lc) at 50 % duty
+        re += sg * Math.cos(Math.PI * zm) * dz; im -= sg * Math.sin(Math.PI * zm) * dz;
+      }
+      var xt = []; for (i = 0; i <= Z; i += 2) xt.push([i, i === Z ? Z + ' L_c' : '' + i]);
+      f = BD.frame(d, { x: [0, Z], y: [0, 1.05], pad: { l: 34, b: 22 }, xt: xt, yt: [[0, '0'], [0.5, '0.5'], [1, '1']] });
+      for (i = 0; i < Z; i += 2) { var xa = f.X(i + 2 * D), xb = f.X(i + 2); d.g.fillStyle = 'rgba(224,184,90,.07)'; d.g.fillRect(xa, f.p.t, xb - xa, d.h - f.p.t - f.p.b); }
+      BD.line(f, zs, a, BD.C.blue, 1.4, [4, 3]); BD.line(f, zs, b, BD.C.red, 1.4); BD.line(f, zs, c, BD.C.gold, 1.9);
+      BD.label(d.g, 'perfect matching', f.X(3.4), f.Y(0.5), BD.C.blue, 'right');
+      BD.label(d.g, 'poled', f.X(Z) - 4, f.Y(c[n]) - 6, BD.C.gold, 'right');
+      BD.label(d.g, 'unpoled', f.X(1), f.Y(0) - 6, BD.C.red, 'left');
+      q('[data-o="ztag"]').textContent = 'harmonic field; shaded: flipped, L_c ' + (LC * 1e6).toFixed(2) + ' µm';
+    } else {
+      var dkp = dk(S.w), top = shg(P, Lcm, 0) * 1.08, vals = [], ideal = [], ym;
+      for (i = 0; i <= n; i++) { var zz = Lcm * i / n; zs.push(zz * 10); vals.push(shg(P, zz, dkp) * 1e3); ideal.push(shg(P, zz, 0) * 1e3); }
+      ym = Math.max(top * 1e3, 1e-6);
+      f = BD.frame(d, { x: [0, S.l], y: [0, ym], pad: { l: 44, b: 22 }, xt: [[0, '0'], [S.l / 2, (S.l / 2).toFixed(2)], [S.l, S.l.toFixed(1) + ' mm']],
+        yt: [[0, '0'], [ym / 2, BD.eng(ym / 2 * 1e-3) + 'W'], [ym, BD.eng(ym * 1e-3) + 'W']] });
+      BD.line(f, zs, ideal, BD.C.blue, 1.3, [4, 3]); BD.line(f, zs, vals, BD.C.gold, 1.9);
+      BD.label(d.g, 'at the peak', f.X(S.l * 0.55), f.Y(ideal[Math.round(n * 0.55)]) - 6, BD.C.blue, 'right');
+      q('[data-o="ztag"]').textContent = 'harmonic power along the guide, at ' + S.w.toFixed(1) + ' nm';
+    }
+    // ---- spectrum
+    var d2 = BD.setup(q('[data-c="s"]')), lo = 1535, hi = 1565, ws = [], ps = [], pmax = shg(P, Lcm, 0) * 1e3;
+    for (i = 0; i <= 900; i++) { var lw = lo + (hi - lo) * i / 900; ws.push(lw); ps.push(shg(P, Lcm, dk(lw)) * 1e3); }
+    var ym2 = pmax * 1.1, f2 = BD.frame(d2, { x: [lo, hi], y: [0, ym2], pad: { l: 44, b: 22 }, xt: [[1540, '1540'], [1550, '1550'], [1560, '1560 nm']],
+      yt: [[0, '0'], [pmax / 2, BD.eng(pmax / 2 * 1e-3) + 'W'], [pmax, BD.eng(pmax * 1e-3) + 'W']] });
+    BD.line(f2, ws, ps, BD.C.gold, 1.7);
+    var p2 = shg(P, Lcm, dk(S.w));
+    BD.vline(f2, S.w, BD.C.blue, [3, 3], 'pump');
+    BD.dot(f2, S.w, p2 * 1e3, BD.C.white, 3.5);
+    // ---- readouts and caption
+    q('[data-o="per"]').textContent = ((PER0 + S.e * 1e-9) * 1e6).toFixed(3) + ' µm';
+    q('[data-o="p2"]').textContent = fmtP(p2) + ' (' + (100 * p2 / P).toFixed(p2 / P < 0.01 ? 2 : 1) + ' %)';
+    q('[data-o="pk"]').textContent = peak.toFixed(1) + ' nm';
+    q('[data-o="bw"]').textContent = fw.toFixed(1) + ' nm';
+    var off = Math.abs(S.w - peak) > fw / 2, dep = shg(P, Lcm, 0) / P > 0.1;
+    BD.pill(q('[data-o="pill"]'), off ? 'pump off the band' : dep ? 'pump depleting' : 'phase-matched', off ? 'bad' : dep ? 'warn' : 'ok');
+    var cap = 'A ' + S.l.toFixed(1) + ' mm thin-film lithium-niobate ridge (Worked Example 44.3), poled every ' + ((PER0 + S.e * 1e-9) * 1e6).toFixed(2) + ' µm: 4870 %/(W·cm²) at a 50 % duty cycle, in theory. ';
+    cap += view === 'c' ? 'Without poling, the harmonic made in one coherence length is given back to the pump in the next; flipping the crystal there turns it back into growth, but its field grows at only 2/π of the rate of perfect phase matching, its power at (2/π)² = 41 %' + (S.d !== 50 ? ', and a ' + S.d.toFixed(0) + ' % duty cycle keeps only sin²(π·' + (S.d / 100).toFixed(2) + ') = ' + Math.pow(Math.sin(Math.PI * S.d / 100), 2).toFixed(2) + ' of that' : '') + '. '
+      : 'With the period or the pump off, the harmonic grows and is then converted back to the pump, every 2π/Δk along the guide. ';
+    cap += 'The band narrows as 1/L while the power grows as L²; above about 10 % conversion the pump depletes and the growth slows (tanh²). Measured devices reach about half the theoretical efficiency.';
+    q('[data-o="cap"]').innerHTML = cap;
+  }
+  BD.observe(root, draw);
+})();
+</script>

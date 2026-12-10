@@ -63,6 +63,10 @@ defaults:
     values:
       layout: "default"
   - scope:
+      path: "feedback.md"
+    values:
+      layout: "default"
+  - scope:
       path: "devices-3d.md"
     values:
       layout: "default"

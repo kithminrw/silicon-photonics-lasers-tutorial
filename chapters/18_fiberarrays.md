@@ -67,7 +67,7 @@ Grating couplers accept one polarisation. A standard fibre scrambles polarisatio
   <figcaption><span class="capnum">Figure 18.3.</span> <strong>A fibre array in detail.</strong> (a) Two fibres of a V-groove array, to scale, with one core magnified eight times: each core must sit within about ±0.5 µm (red) of its place on the 127 µm grid; its 10.4 µm mode is wider than the 8.2 µm core. (b) A fibre polished at 8° over a grating coupler, to scale: the beam refracts to 11.6° in a 30 µm air gap, walks 6.2 µm sideways and spreads from 10.4 to 11.9 µm (the silicon is drawn thicker). (c) PANDA polarisation-maintaining fibres with their stress rods side by side along the row, so that the slow axis lies along the grating lines, the TE direction of the couplers (rods and grating teeth illustrative). (d) The 1/e² circles of the fibre mode (blue) and the coupler's spot (dashed), with the 1 dB offset (dotted) and the ±0.5 µm core tolerance (red). SMF-28 on a 9.2 µm grating spot overlaps 98.5 % and loses 0.05 dB at 0.5 µm. A UHNA fibre on the 4.8 µm spot of a 160 nm edge-coupler tip overlaps 97 % as Gaussians (91 % for the real mode, Table 17.1) and loses 0.22 dB. Drawn by <code>figsrc/ch17_figs.py</code>.</figcaption>
 </figure>
 
-The layout on the chip must match the array ([Figure 18.9](#fig-18-9)): couplers on the 127 µm grid, all facing the same way, and a **loopback**, the two outermost couplers joined by a waveguide. The loopback is aligned first: when its power peaks, the whole array is aligned, because the other fibres share its rigid geometry.
+The layout on the chip must match the array ([Figure 18.9](#fig-18-9)): couplers on the 127 µm grid, all facing the same way, and a **loopback**, the two outermost couplers joined by a waveguide. The loopback is aligned first: when its power peaks, the whole array is aligned, because the other fibres share its rigid geometry. Only the array's own errors remain. A pitch error of 0.3 µm per gap leaves the two outer fibres of an eight-fibre array 1.05 µm off, and 0.20 dB down, once the loopback has peaked; cores scattered within ±0.5 µm leave the worst of the eight channels typically 0.07 dB down.
 
 ## <span class="secnum">18.2</span>Alignment
 
@@ -103,7 +103,7 @@ A fibre over a grating coupler: $$w_1 = 5.2$$ µm (SMF-28) and $$w_2 \approx 4.6
 
 **Finding the peak.** Far from a coupler the power meter reads only noise, so there is no gradient to follow. Alignment therefore runs in two phases. **First light** comes from a blind search, typically a spiral whose pitch is smaller than the mode diameter. Then **optimisation** climbs the gradient: hill-climbing in steps that halve as the peak approaches, or gradient and model-fitting methods that fit a Gaussian to a few measured points and jump to its centre. Automated test stations add the angles, the gap and the rotation of the array, and align input and output together through a loopback. With a calibrated stage and a known chip position, the first-light search can be skipped altogether, which is what makes wafer-scale testing fast ([Chapter 40]({% link chapters/40_testing.md %})).
 
-**Try it.** Find the peak with as few moves as possible, then let the automatic spiral and hill-climb do it.
+**Try it.** Find the peak with as few moves as possible, then let the automatic spiral and hill-climb do it. Then switch to the whole array, and see what aligning the loopback fixes and what it leaves.
 
 {% include demos/align.html %}
 

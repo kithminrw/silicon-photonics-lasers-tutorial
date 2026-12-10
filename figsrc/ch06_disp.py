@@ -1,4 +1,4 @@
-"""ch06_disp.py -- chromatic dispersion of silicon and silicon-nitride strips (Chapter 6, Section 6.8).
+"""ch06_disp.py -- chromatic dispersion of silicon and silicon-nitride strips (Chapter 7, Section 7.5, Figure 7.5).
 
     python -I -X utf8 figsrc/ch06_disp.py sweep   TE0 n_eff on a wavelength grid for every width and height of the
                                                   demo's tables (figsrc/ch06_fdmodes.py) -> figsrc/ch06_disp.json
@@ -22,8 +22,9 @@ from ch06_fdmodes import Guide, Problem, make_grid, pick, n_si, n_sio2, n_sin
 C = 299792458.0
 LAMS = np.round(np.arange(1.25, 1.8501, 0.05), 3)
 PLAT = {
-    "si": {"core": "Si", "W": np.round(np.arange(0.30, 1.2001, 0.05), 3), "H": np.round(np.arange(0.15, 0.4001, 0.025), 3)},
-    "sin": {"core": "SiN", "W": np.round(np.arange(0.6, 2.4001, 0.1), 3), "H": np.round(np.arange(0.3, 1.0001, 0.05), 3)},
+    # the thicknesses the figure and the demo show (the demo offers them as buttons and interpolates only in width)
+    "si": {"core": "Si", "W": np.round(np.arange(0.30, 1.2001, 0.05), 3), "H": np.array([0.15, 0.22, 0.30, 0.40])},
+    "sin": {"core": "SiN", "W": np.round(np.arange(0.6, 2.4001, 0.2), 3), "H": np.array([0.4, 0.8])},
 }
 JSON = os.path.join(HERE, "ch06_disp.json")
 DEG = 6
@@ -72,7 +73,7 @@ def material_ng(nf, lam):
 def do_sweep():
     t0 = time.time()
     jobs = [(PLAT[p]["core"], float(W), float(H), {}) for p in PLAT for W in PLAT[p]["W"] for H in PLAT[p]["H"]]
-    with Pool(4) as pool:
+    with Pool(int(os.environ.get("NPROC", 4))) as pool:
         res = pool.map(solve_geom, jobs, chunksize=2)
     data = {"lams": LAMS.tolist()}
     for p in PLAT:
@@ -198,7 +199,8 @@ def demo_table(data):
 # ------------------------------------------------------------------ figure
 def do_fig(data):
     from figstyle import plt, finish, tag, savefig, INK, MUTED, BLUE, AMBER, TEAL, RED, VIOLET, GRID
-    fig, (axa, axb) = plt.subplots(1, 2, figsize=(6.3, 2.8))
+    fig, (axa, axb) = plt.subplots(1, 2, figsize=(6.3, 3.4))
+    fig.subplots_adjust(bottom=0.36, wspace=0.32)
     lf = np.linspace(1.3, 1.8, 201)
     W, H, ne, lams = table(data, "si")
     i, j = int(np.argmin(abs(W - 0.5))), int(np.argmin(abs(H - 0.22)))
@@ -215,8 +217,9 @@ def do_fig(data):
         axa.plot(lf, Dn, color=col, ls=ls, label=f"SiN strip {w_:.1f} × {h_:.1f} µm")
     axa.plot(lf, [material_D(n_sin, l) for l in lf], color=AMBER, ls=":", lw=1.2, label="bulk SiN")
     axa.axhline(0, color=INK, lw=0.7)
-    axa.text(1.305, 120, "anomalous", fontsize=7, color=MUTED, va="bottom"); axa.text(1.305, -120, "normal", fontsize=7, color=MUTED, va="top")
-    finish(axa, xlabel="Wavelength (µm)", ylabel="D (ps/(nm·km))"); axa.legend(fontsize=6.3, loc="lower left", ncol=1)
+    axa.text(1.795, 330, "anomalous ↑", fontsize=7, color=MUTED, ha="right", va="bottom"); axa.text(1.795, -90, "normal ↓", fontsize=7, color=MUTED, ha="right", va="top")
+    finish(axa, xlabel="Wavelength (µm)", ylabel="D (ps/(nm·km))")
+    axa.legend(fontsize=6.3, loc="upper left", bbox_to_anchor=(-0.02, -0.2), ncol=2, frameon=False)
     axa.set_xlim(1.3, 1.8)
     tag(axa, "a")
     # (b) D at 1550 against width for several thicknesses
@@ -229,7 +232,9 @@ def do_fig(data):
         Ds = [derive(lams, nes[k, jj], [1.55])[2][0] for k in range(len(Ws))]
         axb.plot(Ws, Ds, color=col, ls="--", label=f"SiN, {1000*Hs[jj]:.0f} nm")
     axb.axhline(0, color=INK, lw=0.7)
-    finish(axb, xlabel="Width (µm)", ylabel="D at 1550 nm (ps/(nm·km))"); axb.legend(fontsize=6.3, loc="lower right")
+    axb.set_ylim(-3000, 2500)                       # the thinnest silicon plunges far below at narrow widths
+    finish(axb, xlabel="Width (µm)", ylabel="D at 1550 nm (ps/(nm·km))")
+    axb.legend(fontsize=6.3, loc="upper left", bbox_to_anchor=(-0.02, -0.2), ncol=3, frameon=False)
     tag(axb, "b")
     savefig(fig, "ch06_dispersion")
 

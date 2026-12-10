@@ -1,29 +1,46 @@
 {% include demos/assets.html %}
-<div class="bd" id="bdAlign" role="group" aria-label="Interactive demo: aligning a fibre array to two grating couplers">
-  <div class="bd-head"><span>// try it · align a two-fibre array to a loopback (127 <span class="nc">µm</span> pitch)</span>
+<div class="bd" id="bdAlign" role="group" aria-label="Interactive demo: aligning a fibre array to grating couplers, from first light to the whole array">
+  <div class="bd-head"><span>// try it · align a fibre array to its couplers (127 <span class="nc">µm</span> pitch)</span>
+    <span class="bd-seg" role="group" aria-label="Mode"><button type="button" data-md="s" aria-pressed="true">first light</button><button type="button" data-md="a" aria-pressed="false">whole array</button></span></div>
+  <div class="bd-head" style="margin-top:-4px" data-only="s"><span>a two-fibre loopback · step</span>
     <span class="bd-seg" role="group" aria-label="Step size"><button type="button" data-step="0.5" aria-pressed="false">0.5 µm</button><button type="button" data-step="1" aria-pressed="false">1 µm</button><button type="button" data-step="2" aria-pressed="true">2 µm</button><button type="button" data-step="5" aria-pressed="false">5 µm</button></span></div>
-  <div class="bd-row">
+  <div class="bd-row" data-only="s">
     <div class="bd-scope tall"><canvas data-c="m" aria-hidden="true"></canvas><span class="bd-tag">your search path (map hidden until revealed)</span></div>
     <div>
       <div class="bd-scope tall"><canvas data-c="p" aria-hidden="true"></canvas><span class="bd-tag">power meter: loopback power against move</span></div>
     </div>
   </div>
-  <div class="bd-sliders" style="margin-top:8px">
+  <div class="bd-sliders" style="margin-top:8px" data-only="s">
     <label class="bd-sl"><span>array rotation (yaw) <b data-v="rot"></b></span><input type="range" data-k="rot" min="-2" max="2" step="0.01" value="0" aria-label="rotation"></label>
   </div>
-  <div class="bd-controls">
+  <div class="bd-controls" data-only="s">
     <button type="button" class="bd-btn" data-mv="0,1">↑ up</button><button type="button" class="bd-btn" data-mv="0,-1">↓ down</button>
     <button type="button" class="bd-btn" data-mv="-1,0">← left</button><button type="button" class="bd-btn" data-mv="1,0">→ right</button>
     <button type="button" class="bd-btn" data-act="auto">auto: spiral, then hill-climb</button>
     <button type="button" class="bd-toggle" data-act="reveal" aria-pressed="false">reveal the coupling map</button>
     <button type="button" class="bd-btn" data-act="new">new chip</button>
   </div>
-  <div class="bd-read" aria-live="polite"><span>loopback power <b data-o="p">–</b></span><span>moves <b data-o="n">0</b></span><span>best possible <b data-o="best">–</b></span><span>1 dB radius per coupler <b data-o="tol">–</b></span><span class="bd-pill" data-o="pill" hidden></span></div>
+  <div class="bd-read" aria-live="polite" data-only="s"><span>loopback power <b data-o="p">–</b></span><span>moves <b data-o="n">0</b></span><span>best possible <b data-o="best">–</b></span><span>1 dB radius per coupler <b data-o="tol">–</b></span><span class="bd-pill" data-o="pill" hidden></span></div>
+  <div class="bd-sliders" data-only="a">
+    <label class="bd-sl"><span>array offset along the row, x <b data-v="ax"></b></span><input type="range" data-k="ax" min="-6" max="6" step="0.01" value="1.5" aria-label="array offset along the row of fibres, micrometres"></label>
+    <label class="bd-sl"><span>array offset across the row, y <b data-v="ay"></b></span><input type="range" data-k="ay" min="-6" max="6" step="0.01" value="-1" aria-label="array offset across the row of fibres, micrometres"></label>
+    <label class="bd-sl"><span>array rotation (yaw) <b data-v="ayaw"></b></span><input type="range" data-k="ayaw" min="-0.4" max="0.4" step="0.001" value="0.12" aria-label="array rotation in degrees"></label>
+    <label class="bd-sl"><span>array pitch error, per gap <b data-v="ape"></b></span><input type="range" data-k="ape" min="-0.5" max="0.5" step="0.01" value="0" aria-label="error of the array's fibre pitch against the chip's 127 micrometres, per gap"></label>
+  </div>
+  <div class="bd-controls" data-only="a">
+    <button type="button" class="bd-btn" data-act="lb">align on the loopback (fibres 1 and 8)</button>
+    <button type="button" class="bd-toggle" data-act="cores" aria-pressed="false">cores scattered within ±0.5 µm</button>
+    <button type="button" class="bd-btn" data-act="anew">new array</button>
+  </div>
+  <div class="bd-scope" data-only="a"><canvas data-c="a" aria-hidden="true"></canvas><span class="bd-tag">fibre (blue) over coupler (gold), ±8 µm</span></div>
+  <div class="bd-scope" data-only="a"><canvas data-c="b" aria-hidden="true"></canvas><span class="bd-tag">excess loss per channel; gold: the loopback</span></div>
+  <div class="bd-read" aria-live="polite" data-only="a"><span>loopback, fibres 1 + 8 <b data-o="alb">–</b></span><span>worst channel <b data-o="aw">–</b></span><span>spread over the eight <b data-o="asp">–</b></span><span class="bd-pill" data-o="apill" hidden></span></div>
   <p class="bd-caption" data-o="cap"></p>
-  <div class="bd-try"><p class="bd-try-h">Three things to try</p><ol>
+  <div class="bd-try"><p class="bd-try-h">Four things to try</p><ol>
     <li><b>Search blind.</b> Press new chip and step with the arrows. Until the array is within about 13 µm of the couplers the meter reads only noise, and no direction looks better than another.</li>
     <li><b>Let the machine do it.</b> Press auto: a spiral with a 3 µm pitch, finer than the 10 µm mode, finds first light, then hill-climbing in halving steps reaches the peak, usually in 10 to 35 moves.</li>
     <li><b>Correct the yaw.</b> Each chip sits at a small random yaw. Once aligned, move the yaw slider in small steps and re-peak: every degree of error moves the second fibre, 127 µm away, 2.2 µm off its coupler, about 0.9 dB.</li>
+    <li><b>Align the whole array.</b> Switch to whole array and press align on the loopback: the offset and the yaw vanish for all eight fibres at once. Set the pitch error to +0.30 µm and align again: fibres 1 and 8 each keep 0.20 dB, the middle ones almost nothing. Scatter the cores and the channels spread, the worst typically by 0.07 dB.</li>
   </ol></div>
   <div class="bd-check"><p class="bd-check-q"><span class="bd-check-h">Check yourself</span>The array is shifted so that both fibres are off their couplers by the same amount, and the loopback reads 1 dB below its best. How far off is each fibre?</p>
     <div class="bd-check-opts" role="group" aria-label="Answers">
@@ -39,9 +56,16 @@
   var root = document.getElementById('bdAlign'); if (!root || !window.BD) return;
   var q = function (s) { return root.querySelector(s); };
   var wF = 5.2, wG = 4.6, pitch = 127, P0 = 0, peakIL = -4.5, floor = -70, laser = 0;   // dBm; -4.5 dB per coupler at best
-  var step = 2, x = 0, y = 0, tx = 0, ty = 0, trot = 0, path = [], hist = [], reveal = false, timer = 0, rnd = BD.rng(Date.now() % 100000);
-  var S = BD.bind(root, { rot: { fmt: function (v) { return v.toFixed(2) + '°'; } } }, function () { record(); draw(); });
+  var step = 2, x = 0, y = 0, tx = 0, ty = 0, trot = 0, path = [], hist = [], reveal = false, timer = 0, rnd = BD.rng(Date.now() % 100000), mode = 's';
+  var NF = 8, KDB = 10 / Math.LN10 * 2 / (wF * wF + wG * wG), cores = false, ERR = [];   // dB of excess loss per µm² of offset
+  var S = BD.bind(root, { rot: { fmt: function (v) { return v.toFixed(2) + '°'; } },
+    ax: { fmt: function (v) { return v.toFixed(2) + ' µm'; } }, ay: { fmt: function (v) { return v.toFixed(2) + ' µm'; } },
+    ayaw: { fmt: function (v) { return v.toFixed(3) + '°'; } }, ape: { fmt: function (v) { return (v > 0 ? '+' : v < 0 ? '−' : '') + Math.abs(v).toFixed(2) + ' µm'; } } },
+    function (k) { if (k === 'rot') record(); draw(); });
   BD.seg(root, 'step', function (v) { step = parseFloat(v); });
+  function showMode() { root.querySelectorAll('[data-only]').forEach(function (e) { var on = e.getAttribute('data-only') === mode; e.style.display = on ? '' : 'none';
+    if (!on) e.querySelectorAll('canvas').forEach(function (cv) { BD.setup(cv); }); }); }   // a hidden panel is cleared, not left with old labels
+  BD.seg(root, 'md', function (v) { mode = v; clearInterval(timer); showMode(); draw(); });
   function newChip() { tx = (rnd() - 0.5) * 30; ty = (rnd() - 0.5) * 30; trot = (rnd() - 0.5) * 1.2; x = 0; y = 0; path = [[0, 0]]; hist = [power()]; draw(); }
   // two couplers: the array pivots about fibre 1; fibre 2 sits 127 um away along x
   function eta(d2) { return Math.exp(-2 * d2 / (wF * wF + wG * wG)) * Math.pow(2 * wF * wG / (wF * wF + wG * wG), 2); }
@@ -74,7 +98,66 @@
       }
     }, 45);
   });
-  function draw() {
+  // ---- the whole array: NF fibres on the array's pitch over NF couplers on the chip's 127 um grid, pivoting about the middle
+  function newErr() { ERR = []; for (var i = 0; i < NF; i++) { var r = 0.5 * Math.sqrt(rnd()), a = 2 * Math.PI * rnd(); ERR.push([r * Math.cos(a), r * Math.sin(a)]); } }
+  function fibreLocal(i) { var u = i - (NF - 1) / 2, e = cores ? ERR[i] : [0, 0]; return [u * (pitch + S.ape) + e[0], e[1]]; }
+  function offsets(xx, yy, yawDeg) {
+    var th = yawDeg * Math.PI / 180, c = Math.cos(th), s = Math.sin(th), out = [];
+    for (var i = 0; i < NF; i++) { var f = fibreLocal(i), cu = (i - (NF - 1) / 2) * pitch;
+      out.push([xx + f[0] * c - f[1] * s - cu, yy + f[0] * s + f[1] * c]); }
+    return out;
+  }
+  function setK(k, v) { var el = q('[data-k="' + k + '"]'); el.value = v; el.dispatchEvent(new Event('input')); }
+  q('[data-act="lb"]').addEventListener('click', function () {
+    // the loopback peaks when fibres 1 and NF straddle their couplers symmetrically: match the direction and the midpoint of the pair
+    var f1 = fibreLocal(0), f8 = fibreLocal(NF - 1), th = -Math.atan2(f8[1] - f1[1], f8[0] - f1[0]), c = Math.cos(th), s = Math.sin(th);
+    var mx = (f1[0] + f8[0]) / 2, my = (f1[1] + f8[1]) / 2;
+    setK('ayaw', th * 180 / Math.PI); setK('ax', -(mx * c - my * s)); setK('ay', -(mx * s + my * c));
+  });
+  BD.toggle(q('[data-act="cores"]'), function (on) { cores = on; draw(); });
+  q('[data-act="anew"]').addEventListener('click', function () { newErr(); setK('ax', (rnd() - 0.5) * 8); setK('ay', (rnd() - 0.5) * 8); setK('ayaw', (rnd() - 0.5) * 0.5); });
+  function dB(v) { return (v < 0.005 ? '0.00' : v.toFixed(2)) + ' dB'; }
+  function drawArray() {
+    var off = offsets(S.ax, S.ay, S.ayaw), L = off.map(function (d) { return KDB * (d[0] * d[0] + d[1] * d[1]); });
+    // ---- close-ups: one cell per channel, ±6 µm around its coupler
+    var cv = q('[data-c="a"]'), cw = cv.clientWidth, cols = cw < 430 ? 4 : NF, rows = NF / cols, top = 30, cell = Math.min((cw - 12) / cols, 110);
+    cv.style.height = Math.round(top + rows * (cell + 14) + 2) + 'px';   // as tall as the cells need
+    var dv = BD.setup(cv), g = dv.g, W = dv.w, R = 8, sc = cell / (2 * R), x0 = (W - cols * cell) / 2;
+    for (var i = 0; i < NF; i++) {
+      var cx = x0 + (i % cols) * cell + cell / 2, cy = top + Math.floor(i / cols) * (cell + 14) + 12 + cell / 2, lb = i === 0 || i === NF - 1;
+      g.save(); g.beginPath(); g.rect(cx - cell / 2 + 2, cy - cell / 2, cell - 4, cell); g.clip();
+      g.fillStyle = 'rgba(127,184,240,.04)'; g.fillRect(cx - cell / 2 + 2, cy - cell / 2, cell - 4, cell);
+      g.strokeStyle = BD.C.grid; g.beginPath(); g.moveTo(cx - cell / 2, cy); g.lineTo(cx + cell / 2, cy); g.moveTo(cx, cy - cell / 2); g.lineTo(cx, cy + cell / 2); g.stroke();
+      g.strokeStyle = BD.C.gold; g.setLineDash([3, 2]); g.beginPath(); g.arc(cx, cy, wG * sc, 0, 7); g.stroke(); g.setLineDash([]);
+      var fx = cx + off[i][0] * sc, fy = cy - off[i][1] * sc;
+      g.fillStyle = 'rgba(127,184,240,.16)'; g.strokeStyle = BD.C.blue; g.lineWidth = 1.4; g.beginPath(); g.arc(fx, fy, wF * sc, 0, 7); g.fill(); g.stroke(); g.lineWidth = 1;
+      g.fillStyle = BD.C.white; g.beginPath(); g.arc(fx, fy, 2, 0, 7); g.fill();
+      g.restore();
+      g.strokeStyle = lb ? BD.C.gold : 'rgba(170,205,240,.25)'; g.strokeRect(cx - cell / 2 + 2.5, cy - cell / 2 + 0.5, cell - 5, cell - 1);
+      BD.label(g, (i + 1) + (lb && cell > 44 ? ' LB' : ''), cx, cy - cell / 2 - 3, lb ? BD.C.gold : BD.C.axis, 'center');
+    }
+    // ---- loss per channel
+    var d2 = BD.setup(q('[data-c="b"]')), mx = Math.max.apply(null, L), ym = mx < 0.25 ? 0.25 : mx < 0.5 ? 0.5 : mx < 1.2 ? 1.25 : Math.ceil(mx / 2.5) * 2.5;
+    var yt = []; for (var k = 0; k <= 5; k++) { var v = ym * k / 5; yt.push([v, (+v.toFixed(2)) + (k === 5 ? ' dB' : '')]); }
+    var xt = []; for (i = 0; i < NF; i++) xt.push([i + 1, '' + (i + 1)]);
+    var f = BD.frame(d2, { x: [0.4, NF + 0.6], y: [0, ym], pad: { l: 44, b: 22 }, xt: xt, yt: yt }), bw = 0.6 * (f.X(2) - f.X(1));
+    for (i = 0; i < NF; i++) { var lb2 = i === 0 || i === NF - 1, xb = f.X(i + 1), yb = f.Y(Math.min(L[i], ym));
+      d2.g.fillStyle = lb2 ? 'rgba(224,184,90,.8)' : 'rgba(127,184,240,.7)'; d2.g.fillRect(xb - bw / 2, yb, bw, f.Y(0) - yb);
+      if (bw > 22) BD.label(d2.g, L[i].toFixed(2), xb, Math.max(yb - 4, f.p.t + 9), BD.C.white, 'center'); }
+    if (ym >= 1) BD.hline(f, 1, BD.C.red, [4, 3], '1 dB');
+    // ---- readouts and caption
+    var worst = mx, best = Math.min.apply(null, L);
+    q('[data-o="alb"]').textContent = dB(L[0] + L[NF - 1]);
+    q('[data-o="aw"]').textContent = dB(worst) + ' (fibre ' + (L.indexOf(worst) + 1) + ')';
+    q('[data-o="asp"]').textContent = dB(worst - best);
+    BD.pill(q('[data-o="apill"]'), worst < 0.25 ? 'array aligned' : worst < 1 ? 'within 1 dB' : 'misaligned', worst < 0.25 ? 'ok' : worst < 1 ? 'warn' : 'bad');
+    var swing = (NF - 1) / 2 * pitch * Math.abs(S.ayaw) * Math.PI / 180;
+    var c = 'Eight fibres on one rigid block, over eight couplers on the chip\'s 127 µm grid. The loopback joins fibres 1 and 8, 889 µm apart: peaking it sets the offset and the yaw of all eight at once. ';
+    if (swing > 0.3) c += 'Here the yaw of ' + Math.abs(S.ayaw).toFixed(3) + '° alone moves the outer fibres ' + swing.toFixed(2) + ' µm in opposite directions. ';
+    c += 'What the loopback cannot remove is the array\'s own error: a pitch error leaves fibres 1 and 8 off by 3.5 times the error per gap, in opposite directions, and scattered cores leave each channel a small loss of its own.';
+    q('[data-o="cap"]').innerHTML = c;
+  }
+  function drawSearch() {
     // ---- map / path
     var dv = BD.setup(q('[data-c="m"]')), R = 24, f = BD.frame(dv, { x: [-R, R], y: [-R, R], pad: { l: 30, b: 22, t: 30 },
       xt: [[-20, '−20'], [0, '0'], [20, '20 µm']], yt: [[-20, '−20'], [0, '0'], [20, '20']] }), g = dv.g;
@@ -110,7 +193,8 @@
     if (Math.abs(rotLoss) > 0.3) c += ' The array is rotated relative to the chip: the second fibre, 127 µm away, misses its coupler by ' + Math.abs(pitch * Math.sin((S.rot - trot) * Math.PI / 180)).toFixed(1) + ' µm, costing ' + (-rotLoss).toFixed(1) + ' dB. Try the yaw slider.';
     q('[data-o="cap"]').innerHTML = c;
   }
-  newChip();
+  function draw() { if (mode === 'a') drawArray(); else drawSearch(); }
+  newErr(); showMode(); newChip();
   BD.observe(root, draw);
 })();
 </script>

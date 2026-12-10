@@ -2,7 +2,7 @@
 
     python -I -X utf8 figsrc/ch06_hybrid.py sweep   width sweeps with figsrc/ch06_fdmodes.py -> figsrc/ch06_hybrid.json
     python -I -X utf8 figsrc/ch06_hybrid.py demo    writes the demo's field file assets/js/demo-hybrid-modes.js and
-                                                    prints the inline curve table for _includes/demos/hybrid-modes.html
+                                                    prints the inline curve table for _includes/demos/hybridmodes.html
     python -I -X utf8 figsrc/ch06_hybrid.py fig     assets/figs/ch06_hybrid.svg and every number quoted in the text
 
 Under an oxide top cladding the strip is mirror-symmetric up and down, so TE1 (E_x even in y) and TM0 (E_x odd in
@@ -23,7 +23,7 @@ from ch06_fdmodes import Guide, Problem, make_grid, n_sio2
 LAM, T = 1.55, 0.22
 WIDTHS = np.round(np.arange(0.25, 1.2001, 0.01), 3)
 NM = 3                                   # modes per symmetry class
-NPROC = 4                                # worker processes (each LU takes ~50 MB)
+NPROC = int(os.environ.get("NPROC", 4))   # worker processes (each LU takes ~50 MB); NPROC=2 on a busy machine
 # the picture grid of the demo's field maps (half cross-section, x >= 0), um
 PX = np.round(np.arange(0.0, 1.0001, 0.025), 4)
 PY = np.round(np.arange(-0.40, 0.6201, 0.02), 4)
@@ -85,7 +85,9 @@ def do_sweep():
         data[top] = [[[c, n, te] for (c, n, te, f) in r] for r in rows]
     # fine sweep around the air-top anticrossing, and a few other top claddings (constant indices)
     air = branches(data, "air")
-    k = np.nanargmin(air["pmc"][0] - air["pmc"][1])
+    dn = air["pmc"][0] - air["pmc"][1]
+    dn[(WIDTHS < 0.45) | (WIDTHS > 0.95)] = np.nan              # near cut-off the two lowest modes crowd the oxide line
+    k = np.nanargmin(dn)
     wf = np.round(np.arange(WIDTHS[k] - 0.03, WIDTHS[k] + 0.0301, 0.002), 4)
     with Pool(NPROC) as pool:
         fine = pool.map(task, [(float(w), "air", False) for w in wf])
@@ -128,12 +130,13 @@ def labelled(data, top):
     """Branches with names. Symmetric oxide: by polarisation; asymmetric: by index order, named by what they become."""
     rows = data[top]
     names = {}
+    nox = data["n_ox"]
     for k, r in enumerate(rows):
         for cls in ("pec", "pmc"):
-            ms = sorted([(n, te) for (c, n, te) in r if c == cls], reverse=True)
+            ms = sorted([(n, te) for (c, n, te) in r if c == cls and n > nox - 0.002], reverse=True)   # guided modes only
             if top == "SiO2":
                 te_ = [m for m in ms if m[1] > 0.5]; tm_ = [m for m in ms if m[1] <= 0.5]
-                orders = {"pec": ([0, 2, 4], [1, 3]), "pmc": ([1, 3, 5], [0, 2])}[cls]
+                orders = {"pec": ([0, 2, 4, 6], [1, 3, 5]), "pmc": ([1, 3, 5, 7], [0, 2, 4])}[cls]
                 for i, m in enumerate(te_):
                     names.setdefault("TE%d" % orders[0][i], [np.nan] * len(rows))[k] = m
                 for i, m in enumerate(tm_):
@@ -144,13 +147,22 @@ def labelled(data, top):
     return names
 
 
+def fit_data(data):
+    """The air-top sweep to fit: the 5 nm sweep with a constant top index of 1.0 (air) if it is there, else the fine sweep."""
+    return data["tops"]["1.0"] if "tops" in data and "1.0" in data["tops"] else data["air_fine"]
+
+
 def fit_anticrossing(data):
-    """Coupled-mode fit to the fine air-top sweep of the two highest 'pmc' modes."""
+    """Coupled-mode fit to the air-top sweep of the two highest 'pmc' modes."""
     from scipy.optimize import least_squares
-    b = branches(data, None, data["air_fine"])
-    w = np.array(data["air_fine"]["widths"]); dn = b["pmc"][0] - b["pmc"][1]
-    te0, te1 = b["pmc_te"][0], b["pmc_te"][1]
-    k = np.argmin(dn)
+    d = fit_data(data)
+    b = branches(data, None, d)
+    w = np.array(d["widths"]); dn = b["pmc"][0] - b["pmc"][1]
+    ok = (b["pmc"][1] > data["n_ox"] + 0.03) & (w > 0.45) & (w < 0.95)   # both modes well guided (TE1 cuts off near 610 nm under air)
+    dn = np.where(ok, dn, np.nan); k = int(np.nanargmin(dn))
+    sel = ok & (np.abs(w - w[k]) <= 0.06 + 1e-9)                          # fit within 60 nm of the closest approach
+    w, dn = w[sel], dn[sel]; te0, te1 = b["pmc_te"][0][sel], b["pmc_te"][1][sel]
+    k = int(np.argmin(dn))
     f = lambda p: np.sqrt(p[0]**2 * (w - p[1])**2 + p[2]**2) - dn
     p = least_squares(f, [2.0, w[k], dn[k]]).x
     # width where the two supermodes carry equal TE fractions
@@ -158,7 +170,7 @@ def fit_anticrossing(data):
     i = np.where(np.sign(s[:-1]) != np.sign(s[1:]))[0]
     wte = float(w[i[0]] - s[i[0]] * (w[i[0] + 1] - w[i[0]]) / (s[i[0] + 1] - s[i[0]])) if len(i) else np.nan
     return {"S": abs(p[0]), "W0": p[1], "dn_min": abs(p[2]), "dn_min_data": float(dn[k]), "w_min_data": float(w[k]),
-            "W_te_equal": wte, "n_mean": float(0.5 * (b["pmc"][0][k] + b["pmc"][1][k])),
+            "W_te_equal": wte, "n_mean": float(0.5 * (b["pmc"][0][sel][k] + b["pmc"][1][sel][k])),
             "te_at_min": (float(te0[k]), float(te1[k])), "rms": float(np.sqrt(np.mean(f(p)**2)))}
 
 
@@ -246,15 +258,18 @@ def enc(a, signed):
 
 def do_demo(data):
     """The field file of the demo: for each top cladding and stored width, the four highest-index guided modes'
-    E_x, E_y, E_z on the picture grid (x >= 0), each component scaled by the mode's peak |E|, coded one character
-    per sample (64 levels). Also prints the curve table to paste inline."""
+    E_x and E_y on the picture grid (x >= 0), each scaled by the mode's peak |E|, coded one character per sample
+    (64 levels). Also prints the curve table to paste inline."""
     F = data["fields"]; nox = data["n_ox"]
-    out = {"px": [F["px"][0], F["px"][-1], len(F["px"])], "py": [F["py"][0], F["py"][-1], len(F["py"])], "w": F["widths"]}
+    keepw = set(round(w, 3) for w in field_widths(fit_anticrossing(data)["W0"]))   # every 50 nm, every 10 nm near the anticrossing
+    idx = [i for i, w in enumerate(F["widths"]) if round(w, 3) in keepw]
+    pxs = F["px"][::2]                                                               # 50 nm across, 20 nm up: about 0.5 MB in all
+    out = {"px": [pxs[0], pxs[-1], len(pxs)], "py": [F["py"][0], F["py"][-1], len(F["py"])], "w": [F["widths"][i] for i in idx]}
     for top, key in (("SiO2", "ox"), ("air", "air")):
         rows = []
-        for r in F[top]:
-            ms = sorted([m for m in r if m[1] > nox], key=lambda m: -m[1])[:4]
-            rows.append([[m[0], round(m[1], 4), round(m[2], 3), enc(m[3][0], True), enc(m[3][1], True), enc(m[3][2], True)] for m in ms])
+        for i in idx:
+            ms = sorted([m for m in F[top][i] if m[1] > nox], key=lambda m: -m[1])[:4]
+            rows.append([[m[0], round(m[1], 4), round(m[2], 3), enc(np.array(m[3][0])[::2], True), enc(np.array(m[3][1])[::2], True)] for m in ms])   # E_x, E_y
         out[key] = rows
     path = os.path.normpath(os.path.join(HERE, "..", "assets", "js", "demo-hybrid-modes.js"))
     txt = ("/* Field maps for the hybrid-modes demo (Chapter 6), from figsrc/ch06_hybrid.py (full-vector FD, 220 nm Si, 1550 nm).\n"
@@ -277,6 +292,19 @@ def do_demo(data):
     return out
 
 
+def slim(data):
+    """The full sweep's field maps (tens of MB) feed the demo file; the JSON kept in the repository holds only the two
+    widths the figure draws (nearest the air-top anticrossing, both claddings), rounded to 1e-4."""
+    F = data["fields"]; fws = np.array(F["widths"]); k = int(np.argmin(abs(fws - fit_anticrossing(data)["W0"])))
+    r4 = lambda a: np.round(np.array(a), 4).tolist()
+    keep = {"widths": [F["widths"][k]], "px": F["px"], "py": F["py"], "note": "field maps at the anticrossing only; the demo's are in assets/js/demo-hybrid-modes.js"}
+    for top in ("SiO2", "air"):
+        keep[top] = [[[c, n, te, [r4(f[0]), r4(f[1]), r4(f[2])] if f else None] for (c, n, te, f) in F[top][k]]]
+    data["fields"] = keep
+    json.dump(data, open(JSON, "w"), separators=(",", ":"))
+    print(f"slimmed {JSON}: {os.path.getsize(JSON) / 1e6:.2f} MB")
+
+
 def curve_table(data):
     """Compact inline table: {w0, dw, ox: {name: [[n x 1e4], [te x 1000]]}, air: {...}}; null where not guided."""
     w = data["widths"]; nox = data["n_ox"]; tab = {"w0": w[0], "dw": round(w[1] - w[0], 4), "n": len(w), "nox": round(nox, 4)}
@@ -297,7 +325,7 @@ def do_fig(data):
     import matplotlib.colors as mcolors
     from matplotlib.collections import LineCollection
     w = np.array(data["widths"]); nox = data["n_ox"]
-    cm = mcolors.LinearSegmentedColormap.from_list("tetm", [BLUE, "#8a8fa8", AMBER])
+    cm = mcolors.LinearSegmentedColormap.from_list("tetm", [AMBER, "#8a8fa8", BLUE])   # TE fraction 0 (TM-like) amber, 1 (TE-like) blue
     fig = plt.figure(figsize=(6.3, 4.9))
     axa = fig.add_axes([0.08, 0.53, 0.40, 0.42]); axb = fig.add_axes([0.58, 0.53, 0.40, 0.42])
     for ax, top, ttl in ((axa, "SiO2", "oxide on top: TE1 and TM0 cross"), (axb, "air", "air on top: they anticross")):
@@ -316,20 +344,25 @@ def do_fig(data):
     axa.annotate("crossing\n%.0f nm" % (1000 * wx), (wx, nx), (wx + 0.13, nx - 0.25), fontsize=7, color=INK,
                  arrowprops=dict(arrowstyle="-", color=MUTED, lw=0.7), ha="left")
     fa = fit_anticrossing(data)
-    axb.annotate("anticrossing\n%.0f nm" % (1000 * fa["W0"]), (fa["W0"], fa["n_mean"]), (fa["W0"] + 0.13, fa["n_mean"] - 0.28), fontsize=7, color=INK,
-                 arrowprops=dict(arrowstyle="-", color=MUTED, lw=0.7), ha="left")
+    axb.annotate("anticrossing\n%.0f nm" % (1000 * fa["W0"]), (fa["W0"], fa["n_mean"]), (0.32, 2.62), fontsize=7, color=INK,
+                 arrowprops=dict(arrowstyle="-", color=MUTED, lw=0.7), ha="left", va="center")
     tag(axa, "a"); tag(axb, "b")
     for ax, top, nm in ((axa, "SiO2", None), (axb, "air", None)):
         pass
     # labels on the curves
-    for ax, top, labs in ((axa, "SiO2", {"TE0": (0.95, 2.62), "TM0": (1.05, 1.98), "TE1": (0.98, 2.30), "TE2": (1.08, 1.86)}),):
-        for k, (x, y) in labs.items():
-            ax.text(x, y, k, fontsize=7, color=INK)
+    Lo = labelled(data, "SiO2")
+    def on_curve(name, x, dy):
+        ms = Lo[name]; k = int(np.argmin(abs(w - x))); return (x, ms[k][0] + dy) if isinstance(ms[k], tuple) else None
+    for name, x, dy, ha in (("TE0", 1.0, 0.05, "center"), ("TE1", 1.0, 0.06, "right"), ("TM0", 0.42, 0.05, "center"), ("TE2", 1.0, 0.07, "right")):
+        p = on_curve(name, x, dy)
+        if p:
+            axa.text(p[0], p[1], name, fontsize=7, color=INK, ha=ha)
     # (c) TE fraction of the two coupled modes, air top; (d) the two supermodes at the anticrossing
     axc = fig.add_axes([0.08, 0.08, 0.40, 0.33])
     b = branches(data, "air")
-    axc.plot(w, b["pmc_te"][0], color=INK, lw=1.6, label="upper mode (TM0 → TE1)")
-    axc.plot(w, b["pmc_te"][1], color=MUTED, lw=1.6, ls="--", label="lower mode (TE1 → TM0)")
+    g0 = np.where(b["pmc"][0] > nox, b["pmc_te"][0], np.nan); g1 = np.where(b["pmc"][1] > nox, b["pmc_te"][1], np.nan)   # guided only
+    axc.plot(w, g0, color=INK, lw=1.6, label="upper mode (TM0 → TE1)")
+    axc.plot(w, g1, color=MUTED, lw=1.6, ls="--", label="lower mode (TE1 → TM0)")
     bo = branches(data, "SiO2")
     axc.axvline(fa["W0"], color=GRID, lw=3, zorder=0)
     axc.set_xlim(0.45, 1.0); axc.set_ylim(0, 1)
@@ -371,5 +404,9 @@ if __name__ == "__main__":
     if cmd in ("demo", "sweep"):
         do_demo(data)
         print(json.dumps(curve_table(data), separators=(",", ":")))
+        fa = fit_anticrossing(data)
+        print(json.dumps({"W0": round(fa["W0"], 4), "dn": round(fa["dn_min"], 4), "S": round(fa["S"], 3)}))
+        if len(data["fields"]["widths"]) > 1:
+            slim(data)
     if cmd == "fig":
         do_fig(data)
