@@ -5,7 +5,7 @@
 > VII Heat, Stress and Reliability 29–30, VIII Design, Simulation and Layout 31–36, IX Fabrication, Testing and Data
 > Analysis 37–40, X Systems and Applications 41–42; Chapter 38 added on 3 Dec 2026), 57 demos, 19 labs, 126 quiz questions, five appendices (formulas,
 > materials, a 127-term glossary, tools, reading), 15 open-PDK devices and 29 generic concept models in 3D. Every page
-> passes the link check (anchors included) and `tools/a11y_audit.py`. The notes below record how it was built; their
+> passes the link check (`tools/linkcheck.py`, anchors included) and `tools/a11y_audit.py`. The notes below record how it was built; their
 > chapter numbers are those of the day each note was written. Further work, if any, is corrections.
 
 > **Revision of 8–9 Dec 2026 (version 1.3, not yet committed).** Chapter 30 gained the self-heating notes that the

@@ -161,6 +161,7 @@ figsrc/bench/                         Section 35.7's benchmark: the layouts, the
 tools/export_3d.py                    exports PDK devices to glTF with gdsfactory
 tools/export_stacks.py, export_devices.py   generic device and layer-stack models (numpy, trimesh, shapely)
 tools/a11y_audit.py                   static accessibility check of the built site
+tools/linkcheck.py                    internal link and anchor check of the built site
 redirects/                            old chapter addresses that point to the new ones
 HANDOFF.md                            working notes: conventions, sources and the history of the build
 _config.yml, _sass/, _includes/       site settings, "Wafer" colour theme, dark mode, KaTeX maths
@@ -202,6 +203,7 @@ python3 -I tools/export_devices.py               # generic passive and active de
 python3 -I tools/make_quizzes.py                 # end-of-chapter quizzes -> _data/quizzes.json
 python3 -I tools/make_demos_page.py              # the demos page -> demos.md
 python3 -I tools/a11y_audit.py _site             # after a build: accessibility check of every page
+python3 -I tools/linkcheck.py _site              # ... and every internal link and #anchor
 python3 -I figsrc/ch34_bench_collect.py          # Section 35.7: gather figsrc/bench/*/ into results.json (needs NumPy, SciPy)
 python3 -I figsrc/ch34_bench_figs.py             # ... and draw Figure 35.9
 ```
