@@ -61,8 +61,10 @@
 > suggestions (title and body in the URL; parentheses and asterisks percent-encoded so kramdown keeps the links whole).
 > Like every top-level page it needs its own `layout: default` entry in `_config.yml` defaults, or it renders unstyled.
 > Built with Jekyll in Docker on 9 Dec: 104 pages, 14 155 internal links, 0 broken links or anchors, `tools/a11y_audit.py`
-> clean, KaTeX renders on every changed page with no errors. The v1.1 "still open" items are all done, except the MEEP
-> check of the Fig 34.12 design (`ch33_adjoint_meep.py` in the `photonics-labs` container), which has not been run.
+> clean, KaTeX renders on every changed page with no errors. The v1.1 "still open" items are all done. The MEEP check of
+> the Fig 34.12 design (`ch33_adjoint_meep.py` in the `photonics-labs` container, now at 50, 100 and 200 px/µm) gives 68.6,
+> 91.5 and 97.3 % into TE1 (FDFD 99.5 % on 20 nm, 99.6 % on 10 nm): converging roughly as h², so the pattern's finest
+> features are below the optimiser's 20 nm grid; §34.14 and the Fig 34.12 caption say so.
 
 > **Ring check, 7 Dec 2026.** GitHub issue 3 of JPPhotonics/fdtd-pipeline says the paper's 6.4 ps leaves the ring a few % of
 > its energy. Run long (Tidy3D 2.13 for 64 ps with `bench/run_tidy3d.py ring N 20 --runx=10 --wstep=0.02`; the playground for

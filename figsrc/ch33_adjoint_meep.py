@@ -63,5 +63,5 @@ def run(res, D):
 
 if __name__ == "__main__":
     D = json.load(open(os.path.join(HERE, "ch33_adjoint_meep_design.json")))
-    runs = [run(r, D) for r in (50, 100)]
+    runs = [run(r, D) for r in (50, 100, 200)]   # 20, 10 and 5 nm: is MEEP converging?
     json.dump(dict(runs=runs), open(os.path.join(HERE, "ch33_adjoint_meep.json"), "w"), indent=1)

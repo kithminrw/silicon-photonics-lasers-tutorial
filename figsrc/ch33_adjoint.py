@@ -426,19 +426,19 @@ def fig():
     xsft = [q["shift_nm"] for q in sh]
     d.plot(xsft, [100 * q["T"][1] for q in sh], "o-", color=C1, ms=3.4, lw=1.1, label="FDFD, 10 nm grid")
     T20 = 100 * best["T_bin"][1]
-    d.plot([0], [T20], "D", color=C3, ms=3.6, label="FDFD, 20 nm grid (optimiser's own)")
+    d.plot([0], [T20], "D", color=C3, ms=3.6, label="FDFD, 20 nm (optimiser's grid)")
     if meep:
-        for rr, mk, col in ((50, "^", C2), (100, "v", RED)):
+        for rr, mk, col in ((50, "^", C2), (100, "v", RED), (200, "s", VIOLET)):
             q = [m for m in meep["runs"] if m["res"] == rr]
             if q:
                 d.plot([0], [100 * q[0]["T"][1]], mk, color=col, ms=4.0, mfc="white", mew=1.0,
-                       label=f"MEEP (FDTD), {rr} px/µm")
+                       label=f"MEEP, {rr} px/µm ({1000 // rr} nm)")
     d.set_xticks(xsft)
     d.set_xlabel("every edge of the pattern moved (nm)")
     d.set_ylabel("power into TE1 (%)")
-    lo = min(100 * q["T"][1] for q in sh)
-    d.set_ylim(10 * np.floor(lo / 10) - 5, 100)
-    d.legend(loc="lower center", fontsize=5.8, handlelength=1.2)
+    lo = min([100 * q["T"][1] for q in sh] + ([100 * m["T"][1] for m in meep["runs"]] if meep else []))
+    d.set_ylim(10 * np.floor(lo / 10) - 20, 100)   # room for the legend below the lowest point
+    d.legend(loc="lower left", fontsize=5.6, handlelength=1.0)   # the MEEP points sit low at x = 0
     tag(d, "d")
     save(fig, "ch33_adjoint")
 
