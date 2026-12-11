@@ -8,8 +8,8 @@
 > passes the link check (`tools/linkcheck.py`, anchors included) and `tools/a11y_audit.py`. The notes below record how it was built; their
 > chapter numbers are those of the day each note was written. Further work, if any, is corrections.
 
-> **Revision of 8–9 Dec 2026 (version 1.3, not yet committed).** Chapter 30 gained the self-heating notes that the
-> ThermoMech session left in `_notes/ch30_self_heating_notes.md` (kept there, untracked): in 30.2 fitting a model to the
+> **Revision of 8–9 Dec 2026 (version 1.3, commit 5337a7e).** Chapter 30 gained the self-heating notes that the
+> ThermoMech session left in `_notes/ch30_self_heating_notes.md` (deleted on 10 Dec, once folded in): in 30.2 fitting a model to the
 > wavelength method (fit the voltage too, since the rises fix only Z_th·V_j and Z_th·R_s; dλ/dT sets the scale) and a pitfall
 > box on a warm reference (60 mA zero: 13.1 K read for 18.8 K, 30 % low; 1.8 K even at threshold), and the facet versus the
 > wavelength; in 30.4 superposed unit solutions (two heat solves per sweep), calibrating the mount as one equivalent layer,
@@ -65,9 +65,18 @@
 > the Fig 34.12 design (`ch33_adjoint_meep.py` in the `photonics-labs` container, now at 50, 100 and 200 px/µm) gives 68.6,
 > 91.5 and 97.3 % into TE1 (FDFD 99.5 % on 20 nm, 99.6 % on 10 nm): converging roughly as h², so the pattern's finest
 > features are below the optimiser's 20 nm grid; §34.14 and the Fig 34.12 caption say so.
+> **10 Dec corrections.** The long Tidy3D ring runs of Table 35.3 lasted 32.0 ps, not the 64 ps the chapter said:
+> `--runx` multiplies their code's 3.20 ps, so `--runx=10` is five times the paper's 6.40 ps (both read from the
+> `run_time` in Tidy3D's downloaded results). Widths, Q and resonances are unchanged; the text now says five times as long. Chapter 35's
+> opening no longer says that no Tidy3D cloud run was made (Section 35.7 reports them), and its three "Lumerical
+> could not be run / needs a licence" sentences are gone (the paper's Lumerical numbers are still said to be read
+> from its figures). `figsrc/bench/run_tidy3d.py` now has the `--runx` and `--wstep` options those runs used, and
+> their two run files in `figsrc/bench/checks` no longer carry Tidy3D task IDs (`ch34_bench_collect.py` drops them). The
+> `fdtd-benchmark` checkout (their repository plus `bench/`, 4.8 GB with the Tidy3D downloads) was deleted; its
+> results are in `figsrc/bench/`. The internal link check is `tools/linkcheck.py`.
 
 > **Ring check, 7 Dec 2026.** GitHub issue 3 of JPPhotonics/fdtd-pipeline says the paper's 6.4 ps leaves the ring a few % of
-> its energy. Run long (Tidy3D 2.13 for 64 ps with `bench/run_tidy3d.py ring N 20 --runx=10 --wstep=0.02`; the playground for
+> its energy. Run long (Tidy3D 2.13 for 32 ps with `bench/run_tidy3d.py ring N 20 --runx=10 --wstep=0.02`; the playground for
 > 40 ps with `&maxps=40&decaydb=50&lmin=1.542&lmax=1.550&nf=401&tag=long`), the width falls from ~0.9 nm to 0.28 nm (Tidy3D, 6
 > cells/λ, Q 5 520) and 0.16 nm (Tidy3D and playground at 10, Q 9 660 both); resonances unchanged. Table 35.3 and the text
 > of Section 35.7 say so; the run files are in `figsrc/bench/checks/`. Tidy3D billed 0.000 credits (estimates 3.9 and 14.2).
