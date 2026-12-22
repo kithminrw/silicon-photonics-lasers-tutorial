@@ -64,6 +64,18 @@ The key equations of the tutorial on one page, in the notation used throughout, 
 | Second-harmonic power (undepleted, phase-matched) | $$P_{2\omega} = \eta\,P_\omega^2L^2$$; coherence length $$L_c = \lambda/[4(n_{2\omega} - n_\omega)]$$ | [7]({% link chapters/07_loss.md %}) |
 | Vernier FSR | $$\mathrm{FSR}_V = \mathrm{FSR}_1\mathrm{FSR}_2/\lvert\mathrm{FSR}_1 - \mathrm{FSR}_2\rvert$$ | [27]({% link chapters/27_tunable.md %}) |
 
+## S-parameters and reflections
+
+| Quantity | Formula | Chapter |
+|---|---|---|
+| Insertion loss and return loss | $$\mathrm{IL} = -20\log_{10}\lvert S_{21}\rvert, \quad \mathrm{RL} = -20\log_{10}\lvert S_{11}\rvert$$ | [12]({% link chapters/12_sparams.md %}) |
+| Reciprocal network; lossless network | $$S_{12} = S_{21}; \quad S^\dagger S = I$$ | [12]({% link chapters/12_sparams.md %}) |
+| Transmission of two blocks in series | $$S_{21} = \frac{S_{21}^AS_{21}^B}{1 - S_{22}^AS_{11}^B}$$ | [12]({% link chapters/12_sparams.md %}) |
+| Reflection of two blocks in series | $$S_{11} = S_{11}^A + \frac{S_{21}^AS_{12}^AS_{11}^B}{1 - S_{22}^AS_{11}^B}$$ | [12]({% link chapters/12_sparams.md %}) |
+| Ripple between two reflections, peak to peak | $$\Delta_\mathrm{pp} = 20\log_{10}\frac{1 + \rho}{1 - \rho} \approx 17.4\,\rho\ \mathrm{dB}, \quad \rho = \lvert S_{22}^A\rvert\,\lvert S_{11}^B\rvert\,A$$, with $$A$$ the single-pass power transmission between them | [12]({% link chapters/12_sparams.md %}) |
+| Period of the ripple | $$\Delta\lambda = \lambda^2/(2n_gL), \quad \Delta f = c/(2n_gL)$$ | [12]({% link chapters/12_sparams.md %}) |
+| Depth resolution of a reflectometer (OFDR) sweeping a band $$B$$ | $$\delta z = c/(2n_gB)$$ | [12]({% link chapters/12_sparams.md %}) |
+
 ## Coupling to fibres
 
 | Quantity | Formula | Chapter |
@@ -167,3 +179,31 @@ The key equations of the tutorial on one page, in the notation used throughout, 
 | MZI mesh (rectangular) | $$N(N - 1)/2$$ MZIs and $$N$$ output phases: $$N^2$$ settings for any $$N\times N$$ unitary | [43]({% link chapters/43_apps.md %}) |
 | Fourier-transform spectrometer | $$\delta\lambda \approx \lambda^2/(N n_g\Delta L)$$, about $$N/2$$ channels | [43]({% link chapters/43_apps.md %}) |
 | Sagnac effect | $$\Delta\phi = 8\pi NA\Omega/(\lambda c)$$; in a ring, $$\Delta\nu = 4A\Omega/(n_g\lambda P)$$ | [43]({% link chapters/43_apps.md %}) |
+
+## Nonlinear photonics
+
+| Quantity | Formula | Chapter |
+|---|---|---|
+| Kerr effect and nonlinear parameter | $$n = n_0 + n_2I, \quad \gamma = 2\pi n_2/(\lambda A_\mathrm{eff})$$ | [7]({% link chapters/07_loss.md %}), [44]({% link chapters/44_nonlinear.md %}) |
+| Effective area | $$A_\mathrm{eff} = \frac{\left(\int S_z\,\mathrm{d}A\right)^2}{\int_\mathrm{core} S_z^2\,\mathrm{d}A}$$ | [44]({% link chapters/44_nonlinear.md %}) |
+| Two-photon figure of merit | $$\mathrm{FOM}_\mathrm{TPA} = n_2/(\lambda\,\beta_\mathrm{TPA})$$ | [44]({% link chapters/44_nonlinear.md %}) |
+| Peak nonlinear phase of a pulse | $$\phi_\mathrm{max} = \gamma P_0L_\mathrm{eff}, \quad L_\mathrm{eff} = (1 - e^{-\alpha L})/\alpha$$ | [44]({% link chapters/44_nonlinear.md %}) |
+| Parametric gain of four-wave mixing | $$g = \sqrt{(\gamma P)^2 - (\kappa/2)^2}, \quad \kappa = \beta_2\Omega^2 + 2\gamma P$$; the peak is $$g = \gamma P$$ at $$\Omega^2 = 2\gamma P/\lvert\beta_2\rvert$$, for $$\beta_2 < 0$$ | [44]({% link chapters/44_nonlinear.md %}) |
+| Build-up in an all-pass ring on resonance | $$B = \frac{P_\mathrm{circ}}{P_\mathrm{in}} = \frac{2\lambda}{\pi n_gL}\,\frac{Q_L^2}{Q_c}$$, or $$F/\pi$$ at critical coupling | [13]({% link chapters/13_rings.md %}), [44]({% link chapters/44_nonlinear.md %}) |
+| Onset of thermal bistability | resonance shift at full stored power above 0.770 linewidths (FWHM) | [44]({% link chapters/44_nonlinear.md %}) |
+| Parametric (comb) threshold of a ring | $$P_\mathrm{th} = \frac{\pi}{4}\,\frac{Q_c}{Q_L}\,\frac{n_g^2V}{n_2\,\lambda\,Q_L^2}, \quad V = A_\mathrm{eff}L$$ | [44]({% link chapters/44_nonlinear.md %}) |
+| Poling period and efficiency of a frequency doubler | $$\Lambda = \frac{\lambda}{2(n_{2\omega} - n_\omega)}, \quad \eta = \frac{8\pi^2d_\mathrm{eff}^2}{\varepsilon_0c\,n_\omega^2n_{2\omega}\lambda^2A_\mathrm{ov}}, \quad d_\mathrm{eff} = (2/\pi)d_{33}$$ | [44]({% link chapters/44_nonlinear.md %}) |
+| Phase-matching bandwidth of a frequency doubler (FWHM, pump) | $$\Delta\lambda = 0.443\,\lambda^2/(L\,\lvert n_{g,2\omega} - n_{g,\omega}\rvert)$$ | [44]({% link chapters/44_nonlinear.md %}) |
+
+## Quantum photonics
+
+| Quantity | Formula | Chapter |
+|---|---|---|
+| Photon number of a weak laser pulse | $$P(n) = e^{-\mu}\mu^n/n!$$ | [45]({% link chapters/45_quantum.md %}) |
+| $$N$$ photons all survive $$k$$ components of loss $$\ell$$ dB | $$P_N = \eta^N = 10^{-Nk\ell/10}$$ | [45]({% link chapters/45_quantum.md %}) |
+| Pair rate of a ring pumped on resonance | $$\mathcal{R} = \frac{\pi}{4}\,(\gamma P L)^2\,B^4\,\Delta\nu, \quad B = \frac{2\eta Q_L\lambda}{\pi n_gL}, \quad \Delta\nu = \frac{c}{\lambda Q_L}$$, so $$\mathcal{R} \propto P^2Q_L^3$$ | [45]({% link chapters/45_quantum.md %}) |
+| Escape efficiency of a ring | $$\eta = Q_L/Q_c$$ | [45]({% link chapters/45_quantum.md %}) |
+| Coincidence-to-accidental ratio | $$\mathrm{CAR} = \frac{\mathcal{R}\,\eta_s\eta_i}{(\mathcal{R}\eta_s + D)(\mathcal{R}\eta_i + D)\,\tau_w}$$ | [45]({% link chapters/45_quantum.md %}) |
+| Hong–Ou–Mandel coincidences and visibility | $$P(1,1) = t^4 + \kappa^4 - 2t^2\kappa^2M, \quad V = \frac{2t^2\kappa^2 M_0}{t^4 + \kappa^4}$$ | [45]({% link chapters/45_quantum.md %}) |
+| Visibility near a 50:50 split | $$V \approx 1 - 8\varepsilon^2$$ for $$\kappa^2 = 1/2 - \varepsilon$$ and identical photons | [45]({% link chapters/45_quantum.md %}) |
+| Fidelity of an $$N$$-mode circuit | $$F = \lvert\mathrm{Tr}(U_0^\dagger U)\rvert^2/N^2$$; $$1 - F \approx 0.8N\sigma^2$$ for random phase errors $$\sigma$$ in a mesh | [45]({% link chapters/45_quantum.md %}) |
