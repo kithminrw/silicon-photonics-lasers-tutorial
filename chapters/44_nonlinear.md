@@ -195,18 +195,18 @@ It follows from the normalised Lugiato–Lefever equation, whose homogeneous sta
 <div class="tbox tbox-example" markdown="1">
 <div class="tbox-title">Worked Example 44.2 · The threshold of a 400 <span class="nc">GHz</span> nitride ring at <span class="nc">Q</span> = 10⁶</div>
 
-A comb on the reference link's 400 GHz grid needs an FSR of 400 GHz. With the 1600 × 800 nm guide ($$n_g$$ = 2.121, $$A_\mathrm{eff}$$ = 1.036 µm²) the circumference is $$c/(n_g\,\mathrm{FSR})$$ = 353 µm, a radius of 56.2 µm, and $$V = 3.66\times10^{-16}$$ m³. At critical coupling with $$Q_L = 10^6$$ ($$Q_i = 2\times10^6$$, about 0.18 dB/cm):
+A comb on the reference link's 400 GHz grid needs an FSR of 400 GHz. With the 1600 × 800 nm guide ($$n_g$$ = 2.121, $$A_\mathrm{eff}$$ = 1.036 µm²) the circumference is $$c/(n_g\,\mathrm{FSR})$$ = 353 µm, a radius of 56.2 µm, and $$V = 3.66\times10^{-16}$$ m³. At critical coupling with $$Q_L = 10^6$$ ($$Q_i = 2\times10^6$$, about 0.19 dB/cm):
 
 $$P_\mathrm{th} = \frac{\pi}{2}\,\frac{2.121^2\times3.66\times10^{-16}}{2.5\times10^{-19}\times1.55\times10^{-6}\times10^{12}} = 6.7\ \mathrm{mW}.$$
 
-At $$Q_L = 10^7$$ it would be 67 µW. A 100 GHz ring of the same guide (1.41 mm round) needs 27 mW at $$10^6$$, twice Chapter 7's scaling estimate of 13 mW: that estimate left out the factor π/2 and used the phase index 1.9 instead of the group index. The silicon 10 µm ring of Section 44.6 would, by the same formula, oscillate at 1.3 mW; it does not, because at its threshold the ring holds 0.4 W and TPA and free carriers multiply its loss (Section 44.3).
+At $$Q_L = 10^7$$ it would be 67 µW. A 100 GHz ring of the same guide (1.41 mm round) needs 27 mW at $$10^6$$, twice Chapter 7's scaling estimate of 13 mW: that estimate left out the factor π/2 and used the phase index 1.9 instead of the group index. The silicon 10 µm ring of Section 44.6 would, by the same formula, oscillate at 1.0 mW; it does not, because at its threshold the ring holds 0.3 W and TPA and free carriers multiply its loss (Section 44.3).
 
 </div>
 
 <div class="tbox tbox-pitfall" markdown="1">
 <div class="tbox-title">A scaling law is not a threshold</div>
 
-$$P_\mathrm{th} \propto n^2V/(n_2\lambda Q_L^2)$$ tells you how the threshold moves, not where it is. The prefactor is π/2 at critical coupling and grows as the ring is over-coupled; the index is the group index; and $$Q_L$$, not $$Q_i$$, is squared. Get all three wrong in the same direction and a ring designed for a 10 mW pump needs 40 mW. Compute the full expression, and measure $$Q_L$$ and the coupling regime of the actual ring (Chapter 13) before choosing the pump.
+$$P_\mathrm{th} \propto n^2V/(n_2\lambda Q_L^2)$$ tells you how the threshold moves, not where it is. The prefactor is π/2 at critical coupling and grows as the ring is over-coupled; the index is the group index; and $$Q_L$$, not $$Q_i$$, is squared. Get all three wrong in the same direction and a ring designed for a 10 mW pump needs nearly 80 mW. Compute the full expression, and measure $$Q_L$$ and the coupling regime of the actual ring (Chapter 13) before choosing the pump.
 
 </div>
 
@@ -236,7 +236,7 @@ Take an x-cut ridge like that of {% include cite.html keys="wang2018ppln" %}: a 
 
 $$\Lambda = \frac{1.55\ \mu\mathrm{m}}{2\times(2.1009 - 1.9062)} = 3.98\ \mu\mathrm{m},$$
 
-against 19.0 µm in bulk lithium niobate: the waveguide adds five times the material's mismatch. The overlap area is 0.844 µm². With $$d_{33}$$ = 25 pm/V, $$d_\mathrm{eff}$$ = 15.9 pm/V and
+against 19.0 µm in bulk lithium niobate: the waveguide makes the mismatch nearly five times the material's. The overlap area is 0.844 µm². With $$d_{33}$$ = 25 pm/V, $$d_\mathrm{eff}$$ = 15.9 pm/V and
 
 $$\eta = \frac{8\pi^2(15.9\times10^{-12})^2}{8.854\times10^{-12}\times3\times10^8\times1.906^2\times2.101\times(1.55\times10^{-6})^2\times0.844\times10^{-12}} = 4.9\times10^5\ \mathrm{W^{-1}m^{-2}},$$
 
@@ -259,7 +259,7 @@ The same guide, pumped at 775 nm, runs the process backwards: difference-frequen
 <div class="tbox tbox-insight" markdown="1">
 <div class="tbox-title">Answer to the design question</div>
 
-Yes as a source of locked lines; not as a drop-in replacement. The waveguide must be silicon nitride: silicon's figure of merit of 0.55 and its free carriers kill the gain long before its 1.3 mW Kerr threshold. An 800 nm thick, 1600 nm wide nitride strip has anomalous dispersion (−139 ps²/km) and $$\gamma$$ = 0.98 W⁻¹m⁻¹. A ring of 56.2 µm radius puts its FSR on the 400 GHz grid, and with $$Q_L = 10^6$$ at critical coupling its threshold is 6.7 mW, so a pump of a few tens of milliwatts reaches the soliton regime. Each central line then carries 0.34 mW (−4.7 dBm), or 1.4 mW (+1.3 dBm) if the ring is over-coupled at the cost of a 26 mW threshold. The reference link budgets +10 dBm per lane, so the comb needs 9–15 dB of amplification, a filter to tame the residual pump line, a pump laser locked to the ring, and the thermal start-up of Section 44.7. For four channels a laser array is simpler; combs pay off when a link needs tens of channels on an exact grid.
+Yes as a source of locked lines; not as a drop-in replacement. The waveguide must be silicon nitride: silicon's figure of merit of 0.55 and its free carriers kill the gain long before its 1.0 mW Kerr threshold. An 800 nm thick, 1600 nm wide nitride strip has anomalous dispersion (−139 ps²/km) and $$\gamma$$ = 0.98 W⁻¹m⁻¹. A ring of 56.2 µm radius puts its FSR on the 400 GHz grid, and with $$Q_L = 10^6$$ at critical coupling its threshold is 6.7 mW, so a pump of a few tens of milliwatts reaches the soliton regime. Each central line then carries 0.34 mW (−4.7 dBm), or 1.4 mW (+1.3 dBm) if the ring is over-coupled at the cost of a 26 mW threshold. The reference link budgets +10 dBm per lane, so the comb needs 9–15 dB of amplification, a filter to tame the residual pump line, a pump laser locked to the ring, and the thermal start-up of Section 44.7. For four channels a laser array is simpler; combs pay off when a link needs tens of channels on an exact grid.
 
 </div>
 

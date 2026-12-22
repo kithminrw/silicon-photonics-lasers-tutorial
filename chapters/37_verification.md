@@ -40,13 +40,13 @@ A foundry builds what the file says, not what the designer meant. [Table 37.1](#
 
 | Fault | Example | Caught by | Section |
 |---|---|---|---|
-| Unmanufacturable geometry | 120 nm line; 160 nm gap; acute taper tip; sliver | design-rule check (DRC) | 36.2–36.5 |
-| Manufacturable but wrong for the process | slab enclosing a rib by too little; metal barely overlapping a heater | two-layer DRC rules | 36.2, 36.4 |
-| Broken optical connection | component moved 50 nm after routing; 350 nm waveguide on a 500 nm port | connectivity check, LVS | 36.6 |
-| Wrong circuit | arm-length difference not the one simulated; device missing | layout versus schematic (LVS), extracted simulation | 36.6 |
-| Untestable device | label missing or misspelled; coupler rotated or off pitch | design-for-test check | 36.7 |
-| Uneven etch or polish | large empty regions, very dense blocks | density rule, fill | 36.8 |
-| Malformed or misplaced file | two top cells; unknown layer; off-grid vertex; design outside its area | file checks at submission | 36.8 |
+| Unmanufacturable geometry | 120 nm line; 160 nm gap; acute taper tip; sliver | design-rule check (DRC) | 37.2–37.5 |
+| Manufacturable but wrong for the process | slab enclosing a rib by too little; metal barely overlapping a heater | two-layer DRC rules | 37.2, 37.4 |
+| Broken optical connection | component moved 50 nm after routing; 350 nm waveguide on a 500 nm port | connectivity check, LVS | 37.6 |
+| Wrong circuit | arm-length difference not the one simulated; device missing | layout versus schematic (LVS), extracted simulation | 37.6 |
+| Untestable device | label missing or misspelled; coupler rotated or off pitch | design-for-test check | 37.7 |
+| Uneven etch or polish | large empty regions, very dense blocks | density rule, fill | 37.8 |
+| Malformed or misplaced file | two top cells; unknown layer; off-grid vertex; design outside its area | file checks at submission | 37.8 |
 
 The cost of a fault found late is mostly time. A multi-project wafer (MPW) run shares one mask set among many designs, so a design that misses a run waits for the next: openEBL runs come about three times a year (see [Lab 8]({% link labs/lab08_submit.md %})) {% include cite.html keys="openebl" %}, so a design rejected at submission loses about four months, and a design that is accepted but broken loses the run and the measurement time as well. Worse, a broken layout produces data that look like device physics: a disconnected waveguide is easily mistaken for a lossy one.
 

@@ -178,7 +178,7 @@ def fig_flowdown():
     comp = [("free spectral range", "4 × 3.2 nm = 12.8 nm", "Chapter 15"),
             ("coupling per coupler", f"κ² between {lo*100:.1f} and {hi*100:.1f} %" + NL + "(passband, crosstalk)", "Example 32.1"),
             ("tuning per volt, Q", "≈ 50 pm/V; Q$_i$ 15 000," + NL + "Q$_L$ 8000", "Chapter 21"),
-            ("tuning range", "3.75 nm of drift" + NL + "+ fabrication spread", "Chapters 19, 38")]
+            ("tuning range", "3.75 nm of drift" + NL + "+ fabrication spread", "Chapters 19, 39")]
     dev = [("ring length", f"L = {L_RING:.1f} µm (R = {L_RING/2/np.pi:.2f} µm)" + NL + f"for n$_g$ = {NG}", "Chapter 15"),
            ("coupler", f"200 nm gap, {lc_for(c):.1f} µm effective" + NL + "length (centre of window)", "Example 32.1"),
            ("junction", "lateral junction made" + NL + "L- or U-shaped", "Chapters 20, 21"),

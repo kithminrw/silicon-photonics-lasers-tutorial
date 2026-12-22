@@ -1,6 +1,6 @@
 # SPDX-License-Identifier: MIT
 # Copyright (c) 2026 the Open-Photonics authors
-"""Lab 14: coupling light into chips (Open-Photonics, Chapters 3, 18 and 39).
+"""Lab 14: coupling light into chips (Open-Photonics, Chapters 3, 18 and 40).
 
 Run it from a terminal:
     python lab14_coupling.py              # prints every checkpoint and saves lab14_coupling.png

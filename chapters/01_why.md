@@ -192,8 +192,8 @@ The fibre couplers usually dominate a short link's budget: two grating couplers 
 |---|---|---|
 | Channels | 4 wavelengths on the 400 GHz ITU grid: 1546.12, 1549.32, 1552.52, 1555.75 nm {% include cite.html keys="itug694" %} | Ch 13, 15 |
 | Modulation and rate | NRZ, 50 Gb/s per channel, 200 Gb/s in total | Ch 21, 22 |
-| Reach | 2 km of standard single-mode fibre, two connectors | Ch 3, 41 |
-| Bit-error ratio | below 10⁻¹² without forward error correction | Ch 22, 41 |
+| Reach | 2 km of standard single-mode fibre, two connectors | Ch 3, 42 |
+| Bit-error ratio | below 10⁻¹² without forward error correction | Ch 22, 42 |
 | Laser | ≥ +10 dBm per wavelength in the waveguide; side-mode suppression ≥ 35 dB | Ch 25–28 |
 | Ring modulator | extinction ≥ 4 dB with ≤ 2 V peak-to-peak drive; insertion loss ≤ 3 dB | Ch 13, 20, 21 |
 | Fibre couplers | ≤ 3 dB each, 1 dB bandwidth covering all four channels | Ch 16–18 |

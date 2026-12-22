@@ -186,18 +186,18 @@ Between today's pluggables and co-packaged optics sits **linear-drive** optics. 
 
 | Block | Value | Chapter |
 |---|---|---|
-| Laser power in the transmitter waveguide | +10 dBm | 1 (target), 24–27 |
-| Ring modulator insertion loss | −3.0 dB (4 dB ER at 2 Vpp, about 50 pm/V) | 19, 20 |
+| Laser power in the transmitter waveguide | +10 dBm | 1 (target), 25–28 |
+| Ring modulator insertion loss | −3.0 dB (4 dB ER at 2 Vpp, about 50 pm/V) | 20, 21 |
 | Other rings and routing | −0.8 dB | 1 (estimate) |
-| Transmit grating coupler | −3.0 dB (−4 dB for the measured PDK design) | 15 |
+| Transmit grating coupler | −3.0 dB (−4 dB for the measured PDK design) | 16 |
 | 2 km of fibre and two connectors | −0.4 dB, −1.0 dB | 3; 1 (connectors, estimate) |
-| Receive grating coupler | −3.0 dB | 15 |
-| Demultiplexing ring and routing | −1.5 dB | 1 (estimate), 14 |
+| Receive grating coupler | −3.0 dB | 16 |
+| Demultiplexing ring and routing | −1.5 dB | 1 (estimate), 15 |
 | **Received power** | **−2.7 dBm** | 1 |
-| Receiver sensitivity at BER 10⁻¹² (4 dB ER) | −11.6 dBm | 21 |
-| Penalties: crosstalk, dispersion, drift and locking, ageing | 0.5 + 0.5 + 1.0 + 1.0 dB | allowances (2, 14, 18) |
+| Receiver sensitivity at BER 10⁻¹² (4 dB ER) | −11.6 dBm | 22 |
+| Penalties: crosstalk, dispersion, drift and locking, ageing | 0.5 + 0.5 + 1.0 + 1.0 dB | allowances (2, 15, 19) |
 | **Margin** | **5.9 dB** | |
-| Energy: lasers (15 % wall plug), heaters, TIAs, drivers, modulators | 1.33 + 0.80 + 1.0 + 0.5 + 0.02 = 3.65 pJ/bit | 18, 20; TIAs and drivers: typical values |
+| Energy: lasers (15 % wall plug), heaters, TIAs, drivers, modulators | 1.33 + 0.80 + 1.0 + 0.5 + 0.02 = 3.65 pJ/bit | 19, 21; TIAs and drivers: typical values |
 
 The link closes with 5.9 dB of margin and uses about 3.7 pJ/bit against the 5 pJ/bit target. The weakest points are the ones the earlier chapters flagged: the ring modulator's tight trade between extinction, loss and bandwidth ([Chapter 21]({% link chapters/21_modulators.md %})), the grating couplers (with the measured PDK design at −4 dB each, the margin drops to 3.9 dB), and the heater power, which depends on the fabrication spread ([Chapter 39]({% link chapters/39_variation.md %})). The margin could also be spent on cutting the laser power: 2.9 dB less light per lane saves 0.65 pJ/bit and still leaves the 3 dB the targets ask for.
 

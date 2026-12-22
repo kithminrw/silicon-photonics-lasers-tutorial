@@ -1,4 +1,4 @@
-"""Figures and numbers for Chapter 21 (modulators), Sections 21.1-20.6. The ring-dynamics figures of Sections 21.8-20.9
+"""Figures and numbers for Chapter 21 (modulators), Sections 21.1-21.6. The ring-dynamics figures of Sections 21.8-21.9
 are drawn by figsrc/ch20_rrm.py; this script imports its static ring model (reference ring of Worked Example 21.2:
 R = 7.2 um, n_g = 3.89, Q_i = 15 000, Q_L = 8000, 50 pm/V, 2 Vpp, laser at the 3.0 dB insertion-loss point).
 

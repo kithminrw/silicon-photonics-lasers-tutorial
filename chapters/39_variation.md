@@ -118,7 +118,7 @@ If the silicon thickness varies by 6 nm from the centre of a wafer to its edge, 
 | Si rib, 500 nm, 90 nm slab | 2.5678 | 3.886 | 8.42 × 10⁻⁴ | 4.59 × 10⁻³ | 0.34, 1.83 nm (etch depth: −0.72 nm) |
 | SiN strip, 1200 × 400 nm | 1.6637 | 2.061 | 1.05 × 10⁻⁴ | 5.78 × 10⁻⁴ | 0.08, 0.43 nm |
 
-**The sidewall angle** is less a new parameter than a disguised width. Tilting the walls of the 500 nm strip from 90° to 87° with its bottom width held lowers $$n_\mathrm{eff}$$ by 0.0189, 2.4 nm of resonance per degree; but the width at mid-height falls by $$t\cot 87° = 11.5$$ nm at the same time, which alone would lower it by 0.0183. Hold the width at mid-height instead and the same tilt changes $$n_\mathrm{eff}$$ by less than 10⁻⁴ ([Figure 39.3](#fig-39-3)b). The useful width of a waveguide with sloped walls is its width at mid-height, and that is what a cross-section measurement should report.
+**The sidewall angle** is less a new parameter than a disguised width. Tilting the walls of the 500 nm strip from 90° to 87° with its bottom width held lowers $$n_\mathrm{eff}$$ by 0.0189, about 2.4 nm of resonance per degree; but the width at mid-height falls by $$t\cot 87° = 11.5$$ nm at the same time, which alone would lower it by 0.0183. Hold the width at mid-height instead and the same tilt changes $$n_\mathrm{eff}$$ by less than 10⁻⁴ ([Figure 39.3](#fig-39-3)b). The useful width of a waveguide with sloped walls is its width at mid-height, and that is what a cross-section measurement should report.
 
 <div class="tbox tbox-pitfall" markdown="1">
 <div class="tbox-title">Which width did you measure?</div>

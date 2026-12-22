@@ -148,9 +148,9 @@ Every dimension of a device is set by one process step, and each step holds its 
 
 A ring modulator uses the 500 nm rib with a 90 nm slab (a 130 nm etch). On the wafers of Section 32.5 the film thickness varies by σ = 1.4 nm and the width by σ = 2.1 nm; take the timed etch as σ = 2 nm, and treat the three as independent. With the rib's sensitivities from Table 39.2 the resonance moves by
 
-$$\sigma_t = 1.83 \times 1.4 = 2.56\ \mathrm{nm}, \qquad \sigma_W = 0.34 \times 2.1 = 0.71\ \mathrm{nm}, \qquad \sigma_e = 0.72 \times 2 = 1.43\ \mathrm{nm},$$
+$$\sigma_t = 1.83 \times 1.4 = 2.56\ \mathrm{nm}, \qquad \sigma_W = 0.34 \times 2.1 = 0.71\ \mathrm{nm}, \qquad \sigma_e = 0.72 \times 2 = 1.44\ \mathrm{nm},$$
 
-so $$\sigma = \sqrt{2.56^2 + 0.71^2 + 1.43^2} = 3.02$$ nm, or ±9.1 nm at three sigma, nearly three channel spacings of the reference link either way. The thickness carries 72 % of the variance, the etch 23 % and the width only 5 %. A strip ring on the same wafers spreads by $$\sqrt{1.93^2 + 1.24^2} = 2.29$$ nm (±6.9 nm). Drawing the rib's width more carefully would buy almost nothing; the etch is worth asking the foundry about, and the thickness can only be tuned out. The decision: size the heater for ±9 nm (plus the temperature range), use strip rings for passive filters where no junction is needed, and keep the rib for where the junction needs its slab.
+so $$\sigma = \sqrt{2.56^2 + 0.71^2 + 1.44^2} = 3.02$$ nm, or ±9.1 nm at three sigma, nearly three channel spacings of the reference link either way. The thickness carries 72 % of the variance, the etch 23 % and the width only 5 %. A strip ring on the same wafers spreads by $$\sqrt{1.93^2 + 1.24^2} = 2.29$$ nm (±6.9 nm). Drawing the rib's width more carefully would buy almost nothing; the etch is worth asking the foundry about, and the thickness can only be tuned out. The decision: size the heater for ±9 nm (plus the temperature range), use strip rings for passive filters where no junction is needed, and keep the rib for where the junction needs its slab.
 
 </div>
 

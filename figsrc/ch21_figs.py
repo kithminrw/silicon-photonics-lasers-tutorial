@@ -1,5 +1,5 @@
-"""Figures and numbers for Chapter 22 (photodetectors and receivers), Sections 22.2-21.5. The front-end figures of
-Sections 22.8-21.9 are drawn by figsrc/ch21_rx.py.
+"""Figures and numbers for Chapter 22 (photodetectors and receivers), Sections 22.2-22.5. The front-end figures of
+Sections 22.8-22.9 are drawn by figsrc/ch21_rx.py.
 
 Run from the worktree root:   python -I -X utf8 figsrc/ch21_figs.py
 Writes assets/figs/ch21_*.svg (and PNG previews if $FIGPREVIEW is set) and prints every number the figures and

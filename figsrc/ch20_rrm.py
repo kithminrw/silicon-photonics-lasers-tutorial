@@ -1,4 +1,4 @@
-"""Figures and numbers for Chapter 21, Sections 21.8-20.9 (ring-modulator dynamics, drivers and locking).
+"""Figures and numbers for Chapter 21, Sections 21.8-21.9 (ring-modulator dynamics, drivers and locking).
 
 Run from the repository root:   python -I -X utf8 figsrc/ch20_rrm.py
 Writes assets/figs/ch20_*.svg and prints every number the chapter quotes from these models.

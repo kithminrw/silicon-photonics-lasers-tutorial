@@ -87,7 +87,7 @@ P1 = pth(1e6, sin["n_g"], sin["A_eff_core_um2"] * 1e-12, Lr, N2_SIN)
 print(f"SiN 400 GHz ring: L {Lr*1e6:.0f} um, R {Lr/2/np.pi*1e6:.1f} um, P_th(Q_L 1e6, critical) {P1*1e3:.1f} mW, at 1e7 {P1*1e1:.3f} mW")
 Pch7 = pth(1e6, sin["n_g"], sin["A_eff_core_um2"] * 1e-12, C0 / (sin["n_g"] * 100e9), N2_SIN)
 print(f"SiN 100 GHz ring: L {C0/(sin['n_g']*100e9)*1e3:.2f} mm, P_th {Pch7*1e3:.0f} mW")
-Psi = pth(QL, ng_si, si["A_eff_core_um2"] * 1e-12, L10, N2_SI)
+Psi = pth(QL, ng_si, si["A_eff_core_um2"] * 1e-12, L10, N2_SI, eta=1 - QL / Qi)
 print(f"Si 10 um ring at Q_L 1.32e5 (Kerr only): P_th {Psi*1e3:.2f} mW")
 kap = 2 * np.pi * C0 / LAM / 1e6
 D1 = 2 * np.pi * FSR

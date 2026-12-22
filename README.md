@@ -7,7 +7,7 @@ across the **Si, SiN, thin-film LiNbO₃ (TFLN), BaTiO₃ (BTO) and InP** platfo
 
 **Read it online:** <https://www.kithminrw.com/silicon-photonics-lasers-tutorial/>
 
-> **Status: version 1.0 (November 2026), complete.** 45 chapters in ten parts, 69 interactive demos, 19 labs, a quiz at
+> **Status: version 1.3 (December 2026), complete.** 45 chapters in ten parts, 69 interactive demos, 19 labs, a quiz at
 > the end of every chapter, seven appendices and 44 explorable 3D models. Corrections are very welcome (see [Contributing](#contributing)).
 
 ## What makes it different
@@ -85,18 +85,18 @@ across the **Si, SiN, thin-film LiNbO₃ (TFLN), BaTiO₃ (BTO) and InP** platfo
 | Preface and tutorial outline | audience, reading paths, the whole outline on one page | written |
 | I. Foundations | 1 Why integrated photonics · 2 Electromagnetic theory · 3 Gaussian beams and fibres · 4 Materials and platforms | **written** |
 | II. Waveguides | 5 Slab waveguide · 6 Channel waveguides · 7 Loss, dispersion, nonlinearity · 8 Bends, tapers, transitions | **written** |
-| III. Passive devices | 9 Couplers · 10 Y-branches and MMIs · 11 MZIs · 12 Rings · 13 Bragg gratings · 14 WDM and polarisation | **written** |
-| IV. Coupling and packaging | 15 Grating couplers · 16 Edge couplers · 17 Fibre arrays and packaging | **written** |
-| V. Active devices | 18 Thermo-optic tuning · 19 Electro-optic effects · 20 Modulators · 21 Photodetectors | **written** |
-| VI. Lasers and amplifiers | 22 Absorption, emission, gain · 23 Semiconductor gain · 24 Fabry–Pérot laser · 25 Dynamics and noise · 26 Tunable lasers · 27 Lasers on silicon · 28 SOAs | **written** |
-| VII. Heat, stress and reliability | 29 Self-heating, stress and STOP analysis · 30 Laser reliability | **written** |
-| VIII. Design, simulation, layout | 31 Design principles and workflows · 32 Design flow and open PDKs · 33 How simulators work · 34 Simulation tools in practice · 35 KLayout and GDSII · 36 Verification and tape-out | **written** |
-| IX. Fabrication, testing, data | 37 Fabrication · 38 Testing · 39 Data analysis | **written** |
-| X. Systems | 40 Links and transceivers · 41 Sensing, LiDAR, quantum, computing | **written** |
+| III. Passive devices | 9 Couplers · 10 Y-branches and MMIs · 11 MZIs · 12 S-parameters · 13 Rings · 14 Bragg gratings · 15 WDM and polarisation | **written** |
+| IV. Coupling and packaging | 16 Grating couplers · 17 Edge couplers · 18 Fibre arrays and packaging | **written** |
+| V. Active devices | 19 Thermo-optic tuning · 20 Electro-optic effects · 21 Modulators · 22 Photodetectors | **written** |
+| VI. Lasers and amplifiers | 23 Absorption, emission, gain · 24 Semiconductor gain · 25 Fabry–Pérot laser · 26 Dynamics and noise · 27 Tunable lasers · 28 Lasers on silicon · 29 SOAs | **written** |
+| VII. Heat, stress and reliability | 30 Self-heating, stress and STOP analysis · 31 Laser reliability | **written** |
+| VIII. Design, simulation, layout | 32 Design principles and workflows · 33 Design flow and open PDKs · 34 How simulators work · 35 Simulation tools in practice · 36 KLayout and GDSII · 37 Verification and tape-out | **written** |
+| IX. Fabrication, testing, data | 38 Fabrication · 39 Fabrication variation · 40 Testing · 41 Data analysis | **written** |
+| X. Systems | 42 Links and transceivers · 43 Sensing, LiDAR, quantum, computing · 44 Nonlinear photonics · 45 Quantum photonics | **written** |
 | Hands-on labs | 19 labs: simulate, make (openEBL), lasers and links, Fabry–Pérot fringes, coupling, laser heating, ring-modulator drive, SOAs, a STOP analysis, a life test | **written** |
 | PDK devices in 3D | 15 devices from three open PDKs | **complete** |
 | Device concepts in 3D | 29 generic models at the ends of the device chapters and in Sections 25.9 and 38.4 | **complete** |
-| Appendices | A formulas · B materials · C glossary · D open tools, PDKs, data · E reading and free simulations | **complete** |
+| Appendices | A formulas · B materials · C glossary · D open tools, PDKs, data · E reading and free simulations · F symbols · G maths primer | **complete** |
 
 ## Run it locally
 
@@ -123,7 +123,7 @@ Then open <http://localhost:4000/silicon-photonics-lasers-tutorial/>. (An arm64 
 index.md, preface.md, outline.md      home page, preface, the whole outline on one page
 chapters/NN_name.md                   one page per chapter
 parts/part-N.md                       one page per part
-appendices/                           appendices A–E
+appendices/                           appendices A–G
 labs.md, labs/                        the hands-on labs: one page and one script each; Labs 2, 6, 7 and 8 also have a
                                       *_playground.py version that swaps a tool with no browser build (gmsh, MEEP,
                                       gdsfactory and KLayout), so that all nineteen run in the playground

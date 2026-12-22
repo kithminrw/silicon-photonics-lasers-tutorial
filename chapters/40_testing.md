@@ -18,7 +18,7 @@ Measurement closes the loop: a design is only as good as the data that comes bac
 - describe automated probe stations and design-for-test rules;
 - calibrate and reference measurements;
 - test active devices and lasers (IV, LIV, spectra, SMSR, RIN, linewidth);
-- measure high-speed behaviour (S-parameters, eye diagrams, BER) and run wafer-scale tests.
+- measure high-speed behaviour (S-parameters, eye diagrams, BER) and run wafer-scale tests;
 - test edge couplers with lensed fibres and lensed fibre arrays, and compare their tolerances with grating couplers and printed lenses.
 
 </div>

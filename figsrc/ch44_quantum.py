@@ -1,7 +1,7 @@
 """Models and numbers for Chapter 45 (quantum photonics on a chip).
 
 Run from the repository root:   python -I -X utf8 figsrc/ch44_quantum.py
-Prints every number the chapter quotes (Sections 45.1-44.7, Worked Examples 45.1-44.4); ch44_figs.py imports the
+Prints every number the chapter quotes (Sections 45.1-45.7, Worked Examples 45.1-44.4); ch44_figs.py imports the
 models from here. NumPy only. The demos _includes/demos/sfwm.html and hom.html use the same formulas.
 
 Silicon ring defaults (as in Chapters 6, 7 and 13): 500 x 220 nm strip, n_g 4.18, A_eff 0.1 um^2, n_2 6e-18 m^2/W,

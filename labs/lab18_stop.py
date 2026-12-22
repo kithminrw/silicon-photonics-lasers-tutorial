@@ -26,7 +26,7 @@ FOSTER = {"box": ([1e-8, 3.16e-7, 1e-6, 3.16e-6, 1e-5, 3.16e-4], [4.05, 16.03, 1
 
 
 # ---------------------------------------------------------------------------------------------------------
-# Part A. Thermal resistance from layers, and the transient (Sections 30.1-29.3)
+# Part A. Thermal resistance from layers, and the transient (Sections 30.1-30.3)
 # ---------------------------------------------------------------------------------------------------------
 def spreading_length(k_s, t_s, k_b, t_b):
     """Distance (m) over which a conducting sheet (k_s, t_s) over a barrier (k_b, t_b) carries heat sideways."""

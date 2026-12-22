@@ -101,7 +101,7 @@ def phase_matched_wavelength(period, theta_air=THETA_AIR, ff=FF):
 
 
 # ---------------------------------------------------------------------------------------------------------
-# Part B. The FDTD model: a uniform shallow-etched grating launched from the waveguide (Sections 16.1-15.3)
+# Part B. The FDTD model: a uniform shallow-etched grating launched from the waveguide (Sections 16.1-16.3)
 # ---------------------------------------------------------------------------------------------------------
 # x runs along the waveguide, with x = 0 at the first groove's tooth; y is vertical, with y = 0 at the bottom of the
 # silicon. The 2D model is a slice through the middle of a 12 um wide grating: the out-of-plane field Ez is the TE

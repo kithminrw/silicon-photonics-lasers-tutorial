@@ -1,4 +1,4 @@
-"""Figures for Chapter 26 (laser dynamics, noise and linewidth), Sections 26.2-25.5.
+"""Figures for Chapter 26 (laser dynamics, noise and linewidth), Sections 26.2-26.5.
 
 Run from the repository root:  python -I -X utf8 figsrc/ch25_figs.py
 Writes assets/figs/ch25_chirp.svg, ch25_rin.svg, ch25_linewidth.svg and ch25_feedback.svg, and prints every number

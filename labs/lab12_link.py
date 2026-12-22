@@ -1,6 +1,6 @@
 # SPDX-License-Identifier: MIT
 # Copyright (c) 2026 the Open-Photonics authors
-"""Lab 12: close the reference link budget (Open-Photonics, Chapters 1, 2, 15, 22 and 41).
+"""Lab 12: close the reference link budget (Open-Photonics, Chapters 1, 2, 15, 22 and 42).
 
 Run it from a terminal:
     python lab12_link.py              # prints every checkpoint and saves lab12_link.png
@@ -307,7 +307,7 @@ def main(plot=True):
     print(f"   sigma = {1e6 * sigma:.2f} uA, I1 - I0 = 2 Q sigma = {2e6 * q12 * sigma:.1f} uA, OMA = {1e6 * oma:.1f} uW,"
           f" OMA/average = {2 * (r - 1) / (r + 1):.3f}   (Chapter 22: 3.7 uA, 52 uA, 58 uW, 0.86)")
     print(f"   sensitivity, TIA noise only: {1e6 * p_avg:.1f} uW = {s_th:.2f} dBm   (Chapter 22: 68 uW, -11.7 dBm)")
-    print(f"   with shot and dark-current noise:        {s_full:.2f} dBm   (Chapters 22 and 41: -11.6 dBm)")
+    print(f"   with shot and dark-current noise:        {s_full:.2f} dBm   (Chapters 22 and 42: -11.6 dBm)")
     print(f"   extinction-ratio penalty at 4 dB: {er_penalty(ER_DB):.2f} dB (inside the sensitivity);"
           f" a perfect '0' gives {sensitivity(er_db=math.inf):.1f} dBm, 15 dB ER {sensitivity(er_db=15.0):.1f} dBm"
           "   (Chapter 22: -15.0 dBm)")

@@ -1,4 +1,4 @@
-"""Figures for Chapter 25 (the Fabry-Perot laser and the rate equations), Sections 25.1-24.7 and 24.9.
+"""Figures for Chapter 25 (the Fabry-Perot laser and the rate equations), Sections 25.1-25.7 and 24.9.
 
 Run from the repository root:  python -I -X utf8 figsrc/ch24_figs.py [function names, e.g. fig_cavity]
 Writes assets/figs/ch24_ridge.svg (Figure 25.1), ch24_threshold.svg (24.2), ch24_clamp.svg (24.3), ch24_cavity.svg (24.4,

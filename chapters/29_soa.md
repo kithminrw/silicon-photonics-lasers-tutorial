@@ -101,7 +101,7 @@ Even a perfectly inverted amplifier ($$n_{sp} = 1$$) has a 3 dB noise figure: a 
 <div class="tbox tbox-pitfall" markdown="1">
 <div class="tbox-title">Gain measured with the ASE still in it</div>
 
-A power meter cannot tell the signal from the ASE. The 1 mm amplifier of Worked Example 29.1 emits about 26 µW (−15.8 dBm) of ASE across its band, with the illustrative spectrum of [Figure 29.4](#fig-29-4), even with no input. Feed it −30 dBm and the signal leaves at −17.0 dBm, but the meter reads −13.4 dBm: 16.6 dB of apparent gain from a 13.0 dB amplifier. At −20 dBm in the error is still 0.6 dB, and it fades only near −10 dBm, where the gain itself is already 0.7 dB compressed. Measure the gain on an optical spectrum analyser, as the signal's peak less the ASE interpolated beneath it, or behind a narrow filter: inside 1 nm the ASE is only −31.5 dBm. The same spectrum gives the noise figure, $$2S_\mathrm{ASE}/(Gh\nu)$$, from the ASE density under the signal.
+A power meter cannot tell the signal from the ASE. The 1 mm amplifier of Worked Example 29.1 emits about 26 µW (−15.8 dBm) of ASE across its band, with the illustrative spectrum of [Figure 29.4](#fig-29-4), even with no input. Feed it −30 dBm and the signal leaves at −17.0 dBm, but the meter reads −13.4 dBm: 16.6 dB of apparent gain from a 13.0 dB amplifier. At −20 dBm in the error is still 0.5 dB, and it fades only near −10 dBm, where the gain itself is already 0.7 dB compressed. Measure the gain on an optical spectrum analyser, as the signal's peak less the ASE interpolated beneath it, or behind a narrow filter: inside 1 nm the ASE is only −31.5 dBm. The same spectrum gives the noise figure, $$2S_\mathrm{ASE}/(Gh\nu)$$, from the ASE density under the signal.
 
 </div>
 
@@ -169,7 +169,7 @@ A 1 mm SOA gives about 13 dB of small-signal gain, a −3 dB output power near 9
 <div class="tbox tbox-specnote" markdown="1">
 <div class="tbox-title">Reference-link choice</div>
 
-No SOA: the budget of [Chapter 1]({% link chapters/01_why.md %}) closes with about 9 dB of margin before penalties ([Chapter 22]({% link chapters/22_pd.md %})) and 5.9 dB after them ([Chapter 42]({% link chapters/42_links.md %}))). An SOA would be the first upgrade for a longer reach or more channels.
+No SOA: the budget of [Chapter 1]({% link chapters/01_why.md %}) closes with about 9 dB of margin before penalties ([Chapter 22]({% link chapters/22_pd.md %})) and 5.9 dB after them ([Chapter 42]({% link chapters/42_links.md %})). An SOA would be the first upgrade for a longer reach or more channels.
 
 </div>
 

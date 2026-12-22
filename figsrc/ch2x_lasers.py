@@ -1,4 +1,4 @@
-"""Figures and numbers for the VCSEL (Section 25.8) and laser-driving (Sections 26.7-25.9) additions.
+"""Figures and numbers for the VCSEL (Section 25.8) and laser-driving (Sections 26.7-26.9) additions.
 
 Run from the repository root:  python -I -X utf8 figsrc/ch2x_lasers.py
 NumPy and matplotlib only; about a minute (the eye diagrams integrate the rate equations).

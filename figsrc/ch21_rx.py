@@ -1,4 +1,4 @@
-"""Figures and numbers for the receiver design walkthrough of Chapter 22 (Sections 22.8-21.9).
+"""Figures and numbers for the receiver design walkthrough of Chapter 22 (Sections 22.8-22.9).
 
 Run from the repository root:  python -I -X utf8 figsrc/ch21_rx.py
 NumPy and matplotlib only. Prints every number the chapter quotes, then writes

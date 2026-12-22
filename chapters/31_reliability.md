@@ -34,7 +34,7 @@ How long will the lasers of a transceiver live, and what in its design sets that
 
 </div>
 
-A transceiver's laser must keep working for the life of the equipment, many years, and it is the part most likely not to (Section 28.1). Reliability engineering asks three questions about it. How does a laser fail: what physical process ends its life? How many lasers fail, and when: what are the statistics of a population? And how can months of testing predict years of use? This section answers them for the lasers of Part VI, Fabry–Pérot and DFB edge emitters, directly modulated lasers and EMLs, VCSELs and lasers on silicon, and builds on the self-heating of Section 28.6 {% include cite.html keys="fukuda1991,ueda1996" %}.
+A transceiver's laser must keep working for the life of the equipment, many years, and it is the part most likely not to (Section 28.1). Reliability engineering asks three questions about it. How does a laser fail: what physical process ends its life? How many lasers fail, and when: what are the statistics of a population? And how can months of testing predict years of use? This chapter answers them for the lasers of Part VI, Fabry–Pérot and DFB edge emitters, directly modulated lasers and EMLs, VCSELs and lasers on silicon, and builds on the self-heating of Section 28.6 {% include cite.html keys="fukuda1991,ueda1996" %}.
 
 ## <span class="secnum">31.1</span>How lasers fail
 

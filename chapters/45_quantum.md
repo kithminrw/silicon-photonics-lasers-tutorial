@@ -98,7 +98,7 @@ The denominator is the rate at which two unrelated clicks fall in the same windo
 <div class="tbox tbox-pitfall" markdown="1">
 <div class="tbox-title">A record CAR where nothing is detected</div>
 
-The model of Figure 45.2c peaks at a CAR of 1.7 million with SNSPDs, at 0.8 µW of pump, where the ring makes 440 pairs per second and 54 coincidences per second are recorded. Quote that CAR without its rate and the source looks a thousand times better than one run at 0.1 mW, though it delivers ten thousand times fewer photons. Real sources also never reach the model's peak: pump light leaking through the filters, Raman scattering in fibres and claddings, and photoluminescence add noise photons that the dark-count term leaves out, and measured silicon sources top out at CARs of about $$10^4$$ {% include cite.html keys="ma2017car" %}. Quote a CAR together with the pump power, the coincidence rate, the window and the heralding efficiency.
+The model of Figure 45.2c peaks at a CAR of 1.7 million with SNSPDs, at 0.8 µW of pump, where the ring makes 280 pairs per second and 34 coincidences per second are recorded. Quote that CAR without its rate and the source looks four thousand times better than one run at 0.1 mW, though it delivers over fifteen thousand times fewer photons. Real sources also never reach the model's peak: pump light leaking through the filters, Raman scattering in fibres and claddings, and photoluminescence add noise photons that the dark-count term leaves out, and measured silicon sources top out at CARs of about $$10^4$$ {% include cite.html keys="ma2017car" %}. Quote a CAR together with the pump power, the coincidence rate, the window and the heralding efficiency.
 
 </div>
 
