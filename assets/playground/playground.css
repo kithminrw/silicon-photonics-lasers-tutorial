@@ -160,7 +160,7 @@ details summary { cursor: pointer; font-weight: 600; color: var(--ink); font-siz
 #pg-3d-top[hidden] { display: none; }
 .pg-cmd { margin: 6px 0; max-height: 7.5em; overflow: auto; background: var(--panel); border: 1px solid var(--line); border-radius: 6px; padding: 6px 10px;
   font: 11.5px/1.45 "IBM Plex Mono", monospace; white-space: pre-wrap; word-break: break-all; color: var(--text); }
-.pg-py { flex: 1; min-height: 0; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 10px; }
+.pg-py { flex: 1; min-height: 260px; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 10px; }
 .pg-py textarea { height: 100%; min-height: 260px; resize: none; font-size: 12.5px; line-height: 1.5; tab-size: 4; }
 .pg-py-out {
   overflow: auto; background: var(--panel); border: 1px solid var(--line); border-radius: 6px; padding: 8px 10px; min-height: 260px;
@@ -169,7 +169,7 @@ details summary { cursor: pointer; font-weight: 600; color: var(--ink); font-siz
 .pg-py-out .err { color: var(--bad); }
 .pg-py-out .sys { color: var(--muted); }
 .pg-py-out img { display: block; max-width: 100%; margin: 6px 0; background: #fff; border-radius: 4px; }
-@media (max-width: 900px) { .pg-py { grid-template-columns: 1fr; } }
+@media (max-width: 900px) { .pg-py { grid-template-columns: 1fr; min-height: 530px; } }
 
 /* ---- the stage */
 .pg-viewbar { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }

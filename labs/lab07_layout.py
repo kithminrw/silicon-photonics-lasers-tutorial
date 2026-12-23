@@ -302,7 +302,7 @@ def main(plot=True, show=False):
         tot = sum(l for _, l in p["cell"].info["routes"])
         p["length"] = tot
         print(f"   {name:<9} {tot:8.1f} um   " + ", ".join(f"{w} {l:.1f}" for w, l in p["cell"].info["routes"]))
-    cut = sorted(placed[k]["length"] for k in ("loopback", "spiral1", "spiral2", "spiral3"))
+    cut = sorted(placed[k]["length"] for k in ("loopback", *SPIRALS) if k in placed)
     print(f"   cutback set: {', '.join(f'{1e-3 * l:.2f}' for l in cut)} mm; at 2 dB/cm the longest adds"
           f" {0.2 * 1e-3 * (cut[-1] - cut[0]):.2f} dB over the loopback\n")
 

@@ -53,7 +53,7 @@ Labs 7–9 follow the SiEPIC openEBL workflow {% include cite.html keys="openebl
 ## What you need
 
 - Python 3.11 or newer with NumPy and Matplotlib for Labs 1, 3, 5 and 9–19.
-- [femwell](https://github.com/HelgeGehring/femwell) for Lab 2, [SAX](https://github.com/flaport/sax) for Lab 4 and [MEEP](https://github.com/NanoComp/meep) for Lab 6 (MEEP runs on Linux and macOS, or on Windows through WSL or Docker).
+- [femwell](https://github.com/HelgeGehring/femwell) for Lab 2, [SAX](https://github.com/gdsfactory/sax) for Lab 4 and [MEEP](https://github.com/NanoComp/meep) for Lab 6 (MEEP runs on Linux and macOS, or on Windows through WSL or Docker).
 - [KLayout](https://www.klayout.de) with [SiEPIC-Tools](https://github.com/SiEPIC/SiEPIC-Tools) and the [SiEPIC EBeam PDK](https://github.com/SiEPIC/SiEPIC_EBeam_PDK), or [gdsfactory](https://github.com/gdsfactory/gdsfactory) with [ubcpdk](https://github.com/gdsfactory/ubc), for Labs 7–8.
 
 [Appendix D]({% link appendices/d_tools.md %}) lists these and other open tools.

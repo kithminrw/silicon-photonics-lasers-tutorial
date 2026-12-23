@@ -90,7 +90,7 @@ Lensed fibre array: worst channel median 1.85 dB, 95th percentile 3.84 dB; all e
 <summary>Answers</summary>
 
 1. 77.4 µm on the chip and 311.4 µm on the fibre (`lens_design(1.25, 20)` and `lens_design(5.2, 20)`).
-2. 77.9 % at 0.2 µm (median worst channel 0.69 dB) and 96.7 % at 0.1 µm (0.23 dB): a lensed array needs about a tenth of a micrometre on every channel to match printed lenses at 1.5 µm.
+2. 77.2 % at 0.2 µm (median worst channel 0.68 dB) and 96.7 % at 0.1 µm (0.24 dB): a lensed array needs about a tenth of a micrometre on every channel to match printed lenses at 1.5 µm.
 3. About 3° at the beam's half-angle and 9° beyond it: the edge of the beam converges, so the beam leaving a sphere is not flat, its far field is distorted, and its overlap with the matching lens on the other side falls. Free-form printing makes the aspheric (ellipsoidal) surface as easy as a sphere.
 
 </details>

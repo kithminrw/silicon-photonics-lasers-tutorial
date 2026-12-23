@@ -88,7 +88,7 @@ With a modal gain of 3.30 cm⁻¹ the amplifier needs 10.7 mm for the same 13.0 
 <summary>Answers</summary>
 
 1. 17.4 dB of small-signal gain, but the −3 dB output stays at 8.7 dBm, now reached with −5.7 dBm in: more drive buys gain, not output power, while $$P_\mathrm{sat}$$ is unchanged.
-2. The output OSNR is the input power minus the noise figure, up to a constant, so the 0.5 mm amplifier, with 5.6 dB against 6.5 and 6.7 dB, gives the best OSNR, by about 1 dB. The 2 mm amplifier gives the most power: 1.1 dBm out, still far below its 8.3 dBm −3 dB point.
+2. The output OSNR is the input power minus the noise figure, up to a constant, so the 0.5 mm amplifier, with 5.6 dB against 6.5 and 6.7 dB, gives the best OSNR, by about 1 dB. The 2 mm amplifier gives the most power: 0.6 dBm out, still far below its 8.3 dBm −3 dB point.
 3. About 0.2 mW: the swing is 0.96 dB at 0.2 mW and 1.31 dB at 0.3 mW. Below that the average output is a small fraction of $$P_\mathrm{sat}$$ and the gain hardly moves.
 
 </details>
