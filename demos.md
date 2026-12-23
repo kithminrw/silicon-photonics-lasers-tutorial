@@ -6,7 +6,7 @@ permalink: /demos/
 
 # Interactive Demos
 
-All 69 demos of the tutorial on one page. Each runs in your browser with no installation, computes its pictures and numbers from a small model of the device, and reproduces the chapter's own numbers at its default settings. The link takes you to the demo inside its chapter, where the text explains what it shows.
+All 70 demos of the tutorial on one page. Each runs in your browser with no installation, computes its pictures and numbers from a small model of the device, and reproduces the chapter's own numbers at its default settings. The link takes you to the demo inside its chapter, where the text explains what it shows.
 {: .chapterlead }
 
 To go beyond a demo, open the [Photonics Playground]({{ '/playground/' | relative_url }}): a full-screen 2D FDTD solver on your graphics card, with bends, couplers, rings, MMIs, crossings, Bragg gratings, tapers and scenes of your own, spectra from one pulse, and a link that shares the set-up.
@@ -26,6 +26,7 @@ To go beyond a demo, open the [Photonics Playground]({{ '/playground/' | relativ
 ### [3. Gaussian Beams and Optical Fibres]({{ '/part-1/ch3/' | relative_url }})
 
 - [Gaussian beam and lens]({{ '/part-1/ch3/' | relative_url }}#bdGauss): Focus a Gaussian beam into a fibre and see how waist, distance and wavefront curvature set the coupling.
+- [Shaping a beam with phase]({{ '/part-1/ch3/' | relative_url }}#bdGs): Turn a Gaussian beam into a flat top or several spots with the Gerchberg–Saxton algorithm, and see the plate’s phase, the beam and the error change with every iteration.
 - [Fibre modes]({{ '/part-1/ch3/' | relative_url }}#bdFiber): The guided modes of a step-index fibre against the V number, and the single-mode cut-off.
 - [LP modes of a step-index fibre]({{ '/part-1/ch3/' | relative_url }}#bdLPmodes): Pick a V number and see which LP modes are guided, their b on the b–V chart, and the intensity pattern of each, drawn to scale against the core.
 

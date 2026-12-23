@@ -34,9 +34,9 @@ Demos: Polarisation ellipse; Snell, Fresnel and total internal reflection; Wave 
 
 *How much light gets from one Gaussian mode into another?*
 
-3.1 The paraxial wave equation · 3.2 The Gaussian beam · 3.3 Beam transformation with q and ABCD · 3.4 Optical fibres · 3.5 Mode overlap and coupling efficiency · 3.6 Gaussian beams in photonic chips · 3.7 Step-index fibre modes in detail
+3.1 The paraxial wave equation · 3.2 The Gaussian beam · 3.3 Beam transformation with q and ABCD · 3.4 Beam phase and the Gerchberg–Saxton algorithm · 3.5 Optical fibres · 3.6 Mode overlap and coupling efficiency · 3.7 Gaussian beams in photonic chips · 3.8 Step-index fibre modes in detail
 
-Demos: Gaussian beam and lens; Fibre modes
+Demos: Gaussian beam and lens; Shaping a beam with phase; Fibre modes
 
 ### [4. Materials and Platforms: Si, SiN, TFLN, BTO and InP]({% link chapters/04_platforms.md %})
 

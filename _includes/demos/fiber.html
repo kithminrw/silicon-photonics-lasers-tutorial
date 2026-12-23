@@ -113,7 +113,7 @@
     q('[data-o="mfd"]').textContent = (2 * w0).toFixed(2) + ' µm';
     BD.pill(q('[data-o="pill"]'), ms.length > 1 ? 'multimode' : ms.length ? 'single-mode' : '', ms.length > 1 ? 'warn' : 'ok');
     var c = 'A step-index fibre guides one mode, LP01, while V = 2πa·NA/λ is below 2.405, the first zero of J₀. ';
-    if (V < 2.405) c += 'This fibre is single-mode here. ' + (V < 1.5 ? '<b>V is small</b>: the mode spreads far into the cladding, the MFD grows and the fibre becomes sensitive to bends.' : 'Its LP01 mode is close to a Gaussian, which is why Gaussian-beam overlaps (Section 3.5) predict fibre coupling so well.');
+    if (V < 2.405) c += 'This fibre is single-mode here. ' + (V < 1.5 ? '<b>V is small</b>: the mode spreads far into the cladding, the MFD grows and the fibre becomes sensitive to bends.' : 'Its LP01 mode is close to a Gaussian, which is why Gaussian-beam overlaps (Section 3.6) predict fibre coupling so well.');
     else c += '<b>Several modes are guided</b> (' + ms.length + '); light launched into this fibre can split between them and arrive at different times.';
     q('[data-o="cap"]').innerHTML = c;
   }

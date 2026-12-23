@@ -13,6 +13,7 @@ DESC = {
     'fresnel': ('Snell, Fresnel and total internal reflection', 'Reflection and transmission at an interface for both polarisations, with Brewster\'s angle and the critical angle.'),
     'packet': ('Wave packet', 'Phase and group velocity of a pulse travelling through a dispersive medium.'),
     'gaussian': ('Gaussian beam and lens', 'Focus a Gaussian beam into a fibre and see how waist, distance and wavefront curvature set the coupling.'),
+    'gs': ('Shaping a beam with phase', 'Turn a Gaussian beam into a flat top or several spots with the Gerchberg–Saxton algorithm, and see the plate’s phase, the beam and the error change with every iteration.'),
     'lpmodes': ('LP modes of a step-index fibre', 'Pick a V number and see which LP modes are guided, their b on the b–V chart, and the intensity pattern of each, drawn to scale against the core.'),
     'phasor': ('Adding two phasors', 'Add two waves of any amplitude and phase as arrows, and see their sum and the interference it makes.'),
     'sparams': ('S-parameters of a link', 'Cascade couplers, fibre and detector, or an RF chain, set each block’s S21 and S11, and see the total transmission, the ripple between reflections and the power sent back to the source; or force a lossless 2 × 2 into shape.'),

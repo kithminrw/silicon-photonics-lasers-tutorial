@@ -1,4 +1,4 @@
-"""Section 3.7 (step-index fibre modes): Figures 3.6 and 3.7, and every number quoted in the section.
+"""Section 3.8 (step-index fibre modes): Figures 3.7 and 3.8, and every number quoted in the section.
 
 Run from the repository root:   python -I -X utf8 figsrc/ch03_fibremodes.py
 Writes assets/figs/ch03_lpmodes.svg and assets/figs/ch03_endfaces.svg and prints the numbers.
@@ -9,7 +9,7 @@ u = j_{l-1,m} (for l = 0: 0, j_{1,1}, j_{1,2}, ...) and j_{l,m}. SciPy's Bessel 
 lpmodes demo uses its own routines, checked against SciPy by figsrc/ch03_bessel_check.py.
 
 Fibres: the chapter's step-index model of SMF-28 (a = 4.1 µm, Δ = 0.36 %, n2 = 1.444 at 1550 nm, silica dispersion:
-Worked Example 3.3, imported from ch03_figs.py); a model UHNA fibre with a = 1.25 µm and NA = 0.35 (the fiber demo's
+Worked Example 3.4, imported from ch03_figs.py); a model UHNA fibre with a = 1.25 µm and NA = 0.35 (the fiber demo's
 high-NA preset); and a PANDA fibre with the same core and typical stress rods (35 µm across, centres 25 µm from the
 axis; illustrative, not a particular product) and a 4 mm beat length at 1550 nm.
 """
@@ -152,7 +152,7 @@ def numbers():
     return rows
 
 
-# ------------------------------------------------------------------ Figure 3.6: b-V, mode size and tails
+# ------------------------------------------------------------------ Figure 3.7: b-V, mode size and tails
 def fig_lpmodes(rows):
     fig = plt.figure(figsize=(6.3, 2.75))
     a = fig.add_axes([0.07, 0.17, 0.30, 0.74])
@@ -223,7 +223,7 @@ def fig_lpmodes(rows):
     save(fig, "ch03_lpmodes")
 
 
-# ------------------------------------------------------------------ Figure 3.7: three end faces to scale
+# ------------------------------------------------------------------ Figure 3.8: three end faces to scale
 def fig_endfaces(rows):
     fig = plt.figure(figsize=(6.3, 4.1))
     V55 = rows[1.55][0]

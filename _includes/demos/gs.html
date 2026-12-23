@@ -1,0 +1,176 @@
+{% include demos/assets.html %}
+<div class="bd" id="bdGs" role="group" aria-label="Interactive demo: shaping a Gaussian beam with the Gerchberg–Saxton algorithm">
+  <div class="bd-head"><span>// try it · shape a gaussian beam with phase alone: gerchberg–saxton</span>
+    <span class="bd-seg" role="group" aria-label="Wanted pattern in the focal plane"><button type="button" data-tg="flat" aria-pressed="true">flat top</button><button type="button" data-tg="two" aria-pressed="false">two spots</button><button type="button" data-tg="three" aria-pressed="false">three spots</button></span></div>
+  <div class="bd-head" style="margin-top:-4px"><span>first guess of the phase</span><span class="bd-seg" role="group" aria-label="First guess of the phase"><button type="button" data-st="lens" aria-pressed="true">weak lens</button><button type="button" data-st="none" aria-pressed="false">flat</button><button type="button" data-st="rand" aria-pressed="false">random</button></span>
+    <button type="button" class="bd-btn" data-act="new">new random guess</button></div>
+  <div class="bd-sliders">
+    <label class="bd-sl"><span>iterations <b data-v="k"></b></span><input type="range" data-k="k" min="0" max="100" step="1" value="0" aria-label="number of iterations"></label>
+    <label class="bd-sl"><span>width of the pattern W <b data-v="W"></b></span><input type="range" data-k="W" min="0.3" max="1.5" step="0.05" value="1" aria-label="width of the wanted pattern"></label>
+    <label class="bd-sl"><span>beam radius on the plate w <b data-v="w"></b></span><input type="range" data-k="w" min="0.4" max="1.2" step="0.05" value="1" aria-label="beam radius on the plate"></label>
+  </div>
+  <div class="bd-scope tall"><canvas data-c="g" aria-hidden="true"></canvas><span class="bd-tag">side view: plate, lens, focal plane</span></div>
+  <div class="bd-status"><span data-o="fst"></span></div>
+  <div class="bd-row">
+    <div class="bd-scope"><canvas data-c="p" aria-hidden="true"></canvas><span class="bd-tag">phase on the plate</span></div>
+    <div class="bd-scope"><canvas data-c="f" aria-hidden="true"></canvas><span class="bd-tag">intensity in the focal plane</span></div>
+  </div>
+  <div class="bd-scope short"><canvas data-c="e" aria-hidden="true"></canvas><span class="bd-tag">error ε against iteration</span></div>
+  <div class="bd-read" aria-live="polite"><span>error ε <b data-o="err">–</b></span><span>light in the pattern <b data-o="eff">–</b></span><span><span data-o="rl">ripple</span> <b data-o="rip">–</b></span><span>smallest spot λf/πw <b data-o="s">–</b></span><span class="bd-pill" data-o="pill" hidden></span></div>
+  <p class="bd-caption" data-o="cap"></p>
+  <div class="bd-try"><p class="bd-try-h">Three things to try</p><ol>
+    <li><b>Watch it settle.</b> With the weak-lens guess, go from 0 to 10 iterations: the error falls from 0.068 to 0.0059 and 99.7 % of the light lands in the flat top, as in Worked Example 3.3.</li>
+    <li><b>Gamble on the guess.</b> Choose <i>random</i> at 50 iterations: the error is 0.063, with 26 % of ripple. By 100 iterations this guess has found its way to 0.0063. Press <i>new random guess</i>: the next one stays stuck at 0.042.</li>
+    <li><b>Ask for three spots.</b> Go back to the weak lens and choose <i>three spots</i>: after 10 iterations 94.7 % of the light is in the spots, but the weakest gets only 0.64 times the light of the strongest. The plain algorithm does not even them out.</li>
+  </ol></div>
+  <div class="bd-check"><p class="bd-check-q"><span class="bd-check-h">Check yourself</span>Why does the algorithm keep the phase it finds in each plane but throw the amplitude away?</p>
+    <div class="bd-check-opts" role="group" aria-label="Answers">
+      <button type="button" data-why="The first phase is only a guess. Each round gives a phase that makes the error no larger, but it is never known to be right.">The phase is right from the first round</button>
+      <button type="button" data-correct data-why="The beam fixes the amplitude on the plate and the wanted pattern fixes it in the focal plane. Only the phase is unknown, so each round restores the known part and keeps the new estimate of the rest.">The amplitudes are already known in both planes</button>
+      <button type="button" data-why="The power is in the amplitude. The phase decides where the light goes next.">The phase carries the power</button>
+    </div>
+    <p class="bd-check-fb" aria-live="polite"></p>
+  </div>
+</div>
+<script>
+(function () {
+  var root = document.getElementById('bdGs'); if (!root || !window.BD) return;
+  var q = function (s) { return root.querySelector(s); }, C = BD.C;
+  // lengths in mm: 1550 nm, a 200 mm lens, a plate of 64 pixels across 4 mm; M points in the transform
+  var LAM = 1.55e-3, F = 200, N = 64, DX = 4 / N, M = 512, DU = LAM * F / (M * DX), KM = 100, seed = 1, run = null, key = '';
+  var mm = function (v) { return v.toFixed(2) + ' mm'; };
+  var S = BD.bind(root, { k: { fmt: function (v) { return v.toFixed(0); } }, W: { fmt: mm }, w: { fmt: mm } }, function () { draw(); });
+  var tg = BD.seg(root, 'tg', function (v) { tg = v; draw(); }), st = BD.seg(root, 'st', function (v) { st = v; draw(); });
+  q('[data-act="new"]').addEventListener('click', function () { seed++; root.querySelectorAll('[data-st]').forEach(function (b) { b.setAttribute('aria-pressed', b.getAttribute('data-st') === 'rand' ? 'true' : 'false'); }); st = 'rand'; draw(); });
+  var xn = function (n) { return (n - (N - 1) / 2) * DX; };
+  // BD.fft has the kernel e^(−j2πnk/M); the focal plane needs e^(+j2πxu/λf), so index k is u = −k DU (wrapped)
+  var uk = function (k) { return -(k < M / 2 ? k : k - M) * DU; };
+  function inv(re, im) { for (var i = 0; i < im.length; i++) im[i] = -im[i]; BD.fft(re, im); }   // inverse, up to conjugation and scale
+
+  function target() {
+    var B = new Float64Array(M), s = LAM * F / (Math.PI * S.w), g = function (d) { return Math.exp(-d * d / (s * s)); }, e = 0;
+    for (var k = 0; k < M; k++) {
+      var u = uk(k); B[k] = tg === 'flat' ? Math.exp(-Math.pow(Math.abs(u) / (S.W / 2), 12) / 2) : g(u - S.W / 2) + g(u + S.W / 2) + (tg === 'three' ? g(u) : 0);
+      e += B[k] * B[k];
+    }
+    for (k = 0; k < M; k++) B[k] /= Math.sqrt(e);
+    return B;
+  }
+  function solve() {   // all KM iterations at once; the slider then picks one
+    var A = new Float64Array(N), B = target(), e = 0, n, k, it, rnd = BD.rng(7919 * seed), ph = new Float64Array(N), phs = [], err = [], Gs = [];
+    for (n = 0; n < N; n++) { A[n] = Math.exp(-xn(n) * xn(n) / (S.w * S.w)); e += A[n] * A[n]; }
+    for (n = 0; n < 20; n++) rnd();
+    for (n = 0; n < N; n++) { A[n] /= Math.sqrt(e * M); ph[n] = st === 'lens' ? -Math.PI * S.W * xn(n) * xn(n) / (2 * S.w * LAM * F) : st === 'rand' ? Math.PI * (2 * rnd() - 1) : 0; }
+    for (it = 0; it <= KM; it++) {
+      var re = new Float64Array(M), im = new Float64Array(M), d = 0;
+      for (n = 0; n < N; n++) { re[n] = A[n] * Math.cos(ph[n]); im[n] = A[n] * Math.sin(ph[n]); }
+      BD.fft(re, im);                                                        // 1: to the focal plane
+      phs.push(ph); Gs.push([re, im]);
+      var r2 = new Float64Array(M), i2 = new Float64Array(M);
+      for (k = 0; k < M; k++) { var a = Math.hypot(re[k], im[k]) || 1e-300; d += (a - B[k]) * (a - B[k]); r2[k] = B[k] * re[k] / a; i2[k] = B[k] * im[k] / a; }   // 2: keep the phase, set the amplitude to B
+      err.push(d); inv(r2, i2);                                              // 3: back to the plate (conjugated)
+      ph = new Float64Array(N); for (n = 0; n < N; n++) ph[n] = Math.atan2(-i2[n], r2[n]);   // 4: keep the phase, the amplitude is the beam's again
+    }
+    return { A: A, B: B, phs: phs, err: err, Gs: Gs };
+  }
+  // ---- the field between the lens and the focal plane, column by column (Fresnel diffraction of the plate's field).
+  // The plate's samples are interpolated 4 times finer by padding the transform. Near the lens the converging wave is
+  // followed with the angular spectrum in coordinates that shrink with it; further on, one chirped transform per column.
+  function field(G, nx, ny, half) {
+    var P = 1024, Q = 4 * M, re = new Float64Array(Q), im = new Float64Array(Q), k, i, j, h = DX / 4, xc = xn(0);
+    for (k = 0; k < M; k++) { var t = k < M / 2 ? k : Q - M + k; re[t] = G[0][k]; im[t] = G[1][k]; }
+    inv(re, im);                                                             // re − j im = the field at x = xn(0) + m h (m wraps)
+    var fr = new Float64Array(P), fi = new Float64Array(P), xs = new Float64Array(P);
+    for (i = 0; i < P; i++) { var m = i - (P - 4 * N) / 2, mw = (m + Q) % Q; fr[i] = re[mw]; fi[i] = -im[mw]; xs[i] = xc + m * h; }
+    var sr = fr.slice(), si = fi.slice(); BD.fft(sr, si);                    // angular spectrum
+    var out = new Float32Array(nx * ny), a = new Float64Array(P), b = new Float64Array(P);
+    for (i = 0; i < nx; i++) {
+      var z = F * (i + 0.5) / nx, near = z < 0.3 * F, sc, x0, stp, p, c, s;
+      if (near) {
+        var ze = z * F / (F - z); sc = F / (F - z);                          // x = X (1 − z/f), distance z f/(f − z)
+        for (k = 0; k < P; k++) { var nu = (k < P / 2 ? k : k - P) / (P * h); p = Math.PI * LAM * ze * nu * nu; c = Math.cos(p); s = Math.sin(p); a[k] = sr[k] * c - si[k] * s; b[k] = -(sr[k] * s + si[k] * c); }
+        BD.fft(a, b); for (k = 0; k < P; k++) { a[k] /= P; b[k] /= P; }
+      } else {
+        sc = h * h / (LAM * z); stp = LAM * z / (P * h);
+        for (k = 0; k < P; k++) { p = Math.PI * xs[k] * xs[k] / LAM * (1 / F - 1 / z); c = Math.cos(p); s = Math.sin(p); a[k] = fr[k] * c - fi[k] * s; b[k] = fr[k] * s + fi[k] * c; }
+        BD.fft(a, b);
+      }
+      for (j = 0; j < ny; j++) {
+        var x = half * (1 - 2 * (j + 0.5) / ny), v, f0;
+        if (near) { v = (x * F / (F - z) - xs[0]) / h; } else { v = -x / stp; v = ((v % P) + P) % P; }
+        f0 = Math.floor(v); var f1 = (f0 + 1) % P, w = v - f0;
+        if (f0 < 0 || f0 >= P) continue;
+        out[j * nx + i] = sc * ((1 - w) * (a[f0] * a[f0] + b[f0] * b[f0]) + w * (a[f1] * a[f1] + b[f1] * b[f1]));
+      }
+    }
+    return out;
+  }
+  function draw() {
+    var kk = [tg, st, S.W, S.w, st === 'rand' ? seed : 0].join(); if (kk !== key) { run = solve(); key = kk; }
+    var it = S.k, G = run.Gs[it], ph = run.phs[it], E = run.err[it], s0 = LAM * F / (Math.PI * S.w), k, n, i, t0 = performance.now();
+    // ---- side view: the beam arrives from the left, passes the plate (its thickness drawn from the phase) and the lens
+    var d = BD.setup(q('[data-c="g"]')), g = d.g, half = 2.1, z0 = -46;
+    var f = BD.frame(d, { x: [z0, F], y: [-half, half], pad: { l: 40, r: 12, t: 28, b: 24 }, xt: [[0, '0'], [100, '100'], [200, '200 mm']], yt: [[-2, '−2'], [0, '0'], [2, '2 mm']] });
+    var xl = f.X(0), xr = f.X(F), yt = f.p.t, yh = d.h - f.p.b - f.p.t, nx = Math.max(60, Math.min(240, Math.round((xr - xl) / 2))), ny = Math.max(60, Math.min(160, Math.round(yh / 1.5)));
+    var I = field(G, nx, ny, half), pk = 0, ref = 0; for (i = 0; i < I.length; i++) pk = Math.max(pk, I[i]);
+    var A0 = Math.pow(run.A[N / 2] * M, 2); ref = Math.min(pk, 6 * A0);    // brightest shade: the peak, or 6 times the incoming beam's
+    var cv = document.createElement('canvas'), nl = Math.round(nx * -z0 / F), W2 = nx + nl; cv.width = W2; cv.height = ny;
+    var cg = cv.getContext('2d'), im = cg.createImageData(W2, ny), j;
+    for (j = 0; j < ny; j++) for (i = 0; i < W2; i++) {
+      var x = half * (1 - 2 * (j + 0.5) / ny), v = i < nl ? A0 * Math.exp(-2 * x * x / (S.w * S.w)) : I[j * nx + i - nl], o = 4 * (j * W2 + i);
+      v = Math.pow(Math.min(1, v / ref), 0.6); im.data[o] = 224 + 31 * v; im.data[o + 1] = 184 + 60 * v; im.data[o + 2] = 90 + 120 * v; im.data[o + 3] = 255 * Math.min(1, 1.1 * v);
+    }
+    cg.putImageData(im, 0, 0); g.imageSmoothingEnabled = true; g.drawImage(cv, f.X(z0), yt, xr - f.X(z0), yh);
+    // plate: base plus relief, one step per pixel; the lens right behind it
+    var xp = f.X(-13), dep = 9, wrap = function (p) { var r = p / (2 * Math.PI); return r - Math.floor(r); };
+    g.fillStyle = 'rgba(157,179,204,.92)'; g.beginPath(); g.moveTo(xp - 3, f.Y(xn(0) - DX / 2));
+    for (n = 0; n < N; n++) { var xx = xp + 1 + dep * (1 - wrap(ph[n])); g.lineTo(xx, f.Y(xn(n) - DX / 2)); g.lineTo(xx, f.Y(xn(n) + DX / 2)); }
+    g.lineTo(xp - 3, f.Y(xn(N - 1) + DX / 2)); g.closePath(); g.fill();
+    g.strokeStyle = C.blue; g.lineWidth = 1.6; g.fillStyle = 'rgba(127,184,240,.16)'; g.beginPath(); g.ellipse(xl, f.Y(0), 4.5, (f.Y(-2.02) - f.Y(2.02)) / 2, 0, 0, 7); g.fill(); g.stroke(); g.lineWidth = 1;
+    g.strokeStyle = C.green; g.setLineDash([3, 3]); g.beginPath(); g.moveTo(xr - 1, yt); g.lineTo(xr - 1, yt + yh); g.stroke(); g.setLineDash([]);
+    BD.label(g, 'lens', xl + 9, yt + 11, C.blue); BD.label(g, 'plate', xp - 7, yt + 11, C.white, 'right'); BD.label(g, 'focal plane', xr - 6, yt + 11, C.green, 'right');
+    // the lines the wanted pattern spans on the focal plane
+    g.strokeStyle = C.green; g.lineWidth = 3; g.beginPath();
+    if (tg === 'flat') { g.moveTo(xr + 3, f.Y(S.W / 2)); g.lineTo(xr + 3, f.Y(-S.W / 2)); }
+    else [-S.W / 2, S.W / 2].concat(tg === 'three' ? [0] : []).forEach(function (u) { g.moveTo(xr + 3, f.Y(u + s0 / 2)); g.lineTo(xr + 3, f.Y(u - s0 / 2)); });
+    g.stroke(); g.lineWidth = 1;
+    q('[data-o="fst"]').textContent = 'Fresnel diffraction of the plate’s field · height stretched ×' + ((yh / (2 * half)) / ((xr - xl) / F)).toFixed(0) + ' · ' + (performance.now() - t0).toFixed(0) + ' ms';
+    // ---- phase on the plate, with the beam's amplitude behind it
+    var d1 = BD.setup(q('[data-c="p"]')), f1 = BD.frame(d1, { x: [-2, 2], y: [-Math.PI, Math.PI], pad: { l: 30, b: 24 }, xt: [[-2, '−2'], [-1, '−1'], [0, '0'], [1, '1'], [2, '2 mm']], yt: [[-Math.PI, '−π'], [0, '0'], [Math.PI, 'π']] });
+    var g1 = d1.g; g1.fillStyle = 'rgba(224,184,90,.16)'; g1.beginPath(); g1.moveTo(f1.X(-2), f1.Y(-Math.PI));
+    for (i = 0; i <= 80; i++) { var xa = -2 + i / 20; g1.lineTo(f1.X(xa), f1.Y(-Math.PI + 5.6 * Math.exp(-xa * xa / (S.w * S.w)))); } g1.lineTo(f1.X(2), f1.Y(-Math.PI)); g1.fill();
+    BD.label(g1, 'beam', f1.X(0), f1.Y(-Math.PI) - 5, C.gold, 'center');
+    var cen = Math.atan2(Math.sin(ph[N / 2]), Math.cos(ph[N / 2]));          // only differences matter: phase measured from the centre
+    g1.fillStyle = C.blue; for (n = 0; n < N; n++) { var pw = Math.atan2(Math.sin(ph[n] - cen), Math.cos(ph[n] - cen)); g1.fillRect(f1.X(xn(n) - DX / 2), f1.Y(pw) - 1, Math.max(1.5, f1.X(DX) - f1.X(0)), 2); }
+    // ---- focal plane: target and result, in units of the target's peak
+    var bm = 0, us = [], Ts = [], Is = [], im2 = 0; for (k = 0; k < M; k++) bm = Math.max(bm, run.B[k] * run.B[k]);
+    for (i = -M / 2 + 1; i < M / 2; i++) { k = (M - i) % M; if (Math.abs(i * DU) > 1.3) continue; us.push(i * DU); Ts.push(run.B[k] * run.B[k] / bm); var ii = (G[0][k] * G[0][k] + G[1][k] * G[1][k]) / bm; Is.push(ii); im2 = Math.max(im2, ii); }
+    var top = im2 < 1.5 ? 1.6 : im2 * 1.1, yy = top < 2 ? 1 : BD.nice(top * 0.99);
+    var f2 = BD.frame(BD.setup(q('[data-c="f"]')), { x: [-1.25, 1.25], y: [0, top], pad: { l: 30, b: 24 }, xt: [[-1, '−1'], [-0.5, '−0.5'], [0, '0'], [0.5, '0.5'], [1, '1 mm']], yt: [[0, '0'], [yy, yy.toFixed(0)]] });
+    BD.line(f2, us, Ts, C.green, 1.4, [4, 3]); BD.line(f2, us, Is, C.blue, 2);
+    BD.label(f2.d.g, 'target', f2.p.l + 5, f2.p.t + 10, C.green); BD.label(f2.d.g, 'result', f2.d.w - f2.p.r - 3, f2.p.t + 10, C.blue, 'right');
+    // ---- the error of every iteration, up to the slider in full colour
+    var ks = run.err.map(function (_, i) { return i; }), f3 = BD.frame(BD.setup(q('[data-c="e"]')), { x: [0, KM], y: [2e-4, 3], ylog: 1, pad: { l: 38, b: 24 }, xt: [[0, '0'], [25, '25'], [50, '50'], [75, '75'], [100, '100']], yt: [[1e-3, '0.001'], [1e-2, '0.01'], [0.1, '0.1'], [1, '1']] });
+    BD.line(f3, ks, run.err, C.dim, 1.2, [3, 3]); BD.line(f3, ks.slice(0, it + 1), run.err.slice(0, it + 1), C.blue, 2); BD.dot(f3, it, E, C.gold, 4);
+    // ---- readouts
+    var eff = 0, sm = 0, sq = 0, c = 0, pks = [];
+    for (k = 0; k < M; k++) { var Ik = G[0][k] * G[0][k] + G[1][k] * G[1][k], Bk = run.B[k] * run.B[k]; if (run.B[k] > 0.05 * Math.sqrt(bm)) eff += Ik; if (tg === 'flat' && Math.abs(uk(k)) < 0.4 * S.W) { var r = Ik / Bk; sm += r; sq += r * r; c++; } }
+    if (tg !== 'flat') { [-S.W / 2, S.W / 2].concat(tg === 'three' ? [0] : []).forEach(function (u) { var a = 0; for (var k = 0; k < M; k++) if (Math.abs(uk(k) - u) < Math.min(s0, S.W / (tg === 'three' ? 4 : 2))) a += G[0][k] * G[0][k] + G[1][k] * G[1][k]; pks.push(a); }); }
+    q('[data-o="err"]').textContent = E < 0.01 ? E.toFixed(4) : E.toFixed(3);
+    q('[data-o="eff"]').textContent = (100 * eff).toFixed(1) + ' %';
+    q('[data-o="rl"]').textContent = tg === 'flat' ? 'ripple' : 'weakest : strongest spot';
+    var rp = 100 * Math.sqrt(Math.max(0, sq / c - sm * sm / c / c)) / (sm / c);
+    q('[data-o="rip"]').textContent = tg === 'flat' ? (rp < 10 ? rp.toFixed(1) : rp.toFixed(0)) + ' % rms' : (Math.min.apply(null, pks) / Math.max.apply(null, pks)).toFixed(2);
+    q('[data-o="s"]').textContent = (1000 * s0).toFixed(0) + ' µm';
+    var settled = E < 1.03 * run.err[KM] && run.err[KM - 20] < 1.03 * run.err[KM], small = S.W < 4 * s0 && tg === 'flat' || S.W < (tg === 'three' ? 4 : 2) * s0;
+    var stuck = settled && it > 0 && tg === 'flat' && !small && E > 0.015;
+    BD.pill(q('[data-o="pill"]'), stuck ? 'stuck' : settled ? 'settled' : it ? 'still improving' : 'first guess', stuck ? 'bad' : settled ? 'ok' : 'warn');
+    var c1 = it === 0 ? 'This is the first guess. ' + (st === 'none' ? 'With no phase the lens simply focuses the beam to one spot. ' : st === 'rand' ? 'A random phase scatters the light widely. ' : 'A weak lens spreads the focus to about the right width. ') + 'Raise the number of iterations. '
+      : settled ? 'More iterations change almost nothing: the algorithm has settled. ' : 'The error is still falling. ';
+    if (stuck) c1 += '<b>It is stuck</b> with an uneven pattern: small corrections of the phase no longer help. ' + (st === 'lens' ? '' : 'Try the weak lens as the first guess. ');
+    if (small) c1 += '<b>The pattern is close to the smallest spot the beam can make</b>, λf/πw = ' + (1000 * s0).toFixed(0) + ' µm, so its shape cannot be controlled well: use a wider beam or a wider pattern. ';
+    q('[data-o="cap"]').innerHTML = c1 + '<i>One transverse axis, 1550 nm, 200 mm lens, 64 pixels across 4 mm; the plate’s relief is drawn from the phase, not to scale.</i>';
+  }
+  BD.observe(root, draw);
+})();
+</script>

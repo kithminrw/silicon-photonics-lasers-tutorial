@@ -432,7 +432,7 @@ Run long, the line narrows about three times at 6 cells per wavelength and nearl
 
 [Table 35.5](#tab-35-5) sets the tools side by side. It is not a ranking: each is the right choice for some teams and problems, and many designers use several, checking one against another.
 
-**Table 35.5. Photonic simulation tools at a glance.** From public documentation, November 2026 {% include cite.html keys="lumericalproducts,pylumerical,tidy3ddocs,meepdocs,mpb,femwell,sax,gplugins" %}. Licensing in general terms only.
+**Table 35.5. Photonic simulation tools at a glance.** From public documentation, November and December 2026 {% include cite.html keys="lumericalproducts,pylumerical,tidy3ddocs,meepdocs,mpb,meow,femwell,sax,gplugins" %}. Licensing in general terms only.
 {: .tabcaption #tab-35-5 }
 
 | Tool | Licensing model | Solvers | Interface | Runs on | Typical uses |
@@ -442,6 +442,7 @@ Run long, the line narrows about three times at 6 cells per wavelength and nearl
 | MEEP | open source (GPL) | 1D/2D/3D FDTD, adjoint optimisation | Python (and Scheme) | your computers; MPI clusters | research, teaching, custom physics |
 | beamz | open source (Apache-2.0) | 2D/3D FDTD, FDFD mode solver, S-parameters, adjoint and topology inverse design | Python (JAX) | your computers: CPU, GPU or several GPUs | GPU FDTD without a cloud account, inverse design |
 | MPB | open source (GPL) | plane-wave eigenmodes | Python, Scheme | your computers | band structures, waveguide modes |
+| meow | open source (Apache-2.0) | EME, with the open mode solver of Tidy3D | Python | your computers | tapers, couplers and other long devices |
 | femwell | open source (GPL) | finite-element modes, heat, electrostatics | Python | your computers | cross-sections and their multiphysics |
 | SAX | open source (Apache-2.0) | S-parameter circuits, differentiable | Python (JAX) | your computers | circuit simulation and optimisation |
 | gdsfactory + gplugins | open source (MIT) | none of their own: layout and drivers for the solvers above | Python | your computers | one description from layout to every solver |
@@ -472,7 +473,7 @@ So the decision depends on the budget. If 0.08 dB per bend is affordable, stop h
 
 ## Reading
 
-{% include reflist.html keys="lumericalproducts,lumericaldocs,pylumerical,synopsys2025,tidy3ddocs,tidy3dsite,liu2025,fdtdpipeline,meep,meepdocs,farjadpour2006,mpb,femwell,sax,gdsfactory,gplugins,lalaukeraly2013,molesky2018,gustavsen1999,li1980,malitson1965,wilson2014" %}
+{% include reflist.html keys="lumericalproducts,lumericaldocs,pylumerical,synopsys2025,tidy3ddocs,tidy3dsite,liu2025,fdtdpipeline,meep,meepdocs,farjadpour2006,mpb,meow,femwell,sax,gdsfactory,gplugins,lalaukeraly2013,molesky2018,gustavsen1999,li1980,malitson1965,wilson2014" %}
 
 ## Check yourself
 

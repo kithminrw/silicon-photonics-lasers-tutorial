@@ -81,6 +81,7 @@ Acronyms and terms used in the tutorial, with the chapter where each is introduc
 | FWM | Four-wave mixing: two pump photons become a signal and an idler photon, one above and one below the pump frequency | [7]({% link chapters/07_loss.md %}), [44]({% link chapters/44_nonlinear.md %}) |
 | GC | Grating coupler | [16]({% link chapters/16_gc.md %}) |
 | GDS (GDSII), OASIS | The standard file formats for layouts | [36]({% link chapters/36_layout.md %}) |
+| Gerchberg–Saxton algorithm | Finds the phase that links two known amplitudes, in a plane and in its Fourier plane, by transforming back and forth between them | [3]({% link chapters/03_gaussian.md %}) |
 | Hakki–Paoli method | Measuring a laser's gain below threshold from the depth of its emission fringes | [14]({% link chapters/14_bragg.md %}) |
 | Heralding | Detecting one photon of a pair to announce that its partner exists | [45]({% link chapters/45_quantum.md %}) |
 | Hermetic package | A package sealed against moisture; non-hermetic parts rely on their own dielectric layers | [31]({% link chapters/31_reliability.md %}) |
@@ -124,6 +125,7 @@ Acronyms and terms used in the tutorial, with the chapter where each is introduc
 | PDK | Process design kit | [33]({% link chapters/33_flow.md %}) |
 | Peck's model | The acceleration of damp-heat failures by humidity and temperature | [31]({% link chapters/31_reliability.md %}) |
 | Penetration depth | How far light reaches into a Bragg mirror; it adds to a cavity's effective length | [14]({% link chapters/14_bragg.md %}) |
+| Phase retrieval | Finding a field's phase from intensity measurements | [3]({% link chapters/03_gaussian.md %}) |
 | PIC | Photonic integrated circuit | [1]({% link chapters/01_why.md %}) |
 | PM fibre | Polarisation-maintaining fibre | [18]({% link chapters/18_fiberarrays.md %}) |
 | PML | Perfectly matched layer: the absorbing boundary of a simulation | [34]({% link chapters/34_simulators.md %}) |
@@ -144,6 +146,7 @@ Acronyms and terms used in the tutorial, with the chapter where each is introduc
 | SCOW | Slab-coupled optical waveguide: a large-mode, low-confinement waveguide for high-power amplifiers | [25]({% link chapters/25_fp.md %}) |
 | SFWM | Spontaneous four-wave mixing: photon pairs made from two pump photons with no seed light, the pair source of silicon rings | [45]({% link chapters/45_quantum.md %}) |
 | SHG | Second-harmonic generation: two photons become one of twice the frequency, in a material with a χ<sup>(2)</sup> | [7]({% link chapters/07_loss.md %}), [44]({% link chapters/44_nonlinear.md %}) |
+| SLM | Spatial light modulator: a pixelated panel that sets the phase (or amplitude) of a beam point by point | [3]({% link chapters/03_gaussian.md %}) |
 | SMF-28 | The standard single-mode telecom fibre (mode-field diameter 10.4 µm at 1550 nm) | [3]({% link chapters/03_gaussian.md %}) |
 | SMSR | Side-mode suppression ratio | [27]({% link chapters/27_tunable.md %}) |
 | SNSPD | Superconducting nanowire single-photon detector: above 90 % efficiency and few dark counts, at 1–3 K | [45]({% link chapters/45_quantum.md %}) |

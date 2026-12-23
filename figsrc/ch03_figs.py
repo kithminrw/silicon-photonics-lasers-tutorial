@@ -3,7 +3,7 @@
 Run from the repository root:   python -I -X utf8 figsrc/ch03_figs.py
 Writes assets/figs/ch03_beam.svg, ch03_lens.svg, ch03_fibre.svg, ch03_bands.svg and prints the numbers they show.
 The fibre is the chapter's step-index model of standard single-mode fibre (a = 4.1 µm, Δ = 0.36 %, n2 = 1.444 at
-1550 nm; Worked Example 3.3). LP01 is solved exactly (weakly guiding Bessel solution); the Bessel functions are
+1550 nm; Worked Example 3.4). LP01 is solved exactly (weakly guiding Bessel solution); the Bessel functions are
 evaluated from their integral representations, so no SciPy is needed.
 """
 import os, sys

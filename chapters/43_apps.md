@@ -81,6 +81,8 @@ A limit of detection is only as good as the $$\sigma_\lambda$$ behind it, and $$
 
 {% include demos/opa.html %}
 
+The phases need not form a ramp. With the Gerchberg–Saxton algorithm of [Section 3.4]({% link chapters/03_gaussian.md %}) the same emitters can send out a flat-topped beam or several beams at once. A silicon array of 64 × 64 antennas used it to choose 4096 phases that project a logo into the far field {% include cite.html keys="sun2013" %}.
+
 **FMCW LiDAR** measures distance coherently. The laser frequency is swept linearly by a bandwidth $$B$$ in a time $$T$$; light returning from a target at range $$R$$ is delayed by $$2R/c$$, and beats with the outgoing light at
 
 $$f_b = \frac{2RB}{cT},$$
@@ -225,7 +227,7 @@ The building blocks stay the same, but the figure of merit changes. A sensor opt
 
 ## Reading
 
-{% include reflist.html keys="shekhar2024,chrostowski2015,bogaerts2012,bogaerts2020,clements2016,yang2021spec" %}
+{% include reflist.html keys="shekhar2024,chrostowski2015,bogaerts2012,sun2013,bogaerts2020,clements2016,yang2021spec" %}
 
 <div class="tbox tbox-takeaways" markdown="1">
 <div class="tbox-title">Key takeaways</div>
