@@ -145,7 +145,7 @@
     BD.label(g, title, Math.max(4, d.w - 6 - g.measureText(title).width), y0 + side - 6, BD.C.gold);
     BD.label(g, 'core edge r = a', 6, y0 + side - 6 > d.h - 4 ? d.h - 6 : y0 + side - 6, BD.GEO.si);
     // ---- b–V chart
-    var d2 = BD.setup(q('[data-c="b"]')), f = BD.frame(d2, { x: [0, 10], y: [0, 1], pad: { l: 32, b: 22 }, xt: [[0, '0'], [2.405, '2.405'], [5, '5'], [7.5, '7.5'], [10, '10']], yt: [[0, '0'], [0.5, '0.5'], [1, '1']], xl: 'V' });
+    var d2 = BD.setup(q('[data-c="b"]')), f = BD.frame(d2, { x: [0, 10], y: [0, 1], pad: { l: 32, b: 28 }, xt: [[0, '0'], [2.405, '2.405'], [5, '5'], [7.5, '7.5'], [10, '10']], yt: [[0, '0'], [0.5, '0.5'], [1, '1']], xl: 'V' });
     CURVES.forEach(function (cu) { var nm = 'LP' + cu.l + cu.m; if (nm !== sel) BD.line(f, cu.x, cu.y, cu.l === 0 && cu.m === 1 ? BD.C.blue : BD.C.dim, 1.1); });
     CURVES.forEach(function (cu) { if ('LP' + cu.l + cu.m === sel) BD.line(f, cu.x, cu.y, BD.C.gold, 2.2); });
     BD.vline(f, V, BD.C.white, [3, 3], 'V = ' + V.toFixed(2));

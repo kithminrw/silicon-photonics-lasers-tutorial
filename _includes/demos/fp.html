@@ -6,7 +6,7 @@
     <label class="bd-sl"><span>cavity length L <b data-v="L"></b></span><input type="range" data-k="L" min="20" max="2000" step="1" value="166" aria-label="cavity length"></label>
     <label class="bd-sl"><span>mirror 1 reflectance R₁ <b data-v="R1"></b></span><input type="range" data-k="R1" min="0.001" max="0.995" step="0.001" value="0.694" aria-label="mirror 1 reflectance"></label>
     <label class="bd-sl"><span>mirror 2 reflectance R₂ <b data-v="R2"></b></span><input type="range" data-k="R2" min="0.001" max="0.995" step="0.001" value="0.694" aria-label="mirror 2 reflectance"></label>
-    <label class="bd-sl"><span>propagation loss (left of 0: gain) <b data-v="a"></b></span><input type="range" data-k="a" min="-150" max="80" step="0.5" value="2" aria-label="propagation loss in dB per cm; negative values are gain"></label>
+    <label class="bd-sl"><span style="padding-right:108px">propagation loss (left of 0: gain) <b data-v="a"></b></span><input type="range" data-k="a" min="-150" max="80" step="0.5" value="2" aria-label="propagation loss in dB per cm; negative values are gain"></label>
     <label class="bd-sl"><span>probe detuning <b data-v="dt"></b></span><input type="range" data-k="dt" min="-0.5" max="0.5" step="0.002" value="0" aria-label="probe detuning in fractions of the free spectral range"></label>
   </div>
   <div class="bd-row">
@@ -89,7 +89,9 @@
       BD.label(g, 'out', W - 6, cy + 40, BD.C.blue, 'right');
       q('[data-o="gtag"]').textContent = 'power on each pass (' + kmax + ' drawn)';
       var bu = rho < 1 ? (1 - S.R1) / Math.pow(1 - rho, 2) : Infinity;
-      BD.label(g, rho < 1 ? 'ρ = ' + rho.toFixed(3) + ' per round trip · inside ×' + (bu >= 100 ? bu.toFixed(0) : bu.toFixed(1)) + ' on resonance' : 'ρ ≥ 1: the round trip gains', W / 2, H - 6, lasing ? BD.C.red : BD.C.dim, 'center');
+      var rt = rho < 1 ? 'ρ = ' + rho.toFixed(3) + ' per round trip · inside ×' + (bu >= 100 ? bu.toFixed(0) : bu.toFixed(1)) : 'ρ ≥ 1: the round trip gains';
+      if (rho < 1 && g.measureText(rt + ' on resonance').width < W - 8) rt += ' on resonance';
+      BD.label(g, rt, W / 2, H - 6, lasing ? BD.C.red : BD.C.dim, 'center');
     })();
     // ---------------------------------------------------------------- phasor sum of the transmitted fields
     (function () {

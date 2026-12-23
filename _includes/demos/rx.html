@@ -72,7 +72,8 @@
       g.strokeStyle = BD.C.white; g.setLineDash([4, 3]); g.beginPath(); g.moveTo(X(th), yb - ht - 6); g.lineTo(X(th), yb); g.stroke(); g.setLineDash([]);
       g.strokeStyle = BD.C.axis; g.beginPath(); g.moveTo(x0, yb); g.lineTo(x1, yb); g.stroke();
       BD.label(g, '"0"', X(now.i0), yb + 14, BD.C.blue, 'center'); BD.label(g, '"1"', X(now.i1), yb + 14, BD.C.red, 'center'); BD.label(g, 'threshold', X(th) + 4, yb - ht - 8, BD.C.white);
-      BD.label(g, 'photocurrent ' + (1e6 * now.i0).toFixed(0) + ' and ' + (1e6 * now.i1).toFixed(0) + ' µA, noise ' + (1e6 * now.s1).toFixed(1) + ' µA rms', x0, 108, BD.C.axis);
+      var pc = (1e6 * now.i0).toFixed(0) + ' and ' + (1e6 * now.i1).toFixed(0) + ' µA, noise ' + (1e6 * now.s1).toFixed(1) + ' µA'; if (g.measureText('photocurrent ' + pc + ' rms').width < dv.w - x0 - 60) pc = 'photocurrent ' + pc + ' rms';
+      BD.label(g, pc, x0, 104, BD.C.axis);
     })();
     // ---- waterfall
     var d2 = BD.setup(q('[data-c="b"]')), f2 = BD.frame(d2, { x: [-22, 0], y: [1e-15, 1], ylog: true, pad: { l: 46, b: 22, t: 30 },

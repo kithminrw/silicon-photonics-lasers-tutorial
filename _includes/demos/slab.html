@@ -151,7 +151,9 @@
         });
         BD.label(g, 'n₃ = ' + n3.toFixed(3) + ' (cover)', 8, top + 12, BD.C.axis);
         BD.label(g, 'n₁ = ' + n1.toFixed(3), 8, Math.max(yT + 11, mid + 3), BD.C.white);
-        BD.label(g, 'n₂ = ' + n2.toFixed(3) + ' (substrate)', 8, bot - 4, BD.C.axis);
+        var sub = 'n₂ = ' + n2.toFixed(3) + ' (substrate)'; if (8 + g.measureText(sub).width > W - 160) sub = 'n₂ = ' + n2.toFixed(3);   // clear of the scale bar
+        BD.label(g, sub, 8, bot - 4, BD.C.axis);
+        var tw = g.measureText((1000 * d).toFixed(0) + ' nm').width; g.fillStyle = 'rgba(8,20,38,.72)'; g.fillRect(W - 96 - tw / 2 - 2, (yT + yB) / 2 - 6, tw + 4, 12);   // a dark plate, so the field does not hide the label
         BD.dim(g, W - 70, yT, W - 70, yB, (1000 * d).toFixed(0) + ' nm', BD.C.gold, 26);
         BD.scalebar(g, W - 150, bot - 6, sc, 60);
         if (ms.length) {   // centred if it clears the cover label, else at the right end, else short

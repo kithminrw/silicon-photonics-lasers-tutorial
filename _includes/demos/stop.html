@@ -131,7 +131,7 @@
       g.setLineDash([3, 3]); g.strokeStyle = BD.C.dim; g.beginPath(); g.moveTo(X(470), Y(yb)); g.lineTo(X(1260), Y(yb)); g.stroke(); g.setLineDash([]);
       if (Math.abs(yc - yb) * sc > 6) BD.dim(g, X(1200), Y(yb), X(1200), Y(yc), '', BD.C.gold);
       BD.label(g, 'AlN', X(20), Y(120), BD.C.dim); BD.label(g, 'InP laser', X(120), Y(y - 40), BD.C.white);
-      BD.label(g, ATT[at].name, X(560), Y(Math.min(ys, 300) * 0.5), BD.C.dim);
+      BD.label(g, ATT[at].name, Math.min(X(560), c.w - 4 - g.measureText(ATT[at].name).width), Y(Math.min(ys, 300) * 0.5), BD.C.dim);
       BD.label(g, 'lensed fibre', X(800), Y(ys) - 3, BD.C.white);
       BD.label(g, 'beam', X(380), Y(yb) - 4, BD.C.red);
     })();

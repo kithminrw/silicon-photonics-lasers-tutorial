@@ -185,6 +185,7 @@
           gx.stroke(); gx.lineWidth = 1;
         }
         var lab = 'dashed: ' + alt.n + ', ' + alt.L.toFixed(1) + ' µm, same margin', lw = gx.measureText(lab).width;
+        if (lw > Wc - 12) { lab = lab.replace(', same margin', ''); lw = gx.measureText(lab).width; }
         BD.label(gx, lab, Math.max(8, Wc - 8 - lw), 28, BD.C.green);
         BD.dim(gx, X(0), H - 12, X(L), H - 12, 'L = ' + L.toFixed(1) + ' µm', BD.C.gold, -6);
         if (++nfr % 30 === 0) fst.textContent = stTxt + msTxt();

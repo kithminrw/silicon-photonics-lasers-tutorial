@@ -72,7 +72,7 @@
       g.strokeStyle = BD.C.dim; g.setLineDash([4, 3]); g.beginPath(); g.moveTo(12, cy - R - 1); g.lineTo(12, dv.h - 16); g.lineTo(cx - 40, dv.h - 16); g.stroke(); g.setLineDash([]);
       g.strokeStyle = BD.C.white; g.strokeRect(cx - 40, dv.h - 28, 80, 22); BD.label(g, loop ? 'lock-in + PI' : 'loop off', cx, dv.h - 13, BD.C.white, 'center');
       g.strokeStyle = BD.C.dim; g.setLineDash([4, 3]); g.beginPath(); g.moveTo(cx + 40, dv.h - 16); g.lineTo(cx + R + 30, dv.h - 16); g.lineTo(cx + R + 30, cy); g.lineTo(cx + R + 6, cy); g.stroke(); g.setLineDash([]);
-      BD.label(g, 'heater ' + P.toFixed(1) + ' mW', cx + R + 34, cy - 6, 'rgba(240,138,60,1)');
+      var ht = 'heater ' + P.toFixed(1) + ' mW'; BD.label(g, ht, Math.min(cx + R + 34, dv.w - 4 - g.measureText(ht).width), cy - 6, 'rgba(240,138,60,1)');
       BD.label(g, 'laser in →', dv.w - 70, cy + R + 24, BD.C.axis);
       BD.label(g, 'R = 7.2 µm (drawn larger)', 8, 36, BD.C.dim);
     })();

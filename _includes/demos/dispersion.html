@@ -91,7 +91,8 @@
     for (var li = 1; li < labs.length; li++) if (labs[li].y - labs[li - 1].y < 11) labs[li].y = labs[li - 1].y + 11;
     var over = labs.length ? labs[labs.length - 1].y - (dm.h - fm.p.b - 3) : 0;
     if (over > 0) labs.forEach(function (lb) { lb.y -= over; });
-    labs.forEach(function (lb) { BD.label(dm.g, fmtW(P.H[lb.k]), lb.x, lb.y, cols[lb.k % 4], 'right'); });
+    labs.forEach(function (lb) { var s = fmtW(P.H[lb.k]), lw = dm.g.measureText(s).width;   // on a dark plate, so the curves do not strike the text out
+      dm.g.fillStyle = 'rgba(8,20,38,.8)'; dm.g.fillRect(lb.x - lw - 2, lb.y - 8, lw + 3, 10.5); BD.label(dm.g, s, lb.x, lb.y, cols[lb.k % 4], 'right'); });
     BD.dot(fm, W, Dat(r, S.l), BD.C.white, 4.5);
     q('[data-o="mtag"]').textContent = 'D at ' + (1000 * S.l).toFixed(0) + ' nm against width, for each thickness';
     // ---- readouts

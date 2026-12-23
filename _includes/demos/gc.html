@@ -65,7 +65,7 @@
     // ---- wavevector diagram (in units of k0)
     var dv = BD.setup(q('[data-c="k"]')), g = dv.g, cx = dv.w / 2, cy = dv.h / 2 + 10, sc = Math.min(dv.w / 7.4, (dv.h - 30) / 7.6);
     var ne = neff(lc), K = lc / S.P;
-    function circ(r, col, dash, label) { g.strokeStyle = col; g.setLineDash(dash || []); g.beginPath(); g.arc(cx, cy, r * sc, 0, 2 * Math.PI); g.stroke(); g.setLineDash([]); if (label) { g.fillStyle = col; g.fillText(label, cx + r * sc * 0.72 + 4, cy - r * sc * 0.72); } }
+    function circ(r, col, dash, label) { g.strokeStyle = col; g.setLineDash(dash || []); g.beginPath(); g.arc(cx, cy, r * sc, 0, 2 * Math.PI); g.stroke(); g.setLineDash([]); if (label) { g.fillStyle = col; if (cx + r * sc * 0.72 + 4 + g.measureText(label).width > dv.w - 2) label = label.split(' ')[0]; g.fillText(label, cx + r * sc * 0.72 + 4, cy - r * sc * 0.72); } }
     g.fillStyle = 'rgba(127,184,240,.07)'; g.fillRect(0, cy, dv.w, dv.h - cy);
     g.strokeStyle = BD.C.axis; g.beginPath(); g.moveTo(8, cy); g.lineTo(dv.w - 8, cy); g.stroke();
     circ(nc, BD.C.blue, null, 'n_clad'); circ(1.444, BD.C.dim, [3, 3]); circ(3.476, BD.C.dim, [2, 4], 'Si substrate');
@@ -135,9 +135,9 @@
           gg.lineTo(xb, ytop); gg.lineTo(xb, ytop + etch * sc); gg.lineTo(xe, ytop + etch * sc); if (t < nT - 1) gg.lineTo(xe, ytop); }
         gg.lineTo(W, ytop + etch * sc); gg.lineTo(W, base); gg.lineTo(0, base); gg.closePath();
         gg.fillStyle = 'rgba(157,179,204,.12)'; gg.fill(); gg.strokeStyle = BD.GEO.edge; gg.lineWidth = 1; gg.stroke();
-        BD.dim(gg, x0, base + 12, x0 + S.P * sc, base + 12, 'Λ = ' + (1000 * S.P).toFixed(0) + ' nm', BD.C.gold, 10);
-        var lamW = gg.measureText('Λ = ' + (1000 * S.P).toFixed(0) + ' nm').width;   // the fill label starts clear of the Λ label
-        BD.label(gg, 'fill ' + (100 * S.ff).toFixed(0) + ' %, 70 nm etch', Math.max(x0 + 2 * S.P * sc, x0 + S.P * sc / 2 + lamW / 2 + 8), base + 26, BD.C.axis);
+        var lamS = 'Λ = ' + (1000 * S.P).toFixed(0) + ' nm', lamW = gg.measureText(lamS).width, lamX = Math.max(x0 + S.P * sc / 2, lamW / 2 + 4);   // centred on the period, but never off the left edge
+        BD.dim(gg, x0, base + 12, x0 + S.P * sc, base + 12, '', BD.C.gold); BD.label(gg, lamS, lamX, base + 25, BD.C.gold, 'center');
+        BD.label(gg, 'fill ' + (100 * S.ff).toFixed(0) + ' %, 70 nm etch', Math.max(x0 + 2 * S.P * sc, lamX + lamW / 2 + 8)   /* clear of the Λ label */, base + 26, BD.C.axis);
         // the fibre: its axis and its mode (1/e² edges), refracted into the cladding, aimed at the grating centre
         gg.strokeStyle = BD.C.dim; gg.beginPath(); gg.moveTo(xc, ytop); gg.lineTo(xc, fy); gg.stroke();
         gg.strokeStyle = BD.C.green; gg.setLineDash([4, 3]); gg.beginPath(); gg.moveTo(xc, ytop); gg.lineTo(fx, fy); gg.stroke();

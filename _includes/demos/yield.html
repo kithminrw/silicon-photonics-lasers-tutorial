@@ -91,8 +91,10 @@
       g.strokeStyle = BD.GEO.si; g.lineWidth = w; g.beginPath(); g.moveTo(cx0, yr + R * sc); g.lineTo(cx1, yr + R * sc); g.arc(cx1, yr, R * sc, Math.PI / 2, -Math.PI / 2, true);
       g.lineTo(cx0, yr - R * sc); g.arc(cx0, yr, R * sc, -Math.PI / 2, Math.PI / 2, true); g.stroke(); g.lineWidth = 1;
       BD.dim(g, cx0, yb + 9, cx1, yb + 9, '', BD.C.gold);
-      BD.label(g, 'coupling length ' + Lc.toFixed(1) + ' µm', (cx0 + cx1) / 2, yr + R * sc - 6, BD.C.gold, 'center');
-      BD.label(g, 'R = 10 µm', cx1 + R * sc + 6, yr + 3, BD.C.dim);
+      var cl = 'coupling length ' + Lc.toFixed(1) + ' µm', xm = (cx0 + cx1) / 2; if (g.measureText(cl).width > (Lc + 1.4 * R) * sc) cl = 'L = ' + Lc.toFixed(1) + ' µm';   // inside the racetrack
+      BD.label(g, cl, (cx0 + cx1) / 2, yr + R * sc - 6, BD.C.gold, 'center');
+      var rIn = cx1 + R * sc + 8 + g.measureText('R = 10 µm').width > wv + 6;   // no room beside the ring: label it inside
+      BD.label(g, 'R = 10 µm', rIn ? xm : cx1 + R * sc + 6, yr + (rIn ? -2 : 3), BD.C.dim, rIn ? 'center' : 'left');
       // cross-section: two 500 x 220 nm cores, 200 nm apart, at nominal (filled) and at the two extreme corners (dashed)
       var x0 = wv + 10, xw = d.w - x0 - 10, s2 = Math.min(xw / 1.6, (d.h - 50) / 0.36), cx = x0 + xw / 2, base = d.h - 16;
       g.fillStyle = BD.GEO.ox; g.fillRect(x0, 40, xw, d.h - 46);

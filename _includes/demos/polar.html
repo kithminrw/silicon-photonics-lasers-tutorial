@@ -70,6 +70,7 @@
       var a = P(ax3[0].map(function (v) { return -1.18 * v; })), bq = P(ax3[0].map(function (v) { return 1.18 * v; }));
       gp.strokeStyle = BD.C.dim; gp.beginPath(); gp.moveTo(a.x, a.y); gp.lineTo(bq.x, bq.y); gp.stroke();
       var lx = bq.x + (ax3[0][2] ? 6 : ax3[0][1] ? 4 : -4), ly = bq.y + (ax3[0][2] ? 4 : ax3[0][1] ? -4 : 11);
+      if (!ax3[0][0]) lx = Math.min(lx, dp.w - 3 - gp.measureText(ax3[1]).width);   // keep the label on the panel
       BD.label(gp, ax3[1], lx, ly, BD.C.axis, ax3[0][0] ? 'right' : 'left');
     });
     var Pn = P([S1, S2, S3]), Pe = P([S1, S2, 0]), O = P([0, 0, 0]);

@@ -129,7 +129,8 @@
       var x0 = (d.w - cols * cw) / 2, y0 = 32;
       for (var i = 0; i < n; i++) { var x = x0 + (i % cols) * cw, y = y0 + Math.floor(i / cols) * ch, dead = t[i] <= tt;
         g.fillStyle = dead ? BD.C.red : BD.C.green; g.globalAlpha = dead ? 0.85 : 0.55; g.fillRect(x + 1, y + 1, cw - 2, ch - 2); g.globalAlpha = 1; }
-      BD.label(g, r + ' failed (red) · ' + nc + ' still running at ' + tt.toFixed(0) + ' h (green)', d.w / 2, Math.min(d.h - 6, y0 + rows * ch + 16), BD.C.white, 'center');
+      var ft = r + ' failed (red) · ' + nc + ' still running at ' + tt.toFixed(0) + ' h (green)'; if (g.measureText(ft).width > d.w - 6) ft = r + ' failed (red) · ' + nc + ' running (green)';
+      BD.label(g, ft, d.w / 2, Math.min(d.h - 6, y0 + rows * ch + 16), BD.C.white, 'center');
     })();
     var fmtH = function (h) { return h >= 1e6 ? (h / 1e6).toFixed(2) + ' Mh' : h >= 1e4 ? (h / 1e3).toFixed(0) + ' kh' : h.toFixed(0) + ' h'; };
     q('[data-o="r"]').textContent = r + ' of ' + n;

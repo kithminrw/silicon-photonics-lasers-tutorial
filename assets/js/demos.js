@@ -23,8 +23,14 @@
     var Y = function (v) { var u = o.ylog ? lg(Math.max(v, 1e-300)) : v; return d.h - p.b - (d.h - p.t - p.b) * (u - y0) / (y1 - y0); };
     g.strokeStyle = C.grid; g.lineWidth = 1; g.fillStyle = C.axis;
     // ticks outside the axis range are skipped; tick labels are kept inside the canvas (an end label slides inwards)
-    (o.xt || []).forEach(function (t) { var x = X(t[0]); if (x < p.l - 0.5 || x > d.w - p.r + 0.5) return; g.beginPath(); g.moveTo(x, p.t); g.lineTo(x, d.h - p.b); g.stroke();
-      var hw = g.measureText(t[1]).width / 2; g.textAlign = 'center'; g.fillText(t[1], Math.min(Math.max(x, hw + 2), d.w - hw - 2), d.h - p.b + 12); });
+    var tx = (o.xt || []).map(function (t) { var hw = g.measureText(t[1]).width / 2, x = X(t[0]); return { x: x, s: t[1], hw: hw, c: Math.min(Math.max(x, hw + 2), d.w - hw - 2) }; })
+      .filter(function (t) { return t.x >= p.l - 0.5 && t.x <= d.w - p.r + 0.5; }), kept = [];
+    tx.forEach(function (t) { g.beginPath(); g.moveTo(t.x, p.t); g.lineTo(t.x, d.h - p.b); g.stroke(); });
+    // on a narrow panel a label with no room beside its neighbours is left out; the last one (it carries the unit) and the first go first
+    g.textAlign = 'center';
+    tx.slice(-1).concat(tx.slice(0, -1)).forEach(function (t) {
+      if (!t.s || kept.some(function (k) { return Math.abs(k.c - t.c) < k.hw + t.hw + 3; })) return;
+      kept.push(t); g.fillText(t.s, t.c, d.h - p.b + 12); });
     (o.yt || []).forEach(function (t) { var y = Y(t[0]); if (y < p.t - 0.5 || y > d.h - p.b + 0.5) return; g.beginPath(); g.moveTo(p.l, y); g.lineTo(d.w - p.r, y); g.stroke();
       var wide = g.measureText(t[1]).width > p.l - 7; g.textAlign = wide ? 'left' : 'right'; g.fillText(t[1], wide ? 2 : p.l - 5, y + 3); });
     g.textAlign = 'right'; if (o.xl) g.fillText(o.xl, d.w - p.r, d.h - 4);

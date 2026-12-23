@@ -412,7 +412,7 @@
           g.peaks.push([xs[k], lo > 0 && hi < sp.nf - 1 ? xs[k] / (xh - xl) : 0]);
           var px = fs.X(xs[k]), lt = xs[k].toFixed(1), hw = dg.measureText(lt).width / 2 + 2;
           BD.label(dg, lt, Math.max(hw, Math.min(dd.w - hw, px)), fs.p.t - 4, BD.C.blue, 'center'); }
-      } else BD.label(dg, g.src === 'pulse' ? 'spectrum appears once the pulse is in' : (nar ? 'pulse source: whole spectrum in one run' : 'switch to the pulse: one run gives the whole spectrum'), fs.p.l + 6, fs.Y(0.7), BD.C.axis);
+      } else BD.label(dg, g.src === 'pulse' ? 'spectrum appears once the pulse is in' : (dg.measureText('pulse source: whole spectrum in one run').width > dd.w - fs.p.l - 10 ? 'pulse: one run, whole spectrum' : nar ? 'pulse source: whole spectrum in one run' : 'switch to the pulse: one run gives the whole spectrum'), fs.p.l + 6, fs.Y(0.7), BD.C.axis);
       if (g.res && (g.settled || g.done) && !g.blown) BD.dot(fs, 1000 * S.lam, g.res.T, BD.C.gold, 4);
       if (g.sp) { BD.label(dg, 'through port', fs.X(1514), fs.Y(0.42), BD.C.gold, 'left'); BD.label(dg, 'ring power (relative)', fs.X(1514), fs.Y(0.42) + 12, BD.C.blue, 'left'); }
     } else {

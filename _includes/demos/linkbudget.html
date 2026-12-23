@@ -52,7 +52,8 @@
       var dv = BD.setup(q('[data-c="g"]')), g = dv.g, n = blocks.length, x0 = 30, x1 = dv.w - 30, w = (x1 - x0) / n, top = 54, bot = dv.h - 50;
       var Y = function (dbm) { return top + (bot - top) * (16 - dbm) / 34; };   // +16 dBm (the slider's top) to −18 dBm
       g.fillStyle = 'rgba(157,179,204,.10)'; g.fillRect(x0, top - 30, w * 3 + w * 0.9, 18); g.fillRect(x0 + w * 6, top - 30, w * 2 - 4, 18);
-      BD.label(g, 'transmitter chip', x0 + 6, top - 17, BD.C.dim); BD.label(g, 'receiver chip', x0 + w * 6 + 6, top - 17, BD.C.dim); BD.label(g, 'fibre', x0 + w * 4.5, top - 17, BD.C.dim, 'center');
+      var fit = function (a, room) { return a.filter(function (s, i) { return i === a.length - 1 || g.measureText(s).width <= room; })[0]; };   // the longest name that fits its block
+      BD.label(g, fit(['transmitter chip', 'transmitter', 'TX'], w * 3.9 - 8), x0 + 6, top - 17, BD.C.dim); BD.label(g, fit(['receiver chip', 'receiver', 'RX'], w * 2 - 12), x0 + w * 6 + 6, top - 17, BD.C.dim); BD.label(g, 'fibre', x0 + w * 4.5, top - 17, BD.C.dim, 'center');
       g.strokeStyle = BD.C.gold; g.lineWidth = 2; g.beginPath();
       levels.forEach(function (lv, i) { var xa = x0 + i * w, xb = xa + w; if (i === 0) g.moveTo(xa, Y(lv)); else g.lineTo(xa, Y(lv)); g.lineTo(xb, Y(lv)); }); g.stroke(); g.lineWidth = 1;
       var short = ['laser', 'mod.', 'rings', 'TX GC', 'fibre', 'conn.', 'RX GC', 'demux'];   // block names on a narrow panel
@@ -74,8 +75,8 @@
     // ---- margin bars
     var d2 = BD.setup(q('[data-c="m"]')), f2 = BD.frame(d2, { x: [0, 4], y: [-22, 4], pad: { l: 40, b: 22, t: 30 }, xt: [], yt: [[-20, '−20'], [-10, '−10'], [0, '0 dBm']] }), g2 = d2.g;
     function bar(x, y0, y1, col, lab) { g2.fillStyle = col; g2.fillRect(f2.X(x - 0.3), f2.Y(Math.max(y0, y1)), f2.X(x + 0.3) - f2.X(x - 0.3), Math.abs(f2.Y(y0) - f2.Y(y1))); BD.label(g2, lab, f2.X(x), d2.h - 8, BD.C.axis, 'center'); }
-    bar(0.6, -22, prx, 'rgba(127,224,160,.6)', 'received'); bar(1.6, -22, S.sen, 'rgba(240,138,106,.6)', 'sensitivity');
-    bar(2.6, S.sen, S.sen + pen, 'rgba(224,184,90,.6)', 'penalties'); bar(3.4, S.sen + pen, prx, margin > 0 ? 'rgba(127,224,160,.9)' : 'rgba(240,80,80,.9)', 'margin');
+    bar(0.6, -22, prx, 'rgba(127,224,160,.6)', 'received'); bar(1.6, -22, S.sen, 'rgba(240,138,106,.6)', f2.X(1) - f2.X(0) < 60 ? 'sens.' : 'sensitivity');
+    bar(2.6, S.sen, S.sen + pen, 'rgba(224,184,90,.6)', f2.X(1) - f2.X(0) < 60 ? 'penalty' : 'penalties'); bar(3.4, S.sen + pen, prx, margin > 0 ? 'rgba(127,224,160,.9)' : 'rgba(240,80,80,.9)', 'margin');
     // ---- energy per bit
     var d3 = BD.setup(q('[data-c="e"]')), f3 = BD.frame(d3, { x: [0, Math.max(6, Math.ceil(etot + 0.5))], y: [0, E.length], pad: { l: 120, b: 22, t: 30 }, xt: [[0, '0'], [5, '5 pJ/bit']], yt: [] }), g3 = d3.g;
     E.forEach(function (e, i) { g3.fillStyle = 'rgba(127,184,240,.7)'; g3.fillRect(f3.X(0), f3.Y(E.length - i - 0.25), f3.X(e[1]) - f3.X(0), f3.Y(E.length - i - 0.75) - f3.Y(E.length - i - 0.25));

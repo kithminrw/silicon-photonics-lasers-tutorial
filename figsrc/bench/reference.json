@@ -1,5 +1,5 @@
 {
- "_about": "Published cross-port transmission at 1550 nm (TE0; TE1 for the mode converter) against resolution in cells per wavelength, and runtimes in seconds. 'lumerical' (2025 R1, 24-core CPU) and 'tidy3d_2.7.7': Liu & Poon, arXiv:2506.16665, measured here from their Figs. 4(a), 12(a) and 16(a) (the 3000 x 1800 PNGs: marker centres against the gridlines, about ±0.002; where a Lumerical marker is hidden under Tidy3D's, ±0.005: the MMI at 10, 20 and 25 and the mode converter at 20). These agree with the Luminescent report's digitized values (Shen, benchmark.pdf, Figs. 2a, 4a, 6) to 0.002. 'luminescent': that report (its text gives the mode converter's 0.50, 0.51, 0.46). 'tidy3d_2.8.5_subpixel': Liu & Poon's appendix, the coupler 'converges to around 47%' from 10 cells per wavelength. Runtimes: Liu & Poon Tables 2, 6, 8 (Tidy3D on Flexcompute's GPUs, Lumerical on a 24-core AMD 3960X, 64 GB); the report's Tables 1-3 (one RTX PRO 6000). Crossing and PSR: Liu & Poon Figs. 8(a) and 21(a), measured the same way (where a Lumerical marker hides under Tidy3D's, ±0.005: the crossing at 25, the PSR at 20 and 25); the PSR's panel title says TE1 but its caption, TE0 at the upper port, is what it plots. Runtimes: their Tables 4 and 10. The report did not run these two. Ring: Liu & Poon Fig. 26(a, b) measured the same way, the lowest resonance in the 20 nm band (lam0, nm) and its FWHM (nm, on their 0.02 nm interpolation grid; the Lumerical point at 10 hides under Tidy3D's); Q = lam0/FWHM (their text: Lumerical 1839.4 at 6 to 1754.7 at 25, Tidy3D 1714.9 to 1756.5); runtimes their Table 12. Both solvers ran it for 6.40 ps.",
+ "_about": "Published cross-port transmission at 1550 nm (TE0; TE1 for the mode converter) against resolution in cells per wavelength, and runtimes in seconds. 'lumerical' (2025 R1, 24-core CPU) and 'tidy3d_2.7.7': Liu & Poon, arXiv:2506.16665, measured here from their Figs. 4(a), 12(a) and 16(a) (the 3000 x 1800 PNGs: marker centres against the gridlines, about ±0.002; where a Lumerical marker is hidden under Tidy3D's, ±0.005: the MMI at 10, 20 and 25 and the mode converter at 20). These agree with the Luminescent report's digitized values (Shen, benchmark.pdf, Figs. 2a, 4a, 6) to 0.002. 'luminescent': that report (its text gives the mode converter's 0.50, 0.51, 0.46). 'tidy3d_2.8.5_subpixel': Liu & Poon's appendix, the coupler 'converges to around 47%' from 10 cells per wavelength. Runtimes, all from version 3 of the paper: Liu & Poon Tables 2, 6, 8 (Tidy3D on Flexcompute's GPUs, Lumerical on a 24-core AMD 3960X, 64 GB); the report's Tables 1-3 (one RTX PRO 6000). Crossing and PSR: Liu & Poon Figs. 8(a) and 21(a), measured the same way (where a Lumerical marker hides under Tidy3D's, ±0.005: the crossing at 25, the PSR at 20 and 25); the PSR's panel title says TE1 but its caption, TE0 at the upper port, is what it plots. Runtimes: their Tables 4 and 10. The report did not run these two. Ring: Liu & Poon Fig. 26(a, b) measured the same way, the lowest resonance in the 20 nm band (lam0, nm) and its FWHM (nm, on their 0.02 nm interpolation grid; the Lumerical point at 10 hides under Tidy3D's); Q = lam0/FWHM (their text: Lumerical 1839.4 at 6 to 1754.7 at 25, Tidy3D 1714.9 to 1756.5); runtimes their Table 12. Both solvers ran it for 6.40 ps.",
  "devices": {
   "coupler": {
    "label": "Directional coupler (0.236 µm gap, 20 µm)",
@@ -34,17 +34,17 @@
    "runtime_s": {
     "lumerical": {
      "6": 148,
-     "10": 336,
+     "10": 356,
      "15": 1293,
      "20": 2606,
      "25": 4856
     },
     "tidy3d_2.7.7": {
-     "6": 17,
-     "10": 35,
-     "15": 66,
-     "20": 136,
-     "25": 617
+     "6": 18,
+     "10": 36,
+     "15": 63,
+     "20": 150,
+     "25": 626
     },
     "luminescent": {
      "6": 13,
@@ -91,8 +91,8 @@
      "6": 11,
      "10": 34,
      "15": 45,
-     "20": 57,
-     "25": 150
+     "20": 63,
+     "25": 163
     },
     "luminescent": {
      "6": 12,
@@ -129,7 +129,7 @@
    },
    "runtime_s": {
     "lumerical": {
-     "6": 760,
+     "6": 750,
      "10": 3599,
      "15": 14417,
      "20": 40710,
@@ -137,10 +137,10 @@
     },
     "tidy3d_2.7.7": {
      "6": 63,
-     "10": 517,
-     "15": 415,
-     "20": 124,
-     "25": 1997
+     "10": 518,
+     "15": 413,
+     "20": 133,
+     "25": 2011
     },
     "luminescent": {
      "6": 26,
@@ -179,11 +179,11 @@
      "25": 1268
     },
     "tidy3d_2.7.7": {
-     "6": 11,
-     "10": 18,
-     "15": 28,
-     "20": 84,
-     "25": 61
+     "6": 10,
+     "10": 19,
+     "15": 29,
+     "20": 104,
+     "25": 78
     }
    }
   },
@@ -218,10 +218,10 @@
     },
     "tidy3d_2.7.7": {
      "6": 22,
-     "10": 66,
-     "15": 285,
-     "20": 604,
-     "25": 1262
+     "10": 65,
+     "15": 81,
+     "20": 613,
+     "25": 1271
     }
    }
   },
@@ -265,18 +265,18 @@
    },
    "runtime_s": {
     "lumerical": {
-     "6": 1074,
-     "10": 4527,
-     "15": 16524,
-     "20": 44034,
-     "25": 100421
+     "6": 1168,
+     "10": 4685,
+     "15": 16815,
+     "20": 44530,
+     "25": 101191
     },
     "tidy3d_2.7.7": {
-     "6": 135,
-     "10": 236,
-     "15": 971,
-     "20": 2414,
-     "25": 2503
+     "6": 233,
+     "10": 307,
+     "15": 1104,
+     "20": 2594,
+     "25": 2819
     }
    }
   }

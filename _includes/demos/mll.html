@@ -13,7 +13,7 @@
     <div class="bd-scope tall"><canvas data-c="s" aria-hidden="true"></canvas><span class="bd-tag">spectrum: the cavity modes under the locked bandwidth</span></div>
     <div class="bd-scope tall"><canvas data-c="t" aria-hidden="true"></canvas><span class="bd-tag" data-o="ttag">output power against time</span></div>
   </div>
-  <div class="bd-scope short"><canvas data-c="g" aria-hidden="true"></canvas><span class="bd-tag">geometry: the laser to scale along its length, and its light at one instant</span></div>
+  <div class="bd-scope short"><canvas data-c="g" aria-hidden="true"></canvas><span class="bd-tag">geometry: length to scale, light at one instant</span></div>
   <div class="bd-read" aria-live="polite"><span>repetition rate <b data-o="f">–</b></span><span>line spacing <b data-o="dl">–</b></span><span>lines in the FWHM <b data-o="n">–</b></span><span>pulse width <b data-o="tau">–</b></span><span>time–bandwidth <b data-o="tbp">–</b></span><span>peak / mean <b data-o="pm">–</b></span><span class="bd-pill" data-o="pill" hidden></span></div>
   <p class="bd-caption" data-o="cap"></p>
   <div class="bd-try"><p class="bd-try-h">Four things to try</p><ol>
@@ -84,7 +84,8 @@
         g.fillStyle = 'rgba(127,208,184,.45)'; g.beginPath(); g.moveTo(fr.X(-span), fr.Y(0));
         for (var i = 0; i <= 200; i++) { var x = -span + 2 * span * i / 200; g.lineTo(fr.X(x), fr.Y(Math.exp(-4 * Math.LN2 * Math.pow(x / S.bw, 2)))); }
         g.lineTo(fr.X(span), fr.Y(0)); g.fill();
-        BD.label(g, 'lines ' + (dlam * 1e12).toFixed(0) + ' pm apart: too dense to draw one by one', fr.X(0), fr.Y(1.1), BD.C.dim, 'center');
+        var dl = 'lines ' + (dlam * 1e12).toFixed(0) + ' pm apart: too dense to draw'; if (g.measureText(dl + ' one by one').width < 2 * Math.min(fr.X(0), d.w - fr.X(0)) - 8) dl += ' one by one';
+        BD.label(g, dl, fr.X(0), fr.Y(1.1), BD.C.dim, 'center');
       }
       if (ph === 'lock' && S.gdd > 0) BD.label(g, 'chirp: spectral phase ∝ offset²', fr.X(-span) + 4, fr.Y(1.1) + 12, BD.C.gold);
     })();
@@ -133,7 +134,9 @@
       g.lineTo(x0 + Lp, yA - 6); g.fill();
       BD.dim(g, x0, yA + 20, x0 + Lp, yA + 20, '', BD.C.gold);
       BD.label(g, 'L = ' + S.L.toFixed(2) + ' mm', x0 + Lp + 8, yA + 23, BD.C.gold);
-      var txt = ph === 'lock' && isFinite(R.tau) ? 'the pulse is c·τ/n_g = ' + (CL * R.tau / NG * 1e6).toFixed(0) + ' µm long in the cavity' : 'random phases: light all along the cavity';
+      var um = (CL * R.tau / NG * 1e6).toFixed(0) + ' µm long', room = d.w - 8 - sc - 22;   // the longest wording that stays left of the scale bar
+      var txt = (ph === 'lock' && isFinite(R.tau) ? ['the pulse is c·τ/n_g = ' + um + ' in the cavity', 'pulse in the cavity: ' + um, 'pulse: ' + um] : ['random phases: light all along the cavity', 'random phases: light everywhere'])
+        .filter(function (s, i, a) { return i === a.length - 1 || 10 + g.measureText(s).width < room; })[0];
       BD.label(g, 'contacts: gain, then absorber (last ' + Math.round(100 * SA) + ' %)', 10, 32, BD.C.dim);
       BD.label(g, txt, 10, 44, BD.C.white);
       g.strokeStyle = BD.C.white; g.lineWidth = 1.5; g.beginPath(); g.moveTo(d.w - 8 - sc, 58); g.lineTo(d.w - 8, 58); g.moveTo(d.w - 8 - sc, 55); g.lineTo(d.w - 8 - sc, 61); g.moveTo(d.w - 8, 55); g.lineTo(d.w - 8, 61); g.stroke(); g.lineWidth = 1;

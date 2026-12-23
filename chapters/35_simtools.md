@@ -346,8 +346,8 @@ Everything else is held fixed. The layouts are the GDS files their scripts write
 
 | Solver | Run by | Grid | Interfaces | Ran on | Coupler at 10 cells/λ |
 |---|---|---|---|---|---|
-| Lumerical FDTD 2025 R1 | Liu and Poon | non-uniform: $$N$$ cells per local wavelength | conformal mesh | 24-core CPU (AMD Threadripper 3960X) | 0.451, 336 s |
-| Tidy3D 2.7.7 | Liu and Poon | non-uniform: at least $$N$$ steps per local wavelength | the paper's setting | Flexcompute's GPU servers | 0.579, 35 s |
+| Lumerical FDTD 2025 R1 | Liu and Poon | non-uniform: $$N$$ cells per local wavelength | conformal mesh | 24-core CPU (AMD Threadripper 3960X) | 0.451, 356 s |
+| Tidy3D 2.7.7 | Liu and Poon | non-uniform: at least $$N$$ steps per local wavelength | the paper's setting | Flexcompute's GPU servers | 0.579, 36 s |
 | Tidy3D 2.13.0 | here, with their scripts | the same | contour-path sub-pixel averaging, their scripts' latest setting | Flexcompute's GPU servers | 0.477, 97 s (26 M cells, 16 800 steps) |
 | Playground 3D FDTD | here, in the browser | uniform cubes of 220/$$k$$ nm: 73, 44, 31, 22 and 18 nm (6.1, 10.1, 14.2, 20.3 and 24.3 cells/λ); mirror plane at mid-height on the larger symmetric runs | side walls smoothed; layers averaged exactly in $$z$$ | the laptop's integrated GPU, through WebGPU | 0.437, 860 s (12 M cells, 20 100 steps) |
 | MEEP 1.35.1 | here | uniform; mirror plane at mid-height | sub-pixel averaging | the laptop's CPU, six MPI processes | 0.389, 3.2 h (19 M cells, half of them computed; 58 500 steps) |

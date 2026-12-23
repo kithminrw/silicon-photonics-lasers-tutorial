@@ -111,7 +111,7 @@ a direct and a mirrored image with half the power each and 90° between them, th
 <div class="tbox tbox-example" markdown="1">
 <div class="tbox-title">Worked Example 10.1 · A 1 × 2 MMI in 220 nm silicon</div>
 
-Take a 6 µm wide multimode section in 220 nm silicon at 1550 nm (TE), with $$n_r = 2.85$$ (the slab index of [Chapter 5]({% link chapters/05_slab.md %})) and $$n_c = 1.444$$. The field is normal to the side walls, so $$\sigma = 1$$ and the effective width is $$W_e = 6 + (1.55/\pi)(1.444/2.85)^2/\sqrt{2.85^2 - 1.444^2} = 6 + 0.052 = 6.052$$ µm, so
+Take a 6 µm wide multimode section in 220 nm silicon at 1550 nm (TE), with $$n_r = 2.85$$ (the slab index of [Chapter 5]({% link chapters/05_slab.md %})) and $$n_c = 1.444$$. The field is normal to the side walls, so $$\sigma = 1$$ and the effective width is $$W_e = 6 + \frac{1.55}{\pi}\,\frac{(1.444/2.85)^2}{\sqrt{2.85^2 - 1.444^2}} = 6 + 0.052 = 6.052$$ µm, so
 
 $$L_\pi = \frac{4 \times 2.85 \times 6.052^2}{3 \times 1.55} = 89.8\ \mu\mathrm{m}.$$
 

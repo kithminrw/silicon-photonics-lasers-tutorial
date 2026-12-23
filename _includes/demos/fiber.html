@@ -102,6 +102,7 @@
       gg.strokeStyle = BD.GEO.si; gg.lineWidth = 2; gg.beginPath(); gg.arc(cx, cy, S.a * sc, 0, 7); gg.stroke(); gg.lineWidth = 1;
       gg.strokeStyle = BD.C.gold; gg.setLineDash([4, 3]); gg.beginPath(); gg.arc(cx, cy, w0 * sc, 0, 7); gg.stroke(); gg.setLineDash([]);
       var tx = cx + R * sc + (L[2].length > 20 ? 20 : 14);
+      if (tx + Math.max(gg.measureText(L[0]).width, gg.measureText(L[1]).width) > dv2.w - 3) L = ['2a = ' + A + ' µm (solid)', 'MFD ' + (M >= 100 ? (2 * w0).toFixed(0) : M) + ' µm (dashed)', L[2]];   // narrower still
       BD.label(gg, L[0], tx, cy - 14, BD.C.axis); BD.label(gg, L[1], tx, cy + 2, BD.C.gold); BD.label(gg, L[2], tx, cy + 18, BD.C.dim);
       BD.scalebar(gg, dv2.w - 100, dv2.h - 8, sc, 70);
     })();

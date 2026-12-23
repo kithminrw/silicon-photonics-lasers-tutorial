@@ -77,7 +77,7 @@
         g.strokeStyle = BD.GEO.si; g.lineWidth = 3; g.beginPath(); g.arc(cx2, y - gap / 2 - 2, Rp, 0, 2 * Math.PI); g.stroke();
         g.beginPath(); g.moveTo(cx2 - 70, y + Rp - gap / 2 + gap); g.lineTo(cx2 + 70, y + Rp - gap / 2 + gap); g.stroke(); g.lineWidth = 1;
         BD.label(g, z[3], cx2 - 70, 34, z[2]);
-        BD.label(g, Math.pow(10, o.lo).toFixed(1) + ' dB/cm, κ² ' + (100 * (1 - o.t * o.t)).toFixed(2) + ' %', cx2 - 70, y + Rp + 26, BD.C.axis);   // under the bus, so it fits a phone-width panel
+        var dbc = Math.pow(10, o.lo); BD.label(g, dbc.toFixed(dbc >= 10 && dv.w < 300 ? 0 : 1) + ' dB/cm, κ² ' + (100 * (1 - o.t * o.t)).toFixed(2) + ' %', cx2 - 70, y + Rp + 26, BD.C.axis);   // under the bus, so it fits a phone-width panel
       });
     })();
     var fmt = function (o) { return Math.pow(10, o.lo).toFixed(2) + ' dB/cm, κ² ' + (100 * (1 - o.t * o.t)).toFixed(2) + ' %'; };

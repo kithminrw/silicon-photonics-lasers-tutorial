@@ -13,7 +13,7 @@
   <div class="bd-sliders" data-only="c">
     <label class="bd-sl"><span><span data-o="bn">block 1</span>: S<sub>21</sub> <b data-o="v21"></b></span><input type="range" data-c2="s21" min="-10" max="0" step="0.1" value="-3" aria-label="S21 of the selected block in dB"></label>
     <label class="bd-sl"><span>its reflection S<sub>11</sub> = S<sub>22</sub> <b data-o="v11"></b></span><input type="range" data-c2="s11" min="-60" max="-3" step="0.5" value="-15" aria-label="S11 of the selected block in dB"></label>
-    <label class="bd-sl"><span>spacing to the next block <b data-o="vL"></b></span><input type="range" data-c2="L" min="-5" max="3.31" step="0.01" value="0.3" aria-label="spacing to the next block, logarithmic"></label>
+    <label class="bd-sl"><span style="padding-right:152px">spacing to the next block <b data-o="vL"></b></span><input type="range" data-c2="L" min="-5" max="3.31" step="0.01" value="0.3" aria-label="spacing to the next block, logarithmic"></label>
   </div>
   <div class="bd-sliders" data-only="u">
     <label class="bd-sl"><span>|S<sub>21</sub>| <b data-v="m"></b></span><input type="range" data-k="m" min="0" max="1" step="0.01" value="0.8" aria-label="magnitude of S21"></label>
@@ -126,16 +126,18 @@
     if (opt) BD.hline(fr, PRE.opt.lim, BD.C.red, [4, 3], 'DFB limit −30 dB');
     q('[data-o="stag"]').textContent = 'chain S21 (blue), S11 (gold) against ' + (opt ? 'λ' : 'f');
     // ---- geometry: blocks and spacings
-    var dg = BD.setup(q('[data-c="g"]')), g = dg.g, W = dg.w, H = dg.h, n = NB, bw = Math.min(110, (W - 30) / (n + (n - 1) * 0.55)), gw = (W - 20 - n * bw) / Math.max(1, n - 1), yc = H / 2 + 6;
+    var dg = BD.setup(q('[data-c="g"]')), g = dg.g, W = dg.w, H = dg.h, n = NB, bw = Math.min(110, (W - 30) / (n + (n - 1) * (W < 480 ? 0.3 : 0.55))), gw = (W - 20 - n * bw) / Math.max(1, n - 1), yc = H / 2 + 6;
     g.strokeStyle = BD.C.gold; g.lineWidth = 1.2;
     for (i = 0; i < n; i++) {
       var x0 = 10 + i * (bw + gw), bb = B[i], sel = i === ed;
       g.fillStyle = sel ? 'rgba(224,184,90,.18)' : 'rgba(127,184,240,.12)'; g.fillRect(x0, yc - 26, bw, 52);
       g.strokeStyle = sel ? BD.C.gold : 'rgba(170,205,240,.5)'; g.strokeRect(x0 + 0.5, yc - 25.5, bw - 1, 51);
       var nm = g.measureText((i + 1) + ' · ' + bb[0]).width < bw - 10 ? bb[0] : bb[1];   // the label as drawn, number included
-      BD.label(g, (i + 1) + ' · ' + nm, x0 + bw / 2, yc - 10, BD.C.white, 'center');
+      nm = (i + 1) + (bw < 56 ? ' ' : ' · ') + nm;
+      BD.label(g, nm, x0 + bw / 2, yc - 10, BD.C.white, 'center');
       BD.label(g, bb[2].toFixed(1) + ' dB', x0 + bw / 2, yc + 5, BD.C.blue, 'center');
-      BD.label(g, 'S11 ' + bb[3].toFixed(1), x0 + bw / 2, yc + 18, BD.C.gold, 'center');
+      var s11 = 'S11 ' + bb[3].toFixed(1); if (g.measureText(s11).width > bw - 4) s11 = bb[3].toFixed(1);   // S11 is gold here and in the chart
+      BD.label(g, s11, x0 + bw / 2, yc + 18, BD.C.gold, 'center');
       if (i < n - 1) {
         var xa = x0 + bw, xb = xa + gw;
         g.strokeStyle = opt ? 'rgba(240,138,106,.9)' : 'rgba(127,184,240,.9)'; g.beginPath(); g.moveTo(xa, yc); g.lineTo(xb, yc); g.stroke();

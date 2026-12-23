@@ -54,7 +54,7 @@
     var gav = S.g, nf = 10 * Math.log10(2 * NSP * (G - 1) / G * gav / Math.max(0.1, gav - AI));
     // ---- geometry: angled SOA, and the guided wave along it with an amplitude √P(z) from the same integration
     (function () {
-      var cv = q('[data-c="g"]'), W = cv.clientWidth, H = cv.clientHeight, x0 = 70, sc = (W - 150) / 2000, len = S.L * sc, cy = H / 2 + 4, tilt = Math.tan(8 * Math.PI / 180) * 8;
+      var cv = q('[data-c="g"]'), W = cv.clientWidth, H = cv.clientHeight, x0 = 82, sc = (W - 168) / 2000, len = S.L * sc, cy = H / 2 + 4, tilt = Math.tan(8 * Math.PI / 180) * 8;
       var pmax = Math.max.apply(null, r.Ps), NPH = 3.6, cr = BD.crests(1.55 / NPH * sc, 6), bd = 2 * Math.PI / (cr.n * 1.55 / NPH), pts = [], amp = [];   // display β, rad/µm
       for (var i = 0; i <= NZ; i += 5) { pts.push([x0 + r.zs[i] * sc, cy - tilt * (r.zs[i] / S.L - 0.5)]); amp.push(Math.sqrt(r.Ps[i] / pmax)); }
       FV.grid(x0, cy - 16, len, 32);
@@ -87,7 +87,7 @@
       xt: [[0, '0'], [S.L, S.L.toFixed(0) + ' µm']], yt: [[0, '0'], [1, 'max']] });
     BD.line(f3, r.zs, r.Ps.map(function (p) { return p / pm; }), BD.C.gold, 2);
     BD.line(f3, r.zs, r.gs.map(function (gg) { return gg / S.g; }), BD.C.green, 1.6, [4, 3]);
-    d3.g.fillStyle = BD.C.gold; d3.g.fillText('power (max ' + pm.toFixed(1) + ' mW)', 40, 44); d3.g.fillStyle = BD.C.green; d3.g.fillText('local gain / Γg₀', 40, 58);
+    d3.g.fillStyle = BD.C.gold; d3.g.fillText('power (max ' + pm.toFixed(1) + ' mW)', 40, 56); d3.g.fillStyle = BD.C.green; d3.g.fillText('local gain / Γg₀', 40, 70);
     // ---- readouts
     q('[data-o="g0"]').textContent = (10 * Math.log10(G0)).toFixed(1) + ' dB';
     q('[data-o="gn"]').textContent = (10 * Math.log10(G)).toFixed(1) + ' dB';
