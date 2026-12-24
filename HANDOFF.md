@@ -1,12 +1,19 @@
 # HANDOFF — Open-Photonics (pick up here)
 
-> **Status on 28 Nov 2026: version 1.0, complete.** 42 chapters in ten parts (I Foundations 1–4, II Waveguides 5–8,
-> III Passive Devices 9–14, IV Coupling and Packaging 15–17, V Active Devices 18–21, VI Lasers and Amplifiers 22–28,
-> VII Heat, Stress and Reliability 29–30, VIII Design, Simulation and Layout 31–36, IX Fabrication, Testing and Data
-> Analysis 37–40, X Systems and Applications 41–42; Chapter 38 added on 3 Dec 2026), 57 demos, 19 labs, 126 quiz questions, five appendices (formulas,
-> materials, a 127-term glossary, tools, reading), 15 open-PDK devices and 29 generic concept models in 3D. Every page
-> passes the link check (`tools/linkcheck.py`, anchors included) and `tools/a11y_audit.py`. The notes below record how it was built; their
-> chapter numbers are those of the day each note was written. Further work, if any, is corrections.
+> **Status on 24 Dec 2026: version 1.3, complete.** 48 chapters in ten parts (I Foundations 1–4, II Waveguides 5–8,
+> III Passive Devices 9–15, IV Coupling and Packaging 16–18, V Active Devices 19–22, VI Lasers and Amplifiers 23–29,
+> VII Heat, Stress and Reliability 30–31, VIII Design, Simulation and Layout 32–37, IX Fabrication, Testing and Data
+> Analysis 38–41, X Systems and Applications 42–48), 74 demos, 19 labs, 144 quiz questions, seven appendices, 400
+> references, open-PDK devices and generic concept models in 3D. Before a push: `tools/linkcheck.py`,
+> `tools/a11y_audit.py _site`, and a look at the changed pages at phone width. `outline.md`, the counts in `README.md` and
+> `index.md`, the glossary, the formula sheet and the symbols list are kept by hand. The notes below record how the site was
+> built; their chapter numbers are those of the day each note was written.
+
+> **Checks of 24 Dec 2026.** The three export notebooks were run cell by cell on their example bend: MEEP 1.36 gives 94.0 %
+> in mode 0 and 2.3 % in mode 1, beamz 0.7.0 gives 94.2 and 2.3 %, the playground 94.4 and 2.3 %. Tidy3D 2.13 builds and
+> plots the set-up; its cloud run needs an account and was not made. All 74 demos were driven with touch events on an
+> emulated phone (390 px): sliders drag, buttons take taps, no page scrolls sideways. Buttons are now at least 32 px tall on
+> touch screens. Lab 8's table was read again against openEBL-2026-10's workflows. Not done: a real phone.
 
 > **Revision of 23 Dec 2026.** Three new chapters in Part X: 46 Optical Switches and Switching Networks, 47 Beam Steering
 > and LiDAR, 48 Electronics Meets Photonics (integration and co-packaging). Now 48 chapters, 74 demos (new: `switchfab`,
@@ -173,7 +180,7 @@
 > the source port) and pg_tidy3d.py (z size 0; TE modes picked with ModeSortSpec(filter_key='TE_fraction') and two
 > spare modes, else Tidy3D takes the Ez mode, n_eff 2.616 instead of 2.504). Checked in a scratch venv: Tidy3D builds
 > every preset and its source mode matches the playground (2.504 vs 2.5029); beamz runs the bend at 94.28 % mode 0 /
-> 2.82 % mode 1 against the playground's 94.4 / 2.3; MEEP is conda-only and was not run here. A standalone script is
+> 2.82 % mode 1 against the playground's 94.4 / 2.3; MEEP is conda-only (run on 24 Dec 2026, see the top). A standalone script is
 > the two modules and the scene in one file; the Colab notebooks (`notebooks/playground_*.ipynb`, opened from GitHub)
 > fetch the converters from the site and take the scene from the clipboard. Next: a small 3D FDTD on WebGPU (and
 > fdtdx, which is 3D-native, as an export for it).

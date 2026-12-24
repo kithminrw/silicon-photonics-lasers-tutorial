@@ -53,7 +53,7 @@ Each openEBL run has a GitHub repository; the one for the run of October 2026 is
 
 Instead of a GDS file you may submit a Python script that builds it, in `submissions/KLayout Python/`; it must run without the KLayout window and save a `.gds` or `.oas` file in `submissions/`.
 
-**Table L8.1. What runs on a pull request,** from the workflow files of [openEBL-2026-10](https://github.com/SiEPIC/openEBL-2026-10/tree/main/.github/workflows), read on 18 November 2026.
+**Table L8.1. What runs on a pull request,** from the workflow files of [openEBL-2026-10](https://github.com/SiEPIC/openEBL-2026-10/tree/main/.github/workflows), read on 24 December 2026.
 {: .tabcaption #tab-l8-1 }
 
 | Workflow | What it checks |
@@ -64,7 +64,9 @@ Instead of a GDS file you may submit a Python script that builds it, in `submiss
 | `run-verification.yml` | installs `klayout SiEPIC siepic_ebeam_pdk` on Python 3.11 and runs [`run_verification.py`](https://github.com/SiEPIC/openEBL-2026-10/blob/main/run_verification.py), which calls SiEPIC-Tools' `layout_check` and uploads the report (`.lyrdb`) as an artifact named `layout-errors` |
 | `python-to-oas_gds.yml` | for a Python submission: runs the script and passes its layout to the checks above |
 | `final-verification.yml` | waits for the required checks to pass, so the pull request can be merged |
+| `Auto Merge PR.yml` | merges the pull request by itself once the checks pass, for up to two designs per person and for updates to your own files; anything more, or a change to someone else's file, is labelled `manual-review` and waits for an instructor |
 | `aggregation.yml` | after verification, merges the submissions into the run's layout (`merge/EBeam_merge.py`) |
+| `tapeout_closed.yml` | after the deadline, answers a new pull request with a note to use the next run |
 {: .lab-table }
 
 After the deadline the merged layout is written by 100 keV electron-beam lithography at Applied Nanotools, and the chips are measured on SiEPIC's automated probe station ([Chapter 40]({% link chapters/40_testing.md %})). The openEBL page gives results "typically 4-6 weeks after tape-out date", and a link to the measurements on the homepage of the submission repository; the README says the results "will be posted in this repository", and the repository of the October 2025 run also holds SEM images in a `SEMs/` folder. We found no published time between the submission deadline and tape-out. [Lab 9]({% link labs/lab09_analysis.md %}) analyses the kind of data that comes back.

@@ -167,7 +167,7 @@ To steer, send the light to another emitter. The switches of [Chapter 46]({% lin
 
 The two divide the work differently. In a phased array the chip is the aperture, so it must be large, and every emitter needs an exact phase. In a switch array the lens is the aperture. The chip can be small, no phase matters, and only the switches on one path draw power. In return, the beam can point only where there is an emitter, and the lens makes the sensor thicker.
 
-A published example put 128 × 128 grating antennas with MEMS switches on a chip of 10 × 11 mm {% include cite.html keys="zhang2022lidar" %}. It covers 70° × 70° in steps of about 0.6°, with a beam only 0.05° wide, and measures distance by FMCW with 1.7 cm resolution. The numbers also show the limit. The beam is about a tenth as wide as the step, so a thin object between two directions can be missed. Moving the lens slightly or using more emitters fills the gaps.
+A published example put 128 × 128 grating antennas with MEMS switches on a chip of 10 × 11 mm {% include cite.html keys="zhang2022lidar" %}. A part of it, 128 × 96, was wired up and tested. The chip covers 70° × 70° in steps of about 0.6°, with a beam only 0.05° wide, and measures distance by FMCW with 1.7 cm resolution. The numbers also show the limit. The beam is about a tenth as wide as the step, so a thin object between two directions can be missed. Moving the lens slightly or using more emitters fills the gaps.
 
 **Table 47.1. Ways to steer a beam from a chip.**
 {: .tabcaption #tab-47-1 }
@@ -222,7 +222,7 @@ For a 1 GHz sweep, that is a bow of 0.19 MHz. In a simulation, a bow of 0.1 % al
 
 </div>
 
-No laser sweeps this straight just because its current rises evenly: the current also heats the laser, and the heat follows late ([Chapter 30]({% link chapters/30_thermal.md %})). Three cures are used. The drive current can be pre-distorted. A small reference interferometer on the same chip can steer the laser in a feedback loop, a method that has linearised sweeps with bandwidths of terahertz {% include cite.html keys="roos2009" %}. Or the reference signal can serve as the clock with which the echo is sampled, so that the error drops out of the data.
+No laser sweeps this straight just because its current rises evenly: the current also heats the laser, and the heat follows late ([Chapter 30]({% link chapters/30_thermal.md %})). Three cures are used. The drive current can be pre-distorted. A small reference interferometer can steer the laser in a feedback loop; built from fibre, such a loop has linearised sweeps several terahertz wide {% include cite.html keys="roos2009" %}. Or the reference signal can serve as the clock with which the echo is sampled, so that the error drops out of the data.
 
 **Try it.** Point the sensor at a target. Change its range, speed and reflectivity, then look for the two peaks in the noise. See how the aperture and the measurement time bring back a lost echo.
 

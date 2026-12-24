@@ -35,6 +35,8 @@
 .bd-toggle::before{content:"";display:inline-block;width:7px;height:7px;border-radius:50%;margin-right:7px;background:rgba(160,195,230,.35);vertical-align:1px;}
 .bd-toggle[aria-pressed="true"]{border-color:#9fd0ff;color:#fff;background:rgba(86,156,222,.22);}
 .bd-toggle[aria-pressed="true"]::before{background:#7fe0a0;box-shadow:0 0 6px #7fe0a0;}
+/* fingers need larger targets than a mouse (24 px is the accessibility minimum) */
+@media (pointer:coarse){.bd-seg button,.bd-btn,.bd-toggle{min-height:32px;}}
 .bd button:focus-visible,.bd input:focus-visible{outline:2px solid #9fd0ff;outline-offset:2px;}
 .bd-caption{margin:10px 2px 0 !important;font-size:13.5px;line-height:1.5;color:rgba(215,230,247,.92);min-height:2.6em;}
 @media (max-width:640px){.bd-row{grid-template-columns:minmax(0,1fr);}.bd-caption{font-size:12.5px;}.bd-scope canvas{height:170px;}}
@@ -73,6 +75,7 @@
 .bd-play[data-on="0"]::before{width:0;height:0;border-left:7px solid currentColor;border-right:0;border-top:4px solid transparent;border-bottom:4px solid transparent;}   /* play: a triangle */
 .bd-scope > .bd-play{position:absolute;right:6px;top:4px;padding:4px 6px;}
 .bd-scope > .bd-play .w{display:none;}
+@media (pointer:coarse){.bd-play{position:relative;}.bd-play::after{content:"";position:absolute;inset:-7px;}}   /* a larger area to tap, same look */
 
 /* ---- "Three things to try": <div class="bd-try"><p class="bd-try-h">Three things to try</p><ol><li>…</li></ol></div> */
 .bd-try,.bd-check{margin:12px 2px 0;padding:9px 12px 10px;border-radius:8px;font-size:13.5px;line-height:1.5;color:rgba(215,230,247,.94);}
