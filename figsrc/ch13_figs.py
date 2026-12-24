@@ -4,7 +4,7 @@ Run from the repository root:   python -I -X utf8 figsrc/ch13_figs.py [name ...]
 Writes assets/figs/ch13_*.svg (and PNG previews if $FIGPREVIEW is set) and prints every number the figures and
 captions use.
 
-The grating is the one of Worked Examples 14.1-13.2, the bragg demo (_includes/demos/bragg.html) and Lab 5: a
+The grating is the one of Worked Examples 14.1-14.2, the bragg demo (_includes/demos/bragg.html) and Lab 5: a
 500 x 220 nm silicon strip, n_eff = 2.446 and n_g = 4.18 at 1550 nm (n_eff falls with wavelength at the rate n_g
 sets), period 316.8 nm, kappa = 12.6 /mm, 300 periods. Spectra come from coupled-mode theory: the closed form for a
 uniform grating and, for apodised or phase-shifted ones, a product of uniform-section matrices (as in the demo).

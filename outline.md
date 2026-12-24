@@ -28,7 +28,7 @@ Demos: Power budget
 
 2.1 Maxwell's equations in matter · 2.2 The wave equation and plane waves · 2.3 Refractive index, absorption and dispersion · 2.4 Polarisation and power · 2.5 Reflection and refraction · 2.6 Total internal reflection and evanescent waves · 2.7 Phase velocity, group velocity and group index
 
-Demos: Polarisation ellipse; Snell, Fresnel and total internal reflection; Wave packet
+Demos: Polarisation ellipse · Snell, Fresnel and total internal reflection · Wave packet
 
 ### [3. Gaussian Beams and Optical Fibres]({% link chapters/03_gaussian.md %})
 
@@ -36,7 +36,7 @@ Demos: Polarisation ellipse; Snell, Fresnel and total internal reflection; Wave 
 
 3.1 The paraxial wave equation · 3.2 The Gaussian beam · 3.3 Beam transformation with q and ABCD · 3.4 Beam phase and the Gerchberg–Saxton algorithm · 3.5 Optical fibres · 3.6 Mode overlap and coupling efficiency · 3.7 Gaussian beams in photonic chips · 3.8 Step-index fibre modes in detail
 
-Demos: Gaussian beam and lens; Shaping a beam with phase; Fibre modes
+Demos: Gaussian beam and lens · Shaping a beam with phase · Fibre modes · LP modes of a step-index fibre
 
 ### [4. Materials and Platforms: Si, SiN, TFLN, BTO and InP]({% link chapters/04_platforms.md %})
 
@@ -56,7 +56,7 @@ How a strip of high-index material guides light: slab and channel waveguides on 
 
 5.1 The ray picture and transverse resonance · 5.2 TE and TM modes · 5.3 Effective index and normalised parameters · 5.4 Cut-off and the single-mode condition · 5.5 Confinement and the evanescent field · 5.6 Group index of a slab mode · 5.7 What a mode is
 
-Demos: Slab-waveguide mode solver
+Demos: Slab-waveguide mode solver · Launching light into a multimode guide
 
 ### [6. Channel Waveguides on SOI and Beyond]({% link chapters/06_soi.md %})
 
@@ -64,7 +64,7 @@ Demos: Slab-waveguide mode solver
 
 6.1 Geometries · 6.2 The effective-index method · 6.3 Numerical mode solvers · 6.4 Effective and group index of SOI waveguides · 6.5 Single-mode conditions and polarisation · 6.6 Other platforms · 6.7 Sensitivity to fabrication
 
-Demos: Effective-index explorer; Full-vectorial 2D mode solver
+Demos: Effective-index explorer · Full-vectorial 2D mode solver · TE and TM modes: crossing or mixing
 
 ### [7. Loss, Dispersion and Nonlinearity]({% link chapters/07_loss.md %})
 
@@ -72,7 +72,7 @@ Demos: Effective-index explorer; Full-vectorial 2D mode solver
 
 7.1 Loss mechanisms and units · 7.2 Sidewall-roughness scattering · 7.3 Absorption · 7.4 Substrate leakage · 7.5 Dispersion · 7.6 Nonlinear effects · 7.7 Measuring loss · 7.8 Nonlinear devices: frequency conversion and microcombs
 
-Demos: Cutback simulator; Sidewall-roughness scattering
+Demos: Sidewall-roughness scattering · Dispersion of a strip waveguide · Cutback simulator
 
 ### [8. Bends, Tapers and Transitions]({% link chapters/08_bends.md %})
 
@@ -80,7 +80,7 @@ Demos: Cutback simulator; Sidewall-roughness scattering
 
 8.1 Radiation loss in bends · 8.2 Mode mismatch at straight–bend junctions · 8.3 Tapers and adiabaticity · 8.4 Overlap integrals and butt coupling · 8.5 Waveguide crossings · 8.6 Transitions between layers and modes
 
-Demos: Circular and Euler bends; Taper adiabaticity
+Demos: Circular and Euler bends · Taper adiabaticity
 
 ## Part III · Passive Devices
 
@@ -116,6 +116,8 @@ Demos: Mach–Zehnder interferometer
 
 12.1 Scattering parameters · 12.2 Reciprocity and losslessness · 12.3 Cascading two-ports · 12.4 A transmitter-to-receiver chain · 12.5 S-parameters on the RF side
 
+Demos: S-parameters of a link
+
 ### [13. Ring Resonators]({% link chapters/13_rings.md %})
 
 *How do coupling and loss shape a ring's resonance?*
@@ -130,7 +132,7 @@ Demos: Ring resonator
 
 14.1 Periodic waveguides and the Bragg condition · 14.2 Coupled-mode theory of gratings · 14.3 The transfer-matrix method · 14.4 Apodisation and chirp · 14.5 The Fabry–Pérot cavity · 14.6 Phase-shifted gratings · 14.7 Contra-directional couplers and SWG metamaterials · 14.8 Photonic crystals
 
-Demos: Bragg grating · Fabry–Pérot cavity
+Demos: Bragg grating · Fabry–Pérot cavity · Bands of a periodic waveguide
 
 ### [15. WDM Filters and Polarisation Management]({% link chapters/15_wdm.md %})
 
@@ -164,9 +166,9 @@ Demos: Inverse-taper edge coupler
 
 *How tolerant is a coupling interface, and how do you find the peak quickly?*
 
-18.1 Fibre arrays · 18.2 Alignment · 18.3 Attaching fibres · 18.4 Photonic wire bonds and micro-optics · 18.5 Facet-attached microlenses · 18.6 Laser and chip assembly · 18.7 Co-packaged optics · 18.8 Design rules for test and packaging
+18.1 Fibre arrays · 18.2 Alignment · 18.3 Attaching fibres · 18.4 Photonic wire bonds and micro-optics · 18.5 Facet-attached microlenses · 18.6 Laser and chip assembly · 18.7 Co-packaged optics · 18.8 Design rules for test and packaging · 18.9 Electrical packaging
 
-Demos: Alignment tolerance · Fibre-array alignment · Facet-attached microlenses
+Demos: Alignment tolerance · Fibre-array alignment · Facet-attached microlenses · Wire bonds and flip-chip bumps
 
 ## Part V · Active Devices
 
@@ -200,9 +202,9 @@ Demos: MZM and eye diagram · Ring modulator
 
 *How much optical power does the receiver need for a target BER?*
 
-22.1 Absorption and responsivity · 22.2 Germanium-on-silicon photodiodes · 22.3 Bandwidth · 22.4 Dark current and noise · 22.5 Avalanche photodiodes · 22.6 Receivers · 22.7 Monitor photodiodes · 22.8 Designing the receiver front end, step by step · 22.9 Equalisation, clock recovery and measuring sensitivity
+22.1 Absorption and responsivity · 22.2 Germanium-on-silicon photodiodes · 22.3 Bandwidth · 22.4 Dark current and noise · 22.5 Avalanche photodiodes · 22.6 Receivers · 22.7 Monitor photodiodes · 22.8 Designing the receiver front end, step by step · 22.9 Equalisation, clock recovery and measuring sensitivity · 22.10 Which noise limits the receiver
 
-Demos: Photodiode bandwidth · Receiver sensitivity
+Demos: Photodiode bandwidth · Receiver sensitivity · Which noise limits a receiver
 
 ## Part VI · Lasers and Amplifiers
 
@@ -282,6 +284,8 @@ Demos: STOP analysis of a laser package
 
 31.1 How lasers fail · 31.2 Life statistics: the bathtub curve · 31.3 End of life and automatic power control · 31.4 Accelerated testing · 31.5 Turning a life test into a lifetime · 31.6 Qualification · 31.7 Failure analysis · 31.8 Heat and life on silicon · 31.9 Package and assembly reliability · 31.10 Reliability of the rest of the PIC · 31.11 A reliability budget for a transceiver
 
+Demos: Turning a life test into a lifetime
+
 ## Part VIII · Design, Simulation and Layout
 
 From a specification to a verified layout: design principles, how the simulators work, how to use them, layout in KLayout and GDSII, and the checks before tape-out.
@@ -314,7 +318,7 @@ Demos: FDTD in the browser
 
 *You need the loss of a 2 µm-radius silicon bend to within 0.01 dB. Which tool, which settings, and how do you know the answer is right?*
 
-35.1 From a solver to a tool · 35.2 Ansys Lumerical · 35.3 Tidy3D · 35.4 Open tools · 35.5 Setting up a run, step by step · 35.6 One problem, three tools: a 2 µm bend · 35.7 Benchmarks: six devices, five tools {#benchmarks} · 35.8 Choosing a tool
+35.1 From a solver to a tool · 35.2 Ansys Lumerical · 35.3 Tidy3D · 35.4 Open tools · 35.5 Setting up a run, step by step · 35.6 One problem, three tools: a 2 µm bend · 35.7 Benchmarks: six devices, five tools · 35.8 Choosing a tool
 
 ### [36. Layout with KLayout and GDSII]({% link chapters/36_layout.md %})
 
@@ -388,11 +392,15 @@ Demos: Ring biosensor · Optical phased array · Programmable MZI mesh
 
 44.1 Second- and third-order nonlinearity · 44.2 The Kerr effect and the nonlinear parameter · 44.3 Two-photon and free-carrier absorption · 44.4 Self-phase modulation · 44.5 Four-wave mixing and phase matching · 44.6 Resonant enhancement in rings · 44.7 Thermal and Kerr bistability · 44.8 Kerr microcombs · 44.9 Second-harmonic generation in thin-film lithium niobate · 44.10 Electro-optic combs and supercontinuum
 
+Demos: A bistable ring · A periodically poled frequency doubler
+
 ### [45. Quantum Photonics on a Chip]({% link chapters/45_quantum.md %})
 
 *A six-photon experiment sends one photon from each of six silicon ring sources through 30 components to six detectors. What do the sources, the components and the detectors each have to achieve for it to record events at a usable rate?*
 
 45.1 What changes when light is quantum · 45.2 Photon pairs from a silicon ring · 45.3 Two photons on a beam splitter · 45.4 Linear-optical circuits for qubits · 45.5 Single-photon detectors · 45.6 Loss budgets for quantum circuits · 45.7 Quantum key distribution and quantum computers
+
+Demos: A photon-pair source · Two photons on a beam splitter
 
 ## Hands-On Labs
 

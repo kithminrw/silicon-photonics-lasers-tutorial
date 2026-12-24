@@ -108,7 +108,7 @@ If the silicon thickness varies by 6 nm from the centre of a wafer to its edge, 
 
 **Other guides and other errors.** [Table 39.2](#tab-39-2) and [Figure 39.3](#fig-39-3) give the same sensitivities for three more guides, all from femwell at 1550 nm with ±5 nm central differences. A 1 µm strip feels its width seven times less than a 500 nm one, but its thickness just as much. A rib with a 90 nm slab feels its width about half as much as a strip, 0.34 nm per nanometre, but its film thickness more, 1.83 nm per nanometre, because a thicker film with the same etch depth thickens the slab as well; and it adds a third parameter: a deeper etch thins the slab and moves the resonance by −0.72 nm per nanometre. A 1200 × 400 nm silicon-nitride strip, with its low index contrast, moves only 0.08 and 0.43 nm per nanometre of width and thickness: one reason nitride filters drift so much less from die to die.
 
-**Table 39.2. Sensitivities of four waveguides to fabrication errors** (TE₀ at 1550 nm in oxide; femwell, ±5 nm central differences; the resonance shift is \(\lambda\,\partial n_\mathrm{eff}/n_g\)).
+**Table 39.2. Sensitivities of four waveguides to fabrication errors** (TE₀ at 1550 nm in oxide; femwell, ±5 nm central differences; the resonance shift is $$\lambda\,\partial n_\mathrm{eff}/n_g$$).
 {: .tabcaption #tab-39-2 }
 
 | Waveguide | $$n_\mathrm{eff}$$ | $$n_g$$ | $$\partial n_\mathrm{eff}/\partial W$$ (per nm) | $$\partial n_\mathrm{eff}/\partial t$$ (per nm) | Resonance shift per nm of $$W$$, of $$t$$ |

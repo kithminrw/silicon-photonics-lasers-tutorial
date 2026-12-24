@@ -86,10 +86,11 @@ def front(s):
 
 def main():
     os.chdir(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
-    chapters = sorted((f for f in os.listdir('chapters') if re.match(r'\d+_.*\.md$', f)), key=lambda f: int(f.split('_')[0]))
+    chapters = ['chapters/' + f for f in sorted((f for f in os.listdir('chapters') if re.match(r'\d+_.*\.md$', f)), key=lambda f: int(f.split('_')[0]))]
+    chapters += ['appendices/' + f for f in sorted(os.listdir('appendices')) if re.match(r'[a-z]_.*\.md$', f)]
     parts, total, missing = [], 0, []
     for f in chapters:
-        s = open('chapters/' + f, encoding='utf-8').read().replace('\r\n', '\n')
+        s = open(f, encoding='utf-8').read().replace('\r\n', '\n')
         fm = front(s)
         demos = re.findall(r'\{%\s*include demos/([a-z0-9_]+)\.html\s*%\}', s)
         if not demos: continue
@@ -112,7 +113,7 @@ def main():
            '# Interactive Demos', '',
            f'All {total} demos of the tutorial on one page. Each runs in your browser with no installation, computes its '
            'pictures and numbers from a small model of the device, and reproduces the chapter\'s own numbers at its '
-           'default settings. The link takes you to the demo inside its chapter, where the text explains what it shows.',
+           'default settings. The link takes you to the demo in its chapter or appendix, where the text explains what it shows.',
            '{: .chapterlead }', '',
            'To go beyond a demo, open the [Photonics Playground]({{ \'/playground/\' | relative_url }}): a full-screen 2D FDTD '
            'solver on your graphics card, with bends, couplers, rings, MMIs, crossings, Bragg gratings, tapers and scenes of '
@@ -126,7 +127,7 @@ def main():
                 out.append(f'- [{name}]({url}){": " + desc if desc else ""}')
             out.append('')
     open('demos.md', 'w', encoding='utf-8', newline='\n').write('\n'.join(out))
-    print(f'demos.md: {total} demos in {sum(len(c) for _, c in parts)} chapters', '; no description for: ' + ', '.join(missing) if missing else '')
+    print(f'demos.md: {total} demos in {sum(len(c) for _, c in parts)} chapters and appendices', '; no description for: ' + ', '.join(missing) if missing else '')
 
 if __name__ == '__main__':
     main()

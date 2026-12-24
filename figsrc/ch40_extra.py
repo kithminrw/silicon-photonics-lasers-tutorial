@@ -1,4 +1,4 @@
-"""Numbers and Figures 41.7-40.9 for the new sections of Chapter 41: fitting a ring step by step (weighting, intrinsic Q,
+"""Numbers and Figures 41.7-41.9 for the new sections of Chapter 41: fitting a ring step by step (weighting, intrinsic Q,
 doublets), error bars for the group index, the couplers and the splitters, width and thickness from n_eff and n_g, a
 compact model of the coupler, and laser and photodiode data. All data are synthetic, generated here from the book's
 models and numbers. Every value printed is quoted in the chapter.
