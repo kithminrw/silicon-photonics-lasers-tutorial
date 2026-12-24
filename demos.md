@@ -6,7 +6,7 @@ permalink: /demos/
 
 # Interactive Demos
 
-All 71 demos of the tutorial on one page. Each runs in your browser with no installation, computes its pictures and numbers from a small model of the device, and reproduces the chapter's own numbers at its default settings. The link takes you to the demo in its chapter or appendix, where the text explains what it shows.
+All 74 demos of the tutorial on one page. Each runs in your browser with no installation, computes its pictures and numbers from a small model of the device, and reproduces the chapter's own numbers at its default settings. The link takes you to the demo in its chapter or appendix, where the text explains what it shows.
 {: .chapterlead }
 
 To go beyond a demo, open the [Photonics Playground]({{ '/playground/' | relative_url }}): a full-screen 2D FDTD solver on your graphics card, with bends, couplers, rings, MMIs, crossings, Bragg gratings, tapers and scenes of your own, spectra from one pulse, and a link that shares the set-up.
@@ -223,6 +223,18 @@ To go beyond a demo, open the [Photonics Playground]({{ '/playground/' | relativ
 
 - [A photon-pair source]({{ '/part-10/ch45/' | relative_url }}#bdSfwm): Pump a silicon ring and see the pair rate, the heralded rate and the coincidence-to-accidental ratio, and how many photons survive a circuit.
 - [Two photons on a beam splitter]({{ '/part-10/ch45/' | relative_url }}#bdHom): Change a coupler’s split, the photons’ delay and how alike they are, and watch the Hong–Ou–Mandel dip open and close.
+
+### [46. Optical Switches and Switching Networks]({{ '/part-10/ch46/' | relative_url }})
+
+- [Optical switch fabrics]({{ '/part-10/ch46/' | relative_url }}#bdSwitchfab): Route light through a Beneš, planar, crossbar or switch-and-select fabric, follow one path, and see its loss and crosstalk eat into the margin of the reference link.
+
+### [47. Beam Steering and LiDAR]({{ '/part-10/ch47/' | relative_url }})
+
+- [An FMCW LiDAR]({{ '/part-10/ch47/' | relative_url }}#bdLidar): Point a chip-scale LiDAR at a moving target and look for its two echoes in the noise, as range, speed, aperture, sweep and laser linewidth change.
+
+### [48. Electronics Meets Photonics: Integration and Co-Packaging]({{ '/part-10/ch48/' | relative_url }})
+
+- [Joining photonics to electronics]({{ '/part-10/ch48/' | relative_url }}#bdEpic): Connect a photodiode to its amplifier by wire bond, micro-bump, hybrid bond or on one chip, and follow the capacitance through to sensitivity and energy per bit.
 
 ## Appendices
 

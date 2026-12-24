@@ -207,3 +207,34 @@ The key equations of the tutorial on one page, in the notation used throughout, 
 | Hong–Ou–Mandel coincidences and visibility | $$P(1,1) = t^4 + \kappa^4 - 2t^2\kappa^2M, \quad V = \frac{2t^2\kappa^2 M_0}{t^4 + \kappa^4}$$ | [45]({% link chapters/45_quantum.md %}) |
 | Visibility near a 50:50 split | $$V \approx 1 - 8\varepsilon^2$$ for $$\kappa^2 = 1/2 - \varepsilon$$ and identical photons | [45]({% link chapters/45_quantum.md %}) |
 | Fidelity of an $$N$$-mode circuit | $$F = \lvert\mathrm{Tr}(U_0^\dagger U)\rvert^2/N^2$$; $$1 - F \approx 0.8N\sigma^2$$ for random phase errors $$\sigma$$ in a mesh | [45]({% link chapters/45_quantum.md %}) |
+
+## Optical switching
+
+| Quantity | Formula | Chapter |
+|---|---|---|
+| Duty cycle of a switched circuit | $$D = T_\mathrm{hold}/(T_\mathrm{hold} + T_\mathrm{switch})$$ | [46]({% link chapters/46_switching.md %}) |
+| Leakage of a Mach–Zehnder cell in the cross state | $$x \approx (1 - 2K)^2 + \epsilon^2/4$$ | [46]({% link chapters/46_switching.md %}) |
+| Leakage from loss in one arm | $$x = \left((1 - a)/2\right)^2$$ | [46]({% link chapters/46_switching.md %}) |
+| Cells and stages of a Beneš network | $$(N/2)(2\log_2N - 1)$$ cells in $$2\log_2N - 1$$ stages | [46]({% link chapters/46_switching.md %}) |
+| Penalty of in-band crosstalk (high extinction ratio) | $$\mathrm{PP}_\mathrm{xt} = 1/(1 - Q^2\varepsilon)$$ | [46]({% link chapters/46_switching.md %}) |
+| Pull-in voltage | $$V_\mathrm{PI} = \sqrt{8kg^3/(27\varepsilon_0A)}$$ | [46]({% link chapters/46_switching.md %}) |
+| Length of a phase-change film for π | $$L_\pi = \lambda/(2\Gamma\,\Delta n)$$ | [46]({% link chapters/46_switching.md %}) |
+
+## Beam steering and LiDAR
+
+| Quantity | Formula | Chapter |
+|---|---|---|
+| Echo power of a matt target | $$P_r = \eta P_t\,\rho A/(\pi R^2)$$ | [47]({% link chapters/47_beams.md %}) |
+| Signal-to-noise ratio of a coherent LiDAR | $$\mathrm{SNR} = P_rT/(h\nu)$$ | [47]({% link chapters/47_beams.md %}) |
+| Steering range without grating lobes | $$\sin\theta_\mathrm{max} = \lambda/(2d)$$ | [47]({% link chapters/47_beams.md %}) |
+| Beam power and side-lobe floor with random phase errors | $$e^{-\sigma^2}, \quad (e^{\sigma^2} - 1)/N$$ | [47]({% link chapters/47_beams.md %}) |
+| Range and speed from an up-and-down sweep | $$R = \frac{cT}{4B}(f_\mathrm{down} + f_\mathrm{up}), \quad v = \frac{\lambda}{4}(f_\mathrm{down} - f_\mathrm{up})$$ | [47]({% link chapters/47_beams.md %}) |
+| Share of the signal kept with a laser linewidth | $$e^{-2\pi\Delta\nu\,\tau}, \quad \tau = 2R/c$$ | [47]({% link chapters/47_beams.md %}) |
+
+## Electronics and packaging
+
+| Quantity | Formula | Chapter |
+|---|---|---|
+| Capacitance of a pad | $$C_\mathrm{pad} = \varepsilon_0\varepsilon_r a^2/h$$ | [48]({% link chapters/48_electronics.md %}) |
+| Edge taken by fibres | $$W = 2S\,p_\mathrm{fibre}/(N_\lambda R_\lambda)$$ | [48]({% link chapters/48_electronics.md %}) |
+| Row–column addressing with M rows | $$P_\mathrm{pulse} \ge MP_\mathrm{average}$$, ripple $$\approx T_\mathrm{refresh}/\tau_\mathrm{th}$$ | [48]({% link chapters/48_electronics.md %}) |

@@ -1,0 +1,100 @@
+{% include demos/assets.html %}
+<div class="bd" id="bdEpic" role="group" aria-label="Interactive demo: joining a photodiode to its amplifier">
+  <div class="bd-head"><span>// try it · joining a photonic chip to its electronics: the 50 Gb/s receiver of the reference link</span>
+    <span class="bd-seg" role="group" aria-label="Joint"><button type="button" data-jt="wire" aria-pressed="false">wire bond</button><button type="button" data-jt="bump" aria-pressed="true">micro-bump</button><button type="button" data-jt="hyb" aria-pressed="false">hybrid bond</button><button type="button" data-jt="mono" aria-pressed="false">monolithic</button></span></div>
+  <div class="bd-sliders">
+    <label class="bd-sl"><span>pad size <b data-v="a"></b></span><input type="range" data-k="a" min="0" max="1" step="0.0125" value="0.4" aria-label="pad size"></label>
+    <label class="bd-sl"><span>oxide under the pad <b data-v="h"></b></span><input type="range" data-k="h" min="2" max="8" step="0.5" value="4" aria-label="oxide thickness under the pad"></label>
+    <label class="bd-sl"><span><span data-o="ln">height of the bump</span> <b data-v="l"></b></span><input type="range" data-k="l" min="0" max="1" step="0.0125" value="0.4" aria-label="length of the joint"></label>
+    <label class="bd-sl"><span>modulator drive <b data-v="V"></b></span><input type="range" data-k="V" min="0.5" max="4" step="0.1" value="2" aria-label="modulator drive voltage"></label>
+  </div>
+  <div class="bd-scope tall"><canvas data-c="g" aria-hidden="true"></canvas><span class="bd-tag">cross-section through the joint</span></div>
+  <div class="bd-row">
+    <div class="bd-scope"><canvas data-c="s" aria-hidden="true"></canvas><span class="bd-tag">light needed against capacitance of the joint</span></div>
+    <div class="bd-scope"><canvas data-c="e" aria-hidden="true"></canvas><span class="bd-tag">energy per bit of the link</span></div>
+  </div>
+  <div class="bd-read" aria-live="polite"><span>capacitance <b data-o="C">–</b></span><span>inductance <b data-o="L">–</b></span><span>resonance <b data-o="f">–</b></span><span>receiver noise <b data-o="i">–</b></span><span>sensitivity <b data-o="P">–</b></span><span>link <b data-o="E">–</b></span><span>density <b data-o="n">–</b></span><span class="bd-pill" data-o="pill" hidden></span></div>
+  <p class="bd-caption" data-o="cap"></p>
+  <div class="bd-try"><p class="bd-try-h">Three things to try</p><ol>
+    <li><b>Walk through the joints.</b> With the starting pads, the micro-bump gives −11.6 dBm and 3.7 pJ/bit. The wire bond needs −7.7 dBm and 5.7 pJ/bit and misses the 5 pJ/bit target; the hybrid bond manages −12.7 dBm and 3.4 pJ/bit.</li>
+    <li><b>Shrink the bond pad.</b> Choose the wire bond and reduce its pads from 75 to 50 µm. The capacitance falls from 97 to 43 fF and the link meets its target, but the wire still resonates below 45 GHz. Shorten it to 0.3 mm to push the resonance above that.</li>
+    <li><b>Turn up the drive.</b> With the wire bond at 75 µm, raise the drive from 2 to 4 V: the joint and the modulator now take 0.47 pJ/bit. With the hybrid bond it is 0.09.</li>
+  </ol></div>
+  <div class="bd-check"><p class="bd-check-q"><span class="bd-check-h">Check yourself</span>Why does a smaller joint let the lasers run at lower power?</p>
+    <div class="bd-check-opts" role="group" aria-label="Answers">
+      <button type="button" data-correct data-why="Less capacitance at the input means less noise in the amplifier, so a weaker signal is enough and the lasers can be turned down.">The receiver’s noise falls with its input capacitance</button>
+      <button type="button" data-why="No light passes through the joint. It carries only the photocurrent.">Less light is lost in the joint</button>
+      <button type="button" data-why="The drive voltage is set by the modulator, not by the joint; a smaller joint only makes the same swing cheaper.">The modulator needs a lower voltage</button>
+    </div>
+    <p class="bd-check-fb" aria-live="polite"></p>
+  </div>
+</div>
+<script>
+(function () {
+  var root = document.getElementById('bdEpic'); if (!root || !window.BD) return;
+  var q = function (s) { return root.querySelector(s); }, E0 = 8.854e-3 * 3.9;                         // fF/µm for SiO2
+  // a: pad side range (µm); l: length of the joint (µm); cx: capacitance besides the pads (fF); L: pH per µm; pitch rule
+  var J = { wire: { a: [40, 120], l: [300, 3100], cx: 0, L: 1, name: 'length of the wire' }, bump: { a: [14, 49], l: [20, 95], cx: 1.5, L: 0.4, name: 'height of the bump' },
+            hyb: { a: [1, 6], l: [0.5, 2], cx: 2.84, L: 0.9, name: 'height of the joint' }, mono: { a: [1, 1], l: [2, 50], cx: 0, L: 0.0005, name: 'length of the metal' } };
+  var DEF = { wire: [0.4375, 0.25], bump: [0.4, 0.4], hyb: [0.4, 0.4], mono: [0, 0] }, jt = 'bump', S;
+  var A = function () { var r = J[jt].a; return r[0] + (r[1] - r[0]) * S.a; }, H = function () { var r = J[jt].l; return r[0] + (r[1] - r[0]) * S.l; };
+  function um(x) { return x >= 1000 ? (x / 1000).toFixed(2) + ' mm' : x >= 10 ? x.toFixed(0) + ' µm' : x.toFixed(1) + ' µm'; }
+  S = BD.bind(root, { a: { fmt: function () { return ''; } }, h: { fmt: function (x) { return x.toFixed(1) + ' µm'; } }, l: { fmt: function () { return ''; } }, V: { fmt: function (x) { return x.toFixed(1) + ' V'; } } }, function () { draw(); });
+  BD.seg(root, 'jt', function (v) { jt = v; ['a', 'l'].forEach(function (k, i) { var el = q('[data-k="' + k + '"]'); el.value = DEF[v][i]; el.dispatchEvent(new Event('input')); el.disabled = v === 'mono' && k === 'a'; }); q('[data-k="h"]').disabled = v === 'mono'; draw(); });
+  function model() {
+    var a = A(), l = H(), j = J[jt], m = { cp: jt === 'mono' ? 0 : E0 * a * a / S.h };                 // one pad, fF
+    m.C = jt === 'mono' ? 0.2 * l : 2 * m.cp + j.cx; m.L = j.L * l;                                    // fF, pH
+    var c1 = 22 + m.C / 2, c2 = 12.7 + m.C / 2, cs = c1 * c2 / (c1 + c2); m.f = 1 / (2 * Math.PI * Math.sqrt(m.L * 1e-12 * cs * 1e-15)) / 1e9;
+    m.i = 2.28 + 0.0567 * m.C; m.d = 10 * Math.log10(m.i / 3.131); m.P = -11.6 + m.d; m.las = 1.33 * m.i / 3.131; m.mod = (20 + m.C) * S.V * S.V / 4 / 1000;   // straight-line fit to the noise of ch21_rx.py
+    m.E = m.las + 0.8 + 1 + 0.5 + m.mod; return m;
+  }
+  function draw() {
+    var m = model(), a = A(), l = H(); q('[data-v="a"]').textContent = jt === 'mono' ? 'none' : um(a); q('[data-v="l"]').textContent = um(l); q('[data-o="ln"]').textContent = J[jt].name;
+    (function () {                                                                                      // ---- cross-section
+      var d = BD.setup(q('[data-c="g"]')), g = d.g, W = d.w, X0 = W * 0.06, X1 = W * 0.94, B = d.h - 16, R = function (c, x, y, w, h) { g.fillStyle = c; g.fillRect(x, y, w, h); };
+      var sub = '#5d7490', ox = '#33557d', cl = '#28476b', si = '#9db3cc', ge = '#c9a0dc', met = BD.C.gold, bk = '#4b4a3c', tr = '#6fa8ff';
+      var ink = BD.C.white, cap = function (x, y, s, al) { BD.label(g, s, x, y, ink, al || 'center'); };
+      function photonic(x0, x1, y) {                                                                    // y: bottom; returns the top surface and the detector's place
+        R(sub, x0, y - 26, x1 - x0, 26); R(ox, x0, y - 42, x1 - x0, 16); var hc = 12 + S.h * 5; R(cl, x0, y - 42 - hc, x1 - x0, hc); var dw = Math.min(84, (x1 - x0) * 0.5);
+        R(si, x0 + 10, y - 47, dw + 24, 5); R(ge, x0 + 26, y - 54, dw - 20, 7); return { top: y - 42 - hc, xd: x0 + 16 + dw / 2, yd: y - 54 }; }
+      function cmos(x0, x1, y, down) {                                                                  // y: the face with the metal
+        var s = down ? -1 : 1, b = 24, f = function (c, y0, h) { R(c, x0, down ? y0 - h : y0, x1 - x0, h); }; f(bk, y, b); f(tr, y + s * b, 5); f(sub, y + s * (b + 5), 24); return y + s * b; }
+      var via = function (x, y0, y1) { R('#b9bfc9', x - 2, Math.min(y0, y1), 4, Math.abs(y1 - y0)); };
+      if (jt === 'wire') {
+        var gap = Math.min(W * 0.36, 26 + (l - 300) / 2800 * W * 0.3), cw = (X1 - X0 - gap) / 2, p = photonic(X0, X0 + cw, B), ye = B - 62, x2 = X1 - cw; cmos(x2, X1, ye, false); R(bk, x2, B - 9, 0, 0); R(sub, x2, ye + 53, cw, B - ye - 53);
+        var pw = 12 + (a - 40) / 80 * 34, xa = Math.min(X0 + cw - pw / 2 - 4, Math.max(p.xd, X0 + pw / 2)), xb = x2 + pw / 2 + 4; via(p.xd, p.yd, p.top); if (Math.abs(xa - p.xd) > 2) R('#b9bfc9', Math.min(xa, p.xd), p.top, Math.abs(xa - p.xd), 3); via(xb, ye, ye + 24);
+        R(met, xa - pw / 2, p.top - 4, pw, 5); R(met, xb - pw / 2, ye - 4, pw, 5); var top = Math.min(p.top, ye) - 14 - Math.sqrt(l / 3100) * 62; g.strokeStyle = met; g.lineWidth = 2.6; g.beginPath(); g.moveTo(xa, p.top - 4); g.bezierCurveTo(xa + (xb - xa) * 0.15, top, xa + (xb - xa) * 0.75, top, xb, ye - 4); g.stroke();
+        cap(X0 + cw / 2, B - 9, 'photonic chip'); cap(x2 + cw / 2, B - 9, 'electronic chip'); cap((xa + xb) / 2, Math.max(34, top + 8), um(l) + ' of wire');
+      } else if (jt === 'mono') {
+        R(sub, X0, B - 30, X1 - X0, 30); R(ox, X0, B - 48, X1 - X0, 18); R(bk, X0, B - 118, X1 - X0, 70); R(si, X0 + 16, B - 53, W * 0.24, 5); R(ge, X0 + 32, B - 60, W * 0.24 - 32, 7); var xp = X0 + 16 + W * 0.13, xt = xp + W * 0.2 + W * 0.4 * S.l;
+        [0, 1, 2].forEach(function (k) { var x = xt + k * 34; if (x + 24 < X1) { R(tr, x - 12, B - 53, 24, 5); R(BD.C.green, x - 3, B - 59, 6, 6); } }); via(xp, B - 60, B - 96); via(xt, B - 59, B - 96); R('#b9bfc9', xp - 2, B - 98, xt - xp + 4, 4);
+        cap((X0 + X1) / 2, B - 10, 'one chip'); cap(xp, B - 104, um(l) + ' of metal', 'left'); cap(X0 + 16, B - 66, '', 'left'); BD.label(g, 'photodiode', X0 + 14, B - 34, BD.C.axis); BD.label(g, 'transistors', Math.min(xt, X1 - 70), B - 34, BD.C.axis);
+      } else {
+        var P = photonic(X0, X1, B), hb = jt === 'bump' ? 12 + 26 * S.l : 0, y2 = P.top - hb, inset = jt === 'bump' ? W * 0.07 : 0, x1 = X1 - inset, pitch = jt === 'bump' ? 26 + 62 * S.a : 7 + 26 * S.a, pw2 = pitch / 2, x0 = Math.max(X0, Math.min(X0 + inset, P.xd - pw2 / 2 - 6)), xx;
+        cmos(x0, x1, y2, true); via(P.xd, P.yd, P.top); via(P.xd, y2, y2 - 24); var n0 = Math.ceil((x0 + pw2 / 2 + 2 - P.xd) / pitch);
+        for (var k = n0; (xx = P.xd + k * pitch) + pw2 / 2 < x1 - 2; k++) { if (jt === 'bump') { R(met, xx - pw2 / 2, P.top - 3, pw2, 4); R(met, xx - pw2 / 2, y2 - 1, pw2, 4); g.fillStyle = k ? '#8d97a5' : '#dfe5ee'; g.beginPath(); g.ellipse(xx, (P.top + y2) / 2, pw2 * 0.52, Math.max(3, hb / 2 - 2), 0, 0, 7); g.fill(); } else R(k ? '#a5873f' : met, xx - pw2 / 2, P.top - 4, pw2, 8); }
+        if (jt === 'hyb') { g.strokeStyle = 'rgba(255,255,255,.5)'; g.setLineDash([5, 4]); g.lineWidth = 1; g.beginPath(); g.moveTo(X0, P.top); g.lineTo(X1, P.top); g.stroke(); g.setLineDash([]); }
+        cap((X0 + X1) / 2, B - 9, 'photonic chip'); cap((X0 + X1) / 2, y2 - 38, 'electronic chip, face down');
+      }
+      BD.label(g, 'schematic: drawn larger where small', W - 6, d.h - 3, BD.C.dim, 'right');
+    })();
+    // ---- sensitivity against joint capacitance
+    var d1 = BD.setup(q('[data-c="s"]')), cm = m.C > 145 ? 520 : 150, f1 = BD.frame(d1, { x: [0, cm], y: [-14, cm > 200 ? 0 : -5], pad: { l: 42, b: 22, t: 28 }, xt: cm > 200 ? [[0, '0'], [150, '150'], [300, '300'], [450, '450 fF']] : [[0, '0'], [50, '50'], [100, '100'], [150, '150 fF']], yt: [[-14, '−14'], [-11, '−11'], [-8, '−8'], [-5, '−5'], [-2, '−2 dBm']] }), xs = [], ys = [];
+    for (var i = 0; i <= 100; i++) { var c = cm * i / 100; xs.push(c); ys.push(-11.6 + 10 * Math.log10((2.28 + 0.0567 * c) / 3.131)); } BD.line(f1, xs, ys, BD.C.blue, 1.6); BD.dot(f1, m.C, m.P, BD.C.gold, 4.5);
+    // ---- energy per bit
+    var d2 = BD.setup(q('[data-c="e"]')), g2 = d2.g, em = Math.max(6, m.E * 1.1), parts = [['lasers', m.las, BD.C.blue], ['heaters', 0.8, BD.C.red], ['receivers', 1.0, BD.C.teal], ['drivers', 0.5, BD.C.gold], ['modulator + joint', m.mod, '#c9a0dc']], x = 14, sc = (d2.w - 28) / em, yb = 40, bh = Math.min(34, d2.h * 0.22);
+    parts.forEach(function (p) { g2.fillStyle = p[2]; g2.fillRect(x, yb, Math.max(1, p[1] * sc), bh); x += p[1] * sc; });
+    var xt = 14 + 5 * sc; g2.strokeStyle = BD.C.white; g2.setLineDash([4, 3]); g2.beginPath(); g2.moveTo(xt, yb - 6); g2.lineTo(xt, yb + bh + 6); g2.stroke(); g2.setLineDash([]); BD.label(g2, '5 pJ/bit', xt, yb + bh + 17, BD.C.white, xt > d2.w - 40 ? 'right' : 'center');
+    parts.forEach(function (p, k) { var yy = yb + bh + 32 + k * 13; g2.fillStyle = p[2]; g2.fillRect(14, yy - 7, 8, 8); BD.label(g2, p[0] + ' ' + p[1].toFixed(2), 27, yy, BD.C.axis); });
+    // ---- readouts
+    var pitch2 = jt === 'wire' ? a + 25 : 2 * a, dens = 1e6 / (pitch2 * pitch2);
+    q('[data-o="C"]').textContent = m.C.toFixed(m.C < 10 ? 1 : 0) + ' fF'; q('[data-o="L"]').textContent = m.L >= 1000 ? (m.L / 1000).toFixed(2) + ' nH' : m.L >= 0.1 ? m.L.toFixed(m.L < 10 ? 1 : 0) + ' pH' : '< 0.1 pH'; q('[data-o="f"]').textContent = m.f > 999 ? '> 1 THz' : m.f.toFixed(0) + ' GHz';
+    q('[data-o="i"]').textContent = m.i.toFixed(2) + ' µA'; q('[data-o="P"]').textContent = '−' + Math.abs(m.P).toFixed(1) + ' dBm'; q('[data-o="E"]').textContent = m.E.toFixed(1) + ' pJ/bit';
+    q('[data-o="n"]').textContent = jt === 'mono' ? 'not limited' : jt === 'wire' ? (1000 / pitch2).toFixed(0) + ' per mm of edge' : (Math.round(dens / Math.pow(10, Math.floor(Math.log10(dens)) - 1)) * Math.pow(10, Math.floor(Math.log10(dens)) - 1)).toLocaleString('en-GB') + ' per mm²';
+    var bad = m.E > 5, res = m.f < 45; BD.pill(q('[data-o="pill"]'), bad ? 'over 5 pJ/bit' : res ? 'resonates in band' : 'link closes', bad ? 'bad' : res ? 'warn' : 'ok');
+    var T = { wire: 'The wire’s inductance and the capacitances at its ends resonate' + (res ? ' below the 45 GHz that the receiver should pass' : '') + '. ', bump: 'The bumps can sit anywhere on the chip, two pad widths apart. ', hyb: 'Copper meets copper with no solder in between. The pads are so small that the vias and wires behind them make up most of the capacitance. ', mono: 'There is no joint, only a short wire in the metal layers. ' };
+    q('[data-o="cap"]').innerHTML = T[jt] + (Math.abs(m.d) < 0.05 ? 'This is the joint the reference link was designed with. ' : 'Against the micro-bumps of the reference link, the receiver needs ' + Math.abs(m.d).toFixed(1) + ' dB ' + (m.d > 0 ? 'more' : 'less') + ' light, and the lasers are turned ' + (m.d > 0 ? 'up' : 'down') + ' to match. ') + '<i>Noise from the front end of Section 22.8; the effect of the resonance on the noise is not included.</i>';
+  }
+  BD.observe(root, draw);
+})();
+</script>

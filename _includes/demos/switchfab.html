@@ -1,0 +1,170 @@
+{% include demos/assets.html %}
+<div class="bd" id="bdSwitchfab" role="group" aria-label="Interactive demo: optical switch fabrics">
+  <div class="bd-head"><span>// try it · an optical switch fabric in the path of the reference link</span>
+    <span class="bd-seg" role="group" aria-label="Fabric"><button type="button" data-fab="benes" aria-pressed="true">Beneš</button><button type="button" data-fab="planar" aria-pressed="false">planar</button><button type="button" data-fab="xbar" aria-pressed="false">crossbar</button><button type="button" data-fab="sel" aria-pressed="false">switch-and-select</button></span></div>
+  <div class="bd-sliders">
+    <label class="bd-sl"><span>ports <b data-v="n"></b></span><input type="range" data-k="n" min="2" max="4" step="1" value="3" aria-label="number of ports"></label>
+    <label class="bd-sl"><span>path shown, from input <b data-v="src"></b></span><input type="range" data-k="src" min="1" max="16" step="1" value="1" aria-label="input whose path is shown"></label>
+    <label class="bd-sl"><span>leakage of one cell <b data-v="x"></b></span><input type="range" data-k="x" min="-50" max="-15" step="1" value="-30" aria-label="leakage of one cell"></label>
+    <label class="bd-sl"><span>loss of one cell <b data-v="lc"></b></span><input type="range" data-k="lc" min="0.05" max="1" step="0.05" value="0.3" aria-label="loss of one cell"></label>
+    <label class="bd-sl"><span>loss of one crossing <b data-v="lx"></b></span><input type="range" data-k="lx" min="0" max="0.2" step="0.01" value="0.05" aria-label="loss of one waveguide crossing"></label>
+  </div>
+  <div class="bd-scope tall"><canvas data-c="g" aria-hidden="true"></canvas><span class="bd-tag">the fabric, its connections and the path shown</span></div>
+  <div class="bd-scope"><canvas data-c="b" aria-hidden="true"></canvas><span class="bd-tag">loss of every path, from inputs 1 to N</span></div>
+  <div class="bd-read" aria-live="polite"><span>cells <b data-o="cells">–</b></span><span>path shown <b data-o="path">–</b></span><span>worst path <b data-o="worst">–</b></span><span>crosstalk, worst output <b data-o="xt">–</b></span><span>its penalty <b data-o="pp">–</b></span><span>margin left <b data-o="mg">–</b></span><span class="bd-pill" data-o="pill" hidden></span></div>
+  <div class="bd-sliders" style="display:flex;gap:8px;flex-wrap:wrap"><button type="button" class="bd-btn" data-act="new">new connections</button><button type="button" class="bd-toggle" data-act="fec" aria-pressed="false">KP4 error correction</button></div>
+  <p class="bd-caption" data-o="cap"></p>
+  <div class="bd-try"><p class="bd-try-h">Three things to try</p><ol>
+    <li><b>Hit the wall.</b> The default 8 × 8 Beneš network loses only 1.8 dB on its worst path, but its crosstalk of −23.0 dB stops the link at any power. Turn on KP4 error correction: the penalty is now 2.2 dB, the receiver needs less light, and 5.0 dB of margin is left.</li>
+    <li><b>Square the leakage.</b> Turn the error correction off and choose switch-and-select. The crosstalk drops to about −55 dB, but input 1 now meets 42 crossings and loses 3.9 dB. Set the crossing loss to zero, as with two waveguide layers: 1.8 dB, and 4.1 dB of margin.</li>
+    <li><b>Grow.</b> Go to 16 ports with the crossbar at 0.3 dB per cell. A path can meet up to 31 cells there, 9.3 dB, more than the whole margin. In the Beneš network it meets seven.</li>
+  </ol></div>
+  <div class="bd-check"><p class="bd-check-q"><span class="bd-check-h">Check yourself</span>Beyond a certain crosstalk, why does more laser power not help?</p>
+    <div class="bd-check-opts" role="group" aria-label="Answers">
+      <button type="button" data-correct data-why="All inputs grow together, so the beat between the signal and the leaked light stays the same fraction of the signal.">The leaked light grows with the signal</button>
+      <button type="button" data-why="The photodiode here is far from saturation; the limit is the ratio of leaked light to signal, which power does not change.">The photodiode saturates</button>
+      <button type="button" data-why="The cells leak a fixed fraction of the light, whatever the power, at these power levels.">The cells leak a larger fraction at high power</button>
+    </div>
+    <p class="bd-check-fb" aria-live="polite"></p>
+  </div>
+</div>
+<script>
+(function () {
+  var root = document.getElementById('bdSwitchfab'); if (!root || !window.BD) return;
+  var q = function (s) { return root.querySelector(s); }, fab = 'benes', fec = false, seed = 7;
+  var FIG = [6, 2, 0, 7, 4, 1, 3, 5], perm = FIG.slice();                      // the connections of Figure 46.2
+  var S = BD.bind(root, { n: { map: function (v) { return Math.round(Math.pow(2, v)); }, fmt: function (v) { return v + ' × ' + v; } }, src: { fmt: function (v) { return v.toFixed(0); } },
+    x: { fmt: function (v) { return '−' + Math.abs(v).toFixed(0) + ' dB'; } }, lc: { fmt: function (v) { return v.toFixed(2) + ' dB'; } }, lx: { fmt: function (v) { return v.toFixed(2) + ' dB'; } } },
+    function (k) { if (k === 'n') newperm(S.n === 8); draw(); });
+  BD.seg(root, 'fab', function (v) { fab = v; draw(); });
+  q('[data-act="new"]').addEventListener('click', function () { newperm(false); draw(); });
+  q('[data-act="fec"]').addEventListener('click', function () { fec = !fec; this.setAttribute('aria-pressed', fec ? 'true' : 'false'); draw(); });
+  function newperm(fig) {
+    var N = S.n, r = BD.rng(++seed * 7919), i, j, t, el = q('[data-k="src"]'); perm = [];
+    if (fig) perm = FIG.slice(); else { for (i = 0; i < N; i++) perm.push(i); for (i = N - 1; i > 0; i--) { j = Math.floor(r() * (i + 1)); t = perm[i]; perm[i] = perm[j]; perm[j] = t; } }
+    el.max = N; if (S.src > N) { S.src = N; q('[data-v="src"]').textContent = N; }
+  }
+  q('[data-k="src"]').max = 8;
+  // ---- fabrics as layers on N lines: {c: [[a, b], …]} cells, or {p: […]} line i moves to line p[i]  (as in figsrc/ch46_figs.py)
+  function benes(N) {
+    if (N === 2) return [{ c: [[0, 1]] }];
+    var h = N / 2, sp = [], jn = [], out = [], i;
+    for (i = 0; i < N; i++) sp.push((i >> 1) + (i % 2) * h); sp.forEach(function (s, k) { jn[s] = k; });
+    for (i = 0; i < N; i += 2) out.push([i, i + 1]);
+    var mid = benes(h).map(function (l) { return l.c ? { c: l.c.concat(l.c.map(function (x) { return [x[0] + h, x[1] + h]; })) } : { p: l.p.concat(l.p.map(function (x) { return x + h; })) }; });
+    return [{ c: out }, { p: sp }].concat(mid, [{ p: jn }, { c: out }]);
+  }
+  function planar(N) { var o = [], s, i; for (s = 0; s < N; s++) { var c = []; for (i = s % 2; i < N - 1; i += 2) c.push([i, i + 1]); o.push({ c: c }); } return o; }
+  function routePlanar(N, P) {
+    var w = P.slice(), st = [], s, i, t; for (s = 0; s < N; s++) { var r = []; for (i = s % 2; i < N - 1; i += 2) { var x = w[i] > w[i + 1]; r.push(x); if (x) { t = w[i]; w[i] = w[i + 1]; w[i + 1] = t; } } st.push(r); } return st;
+  }
+  function routeBenes(N, P) {                                                  // looping algorithm
+    if (N === 2) return [[P[0] === 1]];
+    var h = N / 2, inv = [], half = [], i, j, s, first = [], last = [], up = [], lo = [];
+    P.forEach(function (o, k) { inv[o] = k; });
+    for (s = 0; s < N; s += 2) { i = s; while (half[i] === undefined) { half[i] = 0; j = inv[P[i] ^ 1]; half[j] = 1; i = j ^ 1; } }
+    for (i = 0; i < h; i++) { first.push(half[2 * i] === 1); last.push(half[inv[2 * i]] === 1); }
+    for (i = 0; i < N; i++) (half[i] ? lo : up)[i >> 1] = P[i] >> 1;
+    var a = routeBenes(h, up), b = routeBenes(h, lo);
+    return [first].concat(a.map(function (x, k) { return x.concat(b[k]); }), [last]);
+  }
+  function pcross(p) { return p.map(function (pi, i) { var c = 0; p.forEach(function (pj, j) { if (j !== i && (i < j) !== (pi < pj)) c++; }); return c; }); }
+  function eye(N) { var P = [], i, j; for (i = 0; i < N; i++) { P.push([]); for (j = 0; j < N; j++) P[i].push(i === j ? 1 : 0); } return P; }
+  function mix(A, B, t) { var a = [], b = []; for (var k = 0; k < A.length; k++) { a.push((1 - t) * A[k] + t * B[k]); b.push((1 - t) * B[k] + t * A[k]); } return [a, b]; }
+  function treeLeaves(o, x, N) {                                               // weights of the N leaves of a 1 × N tree set to leaf o
+    var L = [1], m = N; while (m > 1) { var nw = []; L.forEach(function (p, g) { var ins = Math.floor(o / m) === g, up = ins ? (o % m) < m / 2 : true; nw.push(up ? (1 - x) * p : x * p, up ? x * p : (1 - x) * p); }); L = nw; m /= 2; } return L;
+  }
+  function solve() {
+    var N = S.n, x = Math.pow(10, S.x / 10), P = perm, i, j, k, res = { nc: [], nx: [], M: null, cells: 0 };
+    if (fab === 'benes' || fab === 'planar') {
+      var net = fab === 'benes' ? benes(N) : planar(N), st = fab === 'benes' ? routeBenes(N, P) : routePlanar(N, P), M = eye(N), pos = [], s = 0;
+      for (i = 0; i < N; i++) { pos.push(i); res.nc.push(0); res.nx.push(0); }
+      res.net = net; res.st = st; res.trace = pos.map(function (p) { return [p]; });
+      net.forEach(function (l) {
+        if (l.p) { var c = pcross(l.p), Q = []; M.forEach(function (r, k2) { Q[l.p[k2]] = r; }); M = Q; for (i = 0; i < N; i++) { res.nx[i] += c[pos[i]]; pos[i] = l.p[pos[i]]; } }
+        else { res.cells += l.c.length; l.c.forEach(function (ab, k3) { var cr = st[s][k3], t = cr ? 1 - x : x, r = mix(M[ab[0]], M[ab[1]], t); M[ab[0]] = r[0]; M[ab[1]] = r[1];
+            for (i = 0; i < N; i++) if (pos[i] === ab[0] || pos[i] === ab[1]) { res.nc[i]++; if (cr) pos[i] = pos[i] === ab[0] ? ab[1] : ab[0];} }); s++; }
+        for (i = 0; i < N; i++) res.trace[i].push(pos[i]);
+      });
+      res.M = M;
+    } else if (fab === 'xbar') {
+      var col = eye(N).map(function (r) { return r.map(function () { return 0; }); });
+      for (i = 0; i < N; i++) { var row = eye(N)[i]; for (j = 0; j < N; j++) { var r2 = mix(row, col[j], P[i] === j ? 1 - x : x); row = r2[0]; col[j] = r2[1]; } res.nc.push(P[i] + 1 + (N - 1 - i)); res.nx.push(0); }
+      res.M = col; res.cells = N * N;
+    } else {
+      var inv = []; P.forEach(function (o, k4) { inv[o] = k4; }); var T = P.map(function (o) { return treeLeaves(o, x, N); }); res.M = [];
+      for (j = 0; j < N; j++) { var w = treeLeaves(inv[j], x, N), rr = []; for (i = 0; i < N; i++) rr.push(w[i] * T[i][j]); res.M.push(rr); }
+      for (i = 0; i < N; i++) { res.nc.push(2 * Math.round(Math.log(N) / Math.LN2)); res.nx.push(i * (N - 1 - P[i]) + (N - 1 - i) * P[i]); }
+      res.cells = 2 * N * (N - 1);
+    }
+    return res;
+  }
+  function penalty(e, Q) {                                                     // in-band crosstalk, 4 dB extinction, receiver limited by its own noise
+    var r = Math.pow(10, 0.4), p1 = 2 * r / (r + 1), p0 = 2 / (r + 1), D = p1 - p0, u0 = 2 * Q / D;
+    if (D <= Q * Math.sqrt(e) * (Math.sqrt(2 * p1) + Math.sqrt(2 * p0))) return Infinity;
+    var f = function (u) { return D * u - Q * (Math.sqrt(1 + 2 * p1 * e * u * u) + Math.sqrt(1 + 2 * p0 * e * u * u)); }, lo = u0, hi = u0;
+    while (f(hi) < 0) hi *= 2; for (var k = 0; k < 60; k++) { var m = (lo + hi) / 2; if (f(m) < 0) lo = m; else hi = m; } return 10 * Math.log10(lo / u0);
+  }
+  var hue = function (i, a) { return 'hsla(' + (200 + i * 360 / S.n) % 360 + ',55%,68%,' + a + ')'; };
+  function curve(g, x0, y0, x1, y1) { g.moveTo(x0, y0); var m = (x0 + x1) / 2; g.bezierCurveTo(m, y0, m, y1, x1, y1); }
+  function geometry(R) {
+    var d = BD.setup(q('[data-c="g"]')), g = d.g, N = S.n, top = 34, bot = d.h - 14, L = 22, W = d.w - 2 * L, src = S.src - 1, dy = (bot - top) / (N - 1), Y = function (i) { return top + i * dy; };
+    var order = []; for (var i = 0; i < N; i++) if (i !== src) order.push(i); order.push(src);           // the path shown is drawn last
+    var pen = function (i) { var on = i === src; g.strokeStyle = on ? BD.C.gold : hue(i, 0.55); g.lineWidth = on ? 2.6 : 1.1; };
+    var cell = function (x, y, w, h, on) { g.fillStyle = on ? 'rgba(224,184,90,.30)' : 'rgba(127,184,240,.13)'; g.strokeStyle = 'rgba(170,205,240,.45)'; g.lineWidth = 0.8; g.beginPath(); g.rect(x, y, w, h); g.fill(); g.stroke(); };
+    var ends = function (xl, xr, yl, yr) { for (var k = 0; k < N; k++) { if (N > 8 && k % 2 && k !== src) { } else BD.label(g, String(k + 1), xl, yl(k) + 3, k === src ? BD.C.gold : BD.C.axis, 'right'); if (N > 8 && k % 2 && k !== perm[src]) { } else BD.label(g, String(k + 1), xr, yr(k) + 3, k === perm[src] ? BD.C.gold : BD.C.axis, 'left'); } };
+    if (R.net) {
+      var cw = 1, gap = 0.45, pw = 1.1 + N * 0.13, tot = gap; R.net.forEach(function (l) { tot += (l.c ? cw : pw) + (l.c ? gap : 0); });
+      var u = W / tot, xs = [L], x = L + gap * u, X0 = [], s = 0;
+      R.net.forEach(function (l) { var w = (l.c ? cw : pw) * u; X0.push([x, x + w]);
+        if (l.c) { l.c.forEach(function (ab, k) { cell(x, Y(ab[0]) - Math.min(8, dy * 0.28), w, dy + 2 * Math.min(8, dy * 0.28), false); }); s++; x += w + gap * u; } else x += w; });
+      order.forEach(function (i) { pen(i); g.beginPath(); var t = R.trace[i], px = L; g.moveTo(px, Y(t[0])); X0.forEach(function (a, k) { g.lineTo(a[0], Y(t[k])); if (t[k] === t[k + 1]) g.lineTo(a[1], Y(t[k])); else { var m = (a[0] + a[1]) / 2; g.bezierCurveTo(m, Y(t[k]), m, Y(t[k + 1]), a[1], Y(t[k + 1])); } }); g.lineTo(L + W, Y(t[t.length - 1])); g.stroke(); });
+      ends(L - 5, L + W + 5, Y, Y);
+    } else if (fab === 'xbar') {
+      var sz = Math.min(W - 20, bot - 12 - top), st = sz / (N - 1 + 0.6), x0 = (d.w - sz) / 2 + 0.3 * st, bs = st * 0.52, YY = function (i) { return top + 4 + i * st; }, XX = function (j) { return x0 + j * st; }, yb = YY(N - 1) + st * 0.55;
+      g.strokeStyle = 'rgba(170,205,240,.25)'; g.lineWidth = 1; g.beginPath(); for (var k = 0; k < N; k++) { g.moveTo(x0 - st * 0.8, YY(k)); g.lineTo(XX(N - 1), YY(k)); g.moveTo(XX(k), YY(0)); g.lineTo(XX(k), yb); } g.stroke();
+      for (var a = 0; a < N; a++) for (var b = 0; b < N; b++) cell(XX(b) - bs / 2, YY(a) - bs / 2, bs, bs, perm[a] === b);
+      order.forEach(function (i) { pen(i); g.beginPath(); g.moveTo(x0 - st * 0.8, YY(i)); g.lineTo(XX(perm[i]), YY(i)); g.lineTo(XX(perm[i]), yb); g.stroke(); });
+      for (k = 0; k < N; k++) if (N <= 8 || k % 2 === 0 || k === src) BD.label(g, String(k + 1), x0 - st * 0.8 - 5, YY(k) + 3, k === src ? BD.C.gold : BD.C.axis, 'right');
+      for (k = 0; k < N; k++) if (N <= 8 || k % 2 === 0 || k === perm[src]) BD.label(g, String(k + 1), XX(k), Math.min(d.h - 2, yb + 10), k === perm[src] ? BD.C.gold : BD.C.axis, 'center');
+    } else {
+      var m = Math.round(Math.log(N) / Math.LN2), tw = W * 0.26, pt = (bot - top) / N, leaf = function (t, l) { return top + pt * (t + (l + 0.5) * 0.86 / N + 0.07); };
+      var node = function (t, lev, o) { var sp = N >> lev, a0 = Math.floor(o / sp) * sp; return (leaf(t, a0) + leaf(t, a0 + sp - 1)) / 2; };   // centre of the branch at a level
+      var tx = function (lev, right) { var v = L + 8 + (tw - 8) * lev / m; return right ? d.w - v : v; };
+      [false, true].forEach(function (rt) { g.strokeStyle = 'rgba(170,205,240,.22)'; g.lineWidth = 0.7; g.beginPath();
+        for (var t = 0; t < N; t++) for (var lev = 0; lev < m; lev++) for (var o = 0; o < N; o += N >> (lev + 1)) curve(g, tx(lev, rt), node(t, lev, o), tx(lev + 1, rt), node(t, lev + 1, o)); g.stroke(); });
+      g.beginPath(); for (var t2 = 0; t2 < N; t2++) for (var l2 = 0; l2 < N; l2++) curve(g, tx(m, false), leaf(t2, l2), tx(m, true), leaf(l2, t2)); g.strokeStyle = 'rgba(170,205,240,' + (N > 8 ? 0.07 : 0.18) + ')'; g.stroke();
+      order.forEach(function (i) { var o = perm[i]; pen(i); g.beginPath(); g.moveTo(L, node(i, 0, o)); g.lineTo(tx(0, false), node(i, 0, o));
+        var seg = function (x0, y0, x1, y1) { var mm = (x0 + x1) / 2; g.bezierCurveTo(mm, y0, mm, y1, x1, y1); };
+        for (var lev = 0; lev < m; lev++) seg(tx(lev, false), node(i, lev, o), tx(lev + 1, false), node(i, lev + 1, o));
+        seg(tx(m, false), leaf(i, o), tx(m, true), leaf(o, i));
+        for (lev = m; lev > 0; lev--) seg(tx(lev, true), node(o, lev, i), tx(lev - 1, true), node(o, lev - 1, i));
+        g.lineTo(d.w - L, node(o, 0, i)); g.stroke(); });
+      var bz = Math.max(2.5, Math.min(6, pt * 0.3)); [false, true].forEach(function (rt) { for (var t = 0; t < N; t++) for (var lev = 0; lev < m; lev++) for (var o = 0; o < N; o += N >> lev) { var h = Math.min(bz, pt * 0.6 / (1 << lev)); cell(tx(lev, rt) - bz / 2, node(t, lev, o) - h / 2, bz, h, false); } });
+      ends(L - 5, d.w - L + 5, function (k) { return node(k, 0, 0); }, function (k) { return node(k, 0, 0); });
+    }
+  }
+  function draw() {
+    var N = S.n, R = solve(), i, src = S.src - 1, loss = R.nc.map(function (c, k) { return c * S.lc + R.nx[k] * S.lx; }), wi = loss.indexOf(Math.max.apply(null, loss)), xt = 0;
+    perm.forEach(function (o, k) { var s = 0; R.M[o].forEach(function (p) { s += p; }); xt = Math.max(xt, (s - R.M[o][k]) / R.M[o][k]); });
+    geometry(R);
+    var Q = fec ? 3.49 : 7.03, pp = penalty(xt, Q), base = 5.9 + (fec ? 3.1 : 0), mg = base - loss[wi] - pp;
+    // ---- bars: cells and crossings of every path, against what the reference link can spare
+    var d = BD.setup(q('[data-c="b"]')), spare = base - 3 - pp, ym = Math.max(4, Math.min(20, loss[wi] * 1.15), 0), tick = ym > 12 ? 5 : ym > 6 ? 2 : 1, yt = []; for (i = 0; i <= ym; i += tick) yt.push([i, i ? i + ' dB' : '0']);
+    var xt2 = []; for (i = 1; i <= N; i++) xt2.push([i, String(i)]);
+    var f = BD.frame(d, { x: [0.4, N + 0.6], y: [0, ym], pad: { l: 42, b: 20, t: 26 }, xt: xt2, yt: yt }), bw = (f.X(2) - f.X(1)) * 0.56; f.clipIn();
+    for (i = 0; i < N; i++) { var a = R.nc[i] * S.lc, b = R.nx[i] * S.lx, on = i === src; d.g.fillStyle = on ? BD.C.gold : 'rgba(127,184,240,.65)'; d.g.fillRect(f.X(i + 1) - bw / 2, f.Y(a), bw, f.Y(0) - f.Y(a)); d.g.fillStyle = 'rgba(240,138,106,.8)'; d.g.fillRect(f.X(i + 1) - bw / 2, f.Y(a + b), bw, f.Y(a) - f.Y(a + b)); }
+    f.clipOut(); if (isFinite(pp) && spare > 0) BD.hline(f, spare, BD.C.green, [5, 4], 'what the link can spare');
+    // ---- readouts
+    var D = function (v, n) { return v.toFixed(n === undefined ? 1 : n); };
+    q('[data-o="cells"]').textContent = R.cells; q('[data-o="path"]').textContent = S.src + '→' + (perm[src] + 1) + ': ' + R.nc[src] + ' cells, ' + R.nx[src] + (R.nx[src] === 1 ? ' crossing, ' : ' crossings, ') + D(loss[src]) + ' dB';
+    q('[data-o="worst"]').textContent = D(loss[wi]) + ' dB'; q('[data-o="xt"]').textContent = '−' + D(-10 * Math.log10(xt)) + ' dB';
+    q('[data-o="pp"]').textContent = isFinite(pp) ? D(pp) + ' dB' : 'no power is enough'; q('[data-o="mg"]').textContent = isFinite(mg) ? (mg < 0 ? '−' : '') + D(Math.abs(mg)) + ' dB' : 'none';
+    BD.pill(q('[data-o="pill"]'), !isFinite(mg) ? 'crosstalk wall' : mg >= 3 ? 'link closes' : mg > 0 ? 'under 3 dB' : 'link fails', mg >= 3 ? 'ok' : isFinite(mg) && mg > 0 ? 'warn' : 'bad');
+    var T = { benes: 'The Beneš network uses the fewest cells. Between its columns the guides must cross (red part of the bars).', planar: 'The planar network joins only neighbours, so nothing crosses, but a path meets up to ' + N + ' cells.',
+      xbar: 'In the crossbar each path turns once, at the gold cell where its row meets its column. Short and long paths differ by up to ' + (2 * N - 2) + ' cells.', sel: 'Each input has a tree of 1 × 2 cells and so has each output. A leak must get through two wrong turns. On one layer the wires in the middle cross up to ' + ((N - 1) * (N - 1)) + ' times.' };
+    q('[data-o="cap"]').innerHTML = T[fab] + ' The gold path runs from input ' + S.src + ' to output ' + (perm[src] + 1) + '. <i>Margins are for the reference link of Table 42.1 (5.9 dB, 4 dB extinction' + (fec ? ', with KP4 error correction adding 3.1 dB' : ', BER 10⁻¹²') + '), with the worst path and the worst output taken together. Leakage counts one wrong turn after another, without interference between leaks.</i>';
+  }
+  BD.observe(root, draw);
+})();
+</script>

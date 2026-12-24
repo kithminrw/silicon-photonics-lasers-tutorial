@@ -7,13 +7,13 @@ across the **Si, SiN, thin-film LiNbO₃ (TFLN), BaTiO₃ (BTO) and InP** platfo
 
 **Read it online:** <https://www.kithminrw.com/silicon-photonics-lasers-tutorial/>
 
-> **Status: version 1.3 (December 2026), complete.** 45 chapters in ten parts, 71 interactive demos, 19 labs, a quiz at
+> **Status: version 1.3 (December 2026), complete.** 48 chapters in ten parts, 74 interactive demos, 19 labs, a quiz at
 > the end of every chapter, seven appendices and 44 explorable 3D models. Corrections are very welcome (see [Contributing](#contributing)).
 
 ## What makes it different
 
 - **Interactive demos in every chapter.** Small physical models that run in the browser with no
-  installation: change a slider and watch the light. There are seventy-one, including a slab-waveguide
+  installation: change a slider and watch the light. There are seventy-four, including a slab-waveguide
   mode solver, a full-vectorial 2D mode solver, sidewall roughness loss, taper adiabaticity, exact fibre LP modes, Fresnel reflection and evanescent fields, Gaussian-beam coupling,
   directional couplers, MMI self-imaging, Mach–Zehnder interferometers, ring resonators, Bragg gratings by
   transfer matrix, a four-ring demultiplexer, grating-coupler phase matching and efficiency budget, an inverse-taper edge coupler from
@@ -21,7 +21,7 @@ across the **Si, SiN, thin-film LiNbO₃ (TFLN), BaTiO₃ (BTO) and InP** platfo
   with computed temperature maps, ring locking, a Pockels phase shifter, a PN depletion phase shifter, MZM eye diagrams, a ring
   modulator, photodiode bandwidth, receiver sensitivity, level systems, semiconductor gain spectra, laser
   dynamics and linewidth, III–V/Si supermodes, an SOA, a wafer-map Monte Carlo, a circuit simulator, a virtual
-  test bench, ring fitting, the full link budget, a biosensor, an optical phased array, a laser rate-equation
+  test bench, ring fitting, the full link budget, a biosensor, an optical phased array, optical switch fabrics, an FMCW LiDAR, the joint between a photonic and an electronic chip, a laser rate-equation
   simulator, a Vernier tunable laser, a STOP analysis of a laser package, the analysis of a life test with survivors and a 2D FDTD simulation that runs in the browser. All of them are listed on the
   [demos page](https://www.kithminrw.com/silicon-photonics-lasers-tutorial/demos/).
 - **A photonics playground.** The [Photonics Playground](https://www.kithminrw.com/silicon-photonics-lasers-tutorial/playground/)
@@ -92,7 +92,7 @@ across the **Si, SiN, thin-film LiNbO₃ (TFLN), BaTiO₃ (BTO) and InP** platfo
 | VII. Heat, stress and reliability | 30 Self-heating, stress and STOP analysis · 31 Laser reliability | **written** |
 | VIII. Design, simulation, layout | 32 Design principles and workflows · 33 Design flow and open PDKs · 34 How simulators work · 35 Simulation tools in practice · 36 KLayout and GDSII · 37 Verification and tape-out | **written** |
 | IX. Fabrication, testing, data | 38 Fabrication · 39 Fabrication variation · 40 Testing · 41 Data analysis | **written** |
-| X. Systems | 42 Links and transceivers · 43 Sensing, LiDAR, quantum, computing · 44 Nonlinear photonics · 45 Quantum photonics | **written** |
+| X. Systems | 42 Links and transceivers · 43 Sensing, LiDAR, quantum, computing · 44 Nonlinear photonics · 45 Quantum photonics · 46 Optical switching · 47 Beam steering and LiDAR · 48 Electronics and co-packaging | **written** |
 | Hands-on labs | 19 labs: simulate, make (openEBL), lasers and links, Fabry–Pérot fringes, coupling, laser heating, ring-modulator drive, SOAs, a STOP analysis, a life test | **written** |
 | PDK devices in 3D | 15 devices from three open PDKs | **complete** |
 | Device concepts in 3D | 29 generic models at the ends of the device chapters and in Sections 25.9 and 38.4 | **complete** |

@@ -402,6 +402,30 @@ Demos: A bistable ring · A periodically poled frequency doubler
 
 Demos: A photon-pair source · Two photons on a beam splitter
 
+### [46. Optical Switches and Switching Networks]({% link chapters/46_switching.md %})
+
+*Eight transmitters like the reference link's sit on one chip. We want each of them to reach any of eight receivers, and to change the connections later. Which switch can we put in front of the fibres, and still keep 3 dB of margin?*
+
+46.1 Why switch light · 46.2 What makes a good switch · 46.3 The 2 × 2 cell · 46.4 Joining cells into a fabric · 46.5 MEMS switches: moving the waveguide · 46.6 Switches that remember: phase-change materials · 46.7 Switching by wavelength, and by gain · 46.8 Control, and choosing a technology
+
+Demos: Optical switch fabrics
+
+### [47. Beam Steering and LiDAR]({% link chapters/47_beams.md %})
+
+*A robot must see a dark object, one that reflects 10 % of the light, at 100 m, and place it to better than 15 cm. Can a photonic chip do this with a 10 mW beam and an aperture of 5 × 5 mm? How many points can it measure in a second?*
+
+47.1 How much light comes back · 47.2 Eye safety sets the power · 47.3 From aperture to beam · 47.4 Phase errors and what they cost · 47.5 Fewer emitters: varied pitch · 47.6 Focal-plane switch arrays · 47.7 The FMCW measurement in detail · 47.8 FMCW or pulses, and a whole sensor
+
+Demos: An FMCW LiDAR
+
+### [48. Electronics Meets Photonics: Integration and Co-Packaging]({% link chapters/48_electronics.md %})
+
+*A switch chip needs 51.2 Tb/s of optical data in each direction. The reference link's design, four wavelengths of 50 Gb/s on each fibre, is to provide it from the same package. How should the photonic and electronic chips be joined, and do the fibres fit?*
+
+48.1 Why the last millimetre matters · 48.2 Four ways to join two chips · 48.3 What a femtofarad costs · 48.4 Getting the light in and out · 48.5 A thousand heaters · 48.6 Next to a hot processor · 48.7 One chip or two · 48.8 Test, yield and choosing
+
+Demos: Joining photonics to electronics
+
 ## Hands-On Labs
 
 Nineteen labs in three tracks, using free tools only: simulate (mode solvers, FDTD, circuit models), make (lay out, verify and submit an openEBL chip, then analyse its measurements), and lasers and links (rate equations, a Vernier laser, the reference-link budget), plus seven that cross the tracks (Fabry–Pérot fringes, coupling, laser heating, ring-modulator drive, SOAs, a STOP analysis of a laser package, a life test). See [the labs page]({% link labs.md %}).

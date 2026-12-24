@@ -639,6 +639,48 @@ Q = {
    ("Ripple it by about 4.4 dB", F, "Ten times too big: 17.4ρ with ρ = 0.025 is 0.44 dB."),
    ("Nothing: the decibels just add", F, "They add only while reflections are negligible; here they leave a small but measurable ripple.")]),
 ],
+46: [
+ ("An 8 × 8 Beneš network is built from cells that each leak −30 dB. What is the total crosstalk at its worst output?", [
+   ("About −23 dB", T, "Every path passes five cells, and the leaks add: 5 × 10⁻³ is −23 dB."),
+   ("−30 dB", F, "That is one cell; a path collects the leakage of all five it passes."),
+   ("About −60 dB", F, "Leakage is squared only in fabrics such as switch-and-select, where stray light must pass two closed switches.")]),
+ ("A mirror switch takes 10 ms to change. How long must a connection last to carry data 90 % of the time?", [
+   ("At least 90 ms", T, "D = T_hold/(T_hold + T_switch) reaches 0.9 when T_hold is nine times T_switch."),
+   ("At least 10 ms", F, "Then the duty cycle is only 50 %."),
+   ("At least 1 ms", F, "The switch would spend ten times longer changing than carrying data: a duty cycle of 9 %.")]),
+ ("Why does a cell with carrier injection in one arm have a limited extinction ratio?", [
+   ("The carriers absorb light, so the two arms no longer carry equal amplitudes and cannot cancel", T, "With 1.63 dB of loss in one arm the leakage is −21.4 dB; sharing the phase between the arms improves it."),
+   ("The carriers change the index too slowly", F, "Speed affects the switching time, not the light left over once the cell has settled."),
+   ("The couplers stop being 50:50 when current flows", F, "The current flows in the phase shifter; the couplers do not change.")]),
+],
+47: [
+ ("The range to a target doubles. How must the measurement time change to collect the same number of photons?", [
+   ("Four times longer", T, "The echo falls as 1/R² as long as the beam is smaller than the target."),
+   ("Twice as long", F, "The receiver's share of the scattered light falls with the square of the range."),
+   ("Sixteen times longer", F, "1/R⁴ holds for targets smaller than the beam, as in most radars, not for a narrow laser beam on a large surface.")]),
+ ("What sets the range resolution of an FMCW LiDAR?", [
+   ("The width of the frequency sweep", T, "ΔR = c/2B: 15 cm for 1 GHz, whatever the power, time or aperture."),
+   ("The number of photons received", F, "Photons set how well a single echo stands out and how precisely it is placed, not how close two echoes may be."),
+   ("The width of the beam", F, "That sets the resolution sideways, not in depth.")]),
+ ("A phased array is replaced by one with varied pitch and half as many emitters over the same aperture. What is lost?", [
+   ("Power in the beam: more light goes into a floor of side lobes", T, "The beam stays as narrow, but the share of power in it falls with the fill."),
+   ("Angular resolution", F, "The beam width depends on the aperture, which has not changed."),
+   ("The ability to steer", F, "Varied pitch removes grating lobes, so the steering range usually grows.")]),
+],
+48: [
+ ("Why does a smaller joint between photodiode and amplifier let a link use less laser power?", [
+   ("The amplifier's noise falls with its input capacitance, so the receiver needs less light", T, "In the reference receiver each femtofarad adds about 0.057 µA of noise."),
+   ("Less light is lost in the joint", F, "Light does not pass through the joint; it carries the photocurrent."),
+   ("The photodiode's responsivity rises", F, "Responsivity depends on absorption in the germanium, not on the connection.")]),
+ ("A switch chip needs 51.2 Tb/s each way at 200 Gb/s per fibre. How much edge do the fibres take at a pitch of 127 µm?", [
+   ("About 65 mm", T, "256 fibres in each direction are 512 fibres, times 0.127 mm."),
+   ("About 6.5 mm", F, "Ten times too small: 512 fibres at 0.127 mm are 65 mm."),
+   ("About 33 mm", F, "That counts only one direction.")]),
+ ("What is the price of driving 1024 heaters as a matrix of 32 rows and 32 columns?", [
+   ("Each heater gets its power in pulses 32 times stronger, refreshed much faster than it cools", T, "A heater is on for at most 1/32 of the time, and 1 % of ripple needs a refresh in about 1 % of its time constant."),
+   ("It needs 1024 wires", F, "Saving wires is the point: 32 + 32 = 64."),
+   ("All heaters in a row must have the same temperature", F, "The width of each pulse sets each heater's average on its own.")]),
+],
 }
 
 out = {}

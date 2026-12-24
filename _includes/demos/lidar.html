@@ -1,0 +1,95 @@
+{% include demos/assets.html %}
+<div class="bd" id="bdLidar" role="group" aria-label="Interactive demo: an FMCW LiDAR on a chip">
+  <div class="bd-head"><span>// try it · an FMCW LiDAR: 10 mW at 1550 nm, 10 % receiver efficiency</span></div>
+  <div class="bd-sliders">
+    <label class="bd-sl"><span>range <b data-v="R"></b></span><input type="range" data-k="R" min="5" max="300" step="5" value="100" aria-label="range of the target"></label>
+    <label class="bd-sl"><span>target speed, towards us <b data-v="v"></b></span><input type="range" data-k="v" min="-20" max="40" step="1" value="5" aria-label="speed of the target"></label>
+    <label class="bd-sl"><span>target reflectivity <b data-v="rho"></b></span><input type="range" data-k="rho" min="2" max="90" step="1" value="10" aria-label="reflectivity of the target"></label>
+    <label class="bd-sl"><span>aperture D <b data-v="D"></b></span><input type="range" data-k="D" min="1" max="12" step="0.5" value="5" aria-label="aperture width"></label>
+    <label class="bd-sl"><span>time of one sweep T <b data-v="T"></b></span><input type="range" data-k="T" min="5" max="200" step="5" value="40" aria-label="time of one sweep"></label>
+    <label class="bd-sl"><span>sweep width B <b data-v="B"></b></span><input type="range" data-k="B" min="0.5" max="4" step="0.25" value="1" aria-label="sweep width"></label>
+    <label class="bd-sl"><span>laser linewidth <b data-v="dn"></b></span><input type="range" data-k="dn" min="3" max="6" step="0.05" value="4" aria-label="laser linewidth"></label>
+  </div>
+  <div class="bd-scope"><canvas data-c="g" aria-hidden="true"></canvas><span class="bd-tag">side view: the beam from the chip to the target</span></div>
+  <div class="bd-row">
+    <div class="bd-scope"><canvas data-c="t" aria-hidden="true"></canvas><span class="bd-tag">frequency against time: sent (blue), echo (red)</span></div>
+    <div class="bd-scope"><canvas data-c="s" aria-hidden="true"></canvas><span class="bd-tag">beat spectrum, noise = 1</span></div>
+  </div>
+  <div class="bd-read" aria-live="polite"><span>photons per sweep <b data-o="n">–</b></span><span>spot on the target <b data-o="w">–</b></span><span>range measured <b data-o="Rm">–</b></span><span>speed measured <b data-o="vm">–</b></span><span>range resolution <b data-o="dR">–</b></span><span>points per second <b data-o="pps">–</b></span><span class="bd-pill" data-o="pill" hidden></span></div>
+  <div class="bd-sliders" style="display:flex;gap:8px;flex-wrap:wrap"><button type="button" class="bd-btn" data-act="again">measure again</button><button type="button" class="bd-toggle" data-act="sp" aria-pressed="false">rough target (speckle)</button></div>
+  <p class="bd-caption" data-o="cap"></p>
+  <div class="bd-try"><p class="bd-try-h">Three things to try</p><ol>
+    <li><b>Lose the echo.</b> At 100 m the dark target returns 25 photons per sweep. Move it to 200 m: about 6 are left and the peaks sink into the noise. Lengthen the sweep to 160 µs or more, or widen the aperture to 10 mm, and they come back nearly every time (press “measure again”).</li>
+    <li><b>Outrun the sweep.</b> Go back to 100 m and raise the speed to 30 m/s. The Doppler shift (38.7 MHz) is now larger than the range beat (16.7 MHz), and the sensor reports 232 m. Widen the sweep to 2.5 GHz: the range is right again.</li>
+    <li><b>Add speckle.</b> At the first settings, turn on the rough target and press “measure again” ten times. About four in ten sweeps fail, so a complete pair comes only about three times in ten.</li>
+  </ol></div>
+  <div class="bd-check"><p class="bd-check-q"><span class="bd-check-h">Check yourself</span>Which change improves the range resolution?</p>
+    <div class="bd-check-opts" role="group" aria-label="Answers">
+      <button type="button" data-correct data-why="The resolution is c/2B: 15 cm for 1 GHz and 3.7 cm for 4 GHz, whatever the time, power or aperture.">A wider frequency sweep</button>
+      <button type="button" data-why="A longer sweep collects more photons, so the echo stands out better, but one bin is still c/2B wide in range.">A longer sweep time</button>
+      <button type="button" data-why="A larger aperture collects more photons and narrows the beam sideways. It does not change the resolution in depth.">A larger aperture</button>
+    </div>
+    <p class="bd-check-fb" aria-live="polite"></p>
+  </div>
+</div>
+<script>
+(function () {
+  var root = document.getElementById('bdLidar'); if (!root || !window.BD) return;
+  var q = function (s) { return root.querySelector(s); }, LAM = 1.55e-6, C = 2.998e8, HNU = 1.2816e-19, seed = 3, rough = false;
+  var S = BD.bind(root, { R: { fmt: function (x) { return x.toFixed(0) + ' m'; } }, v: { fmt: function (x) { return (x < 0 ? '−' : '') + Math.abs(x).toFixed(0) + ' m/s'; } }, rho: { fmt: function (x) { return x.toFixed(0) + ' %'; } },
+    D: { fmt: function (x) { return x.toFixed(1) + ' mm'; } }, T: { fmt: function (x) { return x.toFixed(0) + ' µs'; } }, B: { fmt: function (x) { return x.toFixed(2) + ' GHz'; } },
+    dn: { map: function (x) { return Math.pow(10, x); }, fmt: function (x) { return x < 999e3 ? (x / 1e3).toPrecision(2) * 1 + ' kHz' : '1 MHz'; } } }, function () { draw(); });
+  q('[data-act="again"]').addEventListener('click', function () { seed++; draw(); });
+  q('[data-act="sp"]').addEventListener('click', function () { rough = !rough; this.setAttribute('aria-pressed', rough ? 'true' : 'false'); draw(); });
+  // Spectrum of a tone of n photons in unit complex noise, in bins 1/T apart. The grid is laid so that the tone sits on a bin,
+  // which is what a receiver reaches by interpolating its FFT (otherwise a tone between two bins would lose up to 3.9 dB).
+  function spectrum(f0, T, n, K, sd) {
+    var r = BD.rng(sd), P = new Float64Array(K), k0 = Math.min(K - 1, Math.round(Math.abs(f0) * T)), i, m, t; for (i = 0; i < 5; i++) r();
+    for (i = 0; i < K; i++) { m = Math.sqrt(-Math.log(1 - r())); t = 6.283185 * r(); var re = (i === k0 ? Math.sqrt(n) : 0) + m * Math.cos(t), im = m * Math.sin(t); P[i] = re * re + im * im; }
+    return { P: P, k0: k0, e: 0.39 / Math.sqrt(Math.max(n, 1)) * Math.sqrt(-2 * Math.log(1 - r())) * Math.cos(6.283185 * r()) };   // e: error of the best frequency estimate, in bins
+  }
+  function peak(Z, f0, T, th) { var b = 0, P = Z.P; for (var k = 1; k < P.length; k++) if (P[k] > P[b]) b = k; return P[b] < th ? null : b === Z.k0 ? Math.abs(f0) * T + Z.e : b; }
+  function draw() {
+    var R = S.R, D = S.D * 1e-3, T = S.T * 1e-6, B = S.B * 1e9, tau = 2 * R / C, keep = Math.exp(-2 * Math.PI * S.dn * tau);
+    var n0 = 10e-3 * S.rho / 100 * D * D * 0.1 / (Math.PI * R * R) * T / HNU, r = BD.rng(seed * 104729 + 17); for (var w0 = 0; w0 < 5; w0++) r();
+    var s1 = rough ? -Math.log(1 - r()) : 1, s2 = rough ? -Math.log(1 - r()) : 1, fR = 2 * R * B / (C * T), fD = 2 * S.v / LAM, fu = fR - fD, fd = fR + fD;
+    var top = Math.max(Math.abs(fu), Math.abs(fd), 5e6) * 1.3, st = BD.nice ? BD.nice(top) : top; top = st > top ? st : top; var K = Math.max(400, Math.ceil(top * T)), th = Math.log(K / 1e-3);
+    var Zu = spectrum(fu, T, n0 * keep * s1, K, seed * 7 + 1), Zd = spectrum(fd, T, n0 * keep * s2, K, seed * 7 + 5), ku = peak(Zu, fu, T, th), kd = peak(Zd, fd, T, th), Pu = Zu.P, Pd = Zd.P;
+    // ---- side view: distance to scale along x (0 to 300 m), beam width to scale along y
+    (function () {
+      var d = BD.setup(q('[data-c="g"]')), g = d.g, x0 = 34, X = function (m) { return x0 + (d.w - x0 - 46) * m / 300; }, cy = d.h * 0.54, wid = function (m) { return Math.sqrt(D * D + Math.pow(0.886 * LAM * m / D, 2)); };
+      var full = wid(300), ys = (d.h * 0.62) / Math.max(full, 0.06), xe = X(R), i;                       // px per metre of beam width
+      var gr = g.createLinearGradient(X(0), 0, xe, 0); gr.addColorStop(0, 'rgba(240,138,106,.75)'); gr.addColorStop(1, 'rgba(240,138,106,.28)'); g.fillStyle = gr; g.beginPath();
+      for (i = 0; i <= 60; i++) g.lineTo(X(R * i / 60), cy - ys * wid(R * i / 60) / 2); for (i = 60; i >= 0; i--) g.lineTo(X(R * i / 60), cy + ys * wid(R * i / 60) / 2); g.closePath(); g.fill();
+      g.strokeStyle = 'rgba(240,138,106,.35)'; g.setLineDash([3, 4]); g.beginPath(); for (var sg = -1; sg < 2; sg += 2) { g.moveTo(xe, cy + sg * ys * wid(R) / 2); for (i = 1; i <= 40; i++) { var mm = R + (300 - R) * i / 40; g.lineTo(X(mm), cy + sg * ys * wid(mm) / 2); } } g.stroke(); g.setLineDash([]);
+      var hD = Math.max(3, ys * D); g.fillStyle = '#6f8fb5'; g.fillRect(x0 - 16, cy - Math.max(16, hD / 2 + 8), 13, 2 * Math.max(16, hD / 2 + 8)); g.fillStyle = BD.C.gold; g.fillRect(x0 - 3, cy - hD / 2, 3, hD);
+      var gy = Math.round(60 + 170 * S.rho / 90), hT = d.h * 0.36; g.fillStyle = 'rgb(' + gy + ',' + gy + ',' + gy + ')'; g.fillRect(xe, cy - hT, 12, 2 * hT); g.strokeStyle = 'rgba(255,255,255,.4)'; g.lineWidth = 0.8; g.strokeRect(xe, cy - hT, 12, 2 * hT);
+      if (S.v) { var L = Math.min(34, 8 + Math.abs(S.v) * 0.8), dir = S.v > 0 ? -1 : 1, xa = xe + 6 - dir * 0, ya = cy - hT - 7; g.strokeStyle = g.fillStyle = BD.C.white; g.lineWidth = 1.3; g.beginPath(); g.moveTo(xa, ya); g.lineTo(xa + dir * L, ya); g.stroke(); g.beginPath(); g.moveTo(xa + dir * (L + 5), ya); g.lineTo(xa + dir * L, ya - 3.5); g.lineTo(xa + dir * L, ya + 3.5); g.fill(); }
+      for (i = 0; i <= 300; i += 100) { g.strokeStyle = BD.C.grid; g.beginPath(); g.moveTo(X(i), d.h - 16); g.lineTo(X(i), d.h - 11); g.stroke(); BD.label(g, i + ' m', X(i), d.h - 2, BD.C.axis, 'center'); }
+      var bar = [0.005, 0.01, 0.02, 0.05, 0.1, 0.2].filter(function (b) { return b * ys < d.h * 0.45; }).pop(), xb = d.w - 14; g.strokeStyle = BD.C.white; g.lineWidth = 1.5; g.beginPath(); g.moveTo(xb, cy - bar * ys / 2); g.lineTo(xb, cy + bar * ys / 2); g.stroke(); BD.label(g, (bar * 1e3).toFixed(0) + ' mm', xb + 8, cy - bar * ys / 2 - 5, BD.C.white, 'right');
+    })();
+    // ---- sweeps
+    var d1 = BD.setup(q('[data-c="t"]')), top1 = S.B * 1.25, f1 = BD.frame(d1, { x: [0, 2 * S.T], y: [Math.min(0, fD / 1e9 * 1.3), Math.max(top1, S.B + fD / 1e9 * 1.3)], pad: { l: 46, b: 22, t: 28 }, xt: [[0, '0'], [S.T, S.T + ''], [2 * S.T, 2 * S.T + ' µs']], yt: [[0, '0'], [S.B, S.B.toFixed(S.B % 1 ? 2 : 0) + ' GHz']] });
+    var tri = function (t) { return S.B * (t < S.T ? t / S.T : 2 - t / S.T); }, xs = [], a = [], e = [], tu = tau * 1e6; for (var i = 0; i <= 400; i++) { var t = 2 * S.T * i / 400; xs.push(t); a.push(tri(t)); e.push(t > tu ? tri(t - tu) + fD / 1e9 : NaN); }
+    BD.line(f1, xs, a, BD.C.blue, 1.8); BD.line(f1, xs, e, BD.C.red, 1.5);
+    // ---- spectra: the highest bin in every pixel column
+    var pk = 0; for (i = 0; i < K; i++) pk = Math.max(pk, Pu[i], Pd[i]); var ym = Math.max(30, pk * 1.2), d2 = BD.setup(q('[data-c="s"]')), tp = K / T / 1e6, stp = [1, 2, 5, 10, 20, 50, 100, 200, 500].filter(function (x) { return tp / x <= 5; })[0] || 1000, xt = []; for (i = 0; i <= tp; i += stp) xt.push([i, i + '']); if (xt.length) xt[xt.length - 1][1] += ' MHz';
+    var ys2 = [1, 2, 5, 10, 20, 50, 100, 200, 500, 1000, 2000, 5000, 1e4, 1e5, 1e6].filter(function (x) { return ym / x <= 5; })[0], yt = []; for (i = 0; i <= ym; i += ys2) yt.push([i, i >= 1e4 ? (i / 1e3) + 'k' : i + '']);
+    var f2 = BD.frame(d2, { x: [0, tp], y: [0, ym], pad: { l: 40, b: 22, t: 28 }, xt: xt, yt: yt }), px = Math.max(1, Math.floor(d2.w - 52));
+    [[Pu, BD.C.blue], [Pd, BD.C.gold]].forEach(function (z) { var xx = [], yy = [], per = K / px; for (var c = 0; c < px; c++) { var m = 0, k0 = Math.floor(c * per), k1 = Math.max(k0 + 1, Math.floor((c + 1) * per)); for (var k = k0; k < k1 && k < K; k++) m = Math.max(m, z[0][k]); xx.push((c + 0.5) * per / T / 1e6); yy.push(m); } BD.line(f2, xx, yy, z[1], 1.1); });
+    BD.hline(f2, th, BD.C.red, [5, 4], 'threshold ' + th.toFixed(0)); BD.label(d2.g, 'up', f2.X(Math.abs(fu) / 1e6) + 4, f2.p.t + 9, BD.C.blue); BD.label(d2.g, 'down', Math.min(d2.w - 40, f2.X(Math.abs(fd) / 1e6) + 4), f2.p.t + 19, BD.C.gold);
+    // ---- readouts
+    var ok = ku !== null && kd !== null, a1 = ok ? ku / T : 0, a2 = ok ? kd / T : 0, Rm = C * T / (4 * B) * (a1 + a2), vm = LAM / 4 * (a2 - a1), flip = fu < 0 || fd < 0, sp = Math.sqrt(D * D + Math.pow(0.886 * LAM * R / D, 2));
+    q('[data-o="n"]').textContent = n0 < 100 ? n0.toFixed(1) : Math.round(n0).toLocaleString('en-GB'); q('[data-o="w"]').textContent = (sp * 1e3).toFixed(0) + ' mm'; q('[data-o="dR"]').textContent = (C / 2 / B * 100).toFixed(1) + ' cm'; q('[data-o="pps"]').textContent = Math.round(1 / (2 * T)).toLocaleString('en-GB');
+    q('[data-o="Rm"]').textContent = ok ? Rm.toFixed(2) + ' m' : '–'; q('[data-o="vm"]').textContent = ok ? (vm < -0.005 ? '−' : '') + Math.abs(vm).toFixed(2) + ' m/s' : '–';
+    BD.pill(q('[data-o="pill"]'), !ok ? 'echo lost' : flip ? 'wrong range' : 'echo found', !ok || flip ? 'bad' : 'ok');
+    var c = 'The echo is ' + (10 * Math.log10(10e-3 / (n0 * HNU / T / 0.1))).toFixed(0) + ' dB weaker than the beam. ';
+    if (keep < 0.8) c += 'Over the round trip the laser’s phase drifts, and only ' + (keep * 100).toFixed(keep < 0.1 ? 1 : 0) + ' % of the signal stays in the peak. ';
+    if (flip) c += 'The Doppler shift, ' + (Math.abs(fD) / 1e6).toFixed(1) + ' MHz, is larger than the range beat, ' + (fR / 1e6).toFixed(1) + ' MHz. One beat frequency has changed sign, which this receiver cannot see. ';
+    else c += 'Half the sum of the two beat frequencies gives the range, half their difference the speed. ';
+    if (rough) c += 'Speckle changed the two echoes by factors of ' + s1.toFixed(2) + ' and ' + s2.toFixed(2) + '. ';
+    q('[data-o="cap"]').innerHTML = c + '<i>Simulated shot-noise-limited spectra; the threshold allows one false alarm in a thousand spectra. Distances and beam widths each have their own scale.</i>';
+  }
+  BD.observe(root, draw);
+})();
+</script>

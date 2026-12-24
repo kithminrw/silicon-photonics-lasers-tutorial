@@ -2788,5 +2788,191 @@
     }
    ]
   }
+ ],
+ "46": [
+  {
+   "q": "An 8 × 8 Beneš network is built from cells that each leak −30 dB. What is the total crosstalk at its worst output?",
+   "options": [
+    {
+     "t": "About −23 dB",
+     "ok": true,
+     "why": "Every path passes five cells, and the leaks add: 5 × 10⁻³ is −23 dB."
+    },
+    {
+     "t": "−30 dB",
+     "ok": false,
+     "why": "That is one cell; a path collects the leakage of all five it passes."
+    },
+    {
+     "t": "About −60 dB",
+     "ok": false,
+     "why": "Leakage is squared only in fabrics such as switch-and-select, where stray light must pass two closed switches."
+    }
+   ]
+  },
+  {
+   "q": "A mirror switch takes 10 ms to change. How long must a connection last to carry data 90 % of the time?",
+   "options": [
+    {
+     "t": "At least 10 ms",
+     "ok": false,
+     "why": "Then the duty cycle is only 50 %."
+    },
+    {
+     "t": "At least 1 ms",
+     "ok": false,
+     "why": "The switch would spend ten times longer changing than carrying data: a duty cycle of 9 %."
+    },
+    {
+     "t": "At least 90 ms",
+     "ok": true,
+     "why": "D = T_hold/(T_hold + T_switch) reaches 0.9 when T_hold is nine times T_switch."
+    }
+   ]
+  },
+  {
+   "q": "Why does a cell with carrier injection in one arm have a limited extinction ratio?",
+   "options": [
+    {
+     "t": "The couplers stop being 50:50 when current flows",
+     "ok": false,
+     "why": "The current flows in the phase shifter; the couplers do not change."
+    },
+    {
+     "t": "The carriers absorb light, so the two arms no longer carry equal amplitudes and cannot cancel",
+     "ok": true,
+     "why": "With 1.63 dB of loss in one arm the leakage is −21.4 dB; sharing the phase between the arms improves it."
+    },
+    {
+     "t": "The carriers change the index too slowly",
+     "ok": false,
+     "why": "Speed affects the switching time, not the light left over once the cell has settled."
+    }
+   ]
+  }
+ ],
+ "47": [
+  {
+   "q": "The range to a target doubles. How must the measurement time change to collect the same number of photons?",
+   "options": [
+    {
+     "t": "Four times longer",
+     "ok": true,
+     "why": "The echo falls as 1/R² as long as the beam is smaller than the target."
+    },
+    {
+     "t": "Twice as long",
+     "ok": false,
+     "why": "The receiver's share of the scattered light falls with the square of the range."
+    },
+    {
+     "t": "Sixteen times longer",
+     "ok": false,
+     "why": "1/R⁴ holds for targets smaller than the beam, as in most radars, not for a narrow laser beam on a large surface."
+    }
+   ]
+  },
+  {
+   "q": "What sets the range resolution of an FMCW LiDAR?",
+   "options": [
+    {
+     "t": "The number of photons received",
+     "ok": false,
+     "why": "Photons set how well a single echo stands out and how precisely it is placed, not how close two echoes may be."
+    },
+    {
+     "t": "The width of the beam",
+     "ok": false,
+     "why": "That sets the resolution sideways, not in depth."
+    },
+    {
+     "t": "The width of the frequency sweep",
+     "ok": true,
+     "why": "ΔR = c/2B: 15 cm for 1 GHz, whatever the power, time or aperture."
+    }
+   ]
+  },
+  {
+   "q": "A phased array is replaced by one with varied pitch and half as many emitters over the same aperture. What is lost?",
+   "options": [
+    {
+     "t": "The ability to steer",
+     "ok": false,
+     "why": "Varied pitch removes grating lobes, so the steering range usually grows."
+    },
+    {
+     "t": "Power in the beam: more light goes into a floor of side lobes",
+     "ok": true,
+     "why": "The beam stays as narrow, but the share of power in it falls with the fill."
+    },
+    {
+     "t": "Angular resolution",
+     "ok": false,
+     "why": "The beam width depends on the aperture, which has not changed."
+    }
+   ]
+  }
+ ],
+ "48": [
+  {
+   "q": "Why does a smaller joint between photodiode and amplifier let a link use less laser power?",
+   "options": [
+    {
+     "t": "The amplifier's noise falls with its input capacitance, so the receiver needs less light",
+     "ok": true,
+     "why": "In the reference receiver each femtofarad adds about 0.057 µA of noise."
+    },
+    {
+     "t": "Less light is lost in the joint",
+     "ok": false,
+     "why": "Light does not pass through the joint; it carries the photocurrent."
+    },
+    {
+     "t": "The photodiode's responsivity rises",
+     "ok": false,
+     "why": "Responsivity depends on absorption in the germanium, not on the connection."
+    }
+   ]
+  },
+  {
+   "q": "A switch chip needs 51.2 Tb/s each way at 200 Gb/s per fibre. How much edge do the fibres take at a pitch of 127 µm?",
+   "options": [
+    {
+     "t": "About 6.5 mm",
+     "ok": false,
+     "why": "Ten times too small: 512 fibres at 0.127 mm are 65 mm."
+    },
+    {
+     "t": "About 33 mm",
+     "ok": false,
+     "why": "That counts only one direction."
+    },
+    {
+     "t": "About 65 mm",
+     "ok": true,
+     "why": "256 fibres in each direction are 512 fibres, times 0.127 mm."
+    }
+   ]
+  },
+  {
+   "q": "What is the price of driving 1024 heaters as a matrix of 32 rows and 32 columns?",
+   "options": [
+    {
+     "t": "All heaters in a row must have the same temperature",
+     "ok": false,
+     "why": "The width of each pulse sets each heater's average on its own."
+    },
+    {
+     "t": "Each heater gets its power in pulses 32 times stronger, refreshed much faster than it cools",
+     "ok": true,
+     "why": "A heater is on for at most 1/32 of the time, and 1 % of ripple needs a refresh in about 1 % of its time constant."
+    },
+    {
+     "t": "It needs 1024 wires",
+     "ok": false,
+     "why": "Saving wires is the point: 32 + 32 = 64."
+    }
+   ]
+  }
  ]
 }

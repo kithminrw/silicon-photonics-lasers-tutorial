@@ -8,6 +8,15 @@
 > passes the link check (`tools/linkcheck.py`, anchors included) and `tools/a11y_audit.py`. The notes below record how it was built; their
 > chapter numbers are those of the day each note was written. Further work, if any, is corrections.
 
+> **Revision of 23 Dec 2026.** Three new chapters in Part X: 46 Optical Switches and Switching Networks, 47 Beam Steering
+> and LiDAR, 48 Electronics Meets Photonics (integration and co-packaging). Now 48 chapters, 74 demos (new: `switchfab`,
+> `lidar`, `epic`), 144 quiz questions, 400 references. Figures and all numbers come from `figsrc/ch46_figs.py`,
+> `ch47_figs.py` and `ch48_figs.py` (the last imports the receiver of `ch21_rx.py`); each has a `numbers()` function that
+> prints what the text quotes. Assumed, not measured: 0.3 dB per switch cell, 0.05 dB per crossing, 10 % LiDAR receiver
+> efficiency, 15 fF per micro-bump, 100 FIT per laser. In-band crosstalk is worked out for the reference link's 4 dB
+> extinction ratio, which moves the wall to −27 dB (−21 dB with KP4 FEC). The `epic` demo uses a straight-line fit to the
+> receiver noise, good to 1 % up to 300 fF.
+
 > **Revision of 8–9 Dec 2026 (version 1.3, commit 5337a7e).** Chapter 30 gained the self-heating notes that the
 > ThermoMech session left in `_notes/ch30_self_heating_notes.md` (deleted on 10 Dec, once folded in): in 30.2 fitting a model to the
 > wavelength method (fit the voltage too, since the rises fix only Z_th·V_j and Z_th·R_s; dλ/dT sets the scale) and a pitfall

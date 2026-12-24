@@ -24,13 +24,15 @@ The symbols of the tutorial and what each means where it is used. Photonics borr
 | $$A$$ | area of a detector; amplifier gain (receiver front end) | 22 |
 | $$A$$, $$B$$, $$C$$ | Shockley–Read–Hall, radiative and Auger recombination coefficients | 24–26 |
 | $$A$$ | single-pass power transmission of a cavity | 14 |
+| $$A$$ | area of a receiving aperture; plate area of an actuator | 47; 46 |
 | $$A_{21}$$, $$B_{12}$$, $$B_{21}$$ | Einstein coefficients of spontaneous and stimulated transitions | 23 |
 | $$A_\mathrm{eff}$$ | effective mode area (nonlinearity) | 7, 44 |
 | $$a$$ | mode amplitude (coupled-mode theory); incident wave at a port (S-parameters) | 9, 12 |
 | $$a$$ | field transmission of one arm (MZI); of one round trip (ring) | 11, 13 |
 | $$a$$ | core radius of a fibre | 3 |
+| $$a$$ | side of a square pad | 48 |
 | $$a$$ | differential gain $$\partial g/\partial N$$ | 26, 29 |
-| $$B$$ | bit rate; chirp bandwidth of an FMCW laser | 42, 43 |
+| $$B$$ | bit rate; chirp bandwidth of an FMCW laser | 42, 43, 47 |
 | $$b$$ | normalised propagation constant ($$b$$–$$V$$ diagram); outgoing wave at a port | 3, 5, 12 |
 | $$c_m$$, $$\eta_m$$ | amplitude and power share of mode $$m$$ when light is launched into a guide | 5 |
 | CAR | coincidence-to-accidental ratio of a photon-pair source | 45 |
@@ -39,6 +41,7 @@ The symbols of the tutorial and what each means where it is used. Photonics borr
 | $$D$$ | dispersion parameter, ps/(nm·km) | 2, 6 |
 | $$D$$ | directionality of a grating coupler | 16 |
 | $$D$$ | D-factor of a laser's modulation response, GHz/√mA | 26 |
+| $$D$$ | duty cycle of a switched circuit; width of an aperture | 46; 47 |
 | $$d$$ | thickness of a slab | 5 |
 | $$F$$ | figure of merit of an optimisation; fidelity of a quantum operation | 34; 45 |
 | $$f$$ | frequency; duty cycle of a grating | all; 14, 16 |
@@ -50,16 +53,18 @@ The symbols of the tutorial and what each means where it is used. Photonics borr
 | $$g$$ | growth factor per FDTD time step | 34 |
 | $$K$$ | Bloch wavenumber; fringe contrast | 14 |
 | $$K$$ | grating vector $$2\pi/\Lambda$$ | 16 |
+| $$K$$ | power coupling of a switch cell’s couplers; number of columns | 46; 48 |
 | $$k_0$$ | free-space wavenumber $$2\pi/\lambda$$ | all |
 | $$k$$ | Boltzmann's constant (also $$k_B$$); ionisation ratio of an APD | 22 |
 | $$k$$ | thermal conductivity | 19, 30 |
+| $$k$$ | spring constant | 46 |
 | $$L$$ | a length: coupler straight section, ring circumference, grating length, device length | 9, 13, 14, 20–21 |
 | $$L_B$$ | polarisation beat length of a birefringent fibre, $$\lambda/\Delta n$$ | 3 |
 | $$L_\pi$$, $$L_x$$ | MMI beat length; directional-coupler cross-over length | 9, 10 |
 | $$L_c$$ | correlation length of sidewall roughness; coherence length of SHG | 7 |
 | $$M$$, $$M^2$$ | magnification of a lens; beam-quality factor | 3 |
 | $$N$$ | carrier density | 20, 24–26 |
-| $$N$$ | number of emitters, MZIs or channels; $$N_\lambda$$ number of lasers | 42, 43 |
+| $$N$$ | number of emitters, MZIs, channels or ports of a switch; $$N_\lambda$$ number of lasers or wavelengths | 42, 43, 46–48 |
 | $$n$$, $$\tilde n$$ | refractive index; complex index $$n - j\kappa$$ | 2 |
 | $$n_\mathrm{eff}$$, $$n_g$$ | effective and group index of a mode | 5 onwards |
 | $$n_2$$ | index of the cladding or substrate (slab, Fresnel) | 2, 3, 5 |
@@ -75,6 +80,7 @@ The symbols of the tutorial and what each means where it is used. Photonics borr
 | $$Q$$ | stored charge | 20, 21 |
 | $$R$$, $$R_F$$ | power reflectance; Fresnel reflectance of a facet | 2, 14, 25 |
 | $$R$$ | radius of a ring or bend | 8, 13, 35 |
+| $$R$$ | range of a target; $$R_\lambda$$ bit rate of one wavelength | 47; 48 |
 | $$R(N)$$, $$R(t)$$ | recombination rate; surviving fraction in reliability | 24–26, 31 |
 | $$\mathcal{R}$$ | responsivity, A/W | 22, 42 |
 | $$r$$, $$t$$ | field reflection and transmission at an interface | 2 |
@@ -82,15 +88,18 @@ The symbols of the tutorial and what each means where it is used. Photonics borr
 | $$S$$, $$S_{ij}$$ | scattering matrix and its elements | 12 |
 | $$S$$, $$s$$ | Courant number; FDTD stability value | 34 |
 | $$S$$ | sensitivity of a sensor, nm/RIU | 43 |
+| $$S$$ | data rate of a switch in one direction | 48 |
 | $$T$$ | temperature; $$T_0$$ characteristic temperature of a laser | all; 25, 30 |
 | $$T$$ | power transmission; device-hours of a life test | 21, 35; 31 |
 | $$T$$ | wave-cascading (transfer) matrix of a two-port | 12 |
+| $$T$$ | time of one sweep; $$T_\mathrm{hold}$$, $$T_\mathrm{switch}$$ times of a circuit switch | 47; 46 |
 | $$t$$ | field through-coefficient of a coupler | 9, 11, 13 |
 | $$t$$ | thickness: silicon film, buried oxide | 32, 35, 39; 16 |
 | $$V$$ | voltage; $$V_\pi$$ half-wave voltage, $$V_\pi L$$ its product with length | 20–22 |
 | $$V$$ | normalised frequency: for a fibre with the core radius $$a$$ (single-mode below 2.405), for a slab with the full thickness $$d$$ (single-mode below π) | 3, 5 |
 | $$V$$ | volume of an active region | 25, 26 |
 | $$W$$, $$w$$ | width of a waveguide or MMI; depletion width $$W_d$$ | 10, 20, 32, 39 |
+| $$W$$ | edge taken by fibres | 48 |
 | $$w$$, $$w_0$$ | beam radius and waist (1/e² intensity) | 3, 18 |
 | $$w$$ | normalised cladding decay constant in the fibre's LP equation; $$w_P$$ Petermann's mode radius | 3 |
 

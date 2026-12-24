@@ -87,7 +87,7 @@ The phases need not form a ramp. With the Gerchberg–Saxton algorithm of [Secti
 
 $$f_b = \frac{2RB}{cT},$$
 
-which a photodiode and an FFT measure ([Figure 43.3](#fig-43-3)). The range resolution is $$c/(2B)$$, and the Doppler shift gives the target's velocity in the same measurement. The laser must stay coherent over the round trip ([Chapter 26]({% link chapters/26_dynamics.md %})).
+which a photodiode and an FFT measure ([Figure 43.3](#fig-43-3)). The range resolution is $$c/(2B)$$, and the Doppler shift gives the target's velocity in the same measurement. The laser must stay coherent over the round trip ([Chapter 26]({% link chapters/26_dynamics.md %})). [Chapter 47]({% link chapters/47_beams.md %}) works out how much light returns, what limits the array and the sweep, and how fast such a sensor can be.
 
 <div class="tbox tbox-example" markdown="1">
 <div class="tbox-title">Worked Example 43.2 · An FMCW chirp</div>
